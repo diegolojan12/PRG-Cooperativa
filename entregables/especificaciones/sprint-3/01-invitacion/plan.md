@@ -1,6 +1,6 @@
 # Plan técnico · Enlace, QR, compartir y alta por enlace
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementado
 
@@ -24,6 +24,7 @@ Sin migración nueva: `Usuario.codigoReferido` (Sprint 1, índice único) y `Ref
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
 | POST | `/api/referidos/mi-codigo` | módulo `referidos` + rol participante + cuenta Aprobada | 200 `{codigo, enlace, qr}` (`qr` = PNG 256 px en data URL) · 403 |
+| POST | `/api/referidos/aceptar-invitacion` | sesión + rol participante | 201 `{asociado, socio, estado, causa}` · 400 código inválido · 409 propio código, ya tiene referidor o cuenta de más de 30 días (CA-14) |
 | POST | `/api/auth/register` | público | `codigoReferido` opcional: 400 si no existe, es de un socio sin cuenta Aprobada o es el propio |
 | Interno (por implementar) | Servicio de validación institucional | Sistema | tras aprobación automática persistida, asigna código de forma idempotente (CA-01) |
 

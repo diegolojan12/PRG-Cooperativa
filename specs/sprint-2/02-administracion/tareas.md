@@ -1,6 +1,6 @@
 # Tareas · Administración: usuarios, configuración, bitácora y tablero
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 Plan: [`plan.md`](plan.md) · Estado: Base implementada; bienvenida de HU-006 y programación del respaldo pendientes
 
@@ -53,7 +53,7 @@ Plan: [`plan.md`](plan.md) · Estado: Base implementada; bienvenida de HU-006 y 
 
 ## Pendiente de integración de HU-006
 
-- [ ] T20 — Aplicar `mensajeBienvenida` en los inicios actuales previstos y verificar guardar configuración → abrir inicio → mostrar el valor (CA-08, RF-14). La persistencia de API está probada; esa prueba no cubre el consumo visual.
+- [x] T20 — (2026-11-29: el inicio del socio muestra el mensaje configurado; prueba `HU-006 / HU-007`) Aplicar `mensajeBienvenida` en los inicios actuales previstos y verificar guardar configuración → abrir inicio → mostrar el valor (CA-08, RF-14). La persistencia de API está probada; esa prueba no cubre el consumo visual.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

@@ -1,10 +1,10 @@
 # Matriz de trazabilidad de las especificaciones de SUMA
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
 
 Revisión 26 de noviembre de 2026. Fuente de planificación: `entregables/Backlog_del_producto (3).xlsx`, hoja BKL-G1. Fuente de requisitos: `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`. Modelo: `entregables/SUMA-Diagramas_Vistas.eapx`. Las rutas anteriores son relativas a la raíz del proyecto.
 
-HU-055 se conserva como duplicada de HU-023; el perfil se planifica en Sprint 3 y EPI-06. HU-056 y HU-057 se planifican en Sprint 5 y EPI-20. Los cuatro IDs nuevos corresponden a HU-058 (favoritos/meta), HU-059 (búsqueda), HU-060 (ajuste) y HU-061 (encuestas). «Usuario General» es una categoría que agrupa usuarios; las reglas de acceso de cada función se documentan por capacidad y propiedad.
+HU-055 se conserva como duplicada de HU-023; el perfil se planifica en Sprint 3 y EPI-06. HU-052, HU-056 y HU-057 pasaron al Sprint 3 el 2026-11-29 porque ya están construidas (EPI-15 y EPI-20). Los cuatro IDs nuevos corresponden a HU-058 (favoritos/meta), HU-059 (búsqueda), HU-060 (ajuste) y HU-061 (encuestas). «Usuario General» es una categoría que agrupa usuarios; las reglas de acceso de cada función se documentan por capacidad y propiedad.
 
 Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y en la revisión de trazabilidad. Para historias posteriores sin spec propia, la relación procede de la matriz UR del Excel y expresa contribución al RF padre, sin acreditar cada subrequisito ni su implementación. Los CU reproducen las etiquetas guardadas en EA; las historias transversales de interfaz no requieren un CU independiente.
 
@@ -35,12 +35,12 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-021 | EPI-08 | 3 | UR-16, UR-19 | RF-11, RF-50, RF-12 | CU-06.2, CU-06.4 | [sprint-3/02-seguimiento-y-puntos](sprint-3/02-seguimiento-y-puntos/especificacion.md) |
 | HU-022 | EPI-10 | 3 | UR-24, UR-44 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48, RF-37, RF-39, RF-40 | CU-36, CU-06.4 | [sprint-3/02-seguimiento-y-puntos](sprint-3/02-seguimiento-y-puntos/especificacion.md) |
 | HU-023 | EPI-06 | 3 | UR-06 | RF-03 | CU-03, CU-03.1, CU-03.3, CU-03.4 | [sprint-2/08-correo-transaccional](sprint-2/08-correo-transaccional/especificacion.md); [sprint-3/03-configuracion-perfil](sprint-3/03-configuracion-perfil/especificacion.md) |
-| HU-024 | EPI-08 | 3 | UR-18 | RF-11 | CU-06.3 | [Backlog](backlog.md) |
-| HU-025 | EPI-09 | 3 | UR-20, UR-21, UR-22 | RF-13 | CU-07, CU-07.1, CU-07.2 | [Backlog](backlog.md) |
-| HU-026 | EPI-09 | 3 | UR-23, UR-44 | RF-13, RF-37, RF-38, RF-39, RF-40 | CU-36, CU-21 | [Backlog](backlog.md) |
-| HU-027 | EPI-09 | 3 | UR-21 | RF-13 | Véase relación por caso padre | [Backlog](backlog.md) |
-| HU-028 | EPI-10 | 3 | UR-24 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48 | CU-08, CU-08.1 | [Backlog](backlog.md) |
-| HU-029 | EPI-10 | 3 | UR-46 | RF-14 | CU-19.1 | [Backlog](backlog.md) |
+| HU-024 | EPI-08 | 3 | UR-18 | RF-11 | CU-06.3 | [Spec](sprint-3/04-lista-comercial/especificacion.md) |
+| HU-025 | EPI-09 | 3 | UR-20, UR-21, UR-22 | RF-13 | CU-07, CU-07.1, CU-07.2 | [Spec](sprint-3/05-campanias/especificacion.md) |
+| HU-026 | EPI-09 | 3 | UR-23, UR-44 | RF-13, RF-37, RF-38, RF-39, RF-40 | CU-36, CU-21 | [Spec](sprint-3/05-campanias/especificacion.md) |
+| HU-027 | EPI-09 | 3 | UR-21 | RF-13 | Véase relación por caso padre | [Spec](sprint-3/05-campanias/especificacion.md) |
+| HU-028 | EPI-10 | 3 | UR-24 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48 | CU-08, CU-08.1 | [Spec](sprint-3/06-puntos/especificacion.md) |
+| HU-029 | EPI-10 | 3 | UR-46 | RF-14 | CU-19.1 | [Spec](sprint-3/06-puntos/especificacion.md) |
 | HU-030 | EPI-10 | 4 | UR-25 | RF-16, RF-48 | Véase relación por caso padre | [Backlog](backlog.md) |
 | HU-031 | EPI-10 | 4 | UR-25 | RF-16, RF-48 | CU-08, CU-08.2 | [Backlog](backlog.md) |
 | HU-032 | EPI-10 | 4 | UR-24 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48 | Véase relación por caso padre | [Backlog](backlog.md) |
@@ -63,16 +63,18 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-049 | EPI-14 | 5 | UR-36 | RF-26, RF-29 | CU-28 | [Backlog](backlog.md) |
 | HU-050 | EPI-14 | 5 | UR-37 | RF-30 | CU-13.3, CU-29 | [Backlog](backlog.md) |
 | HU-051 | EPI-15 | 5 | UR-38 | RF-31 | CU-30, CU-31 | [Backlog](backlog.md) |
-| HU-052 | EPI-15 | 5 | UR-51 | RF-46 | Véase relación por caso padre | [Backlog](backlog.md) |
+| HU-052 | EPI-15 | 3 | UR-51 | RF-46 | Véase relación por caso padre | [Backlog](backlog.md) |
 | HU-053 | EPI-15 | 5 | UR-45 | RF-41 | CU-14, CU-14.1, CU-14.2 | [Backlog](backlog.md) |
 | HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Backlog](backlog.md) |
 | HU-055 | EPI-20 | 3 (duplicada de HU-023) | UR-06 | RF-03 | CU-03 (histórico; véase HU-023) | [sprint-3/03-configuracion-perfil](sprint-3/03-configuracion-perfil/especificacion.md) |
-| HU-056 | EPI-20 | 5 | UR-51 | RF-46 | CU-03.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
-| HU-057 | EPI-20 | 5 | UR-52 | RF-47 | CU-19.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
-| HU-058 | EPI-13 | Por planificar | UR-42 | RF-34, RF-35 | CU-34 | [Backlog](backlog.md) |
-| HU-059 | EPI-15 | Por planificar | UR-43 | RF-36 | CU-35 | [Backlog](backlog.md) |
-| HU-060 | EPI-10 | Por planificar | UR-47 | RF-15 | CU-37 | [Backlog](backlog.md) |
-| HU-061 | EPI-12 | Por planificar | UR-50 | RF-44 | CU-38 | [Backlog](backlog.md) |
+| HU-056 | EPI-20 | 3 | UR-51 | RF-46 | CU-03.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
+| HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
+| HU-058 | EPI-13 | 5 | UR-42 | RF-34, RF-35 | CU-34 | [Backlog](backlog.md) |
+| HU-059 | EPI-15 | 5 | UR-43 | RF-36 | CU-35 | [Backlog](backlog.md) |
+| HU-060 | EPI-10 | 4 | UR-47 | RF-15 | CU-37 | [Backlog](backlog.md) |
+| HU-061 | EPI-12 | 4 | UR-50 | RF-44 | CU-38 | [Backlog](backlog.md) |
+| HU-062 | EPI-08 | 5 | UR-07, UR-08, UR-16 | RF-50, RF-50-1 | CU-18, CU-06.2 | [Backlog](backlog.md) · bloqueada hasta recibir la estructura de la base de la Cooperativa |
+| HU-063 | EPI-03 | 5 | — | RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 | — | [Backlog](backlog.md) |
 
 ## Uso del modelo UML
 

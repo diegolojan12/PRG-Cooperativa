@@ -1,10 +1,10 @@
 # Sprint 2 · Recuperación, administración, interfaz, referidos, registro y cuenta de la Cooperativa
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../validacion-automatica.md).
 
 | Campo | Valor |
 | ----- | ----- |
-| Estado | Base del flujo anterior HU-004 a HU-016 implementada; validación automática revisada pendiente; integraciones de bienvenida HU-006 y edición del socio HU-011 pendientes. Verificaciones no funcionales y operativas diferidas. Perfil, privacidad y acuerdos conservan sus sprints planificados. |
+| Estado | HU-004 a HU-016 implementadas (2026-11-29): validación automática de cuentas y referidos, bienvenida configurable en el inicio (HU-006), bitácora con origen Sistema (HU-007) y edición del socio (HU-011). Verificaciones no funcionales y operativas diferidas; contrato definitivo de la fuente institucional pendiente. |
 | Semanas | 11–12 |
 | Historias | **HU-004 a HU-016**. Privacidad y acuerdos se reprogramaron al Sprint 5 el 2026-11-19; el perfil se traza a HU-023 del Sprint 3. |
 | Objetivo | Que el usuario recupere su acceso, que la administración opere la plataforma sola, que toda pantalla se entienda sin ayuda, y que cualquier persona cree y active su cuenta, vincule su cuenta de la Cooperativa y que los referidos se gestionen con trazabilidad |
@@ -16,11 +16,11 @@
 | # | Funcionalidad | HU | Casos de uso | Spec | Plan | Tareas | Estado |
 | - | ------------- | -- | ------------ | ---- | ---- | ------ | ------ |
 | 01 | Recuperación de acceso | HU-004 | CU-02.3, CU-02.5 | [spec](01-recuperacion-de-acceso/especificacion.md) | [plan](01-recuperacion-de-acceso/plan.md) | [tareas](01-recuperacion-de-acceso/tareas.md) | Verificada |
-| 02 | Administración: usuarios, configuración, bitácora, tablero y respaldo | HU-005, HU-006, HU-007 | CU-15, CU-17, CU-19, CU-20 | [spec](02-administracion/especificacion.md) | [plan](02-administracion/plan.md) | [tareas](02-administracion/tareas.md) | Base implementada; bienvenida y respaldo programado pendientes |
+| 02 | Administración: usuarios, configuración, bitácora, tablero y respaldo | HU-005, HU-006, HU-007 | CU-15, CU-17, CU-19, CU-20 | [spec](02-administracion/especificacion.md) | [plan](02-administracion/plan.md) | [tareas](02-administracion/tareas.md) | Implementada; respaldo programado en el servidor pendiente |
 | 03 | Interfaz clara, avisos y ayuda en formularios | HU-008, HU-009, HU-010 | Transversal (CU-02.4) | [spec](03-interfaz/especificacion.md) | [plan](03-interfaz/plan.md) | [tareas](03-interfaz/tareas.md) | Verificada · revisión WCAG pendiente |
-| 04 | Gestión de referidos | HU-011, HU-012 | CU-06, CU-06.1, CU-06.2, CU-06.5, CU-06.6 | [spec](04-referidos/especificacion.md) | [plan](04-referidos/plan.md) | [tareas](04-referidos/tareas.md) | Base implementada; edición del socio en interfaz pendiente |
+| 04 | Gestión de referidos | HU-011, HU-012 | CU-06, CU-06.1, CU-06.2, CU-06.5, CU-06.6 | [spec](04-referidos/especificacion.md) | [plan](04-referidos/plan.md) | [tareas](04-referidos/tareas.md) | Implementada y verificada (2026-11-29) |
 | 05 | Registro en 3 pasos y confirmación del correo | HU-013, HU-014 | CU-01, CU-01.1 a CU-01.4 | [spec](05-registro-y-confirmacion/especificacion.md) | [plan](05-registro-y-confirmacion/plan.md) | [tareas](05-registro-y-confirmacion/tareas.md) | Verificada |
-| 06 | Vinculación y validación automática de cuenta | HU-015, HU-016 | CU-04, CU-04.1, CU-04.2, CU-05.4, CU-18, CU-18.1 | [spec](06-cuenta-cooperativa/especificacion.md) | [plan](06-cuenta-cooperativa/plan.md) | [tareas](06-cuenta-cooperativa/tareas.md) | Automatización por implementar y verificar |
+| 06 | Vinculación y validación automática de cuenta | HU-015, HU-016 | CU-04, CU-04.1, CU-04.2, CU-05.4, CU-18, CU-18.1 | [spec](06-cuenta-cooperativa/especificacion.md) | [plan](06-cuenta-cooperativa/plan.md) | [tareas](06-cuenta-cooperativa/tareas.md) | Implementada y verificada (2026-11-29) · contrato de la fuente pendiente |
 
 ## Matriz de trazabilidad
 

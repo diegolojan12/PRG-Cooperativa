@@ -1,10 +1,11 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
-import { Resumen } from '../../core/models/domain';
+import { CampaniaVigente, Resumen } from '../../core/models/domain';
+import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { ContarDirective } from '../../shared/contador/contar.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -29,7 +30,7 @@ interface Publicacion extends PublicacionEjemplo {
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [RouterLink, IconComponent, DecimalPipe, ContarDirective, InvitacionComponent],
+  imports: [RouterLink, IconComponent, DatePipe, DecimalPipe, ContarDirective, InvitacionComponent],
   templateUrl: './feed.page.html',
 })
 export class FeedPage implements OnInit {
@@ -48,6 +49,7 @@ export class FeedPage implements OnInit {
         .join('') ?? '',
   );
   readonly resumen = signal<Resumen | null>(null);
+  readonly campanias = signal<CampaniaVigente[]>([]);
   readonly filtro = signal<'todo' | TipoPublicacion>('todo');
   readonly publicaciones = signal<Publicacion[]>(
     PUBLICACIONES_EJEMPLO.map((p) => ({
@@ -93,9 +95,34 @@ export class FeedPage implements OnInit {
   /** HU-047: el socio escribe y comparte publicaciones. Por ahora solo en esta vista previa (no se guarda). */
   readonly borrador = signal('');
   readonly redactando = signal(false);
+  /** RF-26-1 y RF-27-1. */
   readonly maximo = 500;
-  publicar(): void {
-    const texto = this.borrador().trim().slice(0, this.maximo);
+  readonly maximoComentario = 250;
+  /** Publicación o comentario que el servidor está revisando (evita envíos dobles). */
+  readonly revisando = signal<'publicacion' | number | null>(null);
+
+  /**
+   * Moderación previa (RF-30, RNF-12): el servidor revisa el texto antes de mostrarlo.
+   * Si no cumple las normas, avisa sin revelar la regla y conserva el texto para que la persona lo corrija.
+   */
+  private async aprobado(tipo: 'publicacion' | 'comentario', texto: string): Promise<string | null> {
+    try {
+      const r = await firstValueFrom(
+        this.http.post<{ permitido: boolean; texto: string }>('/api/comunidad/validar', { tipo, texto }),
+      );
+      return r.texto;
+    } catch (error) {
+      this.avisos.error(leerError(error).mensaje);
+      return null;
+    }
+  }
+
+  async publicar(): Promise<void> {
+    const escrito = this.borrador().trim().slice(0, this.maximo);
+    if (!escrito || this.revisando() !== null) return;
+    this.revisando.set('publicacion');
+    const texto = await this.aprobado('publicacion', escrito);
+    this.revisando.set(null);
     if (!texto) return;
     const usuario = this.session.usuario();
     this.publicaciones.update((lista) => [
@@ -141,6 +168,12 @@ export class FeedPage implements OnInit {
     firstValueFrom(this.http.get<Resumen>('/api/overview'))
       .then((r) => this.resumen.set(r))
       .catch(() => null);
+    if (this.session.puede('referidos'))
+      firstValueFrom(
+        this.http.get<{ items: CampaniaVigente[] }>('/api/campanias/vigentes'),
+      )
+        .then((r) => this.campanias.set(r.items))
+        .catch(() => null);
   }
 
   private cambiar(id: number, cambio: (p: Publicacion) => Publicacion): void {
@@ -159,9 +192,16 @@ export class FeedPage implements OnInit {
   guardar(id: number): void {
     this.cambiar(id, (p) => ({ ...p, guardada: !p.guardada }));
   }
-  comentar(id: number, campo: HTMLInputElement): void {
-    const texto = campo.value.trim().slice(0, 280);
-    if (!texto) return;
+  async comentar(id: number, campo: HTMLInputElement): Promise<void> {
+    const escrito = campo.value.trim().slice(0, this.maximoComentario);
+    if (!escrito || this.revisando() !== null) return;
+    this.revisando.set(id);
+    const texto = await this.aprobado('comentario', escrito);
+    this.revisando.set(null);
+    if (!texto) {
+      campo.focus();
+      return;
+    }
     const autor = this.session.usuario()?.nombre.split(' ')[0] ?? 'Tú';
     this.cambiar(id, (p) => ({ ...p, comentarios: [...p.comentarios, { autor, texto }] }));
     campo.value = '';

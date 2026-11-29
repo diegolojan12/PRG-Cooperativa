@@ -74,13 +74,13 @@ Patrón de cada caso, siempre igual para que el profesor lo siga: **ficha (qué 
 
 ## 7. Caso 4 · Referidos · HU-011, HU-012 · Sprint 2 · 1:40
 
-**Ficha.** UR-13, UR-16, UR-17, UR-54 → RF-11 con 11-3 listado de 20, 11-4 dictamen solo con cuenta Aprobada, 11-5 asociación en 30 días, 11-6 baja lógica → RNF-12, RNF-05, RNF-23 (no guarda saldos ni movimientos) → EPI-05 → depende de HU-015/016 → CU-06, CU-18.
+**Ficha.** UR-13, UR-16, UR-17, UR-54 → RF-11 con 11-3 listado de 20, 11-4 validación automática solo con cuenta Aprobada, 11-5 asociación en 30 días, 11-6 baja lógica → RNF-12, RNF-05, RNF-23 (no guarda saldos ni movimientos) → EPI-05 → depende de HU-015/016 → CU-06, CU-18.
 
-**Diagramas (Fig. 18, 83, 84).** «*Break* si el referido ya fue dictaminado. Si aprueba, en una transacción se aprueba y se acredita a ambas partes una sola vez, y se notifica. Si rechaza, se guarda sin puntos. Siempre se registra auditoría.»
+**Diagramas (Fig. 18, 83, 84).** «*Break* si el referido ya fue resuelto. Si la regla aprueba, en una transacción se aprueba y se acredita a ambas partes una sola vez, y se notifica. Si rechaza, se guarda con su causa y sin puntos. Si la fuente falla, queda Pendiente y se reintenta. Siempre se registra auditoría con actor Sistema.» *(Nota del 29/11: estas figuras son del modelo anterior. En el modelo vigente, `SUMA-Diagramas_Vistas_Final.eapx`, organizado por RF, la validación ya es automática; si se proyectan las figuras antiguas, aclarar que el actor ahora es Sistema.)*
 
-**Código.** «La regla más importante del negocio está en `Referido.#dictaminar()`: si no está Pendiente, 409; si se aprueba sin cuenta vinculada Aprobada, 409. La ruta `PATCH /api/referidos/:id/dictamen` abre una transacción, pide el dictamen al dominio, acredita puntos, registra la bitácora y notifica.»
+**Código.** «La regla más importante del negocio está en `ReglaReferido.evaluar()` (`dominio/validacion.mjs`): sin cuenta vinculada Aprobada no hay aprobación. `ValidacionAutomatica` abre una transacción, aplica la regla, acredita puntos a ambas partes con claves únicas, registra la bitácora y notifica. La antigua ruta `PATCH /api/referidos/:id/dictamen` responde 403.»
 
-> **Para convencer:** *«Aunque alguien llame a la API saltándose la pantalla, el dominio impide aprobar un referido sin cuenta verificada. Eso es lo que gana la arquitectura hexagonal: la regla no depende de la interfaz.»*
+> **Para convencer:** *«Nadie aprueba a mano: aunque alguien llame a la API saltándose la pantalla, el dominio impide aprobar un referido sin cuenta verificada. Eso es lo que gana la arquitectura hexagonal: la regla no depende de la interfaz.»*
 
 ---
 

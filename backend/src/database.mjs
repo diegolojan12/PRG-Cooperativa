@@ -24,7 +24,7 @@ export function verifyPassword(value, stored) {
 export const STATES = Referido.estados;
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3'];
 
 export class Database {
   /**
@@ -99,6 +99,11 @@ export class Database {
       puntosReferido: '100',
       ...Object.fromEntries(Object.keys(PUNTOS_POR_ACCION).map((clave) => [clave, '0'])),
       valorPunto: '0.00',
+      // RF-50-2 / RNF-24: reintento automático y vigencia máxima de la réplica institucional.
+      reintentoValidacionMinutos: '5',
+      fuenteVigenciaHoras: '24',
+      // Moderación previa de la comunidad: términos propios que el administrador añade al filtro base.
+      palabrasBloqueadas: '',
       registroAbierto: 'true',
       mensajeBienvenida: 'Cada conexión suma. Sigamos creciendo juntos.',
     })) {
@@ -191,8 +196,8 @@ export class Database {
       ['socio@suma.ec', 'Daniela Medina', 'SOCIO', '0991234503'],
     ]) {
       const rows = await this.query(
-        'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","cuentaEstado","celularIndice") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id',
-        [this.datos.cifrar('correo', correo), nombre, rol, hashPassword('Suma2026!'), this.datos.cifrar('celular', celular), this.datos.correoIndice(correo), rol === 'SOCIO' ? 'APROBADO' : null, this.datos.huella('celular:' + celular) ?? null],
+        'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","cuentaEstado","celularIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id',
+        [this.datos.cifrar('correo', correo), nombre, rol, hashPassword('Suma2026!'), this.datos.cifrar('celular', celular), this.datos.correoIndice(correo), rol === 'SOCIO' ? 'APROBADO' : null, this.datos.huella('celular:' + celular) ?? null, 'Loja'],
       );
       if (rows.length)
         await this.query(

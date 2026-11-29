@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { CuentaCooperativa, errorDeDominio } from './acceso.mjs';
+import { errorDeDominio } from './acceso.mjs';
 
 export class CodigoReferido {
   constructor(codigo) {
@@ -46,31 +46,23 @@ export class Referido {
   get nombreDePila() {
     return this.nombre.trim().split(/\s+/)[0];
   }
-  aprobar(estadoCuenta, fechaDecision) {
-    this.#dictaminar('APROBADO', fechaDecision, estadoCuenta);
+  /** Solo se editan los referidos Pendientes que el socio cargó y que aún no tienen cuenta (HU-011). */
+  get editablePorSocio() {
+    return this.estado === 'PENDIENTE' && !this.usuarioId;
   }
-  rechazar(fechaDecision) {
-    this.#dictaminar('RECHAZADO', fechaDecision);
-  }
-  #dictaminar(estado, fechaDecision, estadoCuenta) {
-    if (this.estado !== 'PENDIENTE')
-      throw errorDeDominio(
-        'Solo se dictaminan referidos en estado Pendiente.',
-        409,
-      );
-    if (estado === 'APROBADO' && !CuentaCooperativa.estaAprobada(estadoCuenta))
-      throw errorDeDominio(
-        'La cuenta vinculada del referido debe estar Aprobada.',
-        409,
-      );
-    Object.assign(this, { estado, fechaDecision });
-  }
+  /**
+   * RF-39-1 / HU-020: nombre de pila, fecha, estado y la causa genérica de la validación
+   * automática (requisito pendiente, reintento técnico o incumplimiento), sin datos personales.
+   */
   consultaSocio() {
     return {
       id: this.id,
       nombre: this.nombreDePila,
       creadoEn: this.creadoEn,
       estado: this.estado,
+      causa: this.estado === 'APROBADO' ? null : (this.causa ?? null),
+      tipoCausa: this.estado === 'APROBADO' ? null : (this.tipoCausa ?? null),
+      editable: this.editablePorSocio,
     };
   }
 }

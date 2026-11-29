@@ -9,6 +9,8 @@ import { ComunidadShellComponent } from '../layout/comunidad-shell.component';
 import { ShellComponent } from '../layout/shell.component';
 import { CampoComponent } from '../shared/campo/campo.component';
 import { ConfiguracionPage } from './administracion/configuracion.page';
+import { CampaniasPage } from './campanias/campanias.page';
+import { PuntosPage } from './puntos/puntos.page';
 import { ReferidosPage } from './referidos/referidos.page';
 import { GestorPage } from './resumen/gestor.page';
 
@@ -165,7 +167,9 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
         socioId: 2,
         notas: '',
         creadoEn: '2026-11-02T10:00:00.000Z',
-        diasHabilesPendiente: 4,
+        causa: 'La persona aún no confirma su correo.',
+        tipoCausa: 'REQUISITO',
+        editable: true,
       },
     ],
     total: 41,
@@ -174,7 +178,7 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     porEstado: { PENDIENTE: 1, APROBADO: 0, RECHAZADO: 0 },
   };
 
-  it('pide 20 por página, resalta Pendientes atrasados y da de baja con PATCH', async () => {
+  it('pide 20 por página, muestra la causa automática sin dictamen manual y da de baja con PATCH', async () => {
     const http = setup('ADMIN');
     const fixture = TestBed.createComponent(ReferidosPage);
     fixture.detectChanges();
@@ -184,8 +188,10 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('tr.s-row-late')).not.toBeNull();
-    expect(el.querySelector('.s-chip-alert')?.textContent).toContain('4 días hábiles');
+    // HU-020 / RF-11-3: el Pendiente indica qué falta; nadie aprueba ni rechaza a mano.
+    expect(el.querySelector('.s-cause')?.textContent).toContain('aún no confirma su correo');
+    expect(el.querySelector('[aria-label^="Dictaminar"]')).toBeNull();
+    expect(el.querySelector('[aria-label="Editar a Carlos Torres"]')).not.toBeNull();
     expect(el.textContent).toContain('Página 1 de 3');
 
     const page = fixture.componentInstance;
@@ -230,5 +236,53 @@ describe('Configuración (RF-14-1)', () => {
     });
     void page.guardar();
     expect(page.errorDe('puntosReferido')).toContain('sin decimales');
+  });
+});
+
+describe('Campañas (HU-025, RF-13-1, RF-13-4)', () => {
+  it('explica la fecha de fin y el número de provincias antes de enviar', () => {
+    setup('ADMIN');
+    const page = TestBed.createComponent(CampaniasPage).componentInstance;
+    page.abrirFormulario();
+    page.form.patchValue({ titulo: 'Loja suma', inicio: '2026-12-10', fin: '2026-12-10' });
+    void page.guardar();
+    expect(page.errorCampo('fin')).toContain('posterior a la de inicio');
+    expect(page.errorCampo('provincias')).toContain('entre 1 y 8');
+    for (const p of ['Azuay', 'Bolívar', 'Cañar', 'Carchi', 'Chimborazo', 'Cotopaxi', 'El Oro', 'Loja', 'Napo'])
+      page.alternarProvincia(p, true);
+    expect(page.errorCampo('provincias')).toContain('entre 1 y 8');
+    page.alternarProvincia('Napo', false);
+    expect(page.errorCampo('provincias')).toBeNull();
+  });
+});
+
+describe('Mis puntos (HU-028, RF-12-3, RF-12-4)', () => {
+  it('muestra por separado el saldo disponible y el acumulado, y el historial', async () => {
+    const http = setup('SOCIO');
+    const fixture = TestBed.createComponent(PuntosPage);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/campanias/vigentes').flush({ provincia: 'Loja', items: [] });
+    const req = http.expectOne((r) => r.url === '/api/puntos');
+    expect(req.request.params.get('pagina')).toBe('1');
+    req.flush({
+      disponible: 350,
+      acumulado: 400,
+      valorPunto: '0.25',
+      items: [
+        { clave: 'referido:1:1', actividad: 'REFERIDO', cantidad: 100, fecha: '2026-11-20T15:00:00.000Z', detalle: 'Referido aprobado: Ana' },
+      ],
+      total: 1,
+      pagina: 1,
+      porPagina: 20,
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const texto: string = fixture.nativeElement.textContent;
+    expect(texto).toContain('Saldo disponible');
+    expect(texto).toContain('350 pts');
+    expect(texto).toContain('Puntos acumulados');
+    expect(texto).toContain('400 pts');
+    expect(texto).toContain('Referido aprobado: Ana');
+    expect(texto).toContain('+100');
   });
 });

@@ -1,17 +1,18 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
-import { ETIQUETAS_ESTADO, EstadoReferido } from '../../core/models/domain';
+import { CuentaVinculada, ETIQUETAS_CAUSA, ETIQUETAS_ESTADO } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { CampoComponent } from '../../shared/campo/campo.component';
 import { InvitacionComponent } from '../referidos/invitacion.component';
 
 @Component({
   selector: 'app-mi-cuenta-page',
-  imports: [ReactiveFormsModule, CampoComponent, InvitacionComponent],
+  imports: [DatePipe, ReactiveFormsModule, CampoComponent, InvitacionComponent],
   template: `
     <div class="s-page-heading"><h1>Mi cuenta de la Cooperativa</h1></div>
     <section class="s-card s-settings">
@@ -22,10 +23,33 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
         <p role="status">Consultando tu cuenta…</p>
       } @else {
         @if (cuenta(); as c) {
-          <p>{{ c.tipo === 'ahorros' ? 'Ahorros' : 'Corriente' }} · {{ estados[c.estado] }}</p>
+          <p>
+            {{ c.tipo === 'ahorros' ? 'Ahorros' : 'Corriente' }} ·
+            <span class="s-status" [attr.data-state]="c.estado">{{ estados[c.estado] }}</span>
+          </p>
           <p>
             Número de cuenta <strong>{{ c.numero }}</strong>
           </p>
+          <!-- HU-016 / RNF-16: resultado de la validación automática con su causa. -->
+          @if (c.estado === 'APROBADO') {
+            <p>Validada automáticamente con la base de la Cooperativa. Ya puedes referir y canjear.</p>
+          } @else if (c.causa) {
+            <p role="status">
+              @if (c.tipoCausa) {
+                <span class="s-chip">{{ causas[c.tipoCausa] }}</span>
+              }
+              {{ c.causa }}
+            </p>
+            @if (c.estado === 'PENDIENTE' && c.siguienteReintento) {
+              <p class="s-cause" data-causa="TECNICA">
+                Próximo intento automático: {{ c.siguienteReintento | date: 'dd/MM/yyyy HH:mm' : '-0500' }}.
+                No necesitas hacer nada.
+              </p>
+            }
+            @if (c.estado === 'RECHAZADO') {
+              <p class="s-cause">Revisa el tipo y el número, y vuelve a solicitar la vinculación.</p>
+            }
+          }
           <div class="s-heading-actions">
             <button
               type="button"
@@ -98,7 +122,8 @@ export class MiCuentaPage implements OnInit {
   private fb = inject(FormBuilder).nonNullable;
 
   readonly estados = ETIQUETAS_ESTADO;
-  readonly cuenta = signal<{ numero: string; tipo: string; estado: EstadoReferido } | null>(null);
+  readonly causas = ETIQUETAS_CAUSA;
+  readonly cuenta = signal<CuentaVinculada | null>(null);
   readonly cargada = signal(false);
   readonly cargando = signal(false);
   readonly visible = signal(false);
@@ -144,10 +169,19 @@ export class MiCuentaPage implements OnInit {
     if (this.form.invalid) return;
     this.ocupado.set(true);
     try {
-      await firstValueFrom(this.auth.vincularCuenta(this.form.getRawValue()));
+      const r = await firstValueFrom(this.auth.vincularCuenta(this.form.getRawValue()));
       this.form.reset();
-      this.avisos.exito('Tu cuenta quedó pendiente de verificación.');
+      // HU-015: el resultado llega en la misma respuesta cuando la base institucional está disponible.
+      if (r.cuentaEstado === 'APROBADO')
+        this.avisos.exito('¡Listo! Validamos tu cuenta con la Cooperativa. Ya puedes referir.');
+      else if (r.cuentaEstado === 'RECHAZADO')
+        this.avisos.error('No pudimos validar la cuenta. ' + (r.causa ?? ''));
+      else
+        this.avisos.exito(
+          'Recibimos tu solicitud. ' + (r.causa ?? 'La validaremos automáticamente en unos minutos.'),
+        );
       await this.cargar();
+      await this.sesion.refrescar();
     } catch (error) {
       const e = leerError(error);
       this.errorNumero.set(e.campos['cuenta'] ?? '');

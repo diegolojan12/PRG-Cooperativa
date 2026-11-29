@@ -1,6 +1,6 @@
 # Tareas · Enlace, QR, compartir y alta por enlace
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 Plan: [`plan.md`](plan.md) · Estado: Completado (pruebas en dispositivo pendientes)
 
@@ -24,6 +24,8 @@ Plan: [`plan.md`](plan.md) · Estado: Completado (pruebas en dispositivo pendien
 - [x] T10 — QR y código visibles en *Mi cuenta* (CA-03)
 - [x] T11 — Precargar `?ref=` en el paso 3 del registro (CA-09)
 
+- [x] T14 — Aceptar la invitación con una cuenta existente al iniciar sesión: `POST /api/referidos/aceptar-invitacion`, código conservado en el inicio de sesión (CA-14, 2026-11-29)
+
 ## Fase 4 · Cierre
 
 - [ ] T12 — Lectura del QR con cámara nativa en Android e iOS, 20 pruebas (RNF-19)
@@ -39,6 +41,7 @@ Plan: [`plan.md`](plan.md) · Estado: Completado (pruebas en dispositivo pendien
 | CA-10, CA-12 | `RF-11: vinculación…` | Sí |
 | CA-11 | — | No aplica en el alta (ver T02) |
 | CA-13 | `HU-019 / CA-13: el registro con código enlaza el referido cargado a mano` | Sí |
+| CA-14 | `HU-019 / RF-11-5: quien ya tiene cuenta acepta la invitación al iniciar sesión` (`sprint3.test.mjs`) | Sí |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

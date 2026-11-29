@@ -2,13 +2,16 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
   Actividad,
+  Campania,
   Configuracion,
-  CuentaPendiente,
+  DatosCampania,
+  EstadoCampania,
   Modulo,
   ModuloCatalogo,
   OpcionRol,
   OpcionesActividad,
   Pagina,
+  PaginaValidaciones,
   Rol,
   RolPermiso,
   Usuario,
@@ -25,7 +28,7 @@ export interface FiltroActividad {
   pagina: number;
   desde?: string;
   hasta?: string;
-  usuarioId?: number | '';
+  usuarioId?: number | '' | 'sistema';
   accion?: string;
 }
 
@@ -50,13 +53,24 @@ export class AdministracionApi {
   actualizarUsuario(id: number, datos: { rol: Rol; activo: boolean }) {
     return this.http.patch<{ ok: true }>(`/api/usuarios/${id}`, datos);
   }
+  /** RF-05-3: validaciones automáticas pendientes (solo consulta). */
   cuentasPendientes(pagina: number) {
-    return this.http.get<Pagina<CuentaPendiente>>('/api/usuarios/cuentas-pendientes', {
+    return this.http.get<PaginaValidaciones>('/api/usuarios/cuentas-pendientes', {
       params: params({ pagina }),
     });
   }
-  verificarCuenta(id: number, estado: 'APROBADO' | 'RECHAZADO', motivo: string) {
-    return this.http.patch<{ ok: true }>(`/api/usuarios/${id}/cuenta`, { estado, motivo });
+  /* ---------- Campañas (HU-025, HU-026) ---------- */
+  campanias(pagina: number, estado: EstadoCampania | '') {
+    return this.http.get<Pagina<Campania>>('/api/campanias', { params: params({ pagina, estado }) });
+  }
+  crearCampania(datos: DatosCampania) {
+    return this.http.post<Campania>('/api/campanias', datos);
+  }
+  editarCampania(id: number, datos: DatosCampania) {
+    return this.http.put<Campania>(`/api/campanias/${id}`, datos);
+  }
+  cambiarEstadoCampania(id: number, estado: EstadoCampania) {
+    return this.http.patch<Campania>(`/api/campanias/${id}/estado`, { estado });
   }
   roles() {
     return this.http.get<RolPermiso[]>('/api/roles');

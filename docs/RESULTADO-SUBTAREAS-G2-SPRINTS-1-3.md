@@ -1,5 +1,7 @@
 # Resultado de subtareas · G2 · Sprints 1 a 3
 
+> **Actualización del 29/11/2026.** Este documento refleja Jira al 19/11. En el backlog reorganizado (`entregables/Backlog_del_producto (3).xlsx`), HU-052, HU-056 y HU-057 pasan al Sprint 3 junto con HU-017 a HU-029; HU-021 ya no la dictamina el administrador (validación automática). Las nuevas HU-062 (conexión con la base real de la Cooperativa) y HU-063 (mediciones) van al Sprint 5. Las asignaciones en Jira deben actualizarse a mano.
+
 Fecha: 2026-11-19. Alcance autorizado: HU-001 a HU-029, sin añadir historias nuevas.
 
 Actualización posterior autorizada (2026-11-19): HU-056 (G2-76) y HU-057 (G2-77) se asignaron al

@@ -22,3 +22,12 @@ Revisión 26 de noviembre de 2026 tras primera auditoría
 - Se mantienen códigos de requisitos, controles de unicidad, bitácora, privacidad y puntos idempotentes para ambas partes.
 - Copias y paquetes de especificaciones sincronizados. Los resultados de pruebas anteriores se conservan como históricos.
 - Implementación, acceso institucional y actualización de modelos y diagramas pendientes. La revisión specs/validacion-automatica.md sustituye las exclusiones previas del acta y visión sobre verificación automática.
+
+Revisión 29 de noviembre de 2026 · backlog reorganizado e implementación de los Sprints 2 y 3
+
+- Backlog (hoja BKL-G1): el Sprint 1 no cambia (HU-001 a HU-003). Sprint 2: HU-004 a HU-016. Sprint 3: HU-017 a HU-029, HU-052, HU-056 y HU-057 (HU-055 duplicada de HU-023). Sprint 4: HU-030 a HU-043, HU-060 y HU-061. Sprint 5: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059 y las nuevas HU-062 (conexión con la base real de la Cooperativa) y HU-063 (mediciones de rendimiento, accesibilidad, QR y respaldo).
+- Validación automática implementada con réplica autorizada (FuenteInstitucional, ReplicaInstitucional, ValidacionCuenta). Sin dictamen del administrador; reintento cada 5 minutos; bitácora con actor Sistema.
+- Implementados además: invitación con cuenta existente, campañas por provincia, saldo e historial de puntos, edición del referido por el socio y mensaje de bienvenida en el inicio. 49 pruebas de API y 4 de correo pasan.
+- Actualizados: specs y sus dos copias, TRAZABILIDAD.md, matriz DocumentacionResumenRequisitos (Sprint, código y estado), SUMA-Trazabilidad-rutas-Sprint2.xlsx (rutas revisadas y hoja Sprint 3), guía HTML y PDF, guiones de defensa y los dos ZIP.
+- El modelo UML vigente es SUMA-Diagramas_Vistas_Final.eapx, organizado por RF y sin historias ni sprints: la reorganización del backlog no lo modifica.
+- Pendiente manual: Jira y los cambios de requisitos recomendados (apertura automática de la cuenta de ahorros, identificador del titular en RF-50-1, autoasociación en RF-11-5 y puntos en campaña Pausada en RF-13-5). La defensa de los Sprints 1 y 2 en PDF se conserva como documento histórico.

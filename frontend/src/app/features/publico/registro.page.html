@@ -183,8 +183,9 @@
           </div>
 
           <div class="nota" style="margin-bottom: 0">
-            Tu solicitud quedará pendiente de verificación por la cooperativa. Crear tu perfil no
-            activa ni verifica una cuenta bancaria.
+            Al confirmar tu correo validaremos la cuenta automáticamente con la base de la
+            Cooperativa (titular, número y condición habilitada). Crear tu perfil no abre ni mueve
+            una cuenta bancaria.
           </div>
         </div>
 
@@ -332,7 +333,13 @@
       </div>
 
       <p class="pieAuth linea">
-        ¿Ya tienes cuenta? <a routerLink="/iniciar-sesion">Inicia sesión</a>
+        ¿Ya tienes cuenta?
+        <a routerLink="/iniciar-sesion" [queryParams]="codigoReferido() ? { ref: codigoReferido() } : {}"
+          >Inicia sesión</a
+        >
+        @if (codigoReferido()) {
+          y aceptaremos la invitación con tu cuenta.
+        }
       </p>
     </div>
   </section>

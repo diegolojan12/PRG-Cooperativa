@@ -1,0 +1,427 @@
+import { CuentaCooperativa } from './acceso.mjs';
+import { Referido } from './referidos.mjs';
+
+/**
+ * Validación automática de cuentas y referidos (revisión de auditoría 2026-11-26).
+ * RF-05-4, RF-11-4, RF-50, RF-50-2 · HU-015, HU-016, HU-021.
+ *
+ * Este módulo contiene solo reglas: no consulta la base ni la fuente institucional.
+ * La fuente se usa a través de la interfaz de infraestructura/fuente-institucional.mjs (RNF-24)
+ * y la orquestación transaccional vive en ValidacionAutomatica (servicio de este mismo archivo).
+ */
+
+/** Versión de la regla que queda en la bitácora con cada intento (RF-42-1). */
+export const REGLA_VALIDACION = 'v1 · cuenta, tipo, condición habilitada y titular por correo confirmado';
+
+/**
+ * REQUISITO: falta un dato que debe completar la persona (se reevalúa cuando lo completa).
+ * TECNICA: la fuente no respondió o no está vigente (se reintenta automáticamente).
+ * INCUMPLIMIENTO: la fuente vigente confirmó que no cumple (estado Rechazado).
+ */
+export const TIPO_CAUSA = Object.freeze({
+  REQUISITO: 'REQUISITO',
+  TECNICA: 'TECNICA',
+  INCUMPLIMIENTO: 'INCUMPLIMIENTO',
+});
+
+export class ResultadoValidacion {
+  constructor(estado, tipoCausa = null, causa = null) {
+    Object.assign(this, { estado, tipoCausa, causa });
+    Object.freeze(this);
+  }
+  static aprobado() {
+    return new ResultadoValidacion('APROBADO');
+  }
+  static pendiente(tipoCausa, causa) {
+    return new ResultadoValidacion('PENDIENTE', tipoCausa, causa);
+  }
+  static rechazado(causa) {
+    return new ResultadoValidacion('RECHAZADO', TIPO_CAUSA.INCUMPLIMIENTO, causa);
+  }
+  get esFinal() {
+    return this.estado !== 'PENDIENTE';
+  }
+  get reintentar() {
+    return this.tipoCausa === TIPO_CAUSA.TECNICA;
+  }
+}
+
+/**
+ * RF-50-1: compara tipo, número, condición habilitada y titular contra la fuente vigente.
+ * El titular se reconoce porque el correo registrado en la Cooperativa coincide con el correo
+ * de SUMA ya confirmado (RF-02). Nunca se acepta como evidencia un dato declarado sin confirmar
+ * ni la coincidencia de nombres.
+ */
+export class ReglaCuentaInstitucional {
+  /**
+   * @param solicitud {{ activo, correoVerificado, correoClave, tipoCuenta }}
+   * @param consulta  {{ disponible, vigente, causa?, registro? }} respuesta de FuenteInstitucional
+   */
+  static evaluar(solicitud, consulta) {
+    if (!solicitud.activo) return ResultadoValidacion.rechazado('La cuenta de SUMA está dada de baja.');
+    if (!solicitud.correoVerificado)
+      return ResultadoValidacion.pendiente(
+        TIPO_CAUSA.REQUISITO,
+        'Confirma tu correo para validar que eres el titular de la cuenta.',
+      );
+    if (!consulta?.disponible)
+      return ResultadoValidacion.pendiente(
+        TIPO_CAUSA.TECNICA,
+        consulta?.causa || 'La base institucional no respondió. Reintentaremos automáticamente.',
+      );
+    if (!consulta.vigente)
+      return ResultadoValidacion.pendiente(
+        TIPO_CAUSA.TECNICA,
+        consulta.causa || 'La información institucional no está vigente. Reintentaremos automáticamente.',
+      );
+    const registro = consulta.registro;
+    if (!registro) return ResultadoValidacion.rechazado('La cuenta no existe en la Cooperativa.');
+    if (registro.tipoCuenta !== solicitud.tipoCuenta)
+      return ResultadoValidacion.rechazado('El tipo de cuenta no coincide con el registrado en la Cooperativa.');
+    if (!registro.correoIndice || registro.correoIndice !== solicitud.correoClave)
+      return ResultadoValidacion.rechazado('La cuenta pertenece a otro titular.');
+    if (!registro.habilitada) return ResultadoValidacion.rechazado('La cuenta no está habilitada en la Cooperativa.');
+    return ResultadoValidacion.aprobado();
+  }
+}
+
+/**
+ * RF-11-4: el referido se aprueba solo con registro activo, correo confirmado, cuenta aprobada
+ * por RF-50 y una relación válida y única. Falta de requisitos o fallas técnicas: Pendiente.
+ */
+export class ReglaReferido {
+  /**
+   * @param persona   usuario que se registró (o null si aún no tiene cuenta)
+   * @param socio     socio referidor
+   * @param validacion última validación de la cuenta de la persona (para distinguir fallas técnicas)
+   */
+  static evaluar({ persona, socio, validacion }) {
+    if (!socio?.activo || !CuentaCooperativa.estaAprobada(socio.cuentaEstado))
+      return ResultadoValidacion.rechazado('El socio referidor ya no está habilitado.');
+    if (!persona)
+      return ResultadoValidacion.pendiente(TIPO_CAUSA.REQUISITO, 'La persona aún no crea su cuenta en SUMA.');
+    if (persona.id === socio.id) return ResultadoValidacion.rechazado('No se permite referirse a uno mismo.');
+    if (!persona.activo) return ResultadoValidacion.rechazado('La persona dio de baja su cuenta.');
+    if (!persona.correoVerificado)
+      return ResultadoValidacion.pendiente(TIPO_CAUSA.REQUISITO, 'La persona aún no confirma su correo.');
+    if (!persona.cuentaEstado)
+      return ResultadoValidacion.pendiente(
+        TIPO_CAUSA.REQUISITO,
+        'La persona aún no vincula su cuenta de la Cooperativa.',
+      );
+    if (persona.cuentaEstado === 'PENDIENTE')
+      return validacion?.tipoCausa === TIPO_CAUSA.TECNICA
+        ? ResultadoValidacion.pendiente(
+            TIPO_CAUSA.TECNICA,
+            'La validación institucional de su cuenta se reintentará automáticamente.',
+          )
+        : ResultadoValidacion.pendiente(TIPO_CAUSA.REQUISITO, 'Su cuenta de la Cooperativa está en validación.');
+    if (!CuentaCooperativa.estaAprobada(persona.cuentaEstado))
+      return ResultadoValidacion.pendiente(
+        TIPO_CAUSA.REQUISITO,
+        'Su cuenta de la Cooperativa fue rechazada; puede corregirla.',
+      );
+    if (persona.titularIndice && persona.titularIndice === socio.titularIndice)
+      return ResultadoValidacion.rechazado('La cuenta pertenece al mismo titular que refiere.');
+    return ResultadoValidacion.aprobado();
+  }
+}
+
+const MINUTO = 60_000;
+const ISO = (fecha) => fecha.toISOString();
+/** Fecha calendario de Ecuador continental (UTC−5) para comparar vigencias de campañas. */
+export const hoyEcuador = (ahora = new Date()) => new Date(ahora.getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
+
+/**
+ * Servicio de validación automática. Orquesta la consulta a la fuente, la persistencia
+ * transaccional del resultado y sus efectos (código, referidos, puntos, avisos y bitácora).
+ * Ningún usuario, ni siquiera un administrador, decide estos estados (RNF-12).
+ */
+export class ValidacionAutomatica {
+  /**
+   * @param deps.db            Database
+   * @param deps.fuente        FuenteInstitucional (RNF-24)
+   * @param deps.notificar     (usuarioId, titulo, mensaje, client, clave) => Promise
+   * @param deps.auditar       (accion, detalle, client, extra) => Promise  — origen Sistema
+   * @param deps.acreditacion  AcreditacionPuntos
+   * @param deps.generarCodigo (usuario, client) => Promise<string>
+   * @param deps.participa     (rol, client) => Promise<boolean>
+   * @param deps.claveCorreo   (correo) => string
+   */
+  constructor(deps) {
+    Object.assign(this, deps);
+  }
+
+  async parametroNumero(clave, porDefecto, client) {
+    const [fila] = await this.db.query('SELECT valor FROM "Configuracion" WHERE clave=$1', [clave], client);
+    const n = Number(fila?.valor);
+    return Number.isFinite(n) && n > 0 ? n : porDefecto;
+  }
+
+  /** RF-05: registra la solicitud; un reintento no crea otra mientras exista una pendiente. */
+  async solicitar(usuarioId, tipoCuenta, client, ahora = new Date()) {
+    const [fila] = await this.db.query(
+      `INSERT INTO "ValidacionCuenta" ("usuarioId","tipoCuenta",estado,"siguienteReintento","creadoEn")
+       VALUES ($1,$2,'PENDIENTE',$3,$3)
+       ON CONFLICT ("usuarioId") WHERE estado='PENDIENTE' DO UPDATE SET "tipoCuenta"=EXCLUDED."tipoCuenta"
+       RETURNING id`,
+      [usuarioId, tipoCuenta, ISO(ahora)],
+      client,
+    );
+    return fila.id;
+  }
+
+  /** RF-50 / RF-05-4: valida una solicitud pendiente. Devuelve el resultado o null si ya se resolvió. */
+  async validarCuenta(validacionId, ahora = new Date()) {
+    const [previa] = await this.db.queryRaw(
+      `SELECT v.id, v."tipoCuenta", u.activo, u."correoVerificado", u."correoIndice", u.correo,
+              u."cuentaIndice", u.cuenta
+       FROM "ValidacionCuenta" v JOIN "Usuario" u ON u.id=v."usuarioId"
+       WHERE v.id=$1 AND v.estado='PENDIENTE'`,
+      [validacionId],
+    );
+    if (!previa) return null;
+    const cuentaClave = previa.cuentaIndice ?? previa.cuenta;
+    const correoClave = previa.correoIndice ?? previa.correo;
+    let consulta = null;
+    if (previa.activo && previa.correoVerificado) {
+      try {
+        consulta = await this.fuente.consultar({ cuentaClave, tipoCuenta: previa.tipoCuenta }, ahora);
+      } catch {
+        consulta = { disponible: false, causa: 'La base institucional no respondió. Reintentaremos automáticamente.' };
+      }
+    }
+    let resultado = ReglaCuentaInstitucional.evaluar(
+      { activo: previa.activo, correoVerificado: previa.correoVerificado, correoClave, tipoCuenta: previa.tipoCuenta },
+      consulta,
+    );
+    const intervalo = (await this.parametroNumero('reintentoValidacionMinutos', 5)) * MINUTO;
+    const efecto = await this.db.transaction(async (client) => {
+      const [v] = await this.db.query(
+        'SELECT * FROM "ValidacionCuenta" WHERE id=$1 AND estado=$2 FOR UPDATE',
+        [validacionId, 'PENDIENTE'],
+        client,
+      );
+      if (!v) return null;
+      const [usuario] = await this.db.queryRaw(
+        'SELECT id,rol,activo,"cuentaEstado","codigoReferido","cuentaIndice",cuenta FROM "Usuario" WHERE id=$1 FOR UPDATE',
+        [v.usuarioId],
+        client,
+      );
+      if (resultado.estado === 'APROBADO') {
+        // RF-05-2: unicidad de la cuenta aprobada, también ante solicitudes simultáneas.
+        await this.db.query('SELECT pg_advisory_xact_lock(15274002, hashtext($1))', [cuentaClave], client);
+        const [otra] = await this.db.queryRaw(
+          'SELECT id FROM "Usuario" WHERE COALESCE("cuentaIndice",cuenta)=$1 AND id<>$2 AND "cuentaEstado" IN ($3,$4)',
+          [cuentaClave, v.usuarioId, 'APROBADO', 'APROBADA'],
+          client,
+        );
+        if (otra) resultado = ResultadoValidacion.rechazado('La cuenta ya está vinculada a otro perfil.');
+      }
+      const fecha = ISO(ahora);
+      const intento = v.intentos + 1;
+      const siguiente = resultado.reintentar ? ISO(new Date(ahora.getTime() + intervalo)) : null;
+      await this.db.query(
+        `UPDATE "ValidacionCuenta" SET estado=$2,"tipoCausa"=$3,causa=$4,intentos=$5,"ultimoIntento"=$6,
+           "siguienteReintento"=$7,"reglaVersion"=$8,"fuenteReferencia"=$9,"fuenteFecha"=$10,"resueltoEn"=$11
+         WHERE id=$1`,
+        [
+          v.id, resultado.estado, resultado.tipoCausa, resultado.causa, intento, fecha, siguiente,
+          REGLA_VALIDACION, consulta?.referencia ?? null, consulta?.fecha ?? null, resultado.esFinal ? fecha : null,
+        ],
+        client,
+      );
+      const anterior = usuario.cuentaEstado;
+      await this.db.query(
+        `UPDATE "Usuario" SET "cuentaEstado"=$2,"cuentaCausa"=$3,"cuentaRevisadaEn"=$4,
+           "titularIndice"=CASE WHEN $2='APROBADO' THEN $5 ELSE "titularIndice" END WHERE id=$1`,
+        [
+          v.usuarioId, resultado.estado, resultado.causa, resultado.esFinal ? fecha : null,
+          consulta?.registro?.titularIndice ?? null,
+        ],
+        client,
+      );
+      // RF-09: código, enlace y QR al persistir la aprobación.
+      if (resultado.estado === 'APROBADO' && (await this.participa(usuario.rol, client)))
+        await this.generarCodigo(usuario, client);
+      await this.auditar('Validación automática de cuenta', 'Resultado: ' + resultado.estado, client, {
+        objetivoId: v.usuarioId,
+        datos: {
+          validacionId: v.id, anterior, nuevo: resultado.estado, tipoCausa: resultado.tipoCausa,
+          causa: resultado.causa, intento, reglaVersion: REGLA_VALIDACION,
+          fuenteReferencia: consulta?.referencia ?? null, fuenteFecha: consulta?.fecha ?? null,
+          siguienteReintento: siguiente,
+        },
+      });
+      // RF-39: un solo aviso por resultado y destinatario.
+      if (resultado.esFinal)
+        await this.notificar(
+          v.usuarioId,
+          'Validación de tu cuenta vinculada',
+          resultado.estado === 'APROBADO'
+            ? 'Tu cuenta de la Cooperativa fue validada. Ya puedes referir y canjear.'
+            : 'No pudimos validar tu cuenta. Causa: ' + resultado.causa + ' Puedes corregirla desde Mi cuenta.',
+          client,
+          'cuenta:' + v.id + ':' + resultado.estado,
+        );
+      else if (resultado.reintentar)
+        await this.notificar(
+          v.usuarioId,
+          'Validación de tu cuenta en proceso',
+          'La base de la Cooperativa no está disponible. Reintentaremos automáticamente cada ' +
+            intervalo / MINUTO + ' minutos; no necesitas hacer nada.',
+          client,
+          'cuenta:' + v.id + ':TECNICA',
+        );
+      return { usuarioId: v.usuarioId, resultado };
+    });
+    if (!efecto) return null;
+    await this.reevaluarReferidosDe(efecto.usuarioId, ahora);
+    return efecto.resultado;
+  }
+
+  /** Reevaluación tras confirmar el correo, dar de baja o validar la cuenta (RF-11-4). */
+  async alCambiarUsuario(usuarioId, ahora = new Date()) {
+    const [pendiente] = await this.db.query(
+      'SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2',
+      [usuarioId, 'PENDIENTE'],
+    );
+    if (pendiente) {
+      const resultado = await this.validarCuenta(pendiente.id, ahora);
+      if (resultado) return; // validarCuenta ya reevaluó los referidos
+    }
+    await this.reevaluarReferidosDe(usuarioId, ahora);
+  }
+
+  async reevaluarReferidosDe(usuarioId, ahora = new Date()) {
+    const [usuario] = await this.db.queryRaw('SELECT "correoIndice",correo FROM "Usuario" WHERE id=$1', [usuarioId]);
+    if (!usuario) return;
+    const filas = await this.db.query(
+      `SELECT id FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado='PENDIENTE'
+       AND ("usuarioId"=$1 OR ("usuarioId" IS NULL AND COALESCE("correoIndice",correo)=$2))`,
+      [usuarioId, usuario.correoIndice ?? usuario.correo],
+    );
+    for (const { id } of filas) await this.reevaluarReferido(id, ahora);
+  }
+
+  /** RF-11-4 / RF-12-2: decide el estado del referido y acredita a ambas partes una sola vez. */
+  async reevaluarReferido(referidoId, ahora = new Date()) {
+    const intervalo = (await this.parametroNumero('reintentoValidacionMinutos', 5)) * MINUTO;
+    return this.db.transaction(async (client) => {
+      const [ref] = await this.db.queryRaw(
+        'SELECT * FROM "Referido" WHERE id=$1 AND "eliminadoEn" IS NULL AND estado=$2 FOR UPDATE',
+        [referidoId, 'PENDIENTE'],
+        client,
+      );
+      if (!ref) return null;
+      const columnas =
+        'id,nombre,rol,activo,"correoVerificado","cuentaEstado","titularIndice",provincia';
+      const [socio] = await this.db.query(`SELECT ${columnas} FROM "Usuario" WHERE id=$1`, [ref.socioId], client);
+      const [persona] = ref.usuarioId
+        ? await this.db.query(`SELECT ${columnas} FROM "Usuario" WHERE id=$1 FOR UPDATE`, [ref.usuarioId], client)
+        : await this.db.query(
+            `SELECT ${columnas} FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1 FOR UPDATE`,
+            [ref.correoIndice ?? ref.correo],
+            client,
+          );
+      const [validacion] = persona
+        ? await this.db.query(
+            'SELECT "tipoCausa" FROM "ValidacionCuenta" WHERE "usuarioId"=$1 ORDER BY id DESC LIMIT 1',
+            [persona.id],
+            client,
+          )
+        : [];
+      let resultado = ReglaReferido.evaluar({ persona, socio, validacion });
+      if (resultado.estado === 'APROBADO') {
+        const [otro] = await this.db.query(
+          'SELECT id FROM "Referido" WHERE "usuarioId"=$1 AND id<>$2 AND estado=$3 AND "eliminadoEn" IS NULL',
+          [persona.id, ref.id, 'APROBADO'],
+          client,
+        );
+        if (otro) resultado = ResultadoValidacion.rechazado('La persona ya fue referida por otro socio.');
+      }
+      const fecha = ISO(ahora);
+      let campania = null;
+      if (resultado.estado === 'APROBADO') {
+        campania = await this.campaniaVigente(socio.provincia, ahora, client);
+        const importes = new Map();
+        const detalles = new Map([
+          [socio.id, 'Referido aprobado: ' + new Referido(ref).nombreDePila],
+          [persona.id, 'Bienvenida por invitación de ' + new Referido(socio).nombreDePila],
+        ]);
+        if (campania) {
+          importes.set(socio.id, campania.puntosSocio);
+          importes.set(persona.id, campania.puntosReferido);
+          for (const [id, texto] of detalles) detalles.set(id, texto + ' · ' + campania.titulo);
+        }
+        await this.acreditacion.registrar('REFERIDO', ref.id, [socio.id, persona.id], fecha, client, importes, {
+          detalles,
+          campaniaId: campania?.id ?? null,
+        });
+      }
+      const siguiente = resultado.reintentar ? ISO(new Date(ahora.getTime() + intervalo)) : null;
+      await this.db.query(
+        `UPDATE "Referido" SET estado=$2,causa=$3,"tipoCausa"=$4,intentos=intentos+1,"ultimoIntento"=$5,
+           "siguienteReintento"=$6,"usuarioId"=COALESCE("usuarioId",$7),"fechaDecision"=$8,
+           "campaniaId"=COALESCE($9,"campaniaId"),campania=COALESCE($10,campania)
+         WHERE id=$1`,
+        [
+          ref.id, resultado.estado, resultado.causa, resultado.tipoCausa ?? null, fecha, siguiente,
+          persona?.id ?? null, resultado.esFinal ? fecha : null, campania?.id ?? null, campania?.titulo ?? null,
+        ],
+        client,
+      );
+      await this.auditar('Validación automática de referido', 'Resultado: ' + resultado.estado, client, {
+        objetivoId: ref.id,
+        datos: {
+          anterior: ref.estado, nuevo: resultado.estado, tipoCausa: resultado.tipoCausa, causa: resultado.causa,
+          intento: ref.intentos + 1, reglaVersion: REGLA_VALIDACION, campaniaId: campania?.id ?? null,
+        },
+      });
+      if (resultado.esFinal)
+        await this.notificar(
+          ref.socioId,
+          'Tu referido tiene novedades',
+          new Referido(ref).nombreDePila +
+            (resultado.estado === 'APROBADO' ? ': aprobado.' : ': rechazado. ' + resultado.causa),
+          client,
+          'referido:' + ref.id + ':' + resultado.estado,
+        );
+      return resultado;
+    });
+  }
+
+  /** RF-12-2 / RF-13-5: solo una campaña Activa y vigente en la provincia del socio cambia los puntos. */
+  async campaniaVigente(provinciaSocio, ahora, client) {
+    if (!provinciaSocio) return null;
+    const hoy = hoyEcuador(ahora);
+    const [fila] = await this.db.query(
+      `SELECT id,titulo,"puntosSocio","puntosReferido" FROM "Campania"
+       WHERE estado='ACTIVA' AND inicio<=$1 AND fin>=$1 AND provincias::jsonb ? $2 ORDER BY id LIMIT 1`,
+      [hoy, provinciaSocio],
+      client,
+    );
+    return fila ?? null;
+  }
+
+  /**
+   * RF-50-2 / RNF-09: procesa reintentos vencidos y referidos nunca evaluados. Se ejecuta al iniciar
+   * y cada minuto, de modo que tras un reinicio se reanudan los reintentos persistidos.
+   */
+  async procesarPendientes(ahora = new Date(), lote = 50) {
+    const fecha = ISO(ahora);
+    const validaciones = await this.db.query(
+      `SELECT id FROM "ValidacionCuenta" WHERE estado='PENDIENTE' AND "siguienteReintento"<=$1
+       ORDER BY "siguienteReintento" LIMIT ${lote}`,
+      [fecha],
+    );
+    for (const { id } of validaciones) await this.validarCuenta(id, ahora);
+    const referidos = await this.db.query(
+      `SELECT id FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado='PENDIENTE'
+       AND ("tipoCausa" IS NULL OR "siguienteReintento"<=$1) ORDER BY id LIMIT ${lote}`,
+      [fecha],
+    );
+    for (const { id } of referidos) await this.reevaluarReferido(id, ahora);
+    return { validaciones: validaciones.length, referidos: referidos.length };
+  }
+}

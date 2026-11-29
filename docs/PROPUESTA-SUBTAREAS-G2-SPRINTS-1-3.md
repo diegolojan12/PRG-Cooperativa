@@ -1,5 +1,7 @@
 # Propuesta de subtareas · G2 · Sprints 1 a 3
 
+> **Actualización del 29/11/2026.** Este documento refleja Jira al 19/11. En el backlog reorganizado (`entregables/Backlog_del_producto (3).xlsx`), HU-052, HU-056 y HU-057 pasan al Sprint 3 junto con HU-017 a HU-029; HU-021 ya no la dictamina el administrador (validación automática). Las nuevas HU-062 (conexión con la base real de la Cooperativa) y HU-063 (mediciones) van al Sprint 5; la mención a «HU-062» de abajo es anterior y no se refiere a ellas. Las asignaciones en Jira deben actualizarse a mano.
+
 Estado: **propuesta original**. Las subtareas de HU-001 a HU-029 ya se cargaron por autorización posterior;
 consulta el [resultado verificado](RESULTADO-SUBTAREAS-G2-SPRINTS-1-3.md). El anexo HU-055 a HU-057 sigue siendo propuesta.
 Fecha de consulta: 2026-11-19. Fuente principal: historias y criterios actuales de G2.

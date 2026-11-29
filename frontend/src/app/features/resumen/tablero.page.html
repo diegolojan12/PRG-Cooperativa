@@ -61,17 +61,20 @@
     <section class="s-card s-recent">
       <div class="s-card-heading">
         <div>
-          <h2>Pendientes por atender</h2>
-          <p>Referidos Pendientes con más de 2 días hábiles.</p>
+          <h2>Incidencias técnicas</h2>
+          <p>
+            Validaciones de cuentas y referidos en reintento automático porque la base
+            institucional no respondió o no está vigente. No requieren aprobación manual.
+          </p>
         </div>
       </div>
       <p class="s-big-number">
-        <strong>{{ t.pendientesAtrasados }}</strong>
-        {{ t.pendientesAtrasados === 1 ? 'referido atrasado' : 'referidos atrasados' }}
+        <strong>{{ t.incidenciasTecnicas }}</strong>
+        {{ t.incidenciasTecnicas === 1 ? 'validación en reintento' : 'validaciones en reintento' }}
       </p>
       @if (session.puede('referidos')) {
         <a routerLink="/panel/referidos" [queryParams]="{ estado: 'PENDIENTE' }" class="s-text-link"
-          >Revisar pendientes <app-icon name="arrow"
+          >Consultar pendientes <app-icon name="arrow"
         /></a>
       }
     </section>

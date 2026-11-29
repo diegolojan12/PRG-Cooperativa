@@ -7,7 +7,9 @@ import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import {
   Asociables,
+  CampaniaVigente,
   ESTADOS,
+  ETIQUETAS_CAUSA,
   ETIQUETAS_ESTADO,
   EstadoReferido,
   PaginaReferidos,
@@ -28,7 +30,7 @@ import {
 import { InvitacionComponent } from './invitacion.component';
 import { FiltroReferidos, ReferidosApi } from './referidos.api';
 
-type Modal = 'form' | 'dictamen' | 'baja' | 'asociar';
+type Modal = 'form' | 'baja' | 'asociar';
 
 @Component({
   selector: 'app-referidos-page',
@@ -55,6 +57,10 @@ export class ReferidosPage implements OnInit, OnDestroy {
 
   readonly estados = ESTADOS;
   readonly etiquetas = ETIQUETAS_ESTADO;
+  readonly etiquetasCausa = ETIQUETAS_CAUSA;
+  /** HU-027: campañas activas de la provincia del socio, con los puntos para ambas partes. */
+  readonly campanias = signal<CampaniaVigente[]>([]);
+  readonly cargandoFormulario = signal(false);
   readonly porPagina = computed(
     () => this.datos()?.porPagina ?? (this.session.esAdmin() ? 20 : 10),
   );
@@ -92,9 +98,6 @@ export class ReferidosPage implements OnInit, OnDestroy {
     notas: ['', [Validators.maxLength(500), sinCodigo]],
     consentimiento: [false],
   });
-  readonly dictamenForm = this.fb.group({
-    estado: ['' as '' | Exclude<EstadoReferido, 'PENDIENTE'>, Validators.required],
-  });
   readonly bajaForm = this.fb.group({
     motivo: [
       '',
@@ -111,6 +114,10 @@ export class ReferidosPage implements OnInit, OnDestroy {
     const estado = params.get('estado') as EstadoReferido | null;
     if (estado && ESTADOS.includes(estado)) this.filtros.update((f) => ({ ...f, estado }));
     void this.cargar();
+    if (!this.session.esAdmin())
+      firstValueFrom(this.api.campaniasVigentes())
+        .then((r) => this.campanias.set(r.items))
+        .catch(() => this.campanias.set([]));
     if (params.has('nuevo') && (this.session.esAdmin() || this.session.usuario()?.cuentaVerificada))
       this.abrirFormulario();
   }
@@ -144,17 +151,12 @@ export class ReferidosPage implements OnInit, OnDestroy {
     this.filtrar({ estado: '', buscar: '', desde: '', hasta: '', campania: '', provincia: '' });
   }
 
-  atrasado(ref: Referido): boolean {
-    return ref.estado === 'PENDIENTE' && (ref.diasHabilesPendiente ?? 0) > 2;
-  }
+  /** HU-011: solo los Pendientes cargados a mano y sin cuenta se corrigen; el estado no se edita. */
   puedeEditar(ref: Referido): boolean {
-    return this.session.esAdmin() && !ref.usuarioId;
+    return ref.editable === true;
   }
   puedeDarDeBaja(ref: Referido): boolean {
     return this.session.esAdmin() || ref.estado === 'PENDIENTE';
-  }
-  puedeDictaminar(ref: Referido): boolean {
-    return this.session.esAdmin() && ref.estado === 'PENDIENTE';
   }
 
   /* ---------- Errores por campo: causa y corrección (RF-49-2) ---------- */
@@ -191,11 +193,6 @@ export class ReferidosPage implements OnInit, OnDestroy {
           : null;
     }
   }
-  errorDictamen(): string | null {
-    return this.enviado() && this.dictamenForm.invalid
-      ? 'Elige Aprobado o Rechazado para registrar el dictamen.'
-      : null;
-  }
   errorBaja(): string | null {
     const servidor = this.erroresServidor()['motivo'];
     if (servidor) return servidor;
@@ -214,23 +211,27 @@ export class ReferidosPage implements OnInit, OnDestroy {
   }
 
   /* ---------- Modales ---------- */
-  abrirFormulario(ref?: Referido): void {
+  async abrirFormulario(ref?: Referido): Promise<void> {
     this.reiniciarErrores();
     this.seleccionado.set(ref ?? null);
-    this.form.reset({
-      nombre: ref?.nombre ?? '',
-      correo: ref?.correo ?? '',
-      celular: ref?.celular ?? '',
-      notas: ref?.notas ?? '',
-      consentimiento: false,
-    });
+    this.form.reset({ nombre: '', correo: '', celular: '', notas: '', consentimiento: false });
     this.modal.set('form');
-  }
-  abrirDictamen(ref: Referido): void {
-    this.reiniciarErrores();
-    this.seleccionado.set(ref);
-    this.dictamenForm.reset({ estado: '' });
-    this.modal.set('dictamen');
+    if (!ref) return;
+    // El socio solo ve el nombre de pila en la lista: los datos completos que él cargó se piden aparte.
+    this.cargandoFormulario.set(true);
+    try {
+      const datos = await firstValueFrom(this.api.obtener(ref.id));
+      this.form.patchValue({
+        nombre: datos.nombre,
+        correo: datos.correo,
+        celular: datos.celular,
+        notas: datos.notas ?? '',
+      });
+    } catch (error) {
+      this.errorModal.set(leerError(error).mensaje);
+    } finally {
+      this.cargandoFormulario.set(false);
+    }
   }
   abrirBaja(ref: Referido): void {
     this.reiniciarErrores();
@@ -282,20 +283,10 @@ export class ReferidosPage implements OnInit, OnDestroy {
       const ref = this.seleccionado();
       if (ref) {
         await firstValueFrom(this.api.editar(ref.id, datos));
-        return 'Referido actualizado correctamente.';
+        return 'Referido actualizado. Su validación automática se volvió a ejecutar.';
       }
       await firstValueFrom(this.api.crear({ ...datos, consentimiento: true }));
       return '¡Una nueva conexión! Tu referido fue registrado.';
-    });
-  }
-  async dictaminar(): Promise<void> {
-    this.enviado.set(true);
-    const estado = this.dictamenForm.controls.estado.value;
-    const ref = this.seleccionado();
-    if (!estado || !ref) return;
-    await this.ejecutar(async () => {
-      await firstValueFrom(this.api.dictaminar(ref.id, estado));
-      return `Dictamen registrado: ${this.etiquetas[estado]}.`;
     });
   }
   async darDeBaja(): Promise<void> {

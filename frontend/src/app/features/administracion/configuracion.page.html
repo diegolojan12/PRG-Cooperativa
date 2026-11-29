@@ -66,6 +66,22 @@
           [attr.aria-invalid]="!!errorDe('mensajeBienvenida')"
         ></textarea>
       </app-campo>
+      <app-campo
+        para="cfgPalabras"
+        etiqueta="Palabras bloqueadas en la comunidad"
+        ayuda="Además del filtro base de insultos, enlaces y datos de contacto. Sepáralas con comas; no se muestran a los socios."
+        [error]="errorDe('palabrasBloqueadas')"
+      >
+        <textarea
+          id="cfgPalabras"
+          rows="2"
+          [attr.maxlength]="palabrasMax"
+          formControlName="palabrasBloqueadas"
+          placeholder="Ej. estafadores, rateros"
+          aria-describedby="cfgPalabras-ayuda cfgPalabras-error"
+          [attr.aria-invalid]="!!errorDe('palabrasBloqueadas')"
+        ></textarea>
+      </app-campo>
     </section>
     <div>
       <section class="s-card s-settings">

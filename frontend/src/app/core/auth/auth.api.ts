@@ -2,9 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
   AvisoPrivacidad,
+  CuentaVinculada,
   DesafioConfirmacion,
   EstadoReferido,
   RespuestaLogin,
+  TipoCausa,
   Usuario,
 } from '../models/domain';
 
@@ -57,16 +59,19 @@ export class AuthApi {
     });
   }
   cuentaVinculada(mostrar = false) {
-    return this.http.get<{ numero: string; tipo: string; estado: EstadoReferido } | null>(
+    return this.http.get<CuentaVinculada | null>(
       '/api/auth/cuenta',
       { params: mostrar ? { mostrar: '1' } : {} },
     );
   }
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
-    return this.http.post<{ cuentaEstado: 'PENDIENTE'; cuentaVerificada: false }>(
-      '/api/auth/cuenta',
-      datos,
-    );
+    /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */
+    return this.http.post<{
+      cuentaEstado: EstadoReferido;
+      cuentaVerificada: boolean;
+      causa: string | null;
+      tipoCausa: TipoCausa | null;
+    }>('/api/auth/cuenta', datos);
   }
   /* ---------- HU-055 / HU-056: configuración del perfil ---------- */
   actualizarPerfil(datos: { nombre?: string; celular?: string; provincia?: string }) {

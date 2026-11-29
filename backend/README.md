@@ -11,7 +11,7 @@ API REST de SUMA en Node.js 24 sobre PostgreSQL.
 | `src/api.mjs` | Rutas HTTP: validan la entrada, verifican sesión y permisos y coordinan cada caso de uso. |
 | `src/dominio/` | Reglas de negocio como clases propias (Rol, Usuario, Sesion, Referido…), sin dependencias de framework ni de base de datos. |
 | `src/database.mjs` | Acceso a PostgreSQL con SQL parametrizado (`pg`), cifrado de datos personales y aplicación de migraciones. |
-| `src/infraestructura/` | Adaptadores externos (envío de correo por SMTP). |
+| `src/infraestructura/` | Adaptadores externos: correo SMTP y la fuente institucional para la validación automática (`fuente-institucional.mjs`, RNF-24). |
 | `migraciones/` | Cambios de esquema por sprint (`sprintN-tema.sql`), idempotentes. Se aplican una sola vez al iniciar. |
 | `scripts/` | Tareas de operación: crear la base, migrar, cuentas de prueba, administrador, respaldo, correo. |
 | `test/` | Pruebas de integración contra PostgreSQL (cada prueba usa un esquema aislado). |
@@ -24,6 +24,7 @@ npm run db:crear      # crea usuario y base (necesita PGADMIN_URL)
 npm run db:init       # aplica migraciones y datos de partida
 npm run build
 npm run start:local   # API en http://localhost:3000
+npm run db:replica -- corte.csv REF-001   # carga un corte de la réplica institucional (RF-50)
 npm test              # pruebas de la API y de correo
 npm run lint
 ```

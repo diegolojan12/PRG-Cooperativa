@@ -23,10 +23,11 @@
 @if (!session.esAdmin() && !session.usuario()?.cuentaVerificada) {
   <div class="s-info-banner">
     @if (session.usuario()?.cuentaEstado === 'PENDIENTE') {
-      <p>Tu cuenta está pendiente de revisión. Podrás referir después de la aprobación.</p>
-      <button type="button" class="s-secondary" (click)="session.refrescar()">
-        Consultar estado
-      </button>
+      <p>
+        Estamos validando tu cuenta con la base de la Cooperativa de forma automática. Podrás
+        referir apenas se apruebe.
+      </p>
+      <a class="s-secondary" routerLink="/panel/mi-cuenta">Ver el estado de mi cuenta</a>
     } @else {
       <p>Para referir necesitas una cuenta de la Cooperativa verificada.</p>
       <a class="s-secondary" routerLink="/panel/mi-cuenta">Vincular mi cuenta</a>
@@ -38,6 +39,31 @@
   <section class="s-card s-settings" aria-label="Mi invitación">
     <h2>Mi invitación</h2>
     <app-invitacion />
+  </section>
+}
+
+<!-- HU-027 / RF-13-8: campañas activas de la provincia del socio. -->
+@if (!session.esAdmin() && campanias().length) {
+  <section class="s-card s-settings" aria-labelledby="campaniasTitulo">
+    <h2 id="campaniasTitulo">Campañas vigentes en tu provincia</h2>
+    <ul class="s-campaign-list">
+      @for (c of campanias(); track c.id) {
+        <li>
+          <span class="s-feature-icon yellow"><app-icon name="campania" /></span>
+          <div>
+            <strong>{{ c.titulo }}</strong>
+            @if (c.descripcion) {
+              <p>{{ c.descripcion }}</p>
+            }
+            <small
+              >Tú ganas <b>{{ c.puntosSocio }} pts</b> y tu referido
+              <b>{{ c.puntosReferido }} pts</b> · hasta el
+              {{ c.fin + 'T12:00:00' | date: 'dd/MM/yyyy' }}</small
+            >
+          </div>
+        </li>
+      }
+    </ul>
   </section>
 }
 
@@ -182,7 +208,8 @@
           {{
             porPagina()
           }}
-          por página. Las filas resaltadas llevan más de 2 días hábiles pendientes.
+          por página. El estado lo decide la validación automática; los Pendientes indican qué
+          falta.
         </caption>
         <thead>
           <tr>
@@ -198,7 +225,7 @@
         </thead>
         <tbody>
           @for (ref of datos()?.items ?? []; track ref.id) {
-            <tr [class.s-row-late]="atrasado(ref)">
+            <tr>
               <td>
                 <div class="s-person-cell">
                   <span class="s-avatar pale">{{ ref.nombre.slice(0, 1) }}</span>
@@ -218,26 +245,22 @@
                 <span class="s-status" [attr.data-state]="ref.estado">{{
                   etiquetas[ref.estado]
                 }}</span>
-                @if (atrasado(ref)) {
-                  <span class="s-chip-alert"
-                    ><app-icon name="clock" />{{ ref.diasHabilesPendiente }} días hábiles</span
-                  >
+                <!-- HU-020 / RNF-16: requisito faltante, reintento técnico o causa del rechazo. -->
+                @if (ref.causa) {
+                  <small class="s-cause" [attr.data-causa]="ref.tipoCausa">
+                    @if (ref.tipoCausa === 'TECNICA') {
+                      <app-icon name="clock" />
+                    }
+                    {{ ref.causa }}
+                  </small>
+                }
+                @if (session.esAdmin() && ref.campania) {
+                  <small class="s-cause">Campaña: {{ ref.campania }}</small>
                 }
               </td>
               <td>{{ ref.creadoEn | date: 'dd/MM/yyyy' : '-0500' }}</td>
               <td class="s-align-right s-nowrap">
                 @if (puedeDarDeBaja(ref)) {
-                  @if (puedeDictaminar(ref)) {
-                    <button
-                      type="button"
-                      class="s-icon-button"
-                      [attr.aria-label]="'Dictaminar a ' + ref.nombre"
-                      title="Dictaminar"
-                      (click)="abrirDictamen(ref)"
-                    >
-                      <app-icon name="check" />
-                    </button>
-                  }
                   @if (puedeEditar(ref)) {
                     <button
                       type="button"
@@ -304,8 +327,9 @@
 <div class="s-info-line">
   <app-icon name="ayuda" />
   <p>
-    Los socios pueden editar y dar de baja sus referidos pendientes. Administración emite el
-    dictamen (Aprobado o Rechazado). Las bajas son lógicas: el historial se conserva.
+    Los socios corrigen y dan de baja sus referidos pendientes. El estado (Aprobado o Rechazado)
+    lo decide la validación automática contra la base de la Cooperativa; nadie lo cambia a mano.
+    Las bajas son lógicas: el historial se conserva.
   </p>
 </div>
 
@@ -317,8 +341,17 @@
       <h2 id="dialogTitle">
         {{ seleccionado() ? 'Editar referido' : 'Alguien nuevo para sumar' }}
       </h2>
-      <p>Completa los datos de la persona que quieres recomendar.</p>
-      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <p>
+        {{
+          seleccionado()
+            ? 'Corrige los datos que cargaste. Al guardar, se vuelve a validar automáticamente.'
+            : 'Completa los datos de la persona que quieres recomendar.'
+        }}
+      </p>
+      @if (cargandoFormulario()) {
+        <div class="s-loading" role="status"><span class="s-spinner"></span>Cargando datos…</div>
+      }
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate [attr.aria-busy]="cargandoFormulario()">
         <app-campo
           para="refNombre"
           etiqueta="Nombres y apellidos"
@@ -417,53 +450,9 @@
         <div class="s-form-actions">
           <button type="button" class="s-secondary" [disabled]="ocupado()" (click)="cerrarModal()">
             Cancelar</button
-          ><button type="submit" class="s-primary" [disabled]="ocupado()">
+          ><button type="submit" class="s-primary" [disabled]="ocupado() || cargandoFormulario()">
             {{ ocupado() ? 'Guardando…' : seleccionado() ? 'Guardar cambios' : 'Registrar referido'
             }}<app-icon name="arrow" />
-          </button>
-        </div>
-      </form>
-    </app-modal>
-  }
-  @case ('dictamen') {
-    <app-modal [ocupado]="ocupado()" (cerrar)="cerrarModal()">
-      <span class="s-feature-icon"><app-icon name="check" /></span>
-      <h2 id="dialogTitle">Dictamen del referido</h2>
-      <p>{{ seleccionado()?.nombre }} · {{ seleccionado()?.correo }}</p>
-      <form [formGroup]="dictamenForm" (ngSubmit)="dictaminar()" novalidate>
-        <fieldset class="s-field" [class.s-field-error]="!!errorDictamen()">
-          <legend>Resultado <span class="s-required" aria-hidden="true">*</span></legend>
-          <label class="s-consent"
-            ><input
-              type="radio"
-              formControlName="estado"
-              value="APROBADO"
-              aria-describedby="dictamen-ayuda"
-            /><span>Aprobado · solo si su cuenta vinculada ya está Aprobada</span></label
-          >
-          <label class="s-consent"
-            ><input
-              type="radio"
-              formControlName="estado"
-              value="RECHAZADO"
-              aria-describedby="dictamen-ayuda"
-            /><span>Rechazado · no cumple los requisitos</span></label
-          >
-          <small class="s-help" id="dictamen-ayuda"
-            >Solo los referidos Pendientes reciben dictamen (RF-11-4).</small
-          >
-          @if (errorDictamen(); as e) {
-            <small class="s-error">{{ e }}</small>
-          }
-        </fieldset>
-        @if (errorModal()) {
-          <p class="s-form-error" role="alert">{{ errorModal() }}</p>
-        }
-        <div class="s-form-actions">
-          <button type="button" class="s-secondary" [disabled]="ocupado()" (click)="cerrarModal()">
-            Cancelar</button
-          ><button type="submit" class="s-primary" [disabled]="ocupado()">
-            {{ ocupado() ? 'Guardando…' : 'Registrar dictamen' }}
           </button>
         </div>
       </form>

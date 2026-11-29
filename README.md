@@ -3,7 +3,8 @@
 Plataforma de referidos y fidelización de la Cooperativa de Ahorro y Crédito Padre Julián Lorente.
 Stack: Angular (frontend) · Node.js + Express/NestJS (backend) · PostgreSQL. Sin Docker.
 
-- **Revisión de la primera auditoría (2026-11-26):** [Validación automática de asociados y referidos](specs/validacion-automatica.md). Requisitos actualizados; implementación pendiente.
+- **Revisión de la primera auditoría (2026-11-26):** [Validación automática de asociados y referidos](specs/validacion-automatica.md). Implementada y probada el 2026-11-29; falta el contrato definitivo de la fuente con la Cooperativa.
+- **Sprint 3 (HU-017 a HU-029):** campañas, saldo e historial de puntos, lista comercial y reglas de puntos. [specs/sprint-3](specs/sprint-3/README.md)
 - **Especificaciones (SDD), fuente de verdad del producto:** [specs/README.md](specs/README.md)
 - **Cómo ejecutarla y montar el laboratorio de 3 PC:** [docs/LABORATORIO.md](docs/LABORATORIO.md)
 - **HU-001, HU-002 y HU-003 (roles, menú por rol, sesión) y análisis del diagrama de clases:** [docs/SPRINT1-HU-001-002-003.md](docs/SPRINT1-HU-001-002-003.md)

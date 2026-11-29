@@ -1,6 +1,6 @@
 # Backlog · HU todavía sin especificar
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
 
 Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-funcionalidad/` con su
 `especificacion.md` en estado *Borrador*. Una HU no entra al sprint hasta que su spec esté *Aprobada*.
@@ -11,21 +11,23 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | ------ | --------- | ------------------------- |
 | 1 | HU-001 a HU-003 | [`sprint-1/`](sprint-1/README.md) |
 | 2 | HU-004 a HU-016 | [`sprint-2/`](sprint-2/README.md) |
-| 3 | HU-017 a HU-029 | HU-017 a HU-022 en [`sprint-3/`](sprint-3/README.md) (implementadas por adelantado); HU-023 a HU-029 abajo |
-| 4 | HU-030 a HU-043 | Abajo |
-| 5 | HU-044 a HU-054, HU-056 y HU-057 | [Sprint 5](sprint-5/README.md) y abajo |
+| 3 | HU-017 a HU-029, HU-052, HU-056 y HU-057 | [`sprint-3/`](sprint-3/README.md) (construidas; HU-056 y HU-057 en [privacidad y acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md)) |
+| 4 | HU-030 a HU-043, HU-060 y HU-061 | Abajo |
+| 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062 y HU-063 | Abajo |
 
-## Sprint 3 · Perfil, campañas y puntos (lo que falta especificar)
+Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya construidas; lo pendiente pasó a los Sprints 4 y 5 (HU-052, HU-056 y HU-057 al Sprint 3; HU-058 a HU-063 a los Sprints 4 y 5).
+
+## Sprint 3 · Perfil, campañas y puntos (especificadas el 2026-11-29)
 
 | HU | Título | Agrupación sugerida |
 | -- | ------ | ------------------- |
 | HU-023 | Perfil y baja | Historia principal; HU-055 está vinculada como duplicada. [Spec](sprint-3/03-configuracion-perfil/especificacion.md) |
-| HU-024 | Lista comercial | 04-lista-comercial · **endpoint CSV ya implementado** |
-| HU-025 | Crear campañas | 05-campanias |
-| HU-026 | Estado de campaña | 05-campanias |
-| HU-027 | Campañas vigentes | 05-campanias |
-| HU-028 | Saldo e historial | 06-puntos |
-| HU-029 | Reglas de puntos | 06-puntos · **parámetros y valor del punto ya implementados** |
+| HU-024 | Lista comercial | [04-lista-comercial](sprint-3/04-lista-comercial/especificacion.md) |
+| HU-025 | Crear campañas | [05-campanias](sprint-3/05-campanias/especificacion.md) |
+| HU-026 | Estado de campaña | [05-campanias](sprint-3/05-campanias/especificacion.md) |
+| HU-027 | Campañas vigentes | [05-campanias](sprint-3/05-campanias/especificacion.md) |
+| HU-028 | Saldo e historial | [06-puntos](sprint-3/06-puntos/especificacion.md) |
+| HU-029 | Reglas de puntos | [06-puntos](sprint-3/06-puntos/especificacion.md) |
 
 ## Sprint 4 · Niveles, insignias, participación y aprendizaje
 
@@ -45,6 +47,8 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | HU-041 | Gestionar talleres | 07-talleres |
 | HU-042 | Inscripción | 07-talleres |
 | HU-043 | Asistencia | 07-talleres |
+| HU-060 | Ajuste manual de puntos | UR-47 · RF-15 · CU-37 |
+| HU-061 | Encuestas de satisfacción | UR-50 · RF-44 · CU-38 |
 
 ## Sprint 5 · Recompensas, comunidad y reportes
 
@@ -58,25 +62,20 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | HU-049 | Contenido oficial | 02-comunidad |
 | HU-050 | Moderación | 02-comunidad |
 | HU-051 | Salud y bienestar | 03-bienestar |
-| HU-052 | Privacidad del perfil | Solapamiento con HU-056; revisar con la cooperativa en Sprint 5 |
 | HU-053 | Soporte | 05-soporte |
 | HU-054 | Indicadores y reportes | 06-reportes |
+| HU-058 | Favoritos y meta de canje | 01-recompensas · UR-42 · RF-34, RF-35 · CU-34 |
+| HU-059 | Búsqueda global | 07-busqueda · UR-43 · RF-36 · CU-35 |
+| HU-062 | Conectar la validación con la base institucional real | 08-integracion-institucional · RF-50, RF-50-1 · RNF-03, RNF-24 · depende de que la Cooperativa entregue la estructura de sus tablas |
+| HU-063 | Verificaciones de rendimiento, accesibilidad y respaldo | 09-verificacion · RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 |
 
-| HU-056 | Visibilidad del perfil | [Privacidad y acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) · aceptación pendiente |
-| HU-057 | Gestionar acuerdos de privacidad | [Privacidad y acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) · textos pendientes de la cooperativa |
+HU-052, HU-056 y HU-057 pasaron al Sprint 3 porque ya están construidas y probadas; los textos oficiales de términos y privacidad siguen a cargo de la Cooperativa.
 
 HU-055 se conserva como duplicada de HU-023, sin contar una entrega adicional.
 
-## HU nuevas por planificar (revisión de trazabilidad 2026-11-16)
+## HU que antes estaban por planificar
 
-Estos requisitos de usuario no tenían historia. Sus casos de uso ya están en el modelo EA.
-
-| HU | Título | UR · RF · CU |
-| -- | ------ | ------------ |
-| HU-058 | Favoritos y meta de canje | UR-42 · RF-34, RF-35 · CU-34 |
-| HU-059 | Búsqueda global | UR-43 · RF-36 · CU-35 |
-| HU-060 | Ajuste manual de puntos | UR-47 · RF-15 · CU-37 |
-| HU-061 | Encuestas de satisfacción | UR-50 · RF-44 · CU-38 |
+HU-060 (ajuste manual de puntos · UR-47 · RF-15 · CU-37) y HU-061 (encuestas · UR-50 · RF-44 · CU-38) pasan al Sprint 4; HU-058 y HU-059 al Sprint 5 (2026-11-29).
 
 ## Pendientes heredados
 
@@ -86,10 +85,11 @@ Estos requisitos de usuario no tenían historia. Sus casos de uso ya están en e
 | Sesión · P-02 | ~~`AvisoPrivacidad` / `AceptacionTerminos` en el registro~~ | Hecho en `sprint-2/05-registro-y-confirmacion` (HU-013) |
 | `sprint-1/01` · P-01 | Permisos por persona (`UsuarioPermiso`) | Solo si el PO lo pide (RF-08-1 propone permisos por rol) |
 | `sprint-2/02` | Indicador de premios canjeados | Sprint 5 · 01-recompensas |
-| `sprint-2/05` | RF-47-4: gestión del aviso y aprobación de textos | Sprint 5 · HU-057; código adelantado existente |
-| `sprint-3/02` | Puntos del referido distintos de los del socio (campañas, RF-13-3) | Sprint 3 · 05-campanias |
-| `sprint-3/01` | Pruebas de QR en dispositivo (RNF-19) y de compartir en 15 s (RNF-21) | Antes del despliegue (Sprint 5) |
+| `sprint-2/05` | RF-47-4: gestión del aviso | Hecho: HU-057 en Sprint 3; los textos oficiales los entrega la Cooperativa |
+| `sprint-3/02` | ~~Puntos del referido distintos de los del socio (campañas, RF-13-3)~~ | Hecho 2026-11-29 en `sprint-3/05-campanias` |
+| `sprint-3/01` | Pruebas de QR en dispositivo (RNF-19) y de compartir en 15 s (RNF-21) | Sprint 5 · HU-063 |
+| `sprint-2/06` · `sprint-3/02` | Conexión con la base institucional real de la Cooperativa | Sprint 5 · HU-062 |
 
 ## Referencias vigentes
 
-Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. HU-055 es duplicada de HU-023/S3; HU-056 y HU-057 se mantienen en S5. Los registros históricos conservan su fecha y las verificaciones pendientes conservan su estado.
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. HU-055 es duplicada de HU-023/S3; HU-052, HU-056 y HU-057 pasaron a S3 el 2026-11-29. Los registros históricos conservan su fecha y las verificaciones pendientes conservan su estado.

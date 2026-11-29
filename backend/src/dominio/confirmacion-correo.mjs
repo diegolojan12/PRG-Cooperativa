@@ -113,7 +113,8 @@ export class ConfirmacionCorreo {
         [fila.usuarioId],
         client,
       );
-      return true;
+      // Devuelve el usuario confirmado para disparar su validación automática (RF-11-4).
+      return fila.usuarioId;
     });
   }
 

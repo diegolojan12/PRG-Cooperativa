@@ -37,6 +37,12 @@
         (change)="filtrar({ usuarioId: $any($event.target).value })"
       >
         <option value="" [selected]="!filtros().usuarioId">Todas las personas</option>
+        @if (opciones().sistema) {
+          <!-- RF-42-1: validaciones automáticas y cierres de campaña, de origen Sistema. -->
+          <option value="sistema" [selected]="filtros().usuarioId === 'sistema'">
+            Sistema (validaciones automáticas)
+          </option>
+        }
         @for (u of opciones().usuarios; track u.id) {
           <option [value]="u.id" [selected]="+(filtros().usuarioId || 0) === u.id">
             {{ u.nombre }}

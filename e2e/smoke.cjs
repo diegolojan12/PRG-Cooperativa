@@ -170,6 +170,7 @@ const web = http.createServer((req, res) => {
       ["referidos", "Referidos"],
       ["usuarios", "Usuarios"],
       ["roles", "Roles y permisos"],
+      ["campanias", "Campañas de referidos"],
       ["configuracion", "Configuración"],
       ["actividad", "Registro de actividad"],
       ["notificaciones", "Notificaciones"],
@@ -185,7 +186,7 @@ const web = http.createServer((req, res) => {
         fullPage: true,
       });
     }
-    console.log("PASS: las ocho pantallas de administración");
+    console.log("PASS: las nueve pantallas de administración");
     await page.goto(base + "/panel/referidos");
     await page.getByRole("button", { name: "Nuevo referido" }).click();
     await page.getByRole("button", { name: "Registrar referido" }).click();
@@ -205,12 +206,9 @@ const web = http.createServer((req, res) => {
     await page.locator("#refNotas").fill("Prefiere llamadas en la tarde");
     await page.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(page.locator(".s-modal")).toHaveCount(0);
-    await page
-      .getByRole("button", { name: "Dictaminar a Ana Visual", exact: true })
-      .click();
-    await page.getByLabel(/Rechazado/).check();
-    await page.getByRole("button", { name: "Registrar dictamen" }).click();
-    await expect(page.locator(".s-modal")).toHaveCount(0);
+    // Revisión de auditoría 1: el estado lo decide la validación automática; no hay dictamen manual.
+    await expect(page.getByRole("button", { name: "Dictaminar a Ana Visual", exact: true })).toHaveCount(0);
+    await expect(page.getByText("La persona aún no crea su cuenta en SUMA.").first()).toBeVisible();
     await page
       .getByRole("button", { name: "Dar de baja a Ana Visual", exact: true })
       .click();
@@ -220,7 +218,7 @@ const web = http.createServer((req, res) => {
       .click();
     await expect(page.locator(".s-modal")).toHaveCount(0);
     await expect(page.getByText("Ana Visual", { exact: true })).toHaveCount(0);
-    console.log("PASS: crear, editar, dictaminar y dar de baja (lógica) un referido");
+    console.log("PASS: crear, editar, ver la causa automática y dar de baja (lógica) un referido");
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Exportar" }).click();
     await downloadPromise;
@@ -334,6 +332,8 @@ const web = http.createServer((req, res) => {
     await mp.locator("#numeroCuentaVinculada").fill("2144556677");
     await mp.getByRole("button", { name: "Solicitar vinculación" }).click();
     await expect(mp.getByText("******6677", { exact: true })).toBeVisible();
+    // Sin corte institucional cargado, la validación queda Pendiente con reintento automático.
+    await expect(mp.getByText("Reintento automático").first()).toBeVisible();
     await mp.getByRole("button", { name: "Mostrar número" }).click();
     await expect(mp.getByText("2144556677", { exact: true })).toBeVisible();
     console.log("PASS: invitación por QR, código precargado, confirmación y vinculación en el perfil");

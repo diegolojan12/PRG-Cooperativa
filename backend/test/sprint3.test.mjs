@@ -1,0 +1,398 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import request from 'supertest';
+import { AcreditacionPuntos } from '../src/dominio/administracion.mjs';
+import { hoyEcuador } from '../src/dominio/validacion.mjs';
+import { Database } from '../src/database.mjs';
+import { createApi } from '../src/api.mjs';
+import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
+import { baseAislada } from './aislamiento-pg.mjs';
+
+// Pruebas del Sprint 3 (HU-017 a HU-029) y de la validación automática revisada en la auditoría 1.
+for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
+  delete process.env[clave];
+
+const dia = (desplazamiento) => {
+  const base = new Date(hoyEcuador() + 'T12:00:00Z');
+  base.setUTCDate(base.getUTCDate() + desplazamiento);
+  return base.toISOString().slice(0, 10);
+};
+let ip = 0;
+const desdeOtraIp = (req) => req.set('X-Forwarded-For', '10.8.' + Math.floor(++ip / 250) + '.' + (ip % 250));
+const datosAlta = (datos) => ({
+  provincia: 'Loja', ...datos, clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1',
+});
+
+void test('Sprint 3: validación automática, campañas, saldo y reglas de puntos', async (t) => {
+  process.env.SEED_DEMO = 'true';
+  process.env.NODE_ENV = 'test';
+  process.env.ENABLE_DEV_RESET_LINK = 'true';
+  const aislada = await baseAislada();
+  const db = new Database(aislada.url, { esquema: aislada.esquema });
+  const replica = new ReplicaInstitucional(db);
+  const api = await createApi(db, { fuente: replica, programar: false });
+  const app = express();
+  app.set('trust proxy', true);
+  app.use('/api', api.router);
+  const corte = [
+    { identificador: 'T-CAMP', tipoCuenta: 'ahorros', numero: '3100000001', correo: 'campania@ejemplo.ec', habilitada: true },
+    { identificador: 'T-PAUSA', tipoCuenta: 'ahorros', numero: '3100000002', correo: 'pausa@ejemplo.ec', habilitada: true },
+    { identificador: 'T-S2', tipoCuenta: 'ahorros', numero: '3100000003', correo: 'socio2@ejemplo.ec', habilitada: true },
+    { identificador: 'T-S2', tipoCuenta: 'corriente', numero: '3100000004', correo: 'mismo-titular@ejemplo.ec', habilitada: true },
+    { identificador: 'T-FALLA', tipoCuenta: 'ahorros', numero: '3100000005', correo: 'falla@ejemplo.ec', habilitada: true },
+    { identificador: 'T-VIEJA', tipoCuenta: 'ahorros', numero: '3100000006', correo: 'vieja@ejemplo.ec', habilitada: true },
+    { identificador: 'T-INHAB', tipoCuenta: 'ahorros', numero: '3100000007', correo: 'inhabilitada@ejemplo.ec', habilitada: false },
+  ];
+  await replica.cargar(corte, { referencia: 'corte-prueba-sprint-3', fechaCorte: new Date().toISOString() });
+  await api.procesar();
+
+  const admin = request.agent(app),
+    socio = request.agent(app),
+    socio2 = request.agent(app);
+  const primero = await admin.post('/api/auth/login').send({ correo: 'admin@suma.ec', clave: 'Suma2026!' });
+  await admin.post('/api/auth/2fa').send({ desafioId: primero.body.desafioId, codigo: primero.body.devCodigo });
+  assert.equal((await socio.post('/api/auth/login').send({ correo: 'socio@suma.ec', clave: 'Suma2026!' })).status, 200);
+  const [socioDemo] = await db.query('SELECT id FROM "Usuario" WHERE nombre=$1', ['Daniela Medina']);
+  const codigoSocio = (await socio.post('/api/referidos/mi-codigo').send({})).body.codigo;
+
+  /** Alta completa: registro y confirmación del correo, que dispara la validación automática. */
+  const registrar = async (datos) => {
+    const alta = await desdeOtraIp(request(app).post('/api/auth/register')).send(datosAlta(datos));
+    assert.equal(alta.status, 201, JSON.stringify(alta.body));
+    const ok = await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    const [usuario] = await db.query('SELECT id,"cuentaEstado" FROM "Usuario" WHERE nombre=$1', [datos.nombre]);
+    return usuario;
+  };
+  const referidoDe = async (usuarioId) =>
+    (await db.query('SELECT * FROM "Referido" WHERE "usuarioId"=$1 AND "eliminadoEn" IS NULL', [usuarioId]))[0];
+  const campaniaBase = {
+    titulo: 'Loja y Azuay suman', descripcion: 'Campaña de prueba', inicio: dia(-1), fin: dia(30),
+    provincias: ['Loja', 'Azuay'], puntosSocio: 250, puntosReferido: 120,
+  };
+  let campaniaA;
+
+  try {
+    await t.test('HU-025 / RF-13-1 a RF-13-4: datos de la campaña', async () => {
+      assert.equal((await socio.post('/api/campanias').send(campaniaBase)).status, 403);
+      const errores = async (cambio) => (await admin.post('/api/campanias').send({ ...campaniaBase, ...cambio })).body;
+      assert.ok((await errores({ titulo: 'x'.repeat(101) })).campos.titulo, 'RF-13-2: máximo 100 caracteres');
+      const fechas = await errores({ fin: campaniaBase.inicio });
+      assert.equal(fechas.message, 'La fecha de fin debe ser posterior a la de inicio.', 'RF-13-1');
+      assert.ok((await errores({ provincias: [] })).campos.provincias, 'RF-13-4: al menos 1 provincia');
+      assert.ok(
+        (await errores({ provincias: ['Azuay', 'Bolívar', 'Cañar', 'Carchi', 'Chimborazo', 'Cotopaxi', 'El Oro', 'Loja', 'Napo'] })).campos.provincias,
+        'RF-13-4: máximo 8 provincias',
+      );
+      assert.ok((await errores({ provincias: ['Atlántida'] })).campos.provincias);
+      assert.ok((await errores({ puntosSocio: 0 })).campos.puntosSocio, 'RF-13-3: mínimo 1');
+      assert.ok((await errores({ puntosReferido: 10001 })).campos.puntosReferido, 'RF-13-3: máximo 10 000');
+      assert.ok((await errores({ puntosSocio: '1.5' })).campos.puntosSocio, 'RF-13-3: enteros');
+      assert.ok((await errores({ titulo: '<b>Hola</b>' })).campos.titulo, 'RNF-12: sin HTML');
+      const creada = await admin.post('/api/campanias').send(campaniaBase);
+      assert.equal(creada.status, 201);
+      assert.equal(creada.body.estado, 'BORRADOR');
+      assert.deepEqual(creada.body.provincias, ['Loja', 'Azuay']);
+      campaniaA = creada.body;
+      const lista = (await admin.get('/api/campanias')).body;
+      assert.equal(lista.porPagina, 20);
+      assert.ok(lista.items.some((c) => c.id === campaniaA.id));
+    });
+
+    await t.test('HU-026 / RF-13-5 a RF-13-7 / RF-37: estados, superposición y aviso a las provincias', async () => {
+      const estado = (id, nuevo) => admin.patch(`/api/campanias/${id}/estado`).send({ estado: nuevo });
+      assert.equal((await estado(campaniaA.id, 'PAUSADA')).status, 409, 'Borrador no pasa a Pausada');
+      const inicio = Date.now();
+      const activa = await estado(campaniaA.id, 'ACTIVA');
+      assert.equal(activa.status, 200);
+      assert.ok(Date.now() - inicio < 2000, 'RF-13-5: máximo 2 s');
+      assert.ok(activa.body.avisados >= 1, 'RF-37: avisa a los usuarios de sus provincias');
+      const avisos = () => socio.get('/api/notificaciones').then((r) => r.body.filter((n) => n.titulo === 'Nueva campaña: ' + campaniaBase.titulo));
+      assert.equal((await avisos()).length, 1);
+      // RF-13-7: otra campaña activa no puede compartir provincia en fechas superpuestas.
+      const otra = (await admin.post('/api/campanias').send({ ...campaniaBase, titulo: 'Choque en Loja', provincias: ['Loja'] })).body;
+      const choque = await estado(otra.id, 'ACTIVA');
+      assert.equal(choque.status, 409);
+      assert.match(choque.body.message, /Loja/);
+      const sinChoque = (await admin.post('/api/campanias').send({ ...campaniaBase, titulo: 'El Oro crece', provincias: ['El Oro'] })).body;
+      assert.equal((await estado(sinChoque.id, 'ACTIVA')).status, 200);
+      // Pausar y reactivar no repite el aviso.
+      assert.equal((await estado(campaniaA.id, 'PAUSADA')).status, 200);
+      assert.equal((await estado(campaniaA.id, 'ACTIVA')).status, 200);
+      assert.equal((await avisos()).length, 1);
+      // RF-13-6: una Finalizada no se modifica.
+      assert.equal((await estado(sinChoque.id, 'FINALIZADA')).status, 200);
+      assert.equal((await admin.put(`/api/campanias/${sinChoque.id}`).send(campaniaBase)).status, 409);
+      assert.equal((await estado(sinChoque.id, 'ACTIVA')).status, 409);
+      const bitacora = (await admin.get('/api/actividad?accion=' + encodeURIComponent('Estado de campaña'))).body.items;
+      assert.ok(bitacora.some((x) => x.objetivoId === campaniaA.id && x.datos.nuevo === 'ACTIVA'));
+    });
+
+    await t.test('HU-027 / RF-13-8: el socio ve las campañas vigentes de su provincia', async () => {
+      const vigentes = (await socio.get('/api/campanias/vigentes')).body;
+      assert.equal(vigentes.provincia, 'Loja');
+      assert.deepEqual(vigentes.items.map((c) => c.titulo), [campaniaBase.titulo]);
+      assert.deepEqual(Object.keys(vigentes.items[0]).sort(), ['descripcion', 'fin', 'id', 'puntosReferido', 'puntosSocio', 'titulo']);
+      assert.equal(vigentes.items[0].puntosSocio, 250);
+      assert.equal(vigentes.items[0].fin, campaniaBase.fin);
+    });
+
+    await t.test('RF-12-2 / HU-021: con campaña activa ambas partes reciben sus puntos, una sola vez', async () => {
+      const persona = await registrar({
+        nombre: 'Carla Campaña', correo: 'campania@ejemplo.ec', celular: '0980000001',
+        cuenta: '3100000001', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
+      });
+      assert.equal(persona.cuentaEstado, 'APROBADO');
+      const ref = await referidoDe(persona.id);
+      assert.equal(ref.estado, 'APROBADO');
+      assert.equal(ref.campania, campaniaBase.titulo);
+      // Reintentos y procesos repetidos no duplican puntos ni avisos (RNF-20, RF-39-2).
+      await Promise.all([api.validacion.reevaluarReferido(ref.id), api.validacion.reevaluarReferido(ref.id), api.procesar()]);
+      const movimientos = await db.query('SELECT "usuarioId",cantidad,"campaniaId" FROM "MovimientoPuntos" WHERE "referidoId"=$1 ORDER BY cantidad', [ref.id]);
+      assert.deepEqual(movimientos.map((m) => [m.usuarioId, m.cantidad]), [[persona.id, 120], [socioDemo.id, 250]]);
+      assert.ok(movimientos.every((m) => m.campaniaId === campaniaA.id));
+      const avisosSocio = (await socio.get('/api/notificaciones')).body;
+      assert.equal(avisosSocio.filter((n) => n.mensaje === 'Carla: aprobado.').length, 1);
+      assert.equal(avisosSocio.filter((n) => n.mensaje === 'Ganaste 250 puntos.').length, 1);
+      // HU-020: la lista del socio no expone apellidos ni datos de contacto.
+      const fila = (await socio.get('/api/referidos')).body.items.find((x) => x.id === ref.id);
+      assert.equal(fila.nombre, 'Carla');
+      assert.equal(fila.causa, null);
+    });
+
+    await t.test('RF-13-5: con la campaña Pausada no se acreditan sus puntos', async () => {
+      assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'PAUSADA' })).status, 200);
+      assert.deepEqual((await socio.get('/api/campanias/vigentes')).body.items, []);
+      const persona = await registrar({
+        nombre: 'Pablo Pausa', correo: 'pausa@ejemplo.ec', celular: '0980000002',
+        cuenta: '3100000002', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
+      });
+      const ref = await referidoDe(persona.id);
+      assert.equal(ref.estado, 'APROBADO');
+      const movimientos = await db.query('SELECT cantidad,"campaniaId" FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id]);
+      assert.deepEqual(movimientos.map((m) => m.cantidad), [100, 100], 'sin campaña activa se aplica Puntos por referido');
+      assert.ok(movimientos.every((m) => m.campaniaId === null));
+      assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'ACTIVA' })).status, 200);
+    });
+
+    await t.test('RF-11-4: autorreferencia por titular, cuenta inhabilitada y baja de la persona', async () => {
+      const segundo = await registrar({
+        nombre: 'Sofía Segunda', correo: 'socio2@ejemplo.ec', celular: '0980000003', cuenta: '3100000003', tipoCuenta: 'ahorros',
+      });
+      assert.equal(segundo.cuentaEstado, 'APROBADO');
+      await socio2.post('/api/auth/login').send({ correo: 'socio2@ejemplo.ec', clave: 'Valida2026!' });
+      const codigo2 = (await socio2.post('/api/referidos/mi-codigo').send({})).body.codigo;
+      // Misma persona titular detrás de otra cuenta: Rechazado con causa.
+      const mismo = await registrar({
+        nombre: 'Titular Repetido', correo: 'mismo-titular@ejemplo.ec', celular: '0980000004',
+        cuenta: '3100000004', tipoCuenta: 'corriente', codigoReferido: codigo2,
+      });
+      const autorreferido = await referidoDe(mismo.id);
+      assert.equal(autorreferido.estado, 'RECHAZADO');
+      assert.equal(autorreferido.causa, 'La cuenta pertenece al mismo titular que refiere.');
+      // Cuenta inhabilitada: la cuenta se rechaza y el referido espera la corrección (Pendiente).
+      const inhabilitada = await registrar({
+        nombre: 'Inés Inhabilitada', correo: 'inhabilitada@ejemplo.ec', celular: '0980000005',
+        cuenta: '3100000007', tipoCuenta: 'ahorros', codigoReferido: codigo2,
+      });
+      assert.equal(inhabilitada.cuentaEstado, 'RECHAZADO');
+      const enEspera = await referidoDe(inhabilitada.id);
+      assert.equal(enEspera.estado, 'PENDIENTE');
+      assert.equal(enEspera.causa, 'Su cuenta de la Cooperativa fue rechazada; puede corregirla.');
+      // La persona se da de baja: el referido queda Rechazado.
+      const persona = request.agent(app);
+      await persona.post('/api/auth/login').send({ correo: 'inhabilitada@ejemplo.ec', clave: 'Valida2026!' });
+      assert.equal((await persona.post('/api/auth/perfil/baja').send({ clave: 'Valida2026!' })).status, 200);
+      const tras = (await db.query('SELECT estado,causa FROM "Referido" WHERE id=$1', [enEspera.id]))[0];
+      assert.equal(tras.estado, 'RECHAZADO');
+      assert.equal(tras.causa, 'La persona dio de baja su cuenta.');
+      const vista = (await socio2.get('/api/referidos')).body.items.find((x) => x.id === enEspera.id);
+      assert.equal(vista.causa, 'La persona dio de baja su cuenta.');
+    });
+
+    await t.test('RNF-20: una falla al acreditar revierte la aprobación completa', async () => {
+      assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'PAUSADA' })).status, 200);
+      await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosReferido', 'roto']);
+      const persona = await registrar({
+        nombre: 'Fabián Falla', correo: 'falla@ejemplo.ec', celular: '0980000006',
+        cuenta: '3100000005', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
+      });
+      const ref = await referidoDe(persona.id);
+      assert.equal(ref.estado, 'PENDIENTE', 'sin aprobación parcial');
+      assert.equal((await db.query('SELECT 1 FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id])).length, 0);
+      await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosReferido', '100']);
+      assert.equal((await api.validacion.reevaluarReferido(ref.id)).estado, 'APROBADO');
+      assert.equal((await db.query('SELECT 1 FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id])).length, 2);
+      assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'ACTIVA' })).status, 200);
+    });
+
+    await t.test('RF-50 / RNF-07 / RNF-09: fuente desactualizada conserva Pendiente y un reinicio reanuda el reintento', async () => {
+      const hace3Dias = new Date(Date.now() - 3 * 86_400_000).toISOString();
+      await replica.cargar(corte, { referencia: 'corte-antiguo', fechaCorte: hace3Dias });
+      const persona = await registrar({
+        nombre: 'Vera Vieja', correo: 'vieja@ejemplo.ec', celular: '0980000007', cuenta: '3100000006', tipoCuenta: 'ahorros',
+      });
+      assert.equal(persona.cuentaEstado, 'PENDIENTE');
+      const [v] = await db.query('SELECT "tipoCausa",causa,"siguienteReintento" FROM "ValidacionCuenta" WHERE "usuarioId"=$1', [persona.id]);
+      assert.equal(v.tipoCausa, 'TECNICA');
+      assert.match(v.causa, /desactualizada/);
+      assert.ok(v.siguienteReintento);
+      await replica.cargar(corte, { referencia: 'corte-nuevo', fechaCorte: new Date().toISOString() });
+      // Otro proceso del servidor (reinicio) retoma el reintento persistido sin duplicar nada.
+      const reiniciada = await createApi(db, { fuente: new ReplicaInstitucional(db), programar: false });
+      await reiniciada.procesar(new Date(Date.now() + 5 * 60_000 + 1000));
+      const [final] = await db.query('SELECT "cuentaEstado" FROM "Usuario" WHERE id=$1', [persona.id]);
+      assert.equal(final.cuentaEstado, 'APROBADO');
+      const avisos = await db.query('SELECT titulo FROM "Notificacion" WHERE "usuarioId"=$1 AND titulo LIKE $2', [persona.id, 'Validación de tu cuenta%']);
+      assert.deepEqual(avisos.map((a) => a.titulo).sort(), ['Validación de tu cuenta en proceso', 'Validación de tu cuenta vinculada']);
+    });
+
+    await t.test('HU-019 / RF-11-5: quien ya tiene cuenta acepta la invitación al iniciar sesión', async () => {
+      const persona = await registrar({ nombre: 'Elena Existente', correo: 'existente@ejemplo.ec', celular: '0980000020' });
+      const agente = request.agent(app);
+      assert.equal((await agente.post('/api/auth/login').send({ correo: 'existente@ejemplo.ec', clave: 'Valida2026!' })).status, 200);
+      const aceptar = (codigo) => agente.post('/api/referidos/aceptar-invitacion').send({ codigoReferido: codigo });
+      assert.equal((await aceptar('NOEXISTE')).status, 400);
+      const ok = await aceptar(codigoSocio);
+      assert.equal(ok.status, 201, JSON.stringify(ok.body));
+      assert.equal(ok.body.socio, 'Daniela');
+      assert.equal(ok.body.estado, 'PENDIENTE', 'asociar no equivale a aprobar');
+      assert.equal(ok.body.causa, 'La persona aún no vincula su cuenta de la Cooperativa.');
+      const ref = await referidoDe(persona.id);
+      assert.equal(ref.socioId, socioDemo.id);
+      assert.equal((await aceptar(codigoSocio)).status, 409, 'un solo socio referidor');
+      // Su propio enlace no sirve y una cuenta de más de 30 días no se asocia.
+      const propio = (await socio2.post('/api/referidos/mi-codigo').send({})).body.codigo;
+      const antigua = await registrar({ nombre: 'Omar Antiguo', correo: 'antiguo3@ejemplo.ec', celular: '0980000021' });
+      await db.query('UPDATE "Usuario" SET "creadoEn"=$2 WHERE id=$1', [antigua.id, new Date(Date.now() - 31 * 86_400_000)]);
+      const viejo = request.agent(app);
+      await viejo.post('/api/auth/login').send({ correo: 'antiguo3@ejemplo.ec', clave: 'Valida2026!' });
+      const tarde = await viejo.post('/api/referidos/aceptar-invitacion').send({ codigoReferido: propio });
+      assert.equal(tarde.status, 409);
+      assert.match(tarde.body.message, /30 días/);
+      assert.equal((await socio2.post('/api/referidos/aceptar-invitacion').send({ codigoReferido: propio })).status, 409);
+      assert.equal((await request(app).post('/api/referidos/aceptar-invitacion').send({ codigoReferido: propio })).status, 401);
+    });
+
+    await t.test('HU-011: el socio corrige los datos de su referido pendiente sin cuenta', async () => {
+      const creado = await socio.post('/api/referidos').send({
+        nombre: 'Rosa Pérez', correo: 'rosa@ejemplo.ec', celular: '0980000010', consentimiento: true, notas: 'Llamar en la tarde',
+      });
+      assert.equal(creado.status, 201);
+      assert.equal(creado.body.editable, true);
+      const datos = (await socio.get('/api/referidos/' + creado.body.id)).body;
+      assert.equal(datos.correo, 'rosa@ejemplo.ec');
+      assert.equal(datos.notas, 'Llamar en la tarde');
+      assert.equal((await socio2.get('/api/referidos/' + creado.body.id)).status, 404);
+      const editado = await socio.patch('/api/referidos/' + creado.body.id).send({ ...datos, celular: '0980000011' });
+      assert.equal(editado.status, 200);
+      assert.equal((await socio.get('/api/referidos/' + creado.body.id)).body.celular, '0980000011');
+      const [aprobado] = await db.query('SELECT id FROM "Referido" WHERE nombre=$1', ['Carla Campaña']);
+      assert.equal((await socio.get('/api/referidos/' + aprobado.id)).status, 403, 'los datos de quien tiene cuenta no se exponen');
+      assert.equal((await admin.get('/api/referidos/' + creado.body.id)).status, 200);
+    });
+
+    await t.test('HU-024: CSV de pendientes para el equipo comercial', async () => {
+      assert.equal((await socio.get('/api/referidos/exportar')).status, 403);
+      const inicio = Date.now();
+      const csv = await admin.get('/api/referidos/exportar');
+      assert.ok(Date.now() - inicio < 10_000, 'máximo 10 s');
+      assert.equal(csv.status, 200);
+      const [cabecera] = csv.text.replace('﻿', '').split('\r\n');
+      assert.equal(cabecera, '"Nombre","Correo","Celular","Socio referidor","Fecha de registro"');
+      assert.match(csv.text, /rosa@ejemplo\.ec/);
+      assert.doesNotMatch(csv.text, /campania@ejemplo\.ec/, 'solo Pendientes');
+      const registro = (await admin.get('/api/actividad?accion=' + encodeURIComponent('Exportación de referidos pendientes'))).body.items[0];
+      assert.ok(registro.datos.registros >= 1);
+    });
+
+    await t.test('HU-028 / RF-12-3 / RF-12-4: saldo disponible, acumulado e historial de 20 por página', async () => {
+      await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosTrivia', '3']);
+      const servicio = new AcreditacionPuntos(db, () => null);
+      for (let i = 1; i <= 21; i++) {
+        const fecha = new Date(Date.now() + i * 1000).toISOString();
+        await db.transaction((client) => servicio.registrar('TRIVIA', 1000 + i, [socioDemo.id], fecha, client));
+      }
+      const pagina1 = (await socio.get('/api/puntos')).body;
+      const [suma] = await db.query('SELECT SUM(cantidad) AS total FROM "MovimientoPuntos" WHERE "usuarioId"=$1', [socioDemo.id]);
+      assert.equal(pagina1.disponible, Number(suma.total));
+      assert.equal(pagina1.acumulado, Number(suma.total));
+      assert.equal(pagina1.porPagina, 20);
+      assert.equal(pagina1.items.length, 20);
+      const fechas = pagina1.items.map((m) => m.fecha);
+      assert.deepEqual(fechas, [...fechas].sort().reverse(), 'del más reciente al más antiguo');
+      assert.equal(pagina1.items[0].detalle, 'Partida de trivia');
+      const pagina2 = (await socio.get('/api/puntos?pagina=2')).body;
+      assert.equal(pagina1.total, pagina1.items.length + pagina2.items.length);
+      assert.ok(pagina2.items.some((m) => m.detalle.startsWith('Referido aprobado: Carla')));
+      assert.equal((await admin.get('/api/puntos')).status, 403, 'módulo del socio');
+    });
+
+    await t.test('HU-029 / RF-14-3 / RF-14-4: reglas de puntos con bitácora', async () => {
+      const config = (await admin.get('/api/configuracion')).body;
+      assert.equal((await admin.put('/api/configuracion').send({ ...config, puntosTaller: '10001' })).status, 400);
+      assert.equal((await admin.put('/api/configuracion').send({ ...config, puntosTaller: '2.5' })).status, 400);
+      assert.equal((await admin.put('/api/configuracion').send({ ...config, valorPunto: '0.255' })).status, 400);
+      assert.equal((await admin.put('/api/configuracion').send({ ...config, puntosTaller: '40', valorPunto: '0.25' })).status, 200);
+      const bitacora = (await admin.get('/api/actividad?accion=' + encodeURIComponent('Parámetro actualizado'))).body.items;
+      assert.ok(bitacora.some((x) => x.datos.parametro === 'puntosTaller' && x.datos.nuevo === '40'));
+      assert.ok(bitacora.some((x) => x.datos.parametro === 'valorPunto' && x.datos.nuevo === '0.25'));
+      assert.equal((await socio.get('/api/puntos')).body.valorPunto, '0.25');
+    });
+
+    await t.test('HU-006 / HU-007: bienvenida configurada y bitácora de origen Sistema', async () => {
+      const config = (await admin.get('/api/configuracion')).body;
+      assert.equal((await socio.get('/api/overview')).body.bienvenida, config.mensajeBienvenida);
+      assert.equal((await admin.get('/api/actividad/opciones')).body.sistema, true);
+      const sistema = (await admin.get('/api/actividad?usuarioId=sistema')).body;
+      assert.ok(sistema.total > 0);
+      assert.ok(sistema.items.every((x) => x.actor === 'Sistema' && x.usuarioId === null));
+    });
+
+    await t.test('RF-13-6: una campaña vencida se finaliza sola y deja de bonificar', async () => {
+      const [vencida] = await db.query(
+        `INSERT INTO "Campania" (titulo,inicio,fin,provincias,"puntosSocio","puntosReferido",estado,"creadoEn","actualizadoEn")
+         VALUES ('Vencida',$1,$2,'["Napo"]',5,5,'ACTIVA',$3,$3) RETURNING id`,
+        [dia(-10), dia(-1), new Date().toISOString()],
+      );
+      const resultado = await api.procesar();
+      assert.ok(resultado.campaniasFinalizadas >= 1);
+      const [fila] = await db.query('SELECT estado FROM "Campania" WHERE id=$1', [vencida.id]);
+      assert.equal(fila.estado, 'FINALIZADA');
+    });
+
+    await t.test('RF-27-1 / RF-30 / RNF-12: moderación previa de publicaciones y comentarios', async () => {
+      const validar = (agente, texto, tipo = 'comentario') => agente.post('/api/comunidad/validar').send({ tipo, texto });
+      assert.equal((await request(app).post('/api/comunidad/validar').send({ tipo: 'comentario', texto: 'Hola' })).status, 401);
+      const bueno = await validar(socio, '  Qué buen taller, gracias  ');
+      assert.equal(bueno.status, 200);
+      assert.equal(bueno.body.texto, 'Qué buen taller, gracias');
+      for (const malo of ['Cooperativa de mrd', 'mierda', 'Cooperativa basura', 'cooperativa de M1ERD4aaa', 'p.u.t.a', 'eres un idiota']) {
+        const r = await validar(socio, malo);
+        assert.equal(r.status, 422, malo);
+        assert.match(r.body.message, /normas de la comunidad/);
+        assert.doesNotMatch(r.body.message, /mrd|mierda|puta|idiota/i, 'no revela la palabra detectada');
+      }
+      assert.equal((await validar(socio, 'Llámame al 0991234567')).status, 422, 'datos de contacto');
+      assert.equal((await validar(socio, 'Visita www.gana-rapido.com', 'publicacion')).status, 422, 'enlaces');
+      assert.equal((await validar(socio, 'x'.repeat(251))).status, 400, 'RF-27-1: máximo 250 caracteres');
+      assert.equal((await validar(socio, 'Buen día a todos. '.repeat(25).slice(0, 450), 'publicacion')).status, 200, 'RF-26-1: 500');
+      assert.equal((await validar(socio, 'Gané 1000 puntos y la computadora del sorteo')).status, 200, 'sin falsos positivos');
+      assert.equal((await validar(socio, 'Hoy toca sacar la basura y reciclar')).status, 200, 'basura en contexto neutro');
+      // El administrador añade términos propios sin tocar código.
+      assert.equal((await validar(socio, 'Son unos estafadores')).status, 200);
+      const config = (await admin.get('/api/configuracion')).body;
+      assert.equal((await admin.put('/api/configuracion').send({ ...config, palabrasBloqueadas: 'estafadores, rateros' })).status, 200);
+      assert.equal((await validar(socio, 'Son unos ESTAFADORES')).status, 422);
+      const [bitacora] = await db.query('SELECT * FROM "Actividad" WHERE accion=$1 ORDER BY id DESC LIMIT 1', ['Contenido bloqueado']);
+      assert.equal(bitacora.usuarioId, socioDemo.id);
+      const datos = typeof bitacora.datos === 'string' ? JSON.parse(bitacora.datos) : bitacora.datos;
+      assert.equal(datos.motivo, 'OFENSIVO');
+      assert.doesNotMatch(JSON.stringify(bitacora), /estafadores/i, 'la bitácora no guarda el texto');
+    });
+  } finally {
+    await db.close();
+    await aislada.limpiar();
+  }
+});

@@ -12,11 +12,12 @@ async function bootstrap() {
     origin: process.env.FRONTEND_URL || 'http://localhost:4200',
     credentials: true,
   });
-  const { router, db } = await createApi();
+  const { router, db, detener } = await createApi();
   app.use('/api', router);
   app.enableShutdownHooks();
   for (const event of ['SIGINT', 'SIGTERM'])
     process.once(event, () => {
+      detener();
       void db.close();
     });
   // La validación de entrada la hace cada ruta de api.mjs (campos, formatos y código incrustado).

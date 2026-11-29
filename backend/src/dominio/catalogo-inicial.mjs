@@ -14,6 +14,7 @@
 export const MODULOS_INICIALES = [
   { clave: 'panel', etiqueta: 'Resumen', grupo: 'Tu espacio', icono: 'panel', ambito: 'COMUN', disponible: true },
   { clave: 'referidos', etiqueta: 'Referidos', grupo: 'Tu espacio', icono: 'referidos', ambito: 'COMUN', disponible: true },
+  { clave: 'puntos', etiqueta: 'Mis puntos', grupo: 'Tu espacio', icono: 'points', ambito: 'COMUN', disponible: true },
   { clave: 'comunidad', etiqueta: 'Comunidad', grupo: 'Comunidad', icono: 'usuarios', ambito: 'COMUN', disponible: false },
   { clave: 'aprende', etiqueta: 'Capacitaciones y talleres', grupo: 'Comunidad', icono: 'book', ambito: 'COMUN', disponible: false },
   { clave: 'juegos', etiqueta: 'Juegos', grupo: 'Comunidad', icono: 'game', ambito: 'COMUN', disponible: false },
@@ -23,6 +24,7 @@ export const MODULOS_INICIALES = [
   { clave: 'publicaciones', etiqueta: 'Publicaciones', grupo: 'Contenidos', icono: 'post', ambito: 'COMUN', disponible: false },
   { clave: 'usuarios', etiqueta: 'Usuarios', grupo: 'Administración', icono: 'usuarios', ambito: 'ADMIN', disponible: true },
   { clave: 'roles', etiqueta: 'Roles y permisos', grupo: 'Administración', icono: 'roles', ambito: 'ADMIN', disponible: true },
+  { clave: 'campanias', etiqueta: 'Campañas', grupo: 'Administración', icono: 'campania', ambito: 'ADMIN', disponible: true },
   { clave: 'configuracion', etiqueta: 'Configuración', grupo: 'Administración', icono: 'configuracion', ambito: 'ADMIN', disponible: true },
   { clave: 'actividad', etiqueta: 'Registro de actividad', grupo: 'Administración', icono: 'actividad', ambito: 'ADMIN', disponible: true },
   { clave: 'reportes', etiqueta: 'Reportes', grupo: 'Administración', icono: 'report', ambito: 'ADMIN', disponible: false },
@@ -42,7 +44,7 @@ export const ROLES_INICIALES = [
     disponibles: null, // null = todos los módulos del catálogo
     obligatorios: ['panel', 'ayuda', 'usuarios', 'roles'],
     modulos: [
-      'panel', 'referidos', 'usuarios', 'roles', 'configuracion', 'actividad', 'notificaciones', 'ayuda',
+      'panel', 'referidos', 'usuarios', 'roles', 'campanias', 'configuracion', 'actividad', 'notificaciones', 'ayuda',
       'aprende', 'juegos', 'retos', 'publicaciones', 'reportes',
     ],
   },
@@ -65,12 +67,12 @@ export const ROLES_INICIALES = [
     alcanceGlobal: false,
     interfaz: 'COMUNIDAD',
     disponibles: [
-      'panel', 'referidos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
+      'panel', 'referidos', 'puntos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
       'recompensas', 'bienestar',
     ],
     obligatorios: ['panel', 'ayuda'],
     modulos: [
-      'panel', 'referidos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
+      'panel', 'referidos', 'puntos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
       'recompensas',
     ],
   },

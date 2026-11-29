@@ -78,6 +78,10 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/referidos/referidos.routes').then((m) => m.REFERIDOS_ROUTES),
       },
+      // HU-028: saldo disponible, acumulado e historial de puntos.
+      modulo('puntos', 'Mis puntos', () =>
+        import('./features/puntos/puntos.page').then((m) => m.PuntosPage),
+      ),
       modulo('notificaciones', 'Notificaciones', () =>
         import('./features/notificaciones/notificaciones.page').then((m) => m.NotificacionesPage),
       ),
@@ -154,6 +158,10 @@ export const routes: Routes = [
       ),
       modulo('roles', 'Roles y permisos', () =>
         import('./features/administracion/roles.page').then((m) => m.RolesPage),
+      ),
+      // HU-025 / HU-026: campañas de referidos.
+      modulo('campanias', 'Campañas', () =>
+        import('./features/campanias/campanias.page').then((m) => m.CampaniasPage),
       ),
       modulo('configuracion', 'Configuración', () =>
         import('./features/administracion/configuracion.page').then((m) => m.ConfiguracionPage),

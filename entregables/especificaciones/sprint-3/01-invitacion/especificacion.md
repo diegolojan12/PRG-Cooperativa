@@ -1,6 +1,6 @@
 # Especificación · Enlace, QR, compartir y alta por enlace
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 | Campo | Valor |
 | ----- | ----- |
@@ -50,6 +50,7 @@ quede automáticamente como su referido.
 | CA-11 | HU-019 · RF-11-1 | el código del propio usuario | se usa | se rechaza |
 | CA-12 | HU-019 · RF-11 | un registro con código válido | se crea la cuenta | queda un referido **Pendiente** del socio, enlazado a la nueva cuenta, y el socio recibe un aviso con el nombre de pila |
 | CA-13 | HU-019 · RF-11 | un referido Pendiente que el socio ya había cargado a mano con ese correo | la persona se registra con su código | se enlaza a ese mismo referido, sin duplicarlo |
+| CA-14 | HU-019 · RF-11-5 | una persona que ya tiene cuenta abre el enlace o el QR | pasa a «Inicia sesión» e ingresa (incluso tras confirmar el correo o el 2FA) | el código se conserva; si su cuenta tiene 30 días o menos y no tiene socio referidor, queda asociada como referida (Pendiente o Aprobada según la validación automática); si no, se le explica la causa. Su propio código se rechaza |
 
 ## 5. Reglas de negocio
 
@@ -77,6 +78,7 @@ quede automáticamente como su referido.
 | 2026-11-26 | Primera auditoría: validación automática institucional; criterios revisados y verificación pendiente | Equipo |
 | 2026-11-10 | Primera implementación en la rama `sprint-2` | Equipo |
 | 2026-11-14 | Integrada en `main`; bloque «Invita y gana» en el inicio del socio y QR visible en *Mi cuenta* | Equipo |
+| 2026-11-29 | CA-14: aceptar la invitación con una cuenta existente al iniciar sesión (decisión del usuario: misma regla de 30 días de RF-11-5) | Equipo |
 | 2026-11-16 | Pasa a `sprint-3/` (HU-017 a HU-019 son del Sprint 3 según la columna *Sprint* del backlog). El referido hereda la provincia de quien se registra; casos de uso CU-05.3 y CU-05.4 | Equipo |
 
 <!-- TRAZABILIDAD-VIGENTE -->

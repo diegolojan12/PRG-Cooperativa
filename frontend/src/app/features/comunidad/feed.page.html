@@ -9,7 +9,8 @@
     >
       <small>TU COMUNIDAD SUMA</small>
       <h1 id="saludo">Hola, <span>{{ nombre() }}</span></h1>
-      <p>Cada conexión suma. Mira las novedades de la cooperativa y participa.</p>
+      <!-- HU-006 / RF-14: mensaje de bienvenida configurado por la administración. -->
+      <p>{{ resumen()?.bienvenida || 'Cada conexión suma. Mira las novedades de la cooperativa y participa.' }}</p>
     </section>
 
     <form class="cm-card cm-compose" (submit)="$event.preventDefault(); publicar()">
@@ -31,7 +32,9 @@
             <button type="button" class="cm-ghost" (click)="redactando.set(false); borrador.set('')">
               Cancelar
             </button>
-            <button type="submit" class="cm-send" [disabled]="!borrador().trim()">Publicar</button>
+            <button type="submit" class="cm-send" [disabled]="!borrador().trim() || revisando() === 'publicacion'">
+              {{ revisando() === 'publicacion' ? 'Publicando…' : 'Publicar' }}
+            </button>
           </div>
         }
       </div>
@@ -114,11 +117,13 @@
               <input
                 #entrada
                 type="text"
-                maxlength="280"
+                [attr.maxlength]="maximoComentario"
                 placeholder="Escribe un comentario…"
                 aria-label="Escribe un comentario"
               />
-              <button type="submit">Enviar</button>
+              <button type="submit" [disabled]="revisando() === p.id">
+                {{ revisando() === p.id ? 'Enviando…' : 'Enviar' }}
+              </button>
             </form>
           </div>
         }
@@ -155,10 +160,31 @@
             ><small>Aprobados</small>
           </div>
         </div>
+        @if (session.puede('puntos')) {
+          <a class="cm-foot" routerLink="/panel/puntos">Ver mi saldo e historial</a>
+        }
       } @else {
         <div class="cm-skel" role="status" aria-label="Cargando tu resumen"><i></i><i></i><i></i></div>
       }
     </section>
+    <!-- HU-027 / RF-13-8: campañas activas de la provincia, con los puntos para ambas partes. -->
+    @if (campanias().length) {
+      <section class="cm-card cm-widget" aria-labelledby="campaniasTitulo">
+        <h2 id="campaniasTitulo">Campañas vigentes</h2>
+        @for (c of campanias(); track c.id) {
+          <div class="cm-event">
+            <span class="cm-date">{{ c.puntosSocio }}<small>pts</small></span>
+            <div>
+              <strong>{{ c.titulo }}</strong>
+              <span
+                >Tú {{ c.puntosSocio }} pts · tu referido {{ c.puntosReferido }} pts · hasta el
+                {{ c.fin + 'T12:00:00' | date: 'dd/MM' }}</span
+              >
+            </div>
+          </div>
+        }
+      </section>
+    }
     <!-- HU-017 / HU-018 / RF-06-2: compartir en menos de 15 s, o el aviso para vincular la cuenta. -->
     @if (session.puede('referidos')) {
       <section class="cm-card cm-widget" aria-labelledby="invitaTitulo">

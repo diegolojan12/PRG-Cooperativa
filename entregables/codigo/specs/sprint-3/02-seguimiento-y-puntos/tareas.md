@@ -1,19 +1,20 @@
 # Tareas · Estado de referidos, dictamen y puntos automáticos
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 ## Revisión de auditoría · trabajo pendiente
 
-- [ ] A01 — Concretar fuente institucional y contrato de identidad, vigencia y condición habilitada (RF-50, RNF-23, RNF-24).
-- [ ] A02 — Validación automática, persistencia de evidencia y reintentos cada 5 minutos; no decidir ante falla técnica (RF-05-4, RF-50-2).
-- [ ] A03 — Disparar reevaluación por registro activo, cuenta validada y asociación corregida (RF-11-4).
-- [ ] A04 — Integridad, unicidad y transacción de estado, créditos de ambas partes y avisos idempotentes (RF-12-2, RNF-20).
-- [ ] A05 — Retirar dictamen manual de API y pantallas; conservar consulta y seguimiento (UR-08, UR-16, RF-05-3, RF-11-3).
-- [ ] A06 — Probar titularidad correcta e incorrecta, fuente caída o desactualizada, concurrencia, reinicio, rollback y autorización; medir plazos y carga.
+- [ ] A01 — Concretar con la Cooperativa la fuente institucional y el contrato de identidad, vigencia y condición habilitada (RF-50, RNF-23, RNF-24). *Avance 2026-11-29: interfaz `FuenteInstitucional` y réplica autorizada por corte CSV (`npm run db:replica`); titular por correo confirmado, a confirmar (P-01).*
+- [x] A02 — Validación automática, persistencia de evidencia y reintentos cada 5 minutos; no decidir ante falla técnica (RF-05-4, RF-50-2). `dominio/validacion.mjs`, tabla `ValidacionCuenta` (2026-11-29).
+- [x] A03 — Disparar reevaluación por registro activo, cuenta validada y asociación corregida (RF-11-4). También al dar de baja a la persona (2026-11-29).
+- [x] A04 — Integridad, unicidad y transacción de estado, créditos de ambas partes y avisos idempotentes (RF-12-2, RNF-20). Índices únicos `referido_usuario_aprobado`, `validacion_pendiente_unica` y `notificacion_clave` (2026-11-29).
+- [x] A05 — Retirar dictamen manual de API y pantallas; conservar consulta y seguimiento (UR-08, UR-16, RF-05-3, RF-11-3). Las rutas de dictamen responden 403 (2026-11-29).
+- [x] A06a — Probar titularidad correcta e incorrecta, fuente caída o desactualizada, concurrencia, reinicio, rollback y autorización (`sprint.test.mjs`, `sprint3.test.mjs`, 2026-11-29).
+- [ ] A06b — Medir plazos con 500 y 1 000 usuarios concurrentes (RNF-01, RNF-02).
 - [x] A07a — Casos de uso y clases revisados en `SUMA-Diagramas_Vistas.eapx`, PDF y SVG (2026-11-26).
-- [ ] A07b — Adaptar secuencias y actividades afectadas e ilustraciones antiguas de Word; el código sigue pendiente.
+- [ ] A07b — Adaptar secuencias y actividades afectadas e ilustraciones antiguas de Word; el código ya está implementado (2026-11-29).
 
-Estos ítems no están implementados ni verificados. Véase [la revisión general](../../validacion-automatica.md).
+A02 a A06a quedaron implementados y verificados el 2026-11-29; A01, A06b y A07b siguen abiertos. Véase [la revisión general](../../validacion-automatica.md).
 
 ## Tareas y verificación históricas · flujo manual sustituido
 
