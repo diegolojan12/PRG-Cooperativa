@@ -63,12 +63,12 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-049 | EPI-14 | 5 | UR-36 | RF-26, RF-29 | CU-28 | [Backlog](backlog.md) |
 | HU-050 | EPI-14 | 5 | UR-37 | RF-30 | CU-13.3, CU-29 | [Backlog](backlog.md) |
 | HU-051 | EPI-15 | 5 | UR-38 | RF-31 | CU-30, CU-31 | [Backlog](backlog.md) |
-| HU-052 | EPI-15 | 3 | UR-51 | RF-46 | Véase relación por caso padre | [Backlog](backlog.md) |
+| HU-052 | EPI-15 | 3 | UR-51 | RF-46 | CU-03.2 (misma funcionalidad que HU-056) | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-053 | EPI-15 | 5 | UR-45 | RF-41 | CU-14, CU-14.1, CU-14.2 | [Backlog](backlog.md) |
 | HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Backlog](backlog.md) |
 | HU-055 | EPI-20 | 3 (duplicada de HU-023) | UR-06 | RF-03 | CU-03 (histórico; véase HU-023) | [sprint-3/03-configuracion-perfil](sprint-3/03-configuracion-perfil/especificacion.md) |
-| HU-056 | EPI-20 | 3 | UR-51 | RF-46 | CU-03.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
-| HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-5/04-privacidad-y-acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md) |
+| HU-056 | EPI-20 | 3 | UR-51 | RF-46 | CU-03.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
+| HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-058 | EPI-13 | 5 | UR-42 | RF-34, RF-35 | CU-34 | [Backlog](backlog.md) |
 | HU-059 | EPI-15 | 5 | UR-43 | RF-36 | CU-35 | [Backlog](backlog.md) |
 | HU-060 | EPI-10 | 4 | UR-47 | RF-15 | CU-37 | [Backlog](backlog.md) |
@@ -82,4 +82,4 @@ El modelo contiene 137 diagramas (59 Use Case, 38 Sequence, 38 Activity, context
 
 ## Convenciones de evidencia
 
-Las pruebas que conservan el nombre histórico HU-055/HU-056 son localizadores del código existente; la parte RF-03 se asigna a HU-023/S3 y la parte RF-46 a HU-056/S5. Los resultados fechados se mantienen como históricos. Los requisitos de sprints posteriores no se califican como incumplidos por estar planificados.
+Las pruebas que conservan el nombre histórico HU-055/HU-056 son localizadores del código existente; la parte RF-03 se asigna a HU-023/S3 y la parte RF-46 a HU-052 y HU-056/S3. Los resultados fechados se mantienen como históricos. Los requisitos de sprints posteriores no se califican como incumplidos por estar planificados.

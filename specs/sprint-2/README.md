@@ -6,7 +6,7 @@
 | ----- | ----- |
 | Estado | HU-004 a HU-016 implementadas (2026-11-29): validación automática de cuentas y referidos, bienvenida configurable en el inicio (HU-006), bitácora con origen Sistema (HU-007) y edición del socio (HU-011). Verificaciones no funcionales y operativas diferidas; contrato definitivo de la fuente institucional pendiente. |
 | Semanas | 11–12 |
-| Historias | **HU-004 a HU-016**. Privacidad y acuerdos se reprogramaron al Sprint 5 el 2026-11-19; el perfil se traza a HU-023 del Sprint 3. |
+| Historias | **HU-004 a HU-016**. Privacidad y acuerdos (HU-056, HU-057) pasaron al Sprint 3 el 2026-11-29; el perfil se traza a HU-023 del Sprint 3. |
 | Objetivo | Que el usuario recupere su acceso, que la administración opere la plataforma sola, que toda pantalla se entienda sin ayuda, y que cualquier persona cree y active su cuenta, vincule su cuenta de la Cooperativa y que los referidos se gestionen con trazabilidad |
 | Fuentes | `Backlog_del_producto (3).xlsx` · `DocumentacionResumenRequisitos (1) (1).xlsx` (UR, RF, RNF, hoja *Trazabilidad*) · `Anexo_02_-_Documento_Vision_Proyecto_PRG` v1.2.0 · `Anexo_01_-_Acta_de_Constitucion_Proyecto` · `SUMA-Diagramas_Vistas.eapx` (CU-01 a CU-38) |
 | Reorganización | El 2026-11-16 se alineó con el backlog. Entraron HU-004 a HU-012 (antes documentadas en `sprint-1/`). HU-017 a HU-022, que se construyeron en este sprint, son del Sprint 3 y sus specs están en [`sprint-3/`](../sprint-3/README.md) |
@@ -58,7 +58,7 @@ Evidencia y brechas actuales: [auditoría G2](../../docs/AUDITORIA-G2-SPRINTS-1-
 
 | # | Decisión | Spec | Estado |
 | - | -------- | ---- | ------ |
-| 1 | Textos oficiales y gestión de acuerdos | Sprint 5 · HU-057 | Reprogramada; no bloquea el alcance funcional del Sprint 2 |
+| 1 | Textos oficiales y gestión de acuerdos | Sprint 3 · HU-057 | Reprogramada; no bloquea el alcance funcional del Sprint 2 |
 | 2 | Remitente de correo | 05 · P-02 · 01 · P-01 | Gmail configurado en desarrollo; remitente definitivo de producción pendiente |
 | 3 | Contrato institucional de identidad, cuenta, condición habilitada y vigencia | 06 · P-01 | Abierta |
 | 4 | Provincia obligatoria en el registro | 05 · P-03 | Aplicada, falta confirmación |
@@ -89,8 +89,8 @@ Evidencia y brechas actuales: [auditoría G2](../../docs/AUDITORIA-G2-SPRINTS-1-
 
 ## Cambio de alcance · 2026-11-19
 
-HU-056 y HU-057 pasan al [Sprint 5](../sprint-5/README.md), conservando estado Por hacer. No son entregables ni bloqueantes funcionales del Sprint 2. HU-055 duplica HU-023 y su documentación técnica se conserva en [Sprint 3](../sprint-3/03-configuracion-perfil/especificacion.md). El registro conserva la aceptación del aviso vigente de prueba; esto no acredita textos oficiales ni aceptación de HU-057. Las verificaciones RNF pendientes se conservan explícitamente y no se marcan como realizadas.
+HU-056 y HU-057 pasaron al Sprint 5 y, el 2026-11-29, al [Sprint 3](../sprint-3/07-privacidad-y-acuerdos/especificacion.md), donde están implementadas y probadas. No son entregables ni bloqueantes funcionales del Sprint 2. HU-055 duplica HU-023 y su documentación técnica se conserva en [Sprint 3](../sprint-3/03-configuracion-perfil/especificacion.md). El registro conserva la aceptación del aviso vigente de prueba; esto no acredita textos oficiales ni aceptación de HU-057. Las verificaciones RNF pendientes se conservan explícitamente y no se marcan como realizadas.
 
 ## Referencias vigentes
 
-Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. HU-055 es duplicada de HU-023/S3; HU-056 y HU-057 se mantienen en S5. Los registros históricos conservan su fecha y las verificaciones pendientes conservan su estado.
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. HU-055 es duplicada de HU-023/S3; HU-052, HU-056 y HU-057 pasaron a S3 el 2026-11-29. Los registros históricos conservan su fecha y las verificaciones pendientes conservan su estado.

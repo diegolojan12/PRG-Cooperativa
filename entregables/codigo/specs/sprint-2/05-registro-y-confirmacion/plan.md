@@ -24,7 +24,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | Tabla `ConfirmacionCorreo` (`usuarioId` PK, `token`, `tokenExpira`, `huella`, `vence`, `intentos`, `reenvios`) | Código de 6 dígitos, 10 min, 5 intentos, 3 reenvíos por hora |
 | Tabla `AvisoPrivacidad` (`version` PK, `terminos`, `privacidad`) | Textos versionados (clase `AvisoPrivacidad` del EAPX) |
 | Tabla `AceptacionTerminos` (`usuarioId`, `version`, `fecha`) | Evidencia RF-47-2 (clase `AceptacionTerminos` del EAPX, `Usuario 1 — 1..* AceptacionTerminos`) |
-| `sprint2-correcciones.sql`: `Usuario.provincia`; `AvisoPrivacidad.vigente`, `publicadoEn`, `publicadoPor` e índice único parcial `WHERE vigente` | Provincia (CA-16) y soporte de versiones adelantado; aceptación en Sprint 5 |
+| `sprint2-correcciones.sql`: `Usuario.provincia`; `AvisoPrivacidad.vigente`, `publicadoEn`, `publicadoPor` e índice único parcial `WHERE vigente` | Provincia (CA-16) y soporte de versiones adelantado; aceptación en Sprint 3 (HU-057) |
 
 La migración se registra en `SumaMigracion` y se aplica una sola vez desde `Database.init()` (`MIGRACIONES` en `backend/src/database.mjs`).
 
@@ -86,12 +86,12 @@ En desarrollo (`ENABLE_DEV_RESET_LINK=true`) las respuestas traen `devCodigo`; e
 | -------- | ------------------------ | ------ |
 | Token de reanudación de 24 h + código de 10 min | Enlace mágico por correo | El backlog pide un código de 6 dígitos |
 | Cuentas anteriores = confirmadas | Forzar confirmación a todos | No romper el acceso de los usuarios del Sprint 1 |
-| Aviso vigente de prueba para desarrollo | Textos oficiales sin aprobación | Gestión de versiones y aprobación RF-47-4 se aceptan en Sprint 5 · HU-057 |
+| Aviso vigente de prueba para desarrollo | Textos oficiales sin aprobación | Gestión de versiones y aprobación RF-47-4 se aceptan en Sprint 3 · HU-057 |
 | Cola de correo en memoria | Cola persistente | Igual que el Sprint 1; los reintentos solo se hacen mientras el código sigue vigente |
 
 ## Cambio de planificación
 
-La publicación administrativa y los textos oficiales pasan al Sprint 5. Se conserva el código adelantado y el consumo de la versión vigente en registro. No se retiran migraciones ni datos de aceptación.
+La publicación administrativa y los textos oficiales pasan a HU-057 (Sprint 3). Se conserva el código adelantado y el consumo de la versión vigente en registro. No se retiran migraciones ni datos de aceptación.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

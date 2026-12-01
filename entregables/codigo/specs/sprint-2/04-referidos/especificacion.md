@@ -11,7 +11,7 @@
 | Requisitos funcionales | RF-11 · RF-11-3 · RF-11-4 · RF-11-5 · RF-11-6 · RF-50 |
 | Casos de uso (EAPX) | CU-06 Consultar referidos · CU-06.1 Filtrar (extend) · CU-06.2 Validar automáticamente (extend; revisado en auditoría 1) · CU-06.5 Gestionar los datos de un referido (extend) · CU-06.6 Asociar manualmente (extend) |
 | No funcionales | RNF-12 · RNF-13 |
-| Estado | Base anterior implementada en el alcance indicado; integración automática revisada pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y mediciones de carga pendientes |
 | Fuente previa | [`docs/CORRECCIONES-AUDITORIA-SPRINT1.md`](../../../../../docs/CORRECCIONES-AUDITORIA-SPRINT1.md) · auditoría G01, G06, G08, G11, G12 |
 
 ## 1. Problema y objetivo
@@ -33,7 +33,7 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
   referidos para dar seguimiento a las personas invitadas. En el backlog se usa «Usuario General» como categoría de usuario. Esta especificación detalla los permisos y la propiedad de los registros; UR-54 cubre el alta manual.
 - **HU-012 · Administración de referidos** — Como administrador, quiero administrar el listado completo de todos los
   referidos para tener control total del seguimiento: tabla global de 20 por página con filtros. El socio solo ve los suyos.
-- Como socio/cliente, quiero que el sistema valide mis referidos automáticamente para acreditar los puntos cuando cumplan los requisitos (HU-021 · Sprint 3; revisión pendiente de implementar).
+- Como socio/cliente, quiero que el sistema valide mis referidos automáticamente para acreditar los puntos cuando cumplan los requisitos (HU-021 · Sprint 3; implementada el 2026-11-29).
 - Como administrador, quiero asociar manualmente a un usuario recién registrado con el socio que lo invitó,
   para corregir los casos en que no usó el enlace.
 

@@ -31,17 +31,17 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 ## 4. Frontend
 
-- `features/perfil/perfil.page.ts`: secciones Datos personales, Correo de acceso, Contraseña y Dar de baja. La sección Privacidad existente corresponde al Sprint 5.
+- `features/perfil/perfil.page.ts`: secciones Datos personales, Correo de acceso, Contraseña y Dar de baja. La sección Privacidad se especifica en `07-privacidad-y-acuerdos` (Sprint 3).
 - Ruta `/panel/perfil` en las dos experiencias (Comunidad y Administración); se llega desde la tarjeta del usuario.
 - Todos los campos con ayuda y error debajo (`app-campo`, RF-49-1 y RF-49-2).
 
 ## 5. Pruebas
 
-`backend/test/sprint.test.mjs` · `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` cubre CA-02 a CA-08 y CA-14. La prueba existente también cubre privacidad, cuya aceptación pertenece al Sprint 5.
+`backend/test/sprint.test.mjs` · `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` cubre CA-02 a CA-08 y CA-14. La prueba existente también cubre privacidad, cuya aceptación está en `07-privacidad-y-acuerdos` (Sprint 3).
 
 ## Correspondencia de la prueba histórica
 
-El nombre literal `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` se conserva porque así existe en `backend/test/sprint.test.mjs`. Su parte RF-03 se traza a HU-023 (Sprint 3, EPI-06; HU-055 duplicada) y su parte RF-46 a HU-056 (Sprint 5, EPI-20). El nombre de la prueba no reasigna las historias al Sprint 2.
+El nombre literal `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` se conserva porque así existe en `backend/test/sprint.test.mjs`. Su parte RF-03 se traza a HU-023 (Sprint 3, EPI-06; HU-055 duplicada) y su parte RF-46 a HU-052 y HU-056 (Sprint 3, EPI-15 y EPI-20). El nombre de la prueba no reasigna las historias al Sprint 2.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad vigente al 22 de noviembre de 2026

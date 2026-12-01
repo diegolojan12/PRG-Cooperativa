@@ -11,7 +11,7 @@
 | Requisitos funcionales | RF-08-2 · RF-14 · RF-14-1 · RF-14-2 · RF-14-3 · RF-14-4 · RF-42 · RF-42-1 · RF-42-2 · RF-45-1 |
 | Casos de uso (EAPX) | CU-17 Gestionar usuarios de la plataforma · CU-19 Configurar los parámetros (CU-19.1 puntos por acción, CU-19.2 versión de los términos) · CU-20 Consultar la bitácora (CU-20.1 filtrar) · CU-15 Consultar indicadores |
 | No funcionales | RNF-08 · RNF-09 · RNF-13 · RNF-15 |
-| Estado | Base anterior implementada en el alcance indicado; integración automática revisada pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y mediciones de carga pendientes |
 | Fuente previa | [`docs/CORRECCIONES-AUDITORIA-SPRINT1.md`](../../../../docs/CORRECCIONES-AUDITORIA-SPRINT1.md) · auditoría G07, G10, G11, G13, G15 |
 
 ## 1. Problema y objetivo
@@ -87,7 +87,7 @@ y poder auditar quién hizo qué.
 1. Parámetros configurables: `contacto` (correo), `registroAbierto` (sí/no), `mensajeBienvenida` (1 a 500 caracteres),
    `puntosReferido` (entero de 0 a 10000; valor inicial 100) y, adelantados de HU-029, los puntos por acción y el valor
    del punto. Los límites de trivia, talleres y retos se agregan con esos módulos (Sprint 4).
-La publicación de términos y aviso desde Configuración es implementación adelantada: su aceptación se traslada a HU-057, Sprint 5, junto con los textos oficiales. Ver [spec de privacidad y acuerdos](../../sprint-5/04-privacidad-y-acuerdos/especificacion.md).
+La publicación de términos y aviso desde Configuración es implementación adelantada: su aceptación se traslada a HU-057, Sprint 3, junto con los textos oficiales. Ver [spec de privacidad y acuerdos](../../sprint-3/07-privacidad-y-acuerdos/especificacion.md).
 2. Un parámetro sin cambios no genera fila en la bitácora.
 3. La bitácora es de solo lectura para todos, incluido el administrador.
 4. Las cuentas creadas por el administrador no tienen contraseña hasta que la persona usa su enlace.

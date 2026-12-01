@@ -12,7 +12,7 @@
 | No funcionales | RNF-04 · RNF-05 · RNF-10 · RNF-12 · RNF-14 · RNF-16 |
 | Casos de uso (EAPX) | CU-01 Registrar y activar una cuenta · CU-01.1 Aceptar términos y aviso de privacidad (include) · CU-01.2 Confirmar el correo con un código (include) · CU-01.3 Vincular el registro a un referido (extend) · CU-01.4 Validar que el correo y el celular no estén registrados (include) |
 | Clases de la implementación anterior | `Usuario` · `AvisoPrivacidad` · `AceptacionTerminos` · `ConfirmacionCorreo` · `CodigoVerificacion` |
-| Estado | Base anterior implementada en el alcance indicado; integración automática revisada pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y mediciones de carga pendientes |
 
 ## 1. Problema y objetivo
 
@@ -65,7 +65,7 @@ Al declarar una cuenta se inicia RF-50. La creación del registro y la confirmac
    provincia. La misma regla del nombre vale para las cuentas que crea el administrador.
 2. El celular y el correo son únicos entre todas las cuentas (se comparan por su índice HMAC, RNF-05).
 3. Los textos de términos y aviso de privacidad tienen versión numerada; siempre hay exactamente 1 vigente. Las variables
-   `SUMA_AVISO_VERSION`, `SUMA_TERMINOS` y `SUMA_PRIVACIDAD` permiten configurar la primera. En desarrollo se conserva la versión de prueba existente. La gestión de versiones y aprobación de textos corresponde al Sprint 5.
+   `SUMA_AVISO_VERSION`, `SUMA_TERMINOS` y `SUMA_PRIVACIDAD` permiten configurar la primera. En desarrollo se conserva la versión de prueba existente. La gestión de versiones y aprobación de textos corresponde a HU-057 (Sprint 3).
 4. Las cuentas creadas antes del Sprint 2 se consideran confirmadas (no se les bloquea el acceso).
 5. El código de confirmación se guarda solo como huella firmada; el enlace de reanudación vence a las 24 h.
 6. La provincia del usuario la hereda su referido; sirve para el filtro de referidos y para las campañas por provincia (Sprint 3).
@@ -79,7 +79,7 @@ Al declarar una cuenta se inicia RF-50. La creación del registro y la confirmac
 
 | # | Pregunta | Para | Estado |
 | - | -------- | ---- | ------ |
-| P-01 | Textos oficiales y publicación de acuerdos | Cooperativa / PO | Trasladada a Sprint 5, HU-057; registro sigue usando textos de prueba |
+| P-01 | Textos oficiales y publicación de acuerdos | Cooperativa / PO | Trasladada a Sprint 3, HU-057; registro sigue usando textos de prueba |
 | P-03 | ¿La provincia es obligatoria en el registro? | PO | Propuesta aplicada: sí (RF-01 y RF-01-1 de la ERS). Falta confirmación del PO |
 | P-02 | ¿Qué proveedor SMTP se usará en producción? | TI | Abierta |
 
@@ -93,7 +93,7 @@ Al declarar una cuenta se inicia RF-50. La creación del registro y la confirmac
 
 ## Reprogramación · 2026-11-19
 
-CA-17 a CA-19 se trasladan a [HU-057 · Sprint 5](../../sprint-5/04-privacidad-y-acuerdos/especificacion.md); no se renumeran los criterios restantes. La aceptación del aviso vigente durante el registro (RF-47-1 y RF-47-2) permanece en Sprint 2. No se publican nuevos textos ni se consideran oficiales los ejemplos existentes.
+CA-17 a CA-19 se trasladan a [HU-057 · Sprint 3](../../sprint-3/07-privacidad-y-acuerdos/especificacion.md); no se renumeran los criterios restantes. La aceptación del aviso vigente durante el registro (RF-47-1 y RF-47-2) permanece en Sprint 2. No se publican nuevos textos ni se consideran oficiales los ejemplos existentes.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

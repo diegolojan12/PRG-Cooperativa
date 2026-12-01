@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 | ----- | ----- |
-| Estado | Implementado (2026-11-29): HU-017 a HU-029 con validación automática, campañas, saldo e historial. Pendientes: aceptación del PO, contrato definitivo de la fuente institucional, pruebas en dispositivos (RNF-19, RNF-21) y de carga (RNF-01, RNF-02) |
+| Estado | Implementado (2026-11-29): HU-017 a HU-029, HU-052, HU-056 y HU-057 con validación automática, campañas, saldo, historial y privacidad del perfil. Pendientes: aceptación del PO, contrato definitivo de la fuente institucional, pruebas en dispositivos (RNF-19, RNF-21) y de carga (RNF-01, RNF-02) |
 | Semanas | 13–14 |
 | Historias | **HU-017 a HU-029, HU-052, HU-056 y HU-057** (columna *Sprint* de la hoja `BKL-G1`, reorganizada el 2026-11-29) |
 | Objetivo | Que el socio verificado invite con su enlace o QR, siga a sus referidos y reciba puntos, y que la administración maneje campañas y reglas de puntos. Niveles e insignias corresponden al Sprint 4 |
@@ -18,8 +18,8 @@
 | 03 | Datos del perfil y baja | HU-023 (HU-055 duplicada) | CU-03 | [spec](03-configuracion-perfil/especificacion.md) | [plan](03-configuracion-perfil/plan.md) | [tareas](03-configuracion-perfil/tareas.md) | Implementación adelantada; aceptación pendiente |
 | 04 | Lista comercial de pendientes | HU-024 | CU-06.3 | [spec](04-lista-comercial/especificacion.md) | [plan](04-lista-comercial/plan.md) | [tareas](04-lista-comercial/tareas.md) | Implementada y verificada |
 | 05 | Campañas de referidos | HU-025, HU-026, HU-027 | CU-07, CU-07.1, CU-07.2, CU-21, CU-36 | [spec](05-campanias/especificacion.md) | [plan](05-campanias/plan.md) | [tareas](05-campanias/tareas.md) | Implementada y verificada · aceptación del PO pendiente |
-| 07 | Privacidad del perfil y acuerdos (antes en Sprint 5) | HU-052, HU-056, HU-057 | CU-03.2, CU-19.2 | [spec](../sprint-5/04-privacidad-y-acuerdos/especificacion.md) | [plan](../sprint-5/04-privacidad-y-acuerdos/plan.md) | [tareas](../sprint-5/04-privacidad-y-acuerdos/tareas.md) | Implementada y probada (`HU-055 / HU-056 / RF-03 / RF-46`, `RF-47-4`); textos oficiales a cargo de la Cooperativa |
 | 06 | Saldo, historial y reglas de puntos | HU-028, HU-029 | CU-08, CU-08.1, CU-19.1 | [spec](06-puntos/especificacion.md) | [plan](06-puntos/plan.md) | [tareas](06-puntos/tareas.md) | Implementada y verificada |
+| 07 | Privacidad del perfil y acuerdos (antes en Sprint 5) | HU-052, HU-056, HU-057 | CU-03.2, CU-19.2 | [spec](07-privacidad-y-acuerdos/especificacion.md) | [plan](07-privacidad-y-acuerdos/plan.md) | [tareas](07-privacidad-y-acuerdos/tareas.md) | Implementada y probada (`HU-055 / HU-056 / RF-03 / RF-46`, `RF-47-4`); textos oficiales a cargo de la Cooperativa |
 
 ## Matriz de trazabilidad (actualizada el 2026-11-29)
 
@@ -38,6 +38,9 @@
 | HU-027 Campañas vigentes | EPI-09 | UR-21 | RF-13-8, RF-12-2 | CU-07 | `HU-027 / RF-13-8…` · `RF-12-2 / HU-021: con campaña activa…` |
 | HU-028 Saldo e historial | EPI-10 | UR-24 | RF-12-3, RF-12-4 · RNF-20 | CU-08, CU-08.1 | `HU-028 / RF-12-3 / RF-12-4…` · `features.spec.ts` |
 | HU-029 Reglas de puntos | EPI-10 | UR-46 | RF-14-2 a RF-14-4 | CU-19.1 | `HU-029 / RF-14-3 / RF-14-4…` · `RF-14 / RF-14-2 / RF-42` |
+| HU-052 Perfil público o privado | EPI-15 | UR-51 | RF-46 | CU-03.2 | `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` (misma funcionalidad que HU-056) |
+| HU-056 Privacidad del perfil | EPI-20 | UR-51 | RF-46 | CU-03.2 | `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` |
+| HU-057 Acuerdos de privacidad | EPI-20 | UR-52 | RF-47-4 | CU-19.2 | `RF-47-4…` · textos oficiales a cargo de la Cooperativa |
 
 ## Decisiones abiertas con el Product Owner
 
@@ -50,8 +53,9 @@
 
 1. Lectura del QR con cámara nativa (RNF-19) y compartir en 15 segundos (RNF-21) con usuarios y dispositivos.
 2. Lo que no se construyó pasó al Sprint 5: conexión con la base real de la Cooperativa (HU-062) y mediciones con usuarios, dispositivos y carga (HU-063).
-3. Aceptación del PO de HU-023 a HU-029 y decisiones abiertas de campañas (05 · P-01, P-02).
-3. Contrato definitivo de la fuente institucional con la Cooperativa (A01) y pruebas de carga (A06b).
+3. Aceptación del PO de HU-023 a HU-029, HU-052, HU-056 y HU-057 y decisiones abiertas de campañas (05 · P-01, P-02).
+4. Textos oficiales de términos y aviso de privacidad (07 · T04), a cargo de la Cooperativa.
+5. Contrato definitivo de la fuente institucional con la Cooperativa (A01) y pruebas de carga (A06b).
 
 ## Verificación del sprint (2026-11-29)
 

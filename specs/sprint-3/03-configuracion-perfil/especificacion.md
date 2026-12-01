@@ -56,7 +56,7 @@ El usuario no podía corregir sus datos ni irse de la plataforma. UR-06 pide act
 
 ## 7. Planificación
 
-HU-055 duplica HU-023, según la vinculación autorizada en Jira. La privacidad del perfil y la gestión de acuerdos se planifican en el Sprint 5; no forman parte de esta entrega.
+HU-055 duplica HU-023, según la vinculación autorizada en Jira. La privacidad del perfil y la gestión de acuerdos (HU-052, HU-056, HU-057) también son del Sprint 3, pero se especifican aparte en [`07-privacidad-y-acuerdos`](../07-privacidad-y-acuerdos/especificacion.md).
 
 ## 8. Historial
 
@@ -65,6 +65,7 @@ HU-055 duplica HU-023, según la vinculación autorizada en Jira. La privacidad 
 | 2026-11-17 | Historias movidas al Sprint 2; implementación, pruebas y caso de uso CU-03 con sus sub-casos | Equipo |
 
 | 2026-11-19 | Reubicada desde Sprint 2 para seguir HU-023; privacidad y acuerdos separados al Sprint 5 por decisión del usuario. | Equipo |
+| 2026-11-29 | Privacidad y acuerdos vuelven al Sprint 3 en `07-privacidad-y-acuerdos`. | Equipo |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad vigente al 22 de noviembre de 2026

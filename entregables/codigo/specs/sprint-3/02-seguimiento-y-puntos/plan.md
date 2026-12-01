@@ -20,7 +20,7 @@ Dependencias: acceso autorizado, diccionario de datos, vínculo de identidad ver
 
 El contenido siguiente conserva las decisiones y pruebas del código anterior. Sus rutas de aprobación, colas de revisión y decisiones manuales quedan sustituidas por el diseño vigente anterior.
 
-Especificación: [`especificacion.md`](especificacion.md) · Estado: Diseño revisado; implementación pendiente
+Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementado (2026-11-29); contrato de la fuente institucional pendiente
 
 ## 1. Chequeo contra la constitución
 

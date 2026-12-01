@@ -12,7 +12,7 @@
 | No funcionales | RNF-17 · RNF-18 · RNF-19 · RNF-21 |
 | Casos de uso (EAPX) | CU-05 Invitar nuevos socios · CU-05.1 Obtener el enlace de referido · CU-05.2 Descargar el código QR de invitación (extend) · CU-05.3 Compartir el enlace por WhatsApp o redes sociales (extend, actor secundario Redes sociales) · CU-05.4 Comprobar que la cuenta vinculada esté aprobada (include) · CU-01.3 Vincular el registro a un referido (extend) |
 | Clases de la implementación anterior | `CodigoReferido` (`codigo`; `generar()`, `enlace()`) · `Usuario 1 — 0..1 CodigoReferido` · `Referido 0..1 — 0..1 Usuario` («se registra como») |
-| Estado | Base anterior implementada en el alcance indicado; integración automática revisada pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y pruebas en dispositivo (RNF-19, RNF-21) pendientes |
 
 ## 1. Problema y objetivo
 

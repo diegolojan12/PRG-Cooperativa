@@ -12,7 +12,7 @@
 | No funcionales | RNF-01 · RNF-02 · RNF-05 · RNF-07 · RNF-09 · RNF-12 · RNF-13 · RNF-16 · RNF-20 · RNF-23 · RNF-24 |
 | Casos de uso (EAPX) | CU-06 Consultar referidos · CU-06.2 Validar automáticamente un referido (revisado en auditoría 1) (extend) · CU-06.4 Acreditar los puntos al socio y al referido (extend de CU-06.2) · CU-36 Consultar notificaciones |
 | Clases de la implementación anterior | `Referido` (`consultaSocio`, `nombreDePila`, `aprobar`, `rechazar`) · `MovimientoPuntos` (`actividad`, `clave`, `usuarioId`, `cantidad`, `fecha`, `referidoId`) · `AcreditacionPuntos` (`registrar`) · `Notificacion` |
-| Estado | Requisitos revisados; automatización pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y mediciones de carga pendientes |
 
 ## 1. Problema y objetivo
 

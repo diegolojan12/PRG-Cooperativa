@@ -2,7 +2,7 @@
 
 > Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
-Plan: [`plan.md`](plan.md) · Estado: Base funcional implementada; gestión de acuerdos trasladada al Sprint 5, mediciones RNF diferidas
+Plan: [`plan.md`](plan.md) · Estado: Base funcional implementada; gestión de acuerdos trasladada a HU-057 (Sprint 3), mediciones RNF diferidas
 
 ## Fase 1 · Datos
 
@@ -29,7 +29,7 @@ Plan: [`plan.md`](plan.md) · Estado: Base funcional implementada; gestión de a
 - [x] T12 — `ConfirmarCorreoPage` con reenvío (CA-10 a CA-12)
 - [x] T13 — Login redirige a confirmar correo (CA-13)
 - [x] T17 — Provincia en el paso 1, `GET /auth/provincias` y migración `sprint2-correcciones.sql` (CA-16 · 2026-11-16)
-- [x] T19 — Pruebas `T-01` y `HU-014 / CA-15` (la prueba adelantada `RF-47-4` se acepta en Sprint 5) (2026-11-16)
+- [x] T19 — Pruebas `T-01` y `HU-014 / CA-15` (la prueba adelantada `RF-47-4` se acepta con HU-057 en el Sprint 3) (2026-11-16)
 
 ## Fase 5 · Cierre
 
@@ -58,7 +58,7 @@ Plan: [`plan.md`](plan.md) · Estado: Base funcional implementada; gestión de a
 | CA-20 | `RF-14 / RF-14-2 / RF-42` | Sí |
 | CA-21 | `RF-11-4` (cuenta de 8 dígitos) | Sí |
 
-T15 (obtener/publicar textos oficiales) y T18 (publicación de versiones, CA-17 a CA-19) pasan a Sprint 5 · HU-057. Se conservan sus números como antecedente; no se marcan como completadas ni se exige su aprobación para el alcance funcional del Sprint 2.
+T15 (obtener/publicar textos oficiales) y T18 (publicación de versiones, CA-17 a CA-19) pasan a Sprint 3 · HU-057. Se conservan sus números como antecedente; no se marcan como completadas ni se exige su aprobación para el alcance funcional del Sprint 2.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

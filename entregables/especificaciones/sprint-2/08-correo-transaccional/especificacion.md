@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
+| Sprint | 2 (ampliación transversal del 2026-11-19 sobre historias de los Sprints 1 y 2) |
 | Épicas | EPI-01 · EPI-02 · EPI-06 |
 | Historias existentes | HU-001, HU-003, HU-004, HU-014; cambio de correo reutilizado por HU-023 (Sprint 3) |
 | Requisitos | RF-08-2, RNF-06, RF-07, RF-02, RF-03, RNF-12, RNF-14 |

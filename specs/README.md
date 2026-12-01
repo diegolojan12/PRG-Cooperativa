@@ -3,7 +3,7 @@
 > Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
 
 **Revisión 2026-11-19:** implementación funcional verificada no equivale a cierre integral al 100 %.
-Gmail está configurado y se confirmó una recepción real de 2FA. Quedan mediciones, operación y pruebas con usuarios diferidas; el Sprint 3 sigue parcial. Privacidad y acuerdos se planifican en el Sprint 5.
+Gmail está configurado y se confirmó una recepción real de 2FA. Quedan mediciones, operación y pruebas con usuarios diferidas; el Sprint 3 sigue parcial. Privacidad y acuerdos pasaron al Sprint 3 el 2026-11-29.
 Ver [auditoría G2 de los sprints 1 a 3](../docs/AUDITORIA-G2-SPRINTS-1-3-2026-11-19.md) y la
 [ampliación de correo transaccional](sprint-2/08-correo-transaccional/especificacion.md).
 
@@ -62,9 +62,9 @@ specs/
 | ------ | ------ | --------------- |
 | [Sprint 1](sprint-1/README.md) · HU-001 a HU-003 | Implementado y verificado | [Roles y permisos](sprint-1/01-roles-y-permisos/especificacion.md) · [Sesión y acceso](sprint-1/02-sesion-y-acceso/especificacion.md) · [Protección de datos](sprint-1/03-proteccion-datos/especificacion.md) |
 | [Sprint 2](sprint-2/README.md) · HU-004 a HU-016 | Implementado (2026-11-29); contrato de la fuente institucional pendiente | [Recuperación de acceso](sprint-2/01-recuperacion-de-acceso/especificacion.md) · [Administración](sprint-2/02-administracion/especificacion.md) · [Interfaz](sprint-2/03-interfaz/especificacion.md) · [Referidos](sprint-2/04-referidos/especificacion.md) · [Registro y confirmación](sprint-2/05-registro-y-confirmacion/especificacion.md) · [Cuenta de la Cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md) |
-| [Sprint 3](sprint-3/README.md) · HU-017 a HU-029, HU-052, HU-056 y HU-057 | Implementado (2026-11-29); aceptación del PO pendiente | [Invitación](sprint-3/01-invitacion/especificacion.md) · [Seguimiento y puntos](sprint-3/02-seguimiento-y-puntos/especificacion.md) · [Perfil y baja](sprint-3/03-configuracion-perfil/especificacion.md) · [Lista comercial](sprint-3/04-lista-comercial/especificacion.md) · [Campañas](sprint-3/05-campanias/especificacion.md) · [Saldo y reglas de puntos](sprint-3/06-puntos/especificacion.md) |
+| [Sprint 3](sprint-3/README.md) · HU-017 a HU-029, HU-052, HU-056 y HU-057 | Implementado (2026-11-29); aceptación del PO pendiente | [Invitación](sprint-3/01-invitacion/especificacion.md) · [Seguimiento y puntos](sprint-3/02-seguimiento-y-puntos/especificacion.md) · [Perfil y baja](sprint-3/03-configuracion-perfil/especificacion.md) · [Lista comercial](sprint-3/04-lista-comercial/especificacion.md) · [Campañas](sprint-3/05-campanias/especificacion.md) · [Saldo y reglas de puntos](sprint-3/06-puntos/especificacion.md) · [Privacidad y acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | [Sprint 4](sprint-4/README.md) · HU-030 a HU-043, HU-060 y HU-061 | Planificado; por especificar | [`backlog.md`](backlog.md) |
-| [Sprint 5](sprint-5/README.md) · HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062 y HU-063 | Planificado; por especificar | [`backlog.md`](backlog.md) |
+| [Sprint 5](sprint-5/README.md) · HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062 y HU-063 | Planificado; por especificar (moderación previa adelantada) | [`backlog.md`](backlog.md) · [Moderación previa](sprint-5/02-comunidad/moderacion-previa.md) |
 
 El reparto sigue la columna *Sprint* de la hoja `BKL-G1` (reorganizado el 2026-11-16). Los criterios `CA-##` que se
 trasladaron de una spec a otra conservan su número original y el destino queda anotado en la spec de origen.

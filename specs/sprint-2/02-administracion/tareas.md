@@ -2,7 +2,7 @@
 
 > Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
-Plan: [`plan.md`](plan.md) · Estado: Base implementada; bienvenida de HU-006 y programación del respaldo pendientes
+Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); programación del respaldo en el servidor pendiente
 
 ## Fase 1 · Datos
 

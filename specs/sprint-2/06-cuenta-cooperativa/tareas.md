@@ -20,7 +20,7 @@ A02 a A06a quedaron implementados y verificados el 2026-11-29; A01, A06b y A07b 
 
 Las casillas completadas y resultados siguientes se refieren a la versión anterior de los criterios y no acreditan la automatización.
 
-Plan: [`plan.md`](plan.md) · Estado: Revisión de automatización pendiente
+Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); contrato de la fuente institucional y mediciones de carga pendientes
 
 ## Fase 1 · Pruebas
 

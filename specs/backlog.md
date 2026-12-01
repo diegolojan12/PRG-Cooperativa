@@ -11,7 +11,7 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | ------ | --------- | ------------------------- |
 | 1 | HU-001 a HU-003 | [`sprint-1/`](sprint-1/README.md) |
 | 2 | HU-004 a HU-016 | [`sprint-2/`](sprint-2/README.md) |
-| 3 | HU-017 a HU-029, HU-052, HU-056 y HU-057 | [`sprint-3/`](sprint-3/README.md) (construidas; HU-056 y HU-057 en [privacidad y acuerdos](sprint-5/04-privacidad-y-acuerdos/especificacion.md)) |
+| 3 | HU-017 a HU-029, HU-052, HU-056 y HU-057 | [`sprint-3/`](sprint-3/README.md) (construidas; HU-052, HU-056 y HU-057 en [privacidad y acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md)) |
 | 4 | HU-030 a HU-043, HU-060 y HU-061 | Abajo |
 | 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062 y HU-063 | Abajo |
 
