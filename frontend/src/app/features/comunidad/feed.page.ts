@@ -89,7 +89,7 @@ export class FeedPage implements OnInit {
   /** Porcentaje de referidos aprobados sobre el total (dato real del socio). */
   readonly avance = computed(() => {
     const r = this.resumen();
-    return r && r.referidos ? Math.round((r.estados.APROBADO / r.referidos) * 100) : 0;
+    return r && r.referidos ? Math.round((r.estados.EXITOSO / r.referidos) * 100) : 0;
   });
 
   /** HU-047: el socio escribe y comparte publicaciones. Por ahora solo en esta vista previa (no se guarda). */

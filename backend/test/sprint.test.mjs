@@ -7,6 +7,7 @@ import { CodigoVerificacion } from '../src/dominio/acceso.mjs';
 import { ProteccionDatos } from '../src/dominio/proteccion-datos.mjs';
 import { Database } from '../src/database.mjs';
 import { createApi, diasHabiles } from '../src/api.mjs';
+import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
 
@@ -48,7 +49,9 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
   const fuente = {
     consultar: (...args) => (fuenteCaida ? Promise.reject(new Error('Sin respuesta')) : replica.consultar(...args)),
   };
-  const api = await createApi(db, { fuente, programar: false });
+  // Base de clientes de la Cooperativa por correo (nueva lógica de referidos).
+  const clientes = new BaseClientesMemoria();
+  const api = await createApi(db, { fuente, baseClientes: clientes, programar: false });
   const app = express();
   app.set('trust proxy', true);
   app.use('/api', api.router);
@@ -211,20 +214,20 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const list = (await socio.get('/api/referidos')).body;
       assert.equal(list.porPagina, 10);
       // RF-39-1 / HU-020: solo nombre de pila, fecha, estado y la causa genérica de la validación.
-      assert.deepEqual(Object.keys(list.items.find((x) => x.id === id)).sort(), ['causa', 'creadoEn', 'editable', 'estado', 'id', 'nombre', 'tipoCausa']);
+      assert.deepEqual(Object.keys(list.items.find((x) => x.id === id)).sort(), ['causa', 'creadoEn', 'editable', 'estado', 'fechaDecision', 'id', 'linkEnviadoEn', 'nombre', 'progreso', 'tipoCausa']);
       assert.equal(list.items.find((x) => x.id === id).causa, 'La persona aún no crea su cuenta en SUMA.');
       assert.equal(list.items.find((x) => x.id === id).nombre, 'Ana');
       assert.equal((await admin.get('/api/referidos?porPagina=-1')).body.porPagina, 20);
       assert.ok(list.items.some((x) => x.id === id));
-      assert.equal(typeof list.porEstado.PENDIENTE, 'number');
+      assert.equal(typeof list.porEstado.INICIAL, 'number');
       // RF-11-3: el Pendiente indica el requisito faltante y el último intento, sin plazo de revisión humana.
       const old = (await admin.get('/api/referidos?buscar=carlos')).body.items[0];
       assert.equal(old.tipoCausa, 'REQUISITO');
       assert.ok(old.ultimoIntento);
       assert.equal(old.diasHabilesPendiente, undefined);
       assert.equal(
-        (await admin.get('/api/referidos?estado=APROBADO')).body.items.every(
-          (x) => x.estado === 'APROBADO',
+        (await admin.get('/api/referidos?estado=EXITOSO')).body.items.every(
+          (x) => x.estado === 'EXITOSO',
         ),
         true,
       );
@@ -269,8 +272,13 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
         nombre: 'Ana Prueba', correo: payload.correo, celular: '0991230000', clave: 'Nueva2026!',
         cuenta: '2100000101', tipoCuenta: 'ahorros',
       });
-      const [ref] = await db.query('SELECT estado,"usuarioId" FROM "Referido" WHERE id=$1', [id]);
-      assert.equal(ref.estado, 'APROBADO');
+      let [ref] = await db.query('SELECT estado,"usuarioId" FROM "Referido" WHERE id=$1', [id]);
+      assert.equal(ref.estado, 'EN_REVISION', 'al crear su cuenta en SUMA recibe el enlace de apertura');
+      // La Cooperativa abre su cuenta: aparece activa en la base de clientes y el referido es Exitoso.
+      clientes.abrir(payload.correo);
+      await api.validacion.reevaluarReferido(id);
+      [ref] = await db.query('SELECT estado,"usuarioId" FROM "Referido" WHERE id=$1', [id]);
+      assert.equal(ref.estado, 'EXITOSO');
       assert.ok(ref.usuarioId, 'el referido queda enlazado a la cuenta de la persona');
       const creditos = await db.query('SELECT cantidad FROM "MovimientoPuntos" WHERE "referidoId"=$1', [id]);
       assert.deepEqual(creditos.map((c) => c.cantidad), [100, 100]);
@@ -432,8 +440,9 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       await registrarConfirmado(request(app), { ...registro, codigoReferido: invitacion.body.codigo });
       const consulta = await nuevoSocio.get('/api/referidos');
       assert.equal(consulta.body.items[0].nombre, 'Invitada');
-      assert.equal(consulta.body.items[0].estado, 'PENDIENTE');
-      assert.equal(consulta.body.items[0].causa, 'La persona aún no vincula su cuenta de la Cooperativa.');
+      assert.equal(consulta.body.items[0].estado, 'EN_REVISION', 'el invitado no necesita cuenta: recibe el enlace');
+      assert.equal(consulta.body.items[0].causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
+      assert.deepEqual(consulta.body.items[0].progreso.map((e) => e.estado), ['HECHA', 'EN_CURSO', 'PENDIENTE']);
       assert.equal((await nuevoSocio.get('/api/referidos/exportar')).status, 403);
       const descarga = await admin.get('/api/referidos/exportar');
       assert.match(descarga.headers['content-type'], /^text\/csv/);
@@ -446,6 +455,8 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const vinculada = await invitada.post('/api/auth/cuenta').send({ cuenta: '2111122222', tipoCuenta: 'corriente' });
       assert.equal(vinculada.status, 201);
       assert.equal(vinculada.body.cuentaEstado, 'APROBADO');
+      // La Cooperativa abre su cuenta de ahorro: aparece activa en la base de clientes.
+      clientes.abrir(registro.correo);
       // RNF-20: reevaluaciones repetidas o simultáneas no duplican efectos.
       await Promise.all([1, 2, 3].map(() => api.validacion.reevaluarReferido(consulta.body.items[0].id)));
       const movimientos = await db.query('SELECT cantidad,"usuarioId" FROM "MovimientoPuntos" WHERE "referidoId"=$1', [consulta.body.items[0].id]);
@@ -777,9 +788,10 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
       assert.ok(filas.length >= 1);
       const ultimo = JSON.parse(filas.at(-1).datos);
       assert.equal(filas.at(-1).actor, 'Sistema');
-      assert.equal(ultimo.anterior, 'PENDIENTE');
-      assert.equal(ultimo.nuevo, 'PENDIENTE');
-      assert.equal(ultimo.causa, 'La persona aún no vincula su cuenta de la Cooperativa.');
+      assert.equal(ultimo.anterior, 'INICIAL');
+      assert.equal(ultimo.nuevo, 'EN_REVISION');
+      assert.equal(ultimo.enlaceEnviado, true);
+      assert.equal(ultimo.causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
     });
 
     await t.test('RF-11-5: no se asocia a quien se registró hace más de 30 días', async () => {

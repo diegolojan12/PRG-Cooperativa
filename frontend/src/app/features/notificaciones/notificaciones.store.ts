@@ -3,11 +3,11 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
-import { EstadoReferido, Notificacion, Pagina } from '../../core/models/domain';
+import { EstadoCuenta, Notificacion, Pagina } from '../../core/models/domain';
 
 type Bandeja = Pagina<Notificacion> & {
   sinLeer: number;
-  cuentaEstado?: EstadoReferido | null;
+  cuentaEstado?: EstadoCuenta | null;
   cuentaVerificada?: boolean;
 };
 const VACIA: Bandeja = { items: [], total: 0, pagina: 1, porPagina: 20, sinLeer: 0 };

@@ -147,7 +147,7 @@
           </div>
           <div>
             <strong>Mis puntos</strong>
-            <p>{{ avance() }}% de tus referidos ya fueron aprobados.</p>
+            <p>{{ avance() }}% de tus referidos ya son exitosos.</p>
           </div>
         </div>
         <div class="cm-mini-stats">
@@ -156,8 +156,8 @@
             ><small>Referidos</small>
           </div>
           <div>
-            <strong [appContar]="r.estados.APROBADO"></strong
-            ><small>Aprobados</small>
+            <strong [appContar]="r.estados.EXITOSO"></strong
+            ><small>Exitosos</small>
           </div>
         </div>
         @if (session.puede('puntos')) {

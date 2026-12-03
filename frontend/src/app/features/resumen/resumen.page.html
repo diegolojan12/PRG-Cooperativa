@@ -25,8 +25,8 @@
       <div class="s-hero-chips">
         <span><span class="s-online"></span>Cada recomendación abre una oportunidad</span
         ><span
-          >{{ o.estados.PENDIENTE }}
-          {{ o.estados.PENDIENTE === 1 ? 'referido pendiente' : 'referidos pendientes' }}</span
+          >{{ enCurso(o.estados) }}
+          {{ enCurso(o.estados) === 1 ? 'referido en curso' : 'referidos en curso' }}</span
         >
       </div>
       @if (session.puede('referidos')) {
@@ -80,8 +80,8 @@
         <span class="s-stat-icon"><app-icon name="check" /></span
         ><span class="s-stat-tag">Conexiones logradas</span>
       </div>
-      <strong>{{ o.estados.APROBADO | number: '1.0-0' }}</strong>
-      <p>Referidos aprobados</p>
+      <strong>{{ o.estados.EXITOSO | number: '1.0-0' }}</strong>
+      <p>Referidos exitosos</p>
       <small>Historias que empiezan a crecer</small>
     </article>
   </section>

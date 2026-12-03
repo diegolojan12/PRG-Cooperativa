@@ -1280,7 +1280,11 @@
   font-size: 12px;
   color: #765800;
 }
-.cm-app .s-status[data-state='APROBADO'] {
+.cm-app .s-status[data-state='INICIAL'] {
+  color: #3d4f69;
+}
+.cm-app .s-status[data-state='APROBADO'],
+.cm-app .s-status[data-state='EXITOSO'] {
   color: #1d6550;
 }
 .cm-app .s-status[data-state='RECHAZADO'] {

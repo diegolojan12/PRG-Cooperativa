@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
-import { CuentaVinculada, ETIQUETAS_CAUSA, ETIQUETAS_ESTADO } from '../../core/models/domain';
+import { CuentaVinculada, ETIQUETAS_CAUSA, ETIQUETAS_ESTADO_CUENTA } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { CampoComponent } from '../../shared/campo/campo.component';
 import { InvitacionComponent } from '../referidos/invitacion.component';
@@ -121,7 +121,7 @@ export class MiCuentaPage implements OnInit {
   private sesion = inject(SessionStore);
   private fb = inject(FormBuilder).nonNullable;
 
-  readonly estados = ETIQUETAS_ESTADO;
+  readonly estados = ETIQUETAS_ESTADO_CUENTA;
   readonly causas = ETIQUETAS_CAUSA;
   readonly cuenta = signal<CuentaVinculada | null>(null);
   readonly cargada = signal(false);

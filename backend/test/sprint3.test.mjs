@@ -7,6 +7,7 @@ import { hoyEcuador } from '../src/dominio/validacion.mjs';
 import { Database } from '../src/database.mjs';
 import { createApi } from '../src/api.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
+import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
 
 // Pruebas del Sprint 3 (HU-017 a HU-029) y de la validación automática revisada en la auditoría 1.
@@ -31,7 +32,9 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
   const aislada = await baseAislada();
   const db = new Database(aislada.url, { esquema: aislada.esquema });
   const replica = new ReplicaInstitucional(db);
-  const api = await createApi(db, { fuente: replica, programar: false });
+  // Base de clientes de la Cooperativa por correo (nueva lógica de referidos).
+  const clientes = new BaseClientesMemoria({ 'cliente@ejemplo.ec': { activa: true } });
+  const api = await createApi(db, { fuente: replica, baseClientes: clientes, programar: false });
   const app = express();
   app.set('trust proxy', true);
   app.use('/api', api.router);
@@ -143,9 +146,14 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
         nombre: 'Carla Campaña', correo: 'campania@ejemplo.ec', celular: '0980000001',
         cuenta: '3100000001', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
       });
-      assert.equal(persona.cuentaEstado, 'APROBADO');
-      const ref = await referidoDe(persona.id);
-      assert.equal(ref.estado, 'APROBADO');
+      assert.equal(persona.cuentaEstado, null, 'el referido no vincula cuenta: no la tiene');
+      let ref = await referidoDe(persona.id);
+      assert.equal(ref.estado, 'EN_REVISION', 'recibió el enlace de apertura');
+      assert.ok(ref.linkEnviadoEn);
+      clientes.abrir('campania@ejemplo.ec');
+      await api.validacion.reevaluarReferido(ref.id);
+      ref = await referidoDe(persona.id);
+      assert.equal(ref.estado, 'EXITOSO');
       assert.equal(ref.campania, campaniaBase.titulo);
       // Reintentos y procesos repetidos no duplican puntos ni avisos (RNF-20, RF-39-2).
       await Promise.all([api.validacion.reevaluarReferido(ref.id), api.validacion.reevaluarReferido(ref.id), api.procesar()]);
@@ -153,76 +161,92 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.deepEqual(movimientos.map((m) => [m.usuarioId, m.cantidad]), [[persona.id, 120], [socioDemo.id, 250]]);
       assert.ok(movimientos.every((m) => m.campaniaId === campaniaA.id));
       const avisosSocio = (await socio.get('/api/notificaciones')).body;
-      assert.equal(avisosSocio.filter((n) => n.mensaje === 'Carla: aprobado.').length, 1);
+      assert.equal(avisosSocio.filter((n) => n.mensaje === 'Carla: ¡referido exitoso! Ya abrió su cuenta en la Cooperativa.').length, 1);
+      assert.equal(avisosSocio.filter((n) => n.titulo === 'Tu referido está en revisión de cuenta').length, 1);
       assert.equal(avisosSocio.filter((n) => n.mensaje === 'Ganaste 250 puntos.').length, 1);
       // HU-020: la lista del socio no expone apellidos ni datos de contacto.
       const fila = (await socio.get('/api/referidos')).body.items.find((x) => x.id === ref.id);
       assert.equal(fila.nombre, 'Carla');
       assert.equal(fila.causa, null);
+      assert.deepEqual(fila.progreso.map((e) => [e.clave, e.estado]), [['INICIAL', 'HECHA'], ['EN_REVISION', 'HECHA'], ['EXITOSO', 'HECHA']]);
     });
 
     await t.test('RF-13-5: con la campaña Pausada no se acreditan sus puntos', async () => {
       assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'PAUSADA' })).status, 200);
       assert.deepEqual((await socio.get('/api/campanias/vigentes')).body.items, []);
       const persona = await registrar({
-        nombre: 'Pablo Pausa', correo: 'pausa@ejemplo.ec', celular: '0980000002',
-        cuenta: '3100000002', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
+        nombre: 'Pablo Pausa', correo: 'pausa@ejemplo.ec', celular: '0980000002', codigoReferido: codigoSocio,
       });
+      clientes.abrir('pausa@ejemplo.ec');
       const ref = await referidoDe(persona.id);
-      assert.equal(ref.estado, 'APROBADO');
+      assert.equal((await api.validacion.reevaluarReferido(ref.id)).estado, 'EXITOSO');
       const movimientos = await db.query('SELECT cantidad,"campaniaId" FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id]);
       assert.deepEqual(movimientos.map((m) => m.cantidad), [100, 100], 'sin campaña activa se aplica Puntos por referido');
       assert.ok(movimientos.every((m) => m.campaniaId === null));
       assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'ACTIVA' })).status, 200);
     });
 
-    await t.test('RF-11-4: autorreferencia por titular, cuenta inhabilitada y baja de la persona', async () => {
+    await t.test('Referidos: ya cliente no se refiere, cuenta no aprobada, plazo vencido y baja', async () => {
       const segundo = await registrar({
         nombre: 'Sofía Segunda', correo: 'socio2@ejemplo.ec', celular: '0980000003', cuenta: '3100000003', tipoCuenta: 'ahorros',
       });
-      assert.equal(segundo.cuentaEstado, 'APROBADO');
+      assert.equal(segundo.cuentaEstado, 'APROBADO', 'el socio sigue vinculando su cuenta por número');
       await socio2.post('/api/auth/login').send({ correo: 'socio2@ejemplo.ec', clave: 'Valida2026!' });
       const codigo2 = (await socio2.post('/api/referidos/mi-codigo').send({})).body.codigo;
-      // Misma persona titular detrás de otra cuenta: Rechazado con causa.
-      const mismo = await registrar({
-        nombre: 'Titular Repetido', correo: 'mismo-titular@ejemplo.ec', celular: '0980000004',
-        cuenta: '3100000004', tipoCuenta: 'corriente', codigoReferido: codigo2,
+      // Quien ya es cliente de la Cooperativa no puede ser referido, ni por enlace ni a mano.
+      const cliente = await desdeOtraIp(request(app).post('/api/auth/register')).send(
+        datosAlta({ nombre: 'Clara Cliente', correo: 'cliente@ejemplo.ec', celular: '0980000004', codigoReferido: codigo2 }),
+      );
+      assert.equal(cliente.status, 409);
+      assert.ok(cliente.body.campos.codigoReferido);
+      const aMano = await socio2.post('/api/referidos').send({
+        nombre: 'Clara Cliente', correo: 'cliente@ejemplo.ec', celular: '0980000004', consentimiento: true,
       });
-      const autorreferido = await referidoDe(mismo.id);
-      assert.equal(autorreferido.estado, 'RECHAZADO');
-      assert.equal(autorreferido.causa, 'La cuenta pertenece al mismo titular que refiere.');
-      // Cuenta inhabilitada: la cuenta se rechaza y el referido espera la corrección (Pendiente).
+      assert.equal(aMano.status, 409);
+      assert.ok(aMano.body.campos.correo);
+      // La Cooperativa no aprueba la cuenta (aparece inactiva): Rechazado con causa.
       const inhabilitada = await registrar({
-        nombre: 'Inés Inhabilitada', correo: 'inhabilitada@ejemplo.ec', celular: '0980000005',
-        cuenta: '3100000007', tipoCuenta: 'ahorros', codigoReferido: codigo2,
+        nombre: 'Inés Inhabilitada', correo: 'inhabilitada@ejemplo.ec', celular: '0980000005', codigoReferido: codigo2,
       });
-      assert.equal(inhabilitada.cuentaEstado, 'RECHAZADO');
-      const enEspera = await referidoDe(inhabilitada.id);
-      assert.equal(enEspera.estado, 'PENDIENTE');
-      assert.equal(enEspera.causa, 'Su cuenta de la Cooperativa fue rechazada; puede corregirla.');
-      // La persona se da de baja: el referido queda Rechazado.
+      const rechazada = await referidoDe(inhabilitada.id);
+      assert.equal(rechazada.estado, 'EN_REVISION');
+      clientes.abrir('inhabilitada@ejemplo.ec', false);
+      assert.equal((await api.validacion.reevaluarReferido(rechazada.id)).estado, 'RECHAZADO');
+      assert.equal((await referidoDe(inhabilitada.id)).causa, 'La Cooperativa no aprobó la apertura de la cuenta.');
+      // No abre la cuenta dentro del plazo: Rechazado.
+      const tarde = await registrar({ nombre: 'Tomás Tarde', correo: 'tarde@ejemplo.ec', celular: '0980000008', codigoReferido: codigo2 });
+      const refTarde = await referidoDe(tarde.id);
+      await db.query('UPDATE "Referido" SET "linkEnviadoEn"=$2 WHERE id=$1', [refTarde.id, new Date(Date.now() - 31 * 86_400_000).toISOString()]);
+      assert.equal((await api.validacion.reevaluarReferido(refTarde.id)).estado, 'RECHAZADO');
+      assert.match((await referidoDe(tarde.id)).causa, /plazo de 30 días/);
+      // La persona se da de baja mientras está en revisión: el referido queda Rechazado.
+      const baja = await registrar({ nombre: 'Berta Baja', correo: 'baja@ejemplo.ec', celular: '0980000009', codigoReferido: codigo2 });
+      const enEspera = await referidoDe(baja.id);
+      assert.equal(enEspera.estado, 'EN_REVISION');
       const persona = request.agent(app);
-      await persona.post('/api/auth/login').send({ correo: 'inhabilitada@ejemplo.ec', clave: 'Valida2026!' });
+      await persona.post('/api/auth/login').send({ correo: 'baja@ejemplo.ec', clave: 'Valida2026!' });
       assert.equal((await persona.post('/api/auth/perfil/baja').send({ clave: 'Valida2026!' })).status, 200);
       const tras = (await db.query('SELECT estado,causa FROM "Referido" WHERE id=$1', [enEspera.id]))[0];
       assert.equal(tras.estado, 'RECHAZADO');
       assert.equal(tras.causa, 'La persona dio de baja su cuenta.');
       const vista = (await socio2.get('/api/referidos')).body.items.find((x) => x.id === enEspera.id);
       assert.equal(vista.causa, 'La persona dio de baja su cuenta.');
+      assert.equal(vista.progreso.at(-1).clave, 'RECHAZADO');
     });
 
     await t.test('RNF-20: una falla al acreditar revierte la aprobación completa', async () => {
       assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'PAUSADA' })).status, 200);
       await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosReferido', 'roto']);
       const persona = await registrar({
-        nombre: 'Fabián Falla', correo: 'falla@ejemplo.ec', celular: '0980000006',
-        cuenta: '3100000005', tipoCuenta: 'ahorros', codigoReferido: codigoSocio,
+        nombre: 'Fabián Falla', correo: 'falla@ejemplo.ec', celular: '0980000006', codigoReferido: codigoSocio,
       });
       const ref = await referidoDe(persona.id);
-      assert.equal(ref.estado, 'PENDIENTE', 'sin aprobación parcial');
+      clientes.abrir('falla@ejemplo.ec');
+      await assert.rejects(api.validacion.reevaluarReferido(ref.id));
+      assert.equal((await referidoDe(persona.id)).estado, 'EN_REVISION', 'sin aprobación parcial');
       assert.equal((await db.query('SELECT 1 FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id])).length, 0);
       await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosReferido', '100']);
-      assert.equal((await api.validacion.reevaluarReferido(ref.id)).estado, 'APROBADO');
+      assert.equal((await api.validacion.reevaluarReferido(ref.id)).estado, 'EXITOSO');
       assert.equal((await db.query('SELECT 1 FROM "MovimientoPuntos" WHERE "referidoId"=$1', [ref.id])).length, 2);
       assert.equal((await admin.patch(`/api/campanias/${campaniaA.id}/estado`).send({ estado: 'ACTIVA' })).status, 200);
     });
@@ -257,8 +281,8 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       const ok = await aceptar(codigoSocio);
       assert.equal(ok.status, 201, JSON.stringify(ok.body));
       assert.equal(ok.body.socio, 'Daniela');
-      assert.equal(ok.body.estado, 'PENDIENTE', 'asociar no equivale a aprobar');
-      assert.equal(ok.body.causa, 'La persona aún no vincula su cuenta de la Cooperativa.');
+      assert.equal(ok.body.estado, 'EN_REVISION', 'asociar no equivale a aprobar: recibe el enlace');
+      assert.equal(ok.body.causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
       const ref = await referidoDe(persona.id);
       assert.equal(ref.socioId, socioDemo.id);
       assert.equal((await aceptar(codigoSocio)).status, 409, 'un solo socio referidor');
@@ -302,7 +326,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       const [cabecera] = csv.text.replace('﻿', '').split('\r\n');
       assert.equal(cabecera, '"Nombre","Correo","Celular","Socio referidor","Fecha de registro"');
       assert.match(csv.text, /rosa@ejemplo\.ec/);
-      assert.doesNotMatch(csv.text, /campania@ejemplo\.ec/, 'solo Pendientes');
+      assert.doesNotMatch(csv.text, /campania@ejemplo\.ec/, 'solo los que siguen en curso');
       const registro = (await admin.get('/api/actividad?accion=' + encodeURIComponent('Exportación de referidos pendientes'))).body.items[0];
       assert.ok(registro.datos.registros >= 1);
     });
@@ -325,7 +349,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.equal(pagina1.items[0].detalle, 'Partida de trivia');
       const pagina2 = (await socio.get('/api/puntos?pagina=2')).body;
       assert.equal(pagina1.total, pagina1.items.length + pagina2.items.length);
-      assert.ok(pagina2.items.some((m) => m.detalle.startsWith('Referido aprobado: Carla')));
+      assert.ok(pagina2.items.some((m) => m.detalle.startsWith('Referido exitoso: Carla')));
       assert.equal((await admin.get('/api/puntos')).status, 403, 'módulo del socio');
     });
 

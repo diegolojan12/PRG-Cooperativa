@@ -9,11 +9,13 @@ import {
   Asociables,
   CampaniaVigente,
   ESTADOS,
+  ESTADOS_EN_CURSO,
   ETIQUETAS_CAUSA,
   ETIQUETAS_ESTADO,
   EstadoReferido,
   PaginaReferidos,
   Referido,
+  enCurso,
 } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { CampoComponent } from '../../shared/campo/campo.component';
@@ -58,6 +60,11 @@ export class ReferidosPage implements OnInit, OnDestroy {
   readonly estados = ESTADOS;
   readonly etiquetas = ETIQUETAS_ESTADO;
   readonly etiquetasCausa = ETIQUETAS_CAUSA;
+  readonly enCurso = enCurso;
+  readonly textoEtapa = { HECHA: 'completada', EN_CURSO: 'en curso', PENDIENTE: 'pendiente' } as const;
+  total(porEstado: Record<EstadoReferido, number>): number {
+    return ESTADOS.reduce((suma, e) => suma + (porEstado[e] ?? 0), 0);
+  }
   /** HU-027: campañas activas de la provincia del socio, con los puntos para ambas partes. */
   readonly campanias = signal<CampaniaVigente[]>([]);
   readonly cargandoFormulario = signal(false);
@@ -151,12 +158,12 @@ export class ReferidosPage implements OnInit, OnDestroy {
     this.filtrar({ estado: '', buscar: '', desde: '', hasta: '', campania: '', provincia: '' });
   }
 
-  /** HU-011: solo los Pendientes cargados a mano y sin cuenta se corrigen; el estado no se edita. */
+  /** HU-011: solo los Iniciales cargados a mano y sin cuenta se corrigen; el estado no se edita. */
   puedeEditar(ref: Referido): boolean {
     return ref.editable === true;
   }
   puedeDarDeBaja(ref: Referido): boolean {
-    return this.session.esAdmin() || ref.estado === 'PENDIENTE';
+    return this.session.esAdmin() || ESTADOS_EN_CURSO.includes(ref.estado);
   }
 
   /* ---------- Errores por campo: causa y corrección (RF-49-2) ---------- */
@@ -317,7 +324,7 @@ export class ReferidosPage implements OnInit, OnDestroy {
       a.download = 'SUMA-referidos.csv';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      this.avisos.exito('Listado de referidos pendientes exportado.');
+      this.avisos.exito('Listado de referidos en curso exportado.');
     } catch (error) {
       this.avisos.error(leerError(error).mensaje);
     }

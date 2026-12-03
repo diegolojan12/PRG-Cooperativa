@@ -731,7 +731,12 @@
   border-radius: 50%;
   background: currentColor;
 }
-.s-status[data-state='APROBADO'] {
+.s-status[data-state='INICIAL'] {
+  background: #eef2f8;
+  color: #4a5d78;
+}
+.s-status[data-state='APROBADO'],
+.s-status[data-state='EXITOSO'] {
   background: #e9f7f0;
   color: #2c8166;
 }
@@ -764,8 +769,14 @@
   border-radius: 50%;
   background: #e5bb43;
 }
+.s-progress-row i[data-state='INICIAL'],
+.s-dot[data-state='INICIAL'] {
+  background: #8ea0ba;
+}
 .s-progress-row i[data-state='APROBADO'],
-.s-dot[data-state='APROBADO'] {
+.s-dot[data-state='APROBADO'],
+.s-progress-row i[data-state='EXITOSO'],
+.s-dot[data-state='EXITOSO'] {
   background: #5baa8c;
 }
 .s-progress-row i[data-state='RECHAZADO'],
@@ -785,8 +796,110 @@
   background: #e5bb43;
   border-radius: 20px;
 }
-.s-progress-track > span[data-state='APROBADO'] {
+.s-progress-track > span[data-state='INICIAL'] {
+  background: #8ea0ba;
+}
+.s-progress-track > span[data-state='APROBADO'],
+.s-progress-track > span[data-state='EXITOSO'] {
   background: #5baa8c;
+}
+
+/* ---------- Seguimiento del referido por etapas (como un pedido en camino) ---------- */
+.s-etapas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px 0 2px;
+  padding: 0;
+  min-width: 240px;
+  max-width: 340px;
+}
+.s-etapa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #8e99a9;
+}
+/* Línea que une cada etapa con la anterior. */
+.s-etapa + .s-etapa::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e4e9f0;
+  z-index: 0;
+}
+.s-etapa[data-estado='HECHA']::before,
+.s-etapa[data-estado='EN_CURSO']::before {
+  background: #5baa8c;
+}
+.s-etapa[data-clave='RECHAZADO']::before {
+  background: #d47c81;
+}
+.s-etapa-punto {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d7dee8;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.s-etapa[data-estado='HECHA'] .s-etapa-punto {
+  background: #5baa8c;
+  border-color: #5baa8c;
+}
+.s-etapa[data-estado='EN_CURSO'] .s-etapa-punto {
+  border-color: #e5bb43;
+  background: #fff5d5;
+  box-shadow: 0 0 0 4px rgba(229, 187, 67, 0.18);
+}
+.s-etapa[data-estado='EN_CURSO'] .s-etapa-punto::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e5bb43;
+  animation: s-etapa-pulso 1.6s ease-in-out infinite;
+}
+.s-etapa[data-clave='RECHAZADO'] .s-etapa-punto {
+  background: #d47c81;
+  border-color: #d47c81;
+}
+.s-etapa strong {
+  font-weight: 600;
+  color: #4a5668;
+}
+.s-etapa[data-estado='PENDIENTE'] strong {
+  color: #9ba6b5;
+  font-weight: 500;
+}
+.s-etapa small {
+  color: #8e99a9;
+  font-size: 10px;
+}
+@keyframes s-etapa-pulso {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-etapa[data-estado='EN_CURSO'] .s-etapa-punto::after {
+    animation: none;
+  }
 }
 .s-progress-track > span[data-state='RECHAZADO'] {
   background: #d47c81;

@@ -4,7 +4,10 @@
  */
 /** Clave de un rol (p. ej. ADMIN, SOCIO). Los roles se administran en la base de datos (HU-001). */
 export type Rol = string;
-export type EstadoReferido = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+/** Ciclo del referido: Inicial → En revisión de cuenta → Exitoso, o Rechazado. */
+export type EstadoReferido = 'INICIAL' | 'EN_REVISION' | 'EXITOSO' | 'RECHAZADO';
+/** Estado de la validación de la cuenta vinculada de un socio (no cambia con los referidos). */
+export type EstadoCuenta = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
 /** Clave de un módulo del catálogo (tabla Modulo). */
 export type Modulo = string;
 
@@ -24,11 +27,30 @@ export interface ModuloCatalogo extends ItemMenu {
   ambito: 'ADMIN' | 'COMUN';
 }
 
-export const ESTADOS: readonly EstadoReferido[] = ['PENDIENTE', 'APROBADO', 'RECHAZADO'];
+export const ESTADOS: readonly EstadoReferido[] = ['INICIAL', 'EN_REVISION', 'EXITOSO', 'RECHAZADO'];
+/** Estados que todavía avanzan solos (seguimiento en curso). */
+export const ESTADOS_EN_CURSO: readonly EstadoReferido[] = ['INICIAL', 'EN_REVISION'];
+export const enCurso = (estados: Record<EstadoReferido, number> | undefined | null): number =>
+  (estados?.INICIAL ?? 0) + (estados?.EN_REVISION ?? 0);
 
-export const ETIQUETAS_ESTADO: Record<EstadoReferido, string> = {
+/** Etapa del seguimiento de un referido, como la de un pedido en camino. */
+export interface EtapaReferido {
+  clave: 'INICIAL' | 'EN_REVISION' | 'EXITOSO' | 'RECHAZADO';
+  titulo: string;
+  estado: 'HECHA' | 'EN_CURSO' | 'PENDIENTE';
+  fecha: string | null;
+}
+
+export const ETIQUETAS_ESTADO_CUENTA: Record<EstadoCuenta, string> = {
   PENDIENTE: 'Pendiente',
   APROBADO: 'Aprobado',
+  RECHAZADO: 'Rechazado',
+};
+
+export const ETIQUETAS_ESTADO: Record<EstadoReferido, string> = {
+  INICIAL: 'Inicial',
+  EN_REVISION: 'En revisión de cuenta',
+  EXITOSO: 'Exitoso',
   RECHAZADO: 'Rechazado',
 };
 
@@ -58,7 +80,7 @@ export interface Usuario {
   interfaz: Interfaz;
   rolNombre: string;
   cuentaVerificada?: boolean;
-  cuentaEstado?: EstadoReferido | null;
+  cuentaEstado?: EstadoCuenta | null;
   provincia?: string | null;
   /** HU-056 / RF-46-1: perfil Público o Privado (Privado por defecto). */
   perfilPublico?: boolean;
@@ -103,8 +125,11 @@ export interface Referido {
   tipoCausa?: TipoCausa | null;
   intentos?: number;
   ultimoIntento?: string | null;
-  /** Pendiente cargado a mano y sin cuenta: el socio puede corregir sus datos (HU-011). */
+  /** Inicial cargado a mano y sin cuenta en SUMA: el socio puede corregir sus datos (HU-011). */
   editable?: boolean;
+  /** Fecha en que se envió el enlace para abrir la cuenta en la Cooperativa. */
+  linkEnviadoEn?: string | null;
+  progreso?: EtapaReferido[];
 }
 /** Datos que el socio cargó de un referido Pendiente sin cuenta (HU-011). */
 export interface DatosReferido {
@@ -255,7 +280,7 @@ export interface PaginaValidaciones extends Pagina<CuentaPendiente> {
 export interface CuentaVinculada {
   numero: string;
   tipo: 'ahorros' | 'corriente';
-  estado: EstadoReferido;
+  estado: EstadoCuenta;
   causa: string | null;
   tipoCausa: TipoCausa | null;
   ultimoIntento: string | null;

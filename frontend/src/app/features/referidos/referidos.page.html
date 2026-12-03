@@ -71,7 +71,7 @@
   <section class="s-mini-stats" aria-label="Referidos por estado">
     <div>
       <span>Total de referidos</span
-      ><strong>{{ d.porEstado.PENDIENTE + d.porEstado.APROBADO + d.porEstado.RECHAZADO }}</strong>
+      ><strong>{{ total(d.porEstado) }}</strong>
     </div>
     @for (s of estados; track s) {
       <div>
@@ -103,7 +103,11 @@
         (input)="buscar($any($event.target).value)"
       />
     </app-campo>
-    <app-campo para="filtroEstado" etiqueta="Estado" ayuda="Pendiente, Aprobado o Rechazado.">
+    <app-campo
+      para="filtroEstado"
+      etiqueta="Estado"
+      ayuda="Inicial, En revisión de cuenta, Exitoso o Rechazado."
+    >
       <select
         id="filtroEstado"
         aria-describedby="filtroEstado-ayuda"
@@ -187,9 +191,9 @@
           type="button"
           class="s-secondary"
           (click)="exportar()"
-          [disabled]="!datos()?.porEstado?.PENDIENTE"
+          [disabled]="!enCurso(datos()?.porEstado)"
         >
-          <app-icon name="download" />Exportar pendientes
+          <app-icon name="download" />Exportar en curso
         </button>
       }
     </div>
@@ -208,8 +212,8 @@
           {{
             porPagina()
           }}
-          por página. El estado lo decide la validación automática; los Pendientes indican qué
-          falta.
+          por página. El estado lo decide la validación automática con la base de clientes de la
+          Cooperativa; cada fila muestra en qué etapa va.
         </caption>
         <thead>
           <tr>
@@ -245,6 +249,27 @@
                 <span class="s-status" [attr.data-state]="ref.estado">{{
                   etiquetas[ref.estado]
                 }}</span>
+                <!-- Seguimiento por etapas: Inicial → En revisión de cuenta → Exitoso / Rechazado. -->
+                @if (ref.progreso?.length) {
+                  <ol class="s-etapas" [attr.aria-label]="'Etapas de ' + ref.nombre">
+                    @for (e of ref.progreso; track e.clave) {
+                      <li class="s-etapa" [attr.data-estado]="e.estado" [attr.data-clave]="e.clave">
+                        <span class="s-etapa-punto" aria-hidden="true">{{
+                          e.estado === 'HECHA' ? (e.clave === 'RECHAZADO' ? '✕' : '✓') : ''
+                        }}</span>
+                        <strong>{{ e.titulo }}</strong>
+                        <small>
+                          @if (e.fecha) {
+                            {{ e.fecha | date: 'dd/MM' : '-0500' }}
+                          } @else if (e.estado === 'PENDIENTE') {
+                            Pendiente
+                          }
+                        </small>
+                        <span class="s-sr-only">{{ textoEtapa[e.estado] }}</span>
+                      </li>
+                    }
+                  </ol>
+                }
                 <!-- HU-020 / RNF-16: requisito faltante, reintento técnico o causa del rechazo. -->
                 @if (ref.causa) {
                   <small class="s-cause" [attr.data-causa]="ref.tipoCausa">
@@ -327,9 +352,10 @@
 <div class="s-info-line">
   <app-icon name="ayuda" />
   <p>
-    Los socios corrigen y dan de baja sus referidos pendientes. El estado (Aprobado o Rechazado)
-    lo decide la validación automática contra la base de la Cooperativa; nadie lo cambia a mano.
-    Las bajas son lógicas: el historial se conserva.
+    Solo se refiere a personas que aún no son clientes de la Cooperativa. Cuando tu referido crea su
+    cuenta en SUMA le enviamos el enlace para abrir su cuenta de ahorro y pasa a En revisión; al
+    aparecer su cuenta activa en la base de la Cooperativa queda como Exitoso. Nadie cambia el
+    estado a mano y las bajas son lógicas: el historial se conserva.
   </p>
 </div>
 
@@ -345,7 +371,7 @@
         {{
           seleccionado()
             ? 'Corrige los datos que cargaste. Al guardar, se vuelve a validar automáticamente.'
-            : 'Completa los datos de la persona que quieres recomendar.'
+            : 'Completa los datos de la persona que quieres recomendar. Debe ser alguien que aún no tenga cuenta en la Cooperativa: lo verificamos con su correo.'
         }}
       </p>
       @if (cargandoFormulario()) {

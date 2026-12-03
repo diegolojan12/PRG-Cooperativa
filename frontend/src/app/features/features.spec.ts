@@ -162,7 +162,7 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
         nombre: 'Carlos Torres',
         correo: 'carlos@ejemplo.ec',
         celular: '0990000001',
-        estado: 'PENDIENTE',
+        estado: 'INICIAL',
         socio: 'Daniela Medina',
         socioId: 2,
         notas: '',
@@ -175,7 +175,7 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     total: 41,
     pagina: 1,
     porPagina: 20,
-    porEstado: { PENDIENTE: 1, APROBADO: 0, RECHAZADO: 0 },
+    porEstado: { INICIAL: 1, EN_REVISION: 0, EXITOSO: 0, RECHAZADO: 0 },
   };
 
   it('pide 20 por página, muestra la causa automática sin dictamen manual y da de baja con PATCH', async () => {

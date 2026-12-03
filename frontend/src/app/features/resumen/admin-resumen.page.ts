@@ -30,8 +30,8 @@ export class AdminResumenPage implements OnInit {
     },
     {
       icono: 'referidos',
-      etiqueta: 'Referidos aprobados',
-      valor: this.tablero()?.estados.APROBADO,
+      etiqueta: 'Referidos exitosos',
+      valor: this.tablero()?.estados.EXITOSO,
       tono: 'marino',
       futuro: false,
     },

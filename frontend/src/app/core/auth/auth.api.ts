@@ -4,7 +4,7 @@ import {
   AvisoPrivacidad,
   CuentaVinculada,
   DesafioConfirmacion,
-  EstadoReferido,
+  EstadoCuenta,
   RespuestaLogin,
   TipoCausa,
   Usuario,
@@ -67,7 +67,7 @@ export class AuthApi {
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
     /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */
     return this.http.post<{
-      cuentaEstado: EstadoReferido;
+      cuentaEstado: EstadoCuenta;
       cuentaVerificada: boolean;
       causa: string | null;
       tipoCausa: TipoCausa | null;

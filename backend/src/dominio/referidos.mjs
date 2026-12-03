@@ -38,31 +38,89 @@ export class CodigoReferido {
   }
 }
 
+/**
+ * Ciclo de vida del referido (nueva lógica acordada con la Cooperativa, 2026-12):
+ *   INICIAL      la persona fue registrada en SUMA (por el socio o con su código).
+ *   EN_REVISION  se le envió el enlace para abrir su cuenta y se espera que aparezca en la base.
+ *   EXITOSO      la cuenta ya existe y está activa en la base de clientes de la Cooperativa.
+ *   RECHAZADO    ya era cliente, la Cooperativa no aprobó la cuenta, venció el plazo u otra regla.
+ * Un referido nunca puede tener cuenta en la Cooperativa al momento de ser referido.
+ */
+export const ESTADOS_REFERIDO = Object.freeze({
+  INICIAL: 'INICIAL',
+  EN_REVISION: 'EN_REVISION',
+  EXITOSO: 'EXITOSO',
+  RECHAZADO: 'RECHAZADO',
+});
+/** Estados que aún pueden avanzar (se reevalúan automáticamente). */
+export const ESTADOS_ABIERTOS = Object.freeze([ESTADOS_REFERIDO.INICIAL, ESTADOS_REFERIDO.EN_REVISION]);
+
 export class Referido {
-  static estados = Object.freeze(['PENDIENTE', 'APROBADO', 'RECHAZADO']);
+  static estados = Object.freeze(Object.values(ESTADOS_REFERIDO));
   constructor(fila) {
     Object.assign(this, fila);
+  }
+  static abierto(estado) {
+    return ESTADOS_ABIERTOS.includes(estado);
   }
   get nombreDePila() {
     return this.nombre.trim().split(/\s+/)[0];
   }
-  /** Solo se editan los referidos Pendientes que el socio cargó y que aún no tienen cuenta (HU-011). */
+  /** Solo se editan los referidos Iniciales que el socio cargó y que aún no tienen cuenta en SUMA (HU-011). */
   get editablePorSocio() {
-    return this.estado === 'PENDIENTE' && !this.usuarioId;
+    return this.estado === ESTADOS_REFERIDO.INICIAL && !this.usuarioId;
   }
   /**
-   * RF-39-1 / HU-020: nombre de pila, fecha, estado y la causa genérica de la validación
-   * automática (requisito pendiente, reintento técnico o incumplimiento), sin datos personales.
+   * Seguimiento por etapas, como el de un pedido: cada etapa indica si está hecha,
+   * en curso o pendiente, y la fecha en que se alcanzó.
+   */
+  progreso() {
+    const rechazado = this.estado === ESTADOS_REFERIDO.RECHAZADO;
+    const exitoso = this.estado === ESTADOS_REFERIDO.EXITOSO;
+    // Un Exitoso siempre pasó por la revisión (los anteriores a esta lógica no tienen fecha de enlace).
+    const enRevision = !!this.linkEnviadoEn || exitoso;
+    const final = exitoso || rechazado;
+    const etapa = (clave, titulo, hecha, enCurso, fecha) => ({
+      clave,
+      titulo,
+      estado: hecha ? 'HECHA' : enCurso ? 'EN_CURSO' : 'PENDIENTE',
+      fecha: hecha || enCurso ? (fecha ?? null) : null,
+    });
+    return [
+      etapa('INICIAL', 'Referido inicial', true, false, this.creadoEn),
+      etapa(
+        'EN_REVISION',
+        'Cuenta en revisión',
+        enRevision && final,
+        enRevision && !final,
+        this.linkEnviadoEn,
+      ),
+      rechazado
+        ? etapa('RECHAZADO', 'Referido rechazado', true, false, this.fechaDecision)
+        : etapa('EXITOSO', 'Referido exitoso', exitoso, false, this.fechaDecision),
+    ];
+  }
+  /**
+   * RF-39-1 / HU-020: nombre de pila, fecha, estado, etapas y la causa genérica del estado,
+   * sin datos personales.
    */
   consultaSocio() {
+    const exitoso = this.estado === ESTADOS_REFERIDO.EXITOSO;
     return {
       id: this.id,
       nombre: this.nombreDePila,
       creadoEn: this.creadoEn,
       estado: this.estado,
-      causa: this.estado === 'APROBADO' ? null : (this.causa ?? null),
-      tipoCausa: this.estado === 'APROBADO' ? null : (this.tipoCausa ?? null),
+      causa: exitoso ? null : (this.causa ?? null),
+      tipoCausa: exitoso ? null : (this.tipoCausa ?? null),
       editable: this.editablePorSocio,
+      linkEnviadoEn: this.linkEnviadoEn ?? null,
+      fechaDecision: this.fechaDecision ?? null,
+      progreso: this.progreso(),
     };
+  }
+  /** Vista de administración: todos los campos más etapas y si se puede editar. */
+  consultaAdmin() {
+    return { ...this, editable: this.editablePorSocio, progreso: this.progreso() };
   }
 }

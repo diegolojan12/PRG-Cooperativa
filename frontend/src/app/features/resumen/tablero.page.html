@@ -73,8 +73,8 @@
         {{ t.incidenciasTecnicas === 1 ? 'validación en reintento' : 'validaciones en reintento' }}
       </p>
       @if (session.puede('referidos')) {
-        <a routerLink="/panel/referidos" [queryParams]="{ estado: 'PENDIENTE' }" class="s-text-link"
-          >Consultar pendientes <app-icon name="arrow"
+        <a routerLink="/panel/referidos" [queryParams]="{ estado: 'EN_REVISION' }" class="s-text-link"
+          >Consultar en revisión <app-icon name="arrow"
         /></a>
       }
     </section>
