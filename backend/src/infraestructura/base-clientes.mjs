@@ -71,18 +71,23 @@ export function analizarCsvClientes(contenido) {
 }
 
 export class BaseClientesCsv extends BaseClientes {
-  constructor(ruta) {
+  /** @param {string | string[]} rutas uno o varios cortes CSV; un correo es cliente si aparece en cualquiera. */
+  constructor(rutas) {
     super();
-    this.ruta = ruta;
+    this.rutas = [rutas].flat();
     this.cache = null;
     this.version = null;
   }
 
   async cargar() {
-    const info = await stat(this.ruta);
-    const version = info.mtimeMs + ':' + info.size;
+    const infos = await Promise.all(this.rutas.map((r) => stat(r)));
+    const version = infos.map((i) => i.mtimeMs + ':' + i.size).join('|');
     if (this.version !== version) {
-      this.cache = analizarCsvClientes(await readFile(this.ruta, 'utf8'));
+      const clientes = new Map();
+      for (const ruta of this.rutas)
+        for (const [correo, c] of analizarCsvClientes(await readFile(ruta, 'utf8')))
+          clientes.set(correo, { activa: c.activa || clientes.get(correo)?.activa === true });
+      this.cache = clientes;
       this.version = version;
     }
     return this.cache;
@@ -118,7 +123,16 @@ export class BaseClientesMemoria extends BaseClientes {
   }
 }
 
-/** SUMA_BASE_CLIENTES = ruta del CSV (por defecto backend/datos/clientes-cooperativa.csv). */
+/** Corte de cuentas de ahorro activas de la Cooperativa (datos de prueba); el simulador de apertura escribe aquí. */
+export const RUTA_CUENTAS_AHORRO = fileURLToPath(new URL('../../datos/cuentas-ahorro-activas.csv', import.meta.url));
+
+/**
+ * SUMA_BASE_CLIENTES = ruta(s) del CSV separadas por ";" o ",". Por defecto se leen los dos cortes
+ * de la Cooperativa: backend/datos/clientes-cooperativa.csv y backend/datos/cuentas-ahorro-activas.csv.
+ */
 export function crearBaseClientes(ruta = process.env.SUMA_BASE_CLIENTES) {
-  return new BaseClientesCsv(ruta || fileURLToPath(new URL('../../datos/clientes-cooperativa.csv', import.meta.url)));
+  const rutas = ruta
+    ? String(ruta).split(/[;,]/).map((r) => r.trim()).filter(Boolean)
+    : [fileURLToPath(new URL('../../datos/clientes-cooperativa.csv', import.meta.url)), RUTA_CUENTAS_AHORRO];
+  return new BaseClientesCsv(rutas);
 }

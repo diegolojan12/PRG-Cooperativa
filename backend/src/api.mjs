@@ -12,6 +12,7 @@ import { FiltroContenido, LIMITE_TEXTO, MENSAJE_BLOQUEO } from './dominio/modera
 import { crearCorreo } from './infraestructura/correo.mjs';
 import { crearFuenteInstitucional } from './infraestructura/fuente-institucional.mjs';
 import { crearBaseClientes } from './infraestructura/base-clientes.mjs';
+import { AGENCIAS, PRODUCTOS, crearSimuladorApertura } from './infraestructura/apertura-cuentas.mjs';
 import QRCode from 'qrcode';
 import { Database, hashPassword, verifyPassword, STATES } from './database.mjs';
 
@@ -27,8 +28,13 @@ const POR_PAGINA_REFERIDOS = 20; // RF-11-3
 const POR_PAGINA_BITACORA = 50; // RF-42-2
 const POR_PAGINA_PUNTOS = 20; // RF-12-3
 const POR_PAGINA_CAMPANIAS = 20;
-/** Página oficial para abrir una cuenta de ahorro en la Cooperativa (se envía a cada referido). */
-const URL_APERTURA_CUENTA = process.env.SUMA_URL_APERTURA_CUENTA || 'https://www.lorente.fin.ec/ahorro-socio/';
+/**
+ * Página para abrir una cuenta de ahorro (se envía a cada referido). Por defecto es el simulador de
+ * apertura de SUMA (/abrir-cuenta); en producción se configura la página oficial de la Cooperativa,
+ * por ejemplo https://www.lorente.fin.ec/ahorro-socio/.
+ */
+const URL_APERTURA_CUENTA =
+  process.env.SUMA_URL_APERTURA_CUENTA || new URL('/abrir-cuenta', process.env.FRONTEND_URL || 'http://localhost:4200').href;
 const PROCESO_MS = 60_000; // revisión de reintentos vencidos; el intervalo real es reintentoValidacionMinutos
 const TEXTO_MAX_CONFIG = 500; // RF-14-1
 const PALABRAS_BLOQUEADAS_MAX = 2000; // parámetro de moderación (lista separada por comas)
@@ -142,7 +148,7 @@ const mask = (correo) => correo.replace(/^(.).*(@.*)$/, '$1***$2');
  *   fuente: fuente institucional (RNF-24), por defecto la réplica autorizada;
  *   programar: ejecuta los reintentos automáticos cada minuto (falso en pruebas)
  */
-export async function createApi(database = undefined, { fuente = undefined, baseClientes = undefined, programar = process.env.NODE_ENV !== 'test' } = {}) {
+export async function createApi(database = undefined, { fuente = undefined, baseClientes = undefined, simuladorApertura = undefined, programar = process.env.NODE_ENV !== 'test' } = {}) {
   const db = database || new Database();
   await db.init();
   const cifrar = (campo, valor) => db.datos.cifrar(campo, valor);
@@ -207,6 +213,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
   const acreditacion = new AcreditacionPuntos(db, notify);
   const fuenteInstitucional = fuente ?? crearFuenteInstitucional(db);
   const clientesCooperativa = baseClientes ?? crearBaseClientes();
+  const apertura = simuladorApertura ?? crearSimuladorApertura();
   const validacion = new ValidacionAutomatica({
     db,
     fuente: fuenteInstitucional,
@@ -233,13 +240,51 @@ export async function createApi(database = undefined, { fuente = undefined, base
     if (procesando) return null;
     procesando = true;
     try {
+      const aprobadas = await aprobarCuentasSimuladas();
       const resultado = await validacion.procesarPendientes(ahora);
+      resultado.cuentasAprobadas = aprobadas;
       resultado.campaniasFinalizadas = await finalizarCampaniasVencidas(ahora);
       return resultado;
     } finally {
       procesando = false;
     }
   };
+
+  /**
+   * Simulador de apertura: aprueba las solicitudes cuyo tiempo de espera venció y reevalúa al momento
+   * los referidos de esos correos (pasan de Cuenta en revisión a Referido exitoso).
+   */
+  async function aprobarCuentasSimuladas() {
+    const aprobadas = await apertura.procesar().catch((error) => {
+      console.error('Simulador de apertura:', error.message);
+      return [];
+    });
+    if (!aprobadas.length) return 0;
+    // La cuenta nueva pasa a la réplica institucional para que pueda vincularse en SUMA.
+    if (typeof fuenteInstitucional.agregar === 'function')
+      await despues(() =>
+        fuenteInstitucional.agregar(
+          aprobadas.map((a) => ({ identificador: a.cedula, tipoCuenta: 'ahorros', numero: a.numero, correo: a.correo, habilitada: true })),
+        ),
+      );
+    for (const cuenta of aprobadas) {
+      // Pedida desde el panel de SUMA: se vincula sola a ese perfil.
+      if (cuenta.usuarioId) await despues(() => vincularDesdeSimulador(cuenta.usuarioId, cuenta.numero));
+      const filas = await db.query(
+        'SELECT id FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)',
+        [claveCorreo(cuenta.correo), ESTADOS_ABIERTOS],
+      );
+      for (const { id } of filas) await despues(() => validacion.reevaluarReferido(id));
+    }
+    return aprobadas.length;
+  }
+  /** Se asigna junto a la ruta de vinculación (usa sus validaciones). */
+  let vincularDesdeSimulador = async () => null;
+  /** Lleva a la réplica las cuentas activas del CSV para que también puedan vincularse. */
+  async function sincronizarCuentasActivas() {
+    if (typeof fuenteInstitucional.agregar !== 'function') return 0;
+    return fuenteInstitucional.agregar(await apertura.cuentasActivas());
+  }
 
   /* ---------- Correo con reintentos (RNF-14: 3 reintentos cada 5 min) ---------- */
   const correoTransaccional = crearCorreo();
@@ -718,10 +763,11 @@ export async function createApi(database = undefined, { fuente = undefined, base
       siguienteReintento: ultima?.siguienteReintento ?? null,
     });
   });
-  route('post', '/auth/cuenta', async (req, res) => {
-    const usuario = await current(req);
-    if (!esParticipante(usuario.rolInfo)) fail('La vinculación es para socios y clientes.', 403);
-    const cuenta = new CuentaCooperativa(req.body.cuenta, req.body.tipoCuenta);
+  /**
+   * Vincula una cuenta de la Cooperativa al usuario y la valida al momento contra la fuente institucional.
+   * `req` es null cuando lo hace el sistema (cuenta abierta en el simulador de apertura).
+   */
+  async function vincularCuenta(usuario, cuenta, req) {
     await db.transaction(async (client) => {
       const [actual] = await db.query(
         'SELECT "cuentaEstado",rol,activo FROM "Usuario" WHERE id=$1 FOR UPDATE', [usuario.id], client,
@@ -736,12 +782,25 @@ export async function createApi(database = undefined, { fuente = undefined, base
       );
       // RF-05-6: un nuevo intento conserva el historial de validaciones anteriores.
       const id = await validacion.solicitar(usuario.id, cuenta.tipoCuenta, client);
-      await log(req, usuario, 'Vinculación solicitada', 'Validación automática iniciada', client, { objetivoId: usuario.id, datos: { validacionId: id } });
+      const extra = { objetivoId: usuario.id, datos: { validacionId: id } };
+      if (req) await log(req, usuario, 'Vinculación solicitada', 'Validación automática iniciada', client, extra);
+      else await auditar('Vinculación solicitada', 'Cuenta abierta en el simulador de apertura', client, extra);
       return id;
     });
     // RF-05 / RF-50: la validación automática responde en la misma petición cuando la fuente está disponible.
     const [solicitud] = await db.query('SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2', [usuario.id, 'PENDIENTE']);
-    const resultado = solicitud ? await despues(() => validacion.validarCuenta(solicitud.id)) : null;
+    return solicitud ? await despues(() => validacion.validarCuenta(solicitud.id)) : null;
+  }
+  vincularDesdeSimulador = async (usuarioId, numero) => {
+    const [usuario] = await db.query('SELECT * FROM "Usuario" WHERE id=$1', [usuarioId]);
+    if (!usuario) return null;
+    return vincularCuenta(usuario, new CuentaCooperativa(numero, 'ahorros'), null);
+  };
+  route('post', '/auth/cuenta', async (req, res) => {
+    const usuario = await current(req);
+    if (!esParticipante(usuario.rolInfo)) fail('La vinculación es para socios y clientes.', 403);
+    const cuenta = new CuentaCooperativa(req.body.cuenta, req.body.tipoCuenta);
+    const resultado = await vincularCuenta(usuario, cuenta, req);
     const estado = resultado?.estado ?? 'PENDIENTE';
     res.status(201).json({
       cuentaEstado: estado,
@@ -783,6 +842,34 @@ export async function createApi(database = undefined, { fuente = undefined, base
   });
   route('get', '/auth/provincias', async (_, res) => {
     res.json(PROVINCIAS);
+  });
+
+  /* ---------- Simulador de apertura de cuentas de la Cooperativa (demostración) ---------- */
+  route('get', '/apertura/opciones', async (_, res) => {
+    res.json({ agencias: AGENCIAS, productos: PRODUCTOS, esperaSegundos: Math.round(apertura.esperaMs / 1000) });
+  });
+  route('post', '/apertura/solicitudes', async (req, res) => {
+    rate(req, 'apertura', 10);
+    // Desde el panel de SUMA: la cuenta se vincula al perfil al aprobarse, por eso el correo debe ser el suyo.
+    let usuarioId = null;
+    if (req.body.desdeSuma === true) {
+      const usuario = await current(req);
+      if (!esParticipante(usuario.rolInfo)) fail('La apertura desde SUMA es para socios y clientes.', 403);
+      const correo = String(req.body.correo ?? '').trim().toLowerCase();
+      if (claveCorreo(correo) !== (usuario.correoIndice ?? usuario.correo))
+        fail('Usa el correo de tu cuenta de SUMA.', 400, { correo: 'Debe ser el mismo correo con el que ingresas a SUMA.' });
+      if (usuario.cuentaEstado && !['RECHAZADA', 'RECHAZADO'].includes(usuario.cuentaEstado))
+        fail('Ya tienes una cuenta vinculada o en validación.', 409);
+      usuarioId = usuario.id;
+    }
+    res.status(201).json(await apertura.solicitar(req.body, usuarioId));
+  });
+  route('get', '/apertura/solicitudes/:id', async (req, res) => {
+    // Consultar avanza la solicitud; si se aprobó, el referido se reevalúa enseguida.
+    await aprobarCuentasSimuladas();
+    const solicitud = await apertura.consultar(req.params.id);
+    if (!solicitud) fail('No encontramos esa solicitud de apertura.', 404);
+    res.json(solicitud);
   });
   route('post', '/auth/confirmar-correo', async (req, res) => {
     rate(req, 'confirmar-correo', 30);
@@ -2057,7 +2144,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
   });
   // RNF-09: al iniciar se reanudan los reintentos persistidos y luego se revisan cada minuto.
   if (programar) {
-    void despues(() => procesar());
+    // Las cuentas activas del CSV de la Cooperativa entran a la réplica para poder vincularlas.
+    void despues(() => sincronizarCuentasActivas()).then(() => despues(() => procesar()));
     temporizador = setInterval(() => void despues(() => procesar()), PROCESO_MS);
     temporizador.unref?.();
   }
@@ -2065,5 +2153,5 @@ export async function createApi(database = undefined, { fuente = undefined, base
     if (temporizador) clearInterval(temporizador);
     temporizador = null;
   };
-  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener };
+  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sincronizarCuentasActivas };
 }

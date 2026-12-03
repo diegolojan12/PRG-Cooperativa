@@ -35,6 +35,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/publico/registro.page').then((m) => m.RegistroPage),
   },
   {
+    // Simulador del formulario de apertura de cuentas de la Cooperativa (demostración de referidos).
+    path: 'abrir-cuenta',
+    title: 'Abrir cuenta de ahorro · Cooperativa',
+    loadComponent: () => import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
+  },
+  {
     path: 'confirmar-correo',
     title: 'Confirmar correo · SUMA',
     loadComponent: () =>
@@ -100,6 +106,14 @@ export const routes: Routes = [
         title: 'Mi cuenta · SUMA',
         loadComponent: () =>
           import('./features/resumen/mi-cuenta.page').then((m) => m.MiCuentaPage),
+      },
+      {
+        // Abrir la cuenta de ahorro desde SUMA (simulador): al aprobarse queda vinculada al perfil.
+        path: 'abrir-cuenta',
+        title: 'Crear cuenta de ahorro · SUMA',
+        data: { enPanel: true },
+        loadComponent: () =>
+          import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
       },
       {
         path: 'acceso-denegado',

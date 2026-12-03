@@ -5,3 +5,7 @@
 
 # Respaldos de la base (RNF-08)
 /respaldos
+
+# Simulador de apertura de cuentas (estado local de la demostración)
+datos/solicitudes-apertura.json
+datos/solicitudes-apertura.json.tmp

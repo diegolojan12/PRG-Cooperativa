@@ -95,6 +95,55 @@ export class ReplicaInstitucional extends FuenteInstitucional {
       return carga.id;
     });
   }
+
+  /**
+   * Agrega cuentas a la réplica sin reemplazar el corte (simulador de apertura de cuentas).
+   * Si no hay corte vigente, se abre uno nuevo con fecha de ahora y se le pasan los registros anteriores.
+   * Las cuentas que ya existen se ignoran.
+   * @param registros [{ identificador, tipoCuenta, numero, correo, habilitada }]
+   * @returns cantidad de cuentas agregadas
+   */
+  async agregar(registros, ahora = new Date()) {
+    if (!registros.length) return 0;
+    const huella = (prefijo, valor) => this.db.datos.huella(prefijo + valor) ?? valor;
+    return this.db.transaction(async (client) => {
+      await this.db.query('LOCK TABLE "RegistroInstitucional" IN EXCLUSIVE MODE', [], client);
+      let [carga] = await this.db.query('SELECT id,"fechaCorte" FROM "CargaInstitucional" ORDER BY id DESC LIMIT 1', [], client);
+      const vence = carga ? Date.parse(carga.fechaCorte) + (await this.vigenciaHoras(client)) * 3_600_000 : 0;
+      if (!carga || !(vence > ahora.getTime())) {
+        const fecha = ahora.toISOString();
+        const [nueva] = await this.db.query(
+          'INSERT INTO "CargaInstitucional" (referencia,"fechaCorte","cargadoEn",registros) VALUES ($1,$2,$3,0) RETURNING id',
+          ['simulador-apertura', fecha, fecha],
+          client,
+        );
+        if (carga) await this.db.query('UPDATE "RegistroInstitucional" SET "cargaId"=$1', [nueva.id], client);
+        carga = nueva;
+      }
+      let agregadas = 0;
+      for (const r of registros) {
+        const numero = String(r.numero ?? '').trim();
+        if (!/^\d{10}$/.test(numero) || !r.identificador) continue;
+        const correo = r.correo ? String(r.correo).trim().toLowerCase() : null;
+        const filas = await this.db.query(
+          `INSERT INTO "RegistroInstitucional" ("cuentaIndice","tipoCuenta","titularIndice","correoIndice",habilitada,"cargaId")
+           VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT ("cuentaIndice") DO NOTHING RETURNING "cuentaIndice"`,
+          [
+            huella('cuenta:', numero), r.tipoCuenta ?? 'ahorros', huella('titular:', String(r.identificador).trim()),
+            correo ? this.db.datos.correoIndice(correo) ?? correo : null, r.habilitada !== false, carga.id,
+          ],
+          client,
+        );
+        agregadas += filas.length;
+      }
+      await this.db.query(
+        'UPDATE "CargaInstitucional" SET registros=(SELECT COUNT(*) FROM "RegistroInstitucional" WHERE "cargaId"=$1) WHERE id=$1',
+        [carga.id],
+        client,
+      );
+      return agregadas;
+    });
+  }
 }
 
 /** SUMA_FUENTE_INSTITUCIONAL = replica (por defecto) | ninguna. */

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
 
 @Component({
   selector: 'app-mi-cuenta-page',
-  imports: [DatePipe, ReactiveFormsModule, CampoComponent, InvitacionComponent],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, CampoComponent, InvitacionComponent],
   template: `
     <div class="s-page-heading"><h1>Mi cuenta de la Cooperativa</h1></div>
     <section class="s-card s-settings">
@@ -67,6 +68,10 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
         @if (cargada() && (!cuenta() || cuenta()?.estado === 'RECHAZADO')) {
           <form [formGroup]="form" (ngSubmit)="vincular()" novalidate>
             <h2>Vincular mi cuenta</h2>
+            <p class="s-cause">
+              ¿Aún no tienes cuenta en la Cooperativa?
+              <a routerLink="/panel/abrir-cuenta">Crea tu cuenta de ahorro</a> y se vinculará sola al aprobarse.
+            </p>
             <app-campo
               para="tipoCuentaVinculada"
               etiqueta="Tipo de cuenta"

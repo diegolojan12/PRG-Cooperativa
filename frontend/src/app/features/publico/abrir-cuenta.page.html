@@ -1,0 +1,191 @@
+<main class="ac-page" [class.ac-en-panel]="enPanel">
+  <div class="ac-aviso" role="note">
+    <strong>Simulación</strong> · Este formulario imita la apertura de cuentas de la Cooperativa para
+    demostrar el flujo de referidos de SUMA. No crea cuentas reales.
+    @if (enPanel) {
+      Al aprobarse, la cuenta se vincula sola a tu perfil y podrás referir.
+    }
+  </div>
+
+  <section class="ac-card">
+    <header class="ac-header">
+      <h1>{{ solicitud() ? 'Estado de tu solicitud' : 'Por favor complete el siguiente formulario' }}</h1>
+      <div class="ac-barra"><span [style.width.%]="solicitud() ? progreso() : 50"></span></div>
+    </header>
+
+    @if (solicitud(); as s) {
+      <div class="ac-estado" aria-live="polite">
+        <p class="ac-saludo">
+          @switch (s.estado) {
+            @case ('APROBADA') {
+              ¡Listo, {{ s.nombre }}! Tu cuenta <b>{{ s.productoAhorro }}</b> en la agencia
+              {{ s.agencia }} fue aprobada y ya está activa.
+            }
+            @case ('RECHAZADA') {
+              {{ s.nombre }}, tu solicitud no fue aprobada.
+            }
+            @default {
+              Gracias, {{ s.nombre }}. Estamos revisando tu solicitud de
+              <b>{{ s.productoAhorro }}</b>.
+            }
+          }
+        </p>
+
+        @if (s.estado === 'RECIBIDA' || s.estado === 'EN_VERIFICACION') {
+          <div class="ac-espera">
+            <span class="ac-spinner" aria-hidden="true"></span>
+            <div>
+              <strong>Tiempo estimado de aprobación: {{ restante() }} s</strong>
+              <small>Puedes cerrar esta página; la aprobación sigue su curso.</small>
+            </div>
+          </div>
+        }
+
+        <ol class="ac-etapas">
+          @for (e of etapas(); track e.titulo) {
+            <li [attr.data-estado]="e.estado">
+              <span class="ac-punto" aria-hidden="true"></span>
+              <div>
+                <strong>{{ e.titulo }}</strong>
+                <small>{{ e.detalle }}</small>
+                @if (e.fecha && e.estado !== 'pendiente') {
+                  <time>{{ e.fecha.slice(0, 19).replace('T', ' ') }} UTC</time>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (s.estado === 'APROBADA' && s.desdeSuma) {
+          <p class="ac-nota">
+            @if (vinculada()) {
+              Tu cuenta quedó <b>vinculada y verificada</b> en SUMA. Ya puedes referir a tus conocidos.
+            } @else {
+              Estamos vinculando la cuenta a tu perfil de SUMA…
+            }
+          </p>
+          <div class="ac-acciones">
+            <a class="ac-boton" routerLink="/panel/referidos">Ir a Referidos</a>
+            <a class="ac-enlace" routerLink="/panel/mi-cuenta">Ver mi cuenta</a>
+          </div>
+        } @else if (s.estado === 'APROBADA') {
+          <p class="ac-nota">
+            Si te invitaron a SUMA, tu invitación pasará a <b>Referido exitoso</b> en el próximo minuto
+            y recibirás tus puntos de bienvenida.
+          </p>
+          <div class="ac-acciones">
+            <a class="ac-boton" routerLink="/iniciar-sesion">Ir a SUMA</a>
+            <button type="button" class="ac-enlace" (click)="nuevaSolicitud()">Nueva solicitud</button>
+          </div>
+        }
+        @if (s.estado === 'RECHAZADA') {
+          <div class="ac-acciones">
+            <button type="button" class="ac-boton" (click)="nuevaSolicitud()">Nueva solicitud</button>
+          </div>
+        }
+      </div>
+    } @else {
+      <form class="ac-form" novalidate (submit)="enviar($event, f)" #f>
+        <div class="ac-col">
+          <div class="ac-campo" [class.error]="!!errores().nombre">
+            <label for="ac-nombre">Nombre <i>*</i></label>
+            <input id="ac-nombre" name="nombre" [value]="enPanel ? nombrePerfil() : ''" placeholder="Nombre" autocomplete="given-name" maxlength="60" />
+            <span class="ac-error">{{ errores().nombre }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().apellidos">
+            <label for="ac-apellidos">Apellidos <i>*</i></label>
+            <input id="ac-apellidos" name="apellidos" [value]="enPanel ? apellidosPerfil() : ''" placeholder="Apellido" autocomplete="family-name" maxlength="60" />
+            <span class="ac-error">{{ errores().apellidos }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().cedula">
+            <label for="ac-cedula">Cédula <i>*</i></label>
+            <input id="ac-cedula" name="cedula" placeholder="Escribe aquí" inputmode="numeric" maxlength="10" />
+            <span class="ac-error">{{ errores().cedula }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().correo">
+            <label for="ac-correo">Dirección de correo electrónico <i>*</i></label>
+            <input id="ac-correo" name="correo" type="email" [value]="enPanel ? (usuario()?.correo ?? '') : ''" [readOnly]="enPanel" placeholder="Dirección Email" autocomplete="email" maxlength="120" />
+            <span class="ac-ayuda">{{
+              enPanel ? 'Es el correo de tu cuenta de SUMA.' : 'Usa el mismo correo con el que te invitaron a SUMA.'
+            }}</span>
+            <span class="ac-error">{{ errores().correo }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().telefono">
+            <label for="ac-telefono">Teléfono <i>*</i></label>
+            <input id="ac-telefono" name="telefono" type="tel" placeholder="Teléfono" inputmode="numeric" maxlength="10" />
+            <span class="ac-error">{{ errores().telefono }}</span>
+          </div>
+        </div>
+
+        <div class="ac-col">
+          <div class="ac-campo" [class.error]="!!errores().agencia">
+            <label for="ac-agencia">Agencia <i>*</i></label>
+            <select id="ac-agencia" name="agencia">
+              @for (a of opciones()?.agencias ?? []; track a) {
+                <option [value]="a">{{ a }}</option>
+              }
+            </select>
+            <span class="ac-error">{{ errores().agencia }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().producto">
+            <label for="ac-producto">Producto <i>*</i></label>
+            <select id="ac-producto" name="producto" (change)="cambiarProducto($any($event.target).value)">
+              @for (p of ['Ahorro']; track p) {
+                <option [value]="p">{{ p }}</option>
+              }
+            </select>
+            <span class="ac-error">{{ errores().producto }}</span>
+          </div>
+          <div class="ac-campo" [class.error]="!!errores().productoAhorro">
+            <label for="ac-producto-ahorro">Productos Ahorro <i>*</i></label>
+            <select id="ac-producto-ahorro" name="productoAhorro">
+              @for (p of productosAhorro(); track p) {
+                <option [value]="p">{{ p }}</option>
+              }
+            </select>
+            <span class="ac-error">{{ errores().productoAhorro }}</span>
+          </div>
+        </div>
+
+        <div class="ac-campo ac-ancho" [class.error]="!!errores().comentarios">
+          <label for="ac-comentarios">Comentarios / Preguntas <i>*</i></label>
+          <textarea id="ac-comentarios" name="comentarios" rows="3" placeholder="Escribe aquí" maxlength="500"></textarea>
+          <span class="ac-error">{{ errores().comentarios }}</span>
+        </div>
+
+        <div class="ac-col">
+          <label class="ac-captcha" [class.error]="!!errores().noSoyRobot">
+            <input type="checkbox" [checked]="robot()" (change)="robot.set($any($event.target).checked)" />
+            <span>No soy un robot</span>
+            <small>captcha simulado</small>
+          </label>
+          <span class="ac-error">{{ errores().noSoyRobot }}</span>
+        </div>
+
+        <fieldset class="ac-col ac-datos" [class.error]="!!errores().tratamientoDatos">
+          <legend>Tratamiento de datos personales <i>*</i></legend>
+          <p>
+            Autorizo a la Cooperativa de Ahorro y Crédito Padre Julián Lorente el tratamiento de mis datos
+            personales, inclusive de mis datos sensibles, tales como biométricos, de salud, crediticios,
+            transaccionales, datos sujetos a sigilo o reserva, entre otros.
+          </p>
+          <div class="ac-radios">
+            <label><input type="radio" name="tratamientoDatos" value="SI" /> Sí</label>
+            <label><input type="radio" name="tratamientoDatos" value="NO" /> No</label>
+          </div>
+          <span class="ac-error">{{ errores().tratamientoDatos }}</span>
+        </fieldset>
+
+        @if (mensaje()) {
+          <p class="ac-mensaje" role="alert">{{ mensaje() }}</p>
+        }
+        <button type="submit" class="ac-confirmar" [disabled]="enviando() || !opciones()">
+          {{ enviando() ? 'ENVIANDO…' : 'CONFIRMAR' }}
+        </button>
+      </form>
+    }
+  </section>
+  <p class="ac-volver">
+    <a [routerLink]="enPanel ? '/panel/referidos' : '/'">{{ enPanel ? 'Volver a Referidos' : 'Volver a SUMA' }}</a>
+  </p>
+</main>
