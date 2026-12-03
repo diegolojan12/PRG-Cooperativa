@@ -117,6 +117,26 @@ export class FeedPage implements OnInit {
     }
   }
 
+  /** Evita que el foco devuelto al campo vuelva a desplegar los botones. */
+  private sinDesplegar = false;
+  alEnfocarRedactor(): void {
+    if (this.sinDesplegar) {
+      this.sinDesplegar = false;
+      return;
+    }
+    this.redactando.set(true);
+  }
+  cancelarRedaccion(): void {
+    this.redactando.set(false);
+    this.borrador.set('');
+    this.volverAlRedactor();
+  }
+  /** Al reiniciar el formulario, el foco vuelve a su primer campo (no se pierde en la página). */
+  private volverAlRedactor(): void {
+    this.sinDesplegar = true;
+    requestAnimationFrame(() => document.getElementById('redactar')?.focus());
+  }
+
   async publicar(): Promise<void> {
     const escrito = this.borrador().trim().slice(0, this.maximo);
     if (!escrito || this.revisando() !== null) return;
@@ -145,6 +165,7 @@ export class FeedPage implements OnInit {
     ]);
     this.borrador.set('');
     this.redactando.set(false);
+    this.volverAlRedactor();
     this.avisos.exito('Publicación compartida en la vista previa de la comunidad.');
   }
 

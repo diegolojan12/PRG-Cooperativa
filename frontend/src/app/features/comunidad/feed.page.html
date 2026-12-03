@@ -23,13 +23,13 @@
           [maxLength]="maximo"
           placeholder="¿Qué quieres compartir con la comunidad?"
           [value]="borrador()"
-          (focus)="redactando.set(true)"
+          (focus)="alEnfocarRedactor()"
           (input)="borrador.set($any($event.target).value)"
         ></textarea>
         @if (redactando() || borrador()) {
           <div class="cm-compose-foot">
             <small>{{ borrador().length }}/{{ maximo }}</small>
-            <button type="button" class="cm-ghost" (click)="redactando.set(false); borrador.set('')">
+            <button type="button" class="cm-ghost" (click)="cancelarRedaccion()">
               Cancelar
             </button>
             <button type="submit" class="cm-send" [disabled]="!borrador().trim() || revisando() === 'publicacion'">

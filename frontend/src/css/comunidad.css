@@ -77,7 +77,7 @@
   gap: 14px;
   padding: 11px 14px;
   border-radius: 999px;
-  font-weight: 650;
+  font-weight: 550;
   font-size: 15px;
   color: #2c4a73;
   transition:
@@ -93,7 +93,7 @@
   position: relative;
   background: #fff3c4;
   color: var(--navy);
-  font-weight: 800;
+  font-weight: 700;
 }
 .cm-nav a.active::before {
   content: '';
@@ -110,22 +110,6 @@
 }
 .cm-nav-label {
   min-width: 0;
-}
-.cm-soon {
-  flex-shrink: 0;
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #1b4f8f;
-  background: #e6f0fb;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.cm-nav a.active .cm-soon {
-  background: #fff;
-  color: #7a5b00;
 }
 .cm-badge {
   margin-left: auto;
@@ -253,7 +237,7 @@
 /* ---------- Feed ---------- */
 .cm-feed {
   display: grid;
-  grid-template-columns: minmax(0, 640px) 320px;
+  grid-template-columns: minmax(0, 640px) 288px;
   gap: 26px;
   justify-content: center;
   align-items: start;
@@ -268,7 +252,7 @@
 .cm-aside {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 .cm-card {
   background: var(--card);
@@ -282,7 +266,7 @@
   padding: 26px 26px 24px;
   color: #fff;
   border-radius: 28px;
-  background: linear-gradient(120deg, var(--navy) 0%, #1b4a8a 62%, var(--blue) 100%);
+  background: linear-gradient(120deg, var(--navy) 0%, #183f78 62%, #1d4f8c 100%);
 }
 .cm-hero::before,
 .cm-hero::after {
@@ -419,7 +403,7 @@
   background: transparent;
   padding: 8px 16px;
   border-radius: 999px;
-  font-weight: 750;
+  font-weight: 600;
   color: #4a6286;
   white-space: nowrap;
   transition:
@@ -470,7 +454,7 @@
   padding: 4px 11px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: #e6f0fb;
@@ -570,7 +554,7 @@
   background: transparent;
   padding: 10px 6px;
   border-radius: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: #4a6286;
   transition:
     background 0.2s,
@@ -634,26 +618,31 @@
   border-radius: 999px;
   background: var(--navy);
   color: #fff;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 /* ---------- Columna derecha ---------- */
 .cm-widget {
-  padding: 18px;
+  padding: 14px 16px;
+  font-size: 13px;
 }
 .cm-widget h2 {
-  font-size: 16px;
-  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
 }
 .cm-points {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+}
+.cm-points strong {
+  font-weight: 650;
 }
 .cm-donut {
   --p: 0;
-  width: 84px;
-  height: 84px;
+  width: 68px;
+  height: 68px;
   flex-shrink: 0;
   border-radius: 50%;
   display: grid;
@@ -661,14 +650,14 @@
   background: conic-gradient(var(--yellow) calc(var(--p) * 1%), #e8eef7 0);
 }
 .cm-donut span {
-  width: 64px;
-  height: 64px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #fff;
   display: grid;
   place-items: center;
-  font-weight: 850;
-  font-size: 19px;
+  font-weight: 700;
+  font-size: 16px;
 }
 .cm-points p {
   color: var(--muted);
@@ -677,17 +666,18 @@
 .cm-mini-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 12px;
 }
 .cm-mini-stats div {
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 14px;
   background: #f1f5fa;
 }
 .cm-mini-stats strong {
   display: block;
-  font-size: 20px;
+  font-size: 17px;
+  font-weight: 650;
 }
 .cm-mini-stats small {
   color: var(--muted);
@@ -713,8 +703,8 @@
   border: 1px solid #f0dc8c;
   background: #fffaf0;
   color: var(--navy);
-  font-size: 18px;
-  font-weight: 850;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   padding-bottom: 5px;
 }
@@ -729,7 +719,8 @@
 }
 .cm-event strong {
   display: block;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 .cm-event > div span {
   font-size: 12px;
@@ -765,20 +756,21 @@
   position: absolute;
   left: 10px;
   top: 10px;
-  font-size: 15px;
-  font-weight: 850;
-  color: #c79a00;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a6400;
 }
 .cm-trends button:hover {
   background: #f6f8fc;
 }
 .cm-trends small {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
 }
 .cm-trends strong {
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1.3;
 }
 .cm-trends span {
@@ -789,13 +781,62 @@
   outline: none;
 }
 .cm-post:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
+}
+
+/* Foco visible (WCAG 2.4.7): contorno de 2 px pegado al elemento, sin invadir lo de al lado. */
+.cm-app :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #2e6dad;
+  outline-offset: 2px;
+}
+/* En contenedores con desplazamiento el contorno va por dentro; si sale, el contenedor lo recorta. */
+.cm-app :is(.cm-nav, .cm-tabs, .cm-more) :is(a, button):focus-visible {
+  outline-offset: -2px;
+}
+/* Barra inferior oscura: amarillo para que el contorno contraste con el azul. */
+.cm-app .cm-tabbar :is(a, button):focus-visible {
+  outline-color: var(--yellow);
 }
 .cm-foot {
   font-size: 12px;
   color: var(--muted);
   padding: 0 6px;
+}
+
+/* Botones de "Invita y gana" en la columna derecha: versión compacta (mínimo 24 px de alto, WCAG 2.5.8). */
+.cm-aside .s-heading-actions {
+  gap: 6px;
+}
+.cm-aside .s-heading-actions > :is(.s-primary, .s-secondary) {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cm-aside label,
+.cm-aside input {
+  font-size: 13px;
+}
+/* Campo "Enlace oficial" de la invitación (columna derecha y Referidos). */
+.cm-app app-invitacion p {
+  margin: 0 0 12px;
+}
+.cm-app app-invitacion label {
+  display: block;
+  margin: 12px 0 4px;
+  color: #3d5677;
+  font-weight: 600;
+}
+.cm-aside app-invitacion label {
+  margin-top: 10px;
+}
+/* Borde con 3:1 sobre blanco (WCAG 1.4.11). */
+.cm-app app-invitacion input {
+  padding: 7px 10px;
+  border: 1px solid #7487a3;
+  border-radius: 10px;
+  background: #f7f9fc;
+  color: var(--navy);
 }
 
 /* ---------- Secciones (Aprende, Juegos, Retos…) ---------- */
@@ -1194,4 +1235,57 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Pantallas del socio que reutilizan estilos del panel ----------
+   WCAG 1.4.3: grises más oscuros (4,5:1 sobre el fondo real) y texto auxiliar de al menos 12 px.
+   Solo afecta al socio (.cm-app); administración y gestor se revisan aparte. */
+.cm-app .s-eyebrow.muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+.cm-app main th {
+  color: #4d617b;
+  font-size: 12px;
+}
+.cm-app main td {
+  color: #3d5677;
+}
+.cm-app main td small,
+.cm-app .s-pagination,
+.cm-app .s-info-line,
+.cm-app .s-notification p,
+.cm-app .s-contact-note,
+.cm-app .s-consent {
+  color: var(--muted);
+}
+.cm-app .s-field .s-help {
+  color: #4d617b;
+  font-size: 12px;
+}
+.cm-app main td small,
+.cm-app .s-pagination,
+.cm-app .s-info-line,
+.cm-app .s-notification small,
+.cm-app .s-contact-note small {
+  font-size: 12px;
+}
+.cm-app .s-notification small {
+  color: #5a6b82;
+}
+.cm-app .s-required {
+  color: #8a5d00;
+}
+.cm-app .s-status {
+  font-size: 12px;
+  color: #765800;
+}
+.cm-app .s-status[data-state='APROBADO'] {
+  color: #1d6550;
+}
+.cm-app .s-status[data-state='RECHAZADO'] {
+  color: #993640;
+}
+.cm-app .s-pagination .s-secondary {
+  font-size: 12px;
 }
