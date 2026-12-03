@@ -35,6 +35,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/publico/registro.page').then((m) => m.RegistroPage),
   },
   {
+    path: 'confirmar-correo',
+    title: 'Confirmar correo · SUMA',
+    loadComponent: () =>
+      import('./features/publico/confirmar-correo.page').then((m) => m.ConfirmarCorreoPage),
+  },
+  {
     path: 'recuperar-contrasena',
     title: 'Recuperar acceso · SUMA',
     loadComponent: () => import('./features/publico/recuperar.page').then((m) => m.RecuperarPage),
@@ -79,6 +85,19 @@ export const routes: Routes = [
         import('./features/ayuda/ayuda.page').then((m) => m.AyudaPage),
       ),
       {
+        // HU-055 / HU-056 (Sprint 2): configuración del perfil.
+        path: 'perfil',
+        title: 'Mi perfil · SUMA',
+        loadComponent: () => import('./features/perfil/perfil.page').then((m) => m.PerfilPage),
+      },
+      {
+        // HU-015 / HU-017: cuenta vinculada, enlace y QR del socio (experiencia Comunidad).
+        path: 'mi-cuenta',
+        title: 'Mi cuenta · SUMA',
+        loadComponent: () =>
+          import('./features/resumen/mi-cuenta.page').then((m) => m.MiCuentaPage),
+      },
+      {
         path: 'acceso-denegado',
         title: 'Acceso denegado · SUMA',
         loadComponent: () =>
@@ -102,16 +121,25 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         canMatch: [esAdminMatch(true)],
-        data: { titulo: 'Tablero' },
-        title: 'Tablero · SUMA',
-        loadComponent: () => import('./features/resumen/tablero.page').then((m) => m.TableroPage),
+        data: { titulo: 'Resumen', modulo: 'panel' },
+        canActivate: [moduloGuard],
+        title: 'Resumen de administración · SUMA',
+        loadComponent: () =>
+          import('./features/resumen/admin-resumen.page').then((m) => m.AdminResumenPage),
+      },
+      {
+        ...modulo('indicadores', 'Indicadores reales', () =>
+          import('./features/resumen/tablero.page').then((m) => m.TableroPage),
+        ),
+        canMatch: [esAdminMatch(true)],
+        data: { titulo: 'Indicadores reales', modulo: 'panel' },
       },
       {
         path: '',
         pathMatch: 'full',
         data: { titulo: 'Resumen' },
         title: 'Mi comunidad · SUMA',
-        loadComponent: () => import('./features/resumen/resumen.page').then((m) => m.ResumenPage),
+        loadComponent: () => import('./features/resumen/gestor.page').then((m) => m.GestorPage),
       },
       {
         path: 'referidos',
@@ -139,6 +167,13 @@ export const routes: Routes = [
       modulo('ayuda', 'Centro de ayuda', () =>
         import('./features/ayuda/ayuda.page').then((m) => m.AyudaPage),
       ),
+      {
+        // HU-055 / HU-056 (Sprint 2): configuración del perfil.
+        path: 'perfil',
+        data: { titulo: 'Mi perfil' },
+        title: 'Mi perfil · SUMA',
+        loadComponent: () => import('./features/perfil/perfil.page').then((m) => m.PerfilPage),
+      },
       {
         path: 'acceso-denegado',
         data: { titulo: 'Acceso denegado' },

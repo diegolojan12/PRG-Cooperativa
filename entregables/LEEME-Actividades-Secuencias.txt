@@ -1,0 +1,18 @@
+SUMA - Actividades y secuencias
+Modelo: SUMA-Diagramas_Vistas_Actividad_Secuencia.eapx
+
+SUMA > Vista de Procesos > Diagramas de actividades / Diagramas de secuencia > módulo > RF
+50 diagramas ACT-RF-nn y 109 diagramas SEQ-RF-nn-ss - Nombre del escenario.
+Cobertura: 50 RF y 179 subrequisitos. Casos de uso y actividades conservados.
+Cada secuencia tiene su propia interacción y trazas UML a los requisitos que desarrolla. Se mantienen las 458 trazas previas de los comportamientos RF.
+
+Orden: actor/evento, UI SUMA, Sistema SUMA, BD SUMA, servicio externo cuando corresponde.
+Los eventos automáticos entran al sistema sin inventar una intervención del usuario. La interfaz aparece en la segunda posición, aunque no participa si el proceso no presenta datos.
+La base de datos consulta y persiste; las reglas se modelan en Sistema SUMA. Los contratos de análisis del paquete de cada RF declaran las operaciones empleadas. No son una certificación de implementación en código.
+Se usan alt, opt, loop, par y ref según el escenario. Los argumentos y retornos se muestran, y los ref enlazan otras interacciones.
+Referencia de secuencias: Semana 6-7 – Diagramas de interacción y actividades_vfinal.pdf, diapositivas 9 a 20.
+Referencia previa de actividades: Evaluacion_AUTOSYS_Bim1_completada.pdf.
+
+Índice visual: diagramas/Procesos-RF-2026-11-27/index.html
+Imágenes de secuencia: diagramas/Procesos-RF-2026-11-27/secuencias/
+Las carpetas históricas se eliminaron del modelo entregado. Se mantiene el archivo fuente original y respaldos fuera de sus vistas.

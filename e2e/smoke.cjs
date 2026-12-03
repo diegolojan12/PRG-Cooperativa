@@ -7,24 +7,50 @@ const os = require("node:os");
 const root = path.resolve(__dirname, ".."),
   output = process.env.SUMA_QA_OUTPUT || path.join(__dirname, "test-results");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "suma-ui-"));
+// SUMA usa solo PostgreSQL: la prueba crea un esquema propio y lo borra al terminar.
+const pg = require(path.join(root, "backend/node_modules/pg"));
+const leerEnv = (archivo) =>
+  fs.existsSync(archivo)
+    ? Object.fromEntries(
+        fs.readFileSync(archivo, "utf8").split(/\r?\n/)
+          .map((l) => l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/))
+          .filter(Boolean)
+          .map((m) => [m[1], m[2].replace(/^["']|["']$/g, "")]),
+      )
+    : {};
+const envBackend = leerEnv(path.join(root, "backend/.env"));
+const databaseUrl =
+  process.env.TEST_DATABASE_URL || process.env.DATABASE_URL ||
+  envBackend.TEST_DATABASE_URL || envBackend.DATABASE_URL;
+if (!/^postgres(ql)?:\/\//.test(databaseUrl ?? "")) {
+  console.error("Define TEST_DATABASE_URL o DATABASE_URL (PostgreSQL) para la prueba de navegador.");
+  process.exit(1);
+}
+const esquema = "e2e_" + require("node:crypto").randomBytes(5).toString("hex");
+const adminPg = new pg.Pool({ connectionString: databaseUrl, max: 1 });
 const base = "http://127.0.0.1:4300";
 fs.mkdirSync(output, { recursive: true });
-const api = spawn(process.execPath, ["dist/main.js"], {
+let api;
+const iniciarApi = () => (api = spawn(process.execPath, ["dist/main.js"], {
   cwd: path.join(root, "backend"),
   env: {
     ...process.env,
     PORT: "4301",
-    DATABASE_URL: "file:" + path.join(temporary, "ui.db"),
+    DATABASE_URL: databaseUrl,
+    DATABASE_SCHEMA: esquema,
     FRONTEND_URL: base,
     SEED_DEMO: "true",
     ENABLE_DEV_RESET_LINK: "true",
     NODE_ENV: "test",
+    SMTP_SERVICE: "",
+    SMTP_HOST: "",
+    SMTP_USER: "",
+    SMTP_PASSWORD: "",
+    SMTP_ACCESS_TOKEN: "",
   },
   stdio: ["ignore", "pipe", "pipe"],
-});
+}));
 let logs = "";
-api.stdout.on("data", (x) => (logs += x));
-api.stderr.on("data", (x) => (logs += x));
 const dist = path.join(root, "frontend/dist/frontend/browser");
 const mime = {
   ".js": "application/javascript",
@@ -78,6 +104,10 @@ const web = http.createServer((req, res) => {
 (async () => {
   let browser;
   try {
+    await adminPg.query("CREATE SCHEMA " + esquema);
+    iniciarApi();
+    api.stdout.on("data", (x) => (logs += x));
+    api.stderr.on("data", (x) => (logs += x));
     await new Promise((resolve) => web.listen(4300, "127.0.0.1", resolve));
     for (let i = 0; i < 80; i++) {
       try {
@@ -108,13 +138,33 @@ const web = http.createServer((req, res) => {
     )[0];
     await page.locator("#codigo").fill(code);
     await page.getByRole("button", { name: "Verificar y entrar" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Así vamos creciendo" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hola/ })).toBeVisible();
+    const indicadores = await (await context.request.get(base + "/api/indicadores")).json();
+    const tarjetas = page.getByRole("region", { name: "Indicadores del sistema" });
+    for (const [nombre, valor] of [
+      ["Usuarios registrados", indicadores.usuariosRegistrados],
+      ["Referidos aprobados", indicadores.estados.APROBADO],
+      ["Campañas activas", 0],
+      ["Contenidos publicados", 0],
+    ]) {
+      const tarjeta = tarjetas.getByRole("article").filter({ has: page.getByRole("heading", { name: nombre, exact: true }) });
+      await expect(tarjeta.locator("strong")).toHaveText(String(valor));
+    }
+    await expect(page.getByRole("heading", { name: "Pendientes por atender" })).toBeVisible();
+    await page.getByText("Ver datos de la gráfica", { exact: true }).press("Enter");
+    await expect(page.getByRole("table", { name: "Actividad de ejemplo por fecha" })).toBeVisible();
+    await page.getByText("Ver datos de la gráfica", { exact: true }).press("Enter");
     await page.screenshot({
       path: path.join(output, "SUMA-panel-administrador.png"),
       fullPage: true,
     });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.getByRole("button", { name: "Abrir menú" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.screenshot({ path: path.join(output, "SUMA-panel-administrador-movil.png"), fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 1080 });
+    await page.getByRole("link", { name: "Ver tablero completo" }).click();
+    await expect(page.getByRole("heading", { name: "Así vamos creciendo" })).toBeVisible();
     console.log("PASS: portada, acceso administrador con 2FA y tablero");
     for (const [route, title] of [
       ["referidos", "Referidos"],
@@ -212,14 +262,24 @@ const web = http.createServer((req, res) => {
       path: path.join(output, "SUMA-panel-movil.png"),
       fullPage: true,
     });
-    await mp.getByRole("button", { name: "Abrir menú" }).click();
+    // Desde el Sprint 2 el socio usa la experiencia Comunidad: en móvil, barra inferior + «Más».
+    await mp.getByRole("button", { name: "Más", exact: true }).click();
+    const secciones = mp.getByRole("menu", { name: "Todas las secciones" });
     await expect(
-      mp.getByRole("link", { name: "Usuarios", exact: true }),
+      secciones.getByRole("menuitem", { name: "Usuarios", exact: true }),
     ).toHaveCount(0);
-    await mp.getByRole("link", { name: "Referidos", exact: true }).click();
+    await expect(mp.getByRole("link", { name: "Usuarios", exact: true })).toHaveCount(0);
+    await secciones.getByRole("menuitem", { name: /Referidos/ }).first().click();
     await expect(
       mp.getByRole("heading", { name: "Referidos", exact: true }),
     ).toBeVisible();
+    const invitacion = await mp.locator("#enlace-oficial").inputValue();
+    const codigoReferido = new URL(invitacion).searchParams.get("ref");
+    expect(codigoReferido).toMatch(/^[A-Z0-9]{8}$/);
+    await expect(mp.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+    const qr = mp.waitForEvent("download");
+    await mp.getByRole("link", { name: "Descargar QR" }).click();
+    expect((await qr).suggestedFilename()).toBe("SUMA-invitacion.png");
     await mp.screenshot({
       path: path.join(output, "SUMA-referidos-movil.png"),
       fullPage: true,
@@ -246,17 +306,23 @@ const web = http.createServer((req, res) => {
       "Contraseña actualizada",
     );
     console.log("PASS: recuperación de contraseña desde interfaz");
-    await mp.goto(base + "/internas/registro.html");
+    await mp.goto(invitacion);
     await mp.locator("#nombre").fill("Prueba Interfaz");
     await mp.locator("#correo").fill("registro-ui@ejemplo.ec");
     await mp.locator("#celular").fill("0992222222");
+    await mp.locator("#provincia").selectOption("Loja");
     await mp.locator("#sig1").click();
     await mp.locator("#opNo").click();
     await mp.locator("#sig2").click();
+    await expect(mp.locator("#codigoReferido")).toHaveValue(codigoReferido);
     await mp.locator("#clave").fill("Registro2026!");
     await mp.locator("#clave2").fill("Registro2026!");
     await mp.locator("#acepto").check();
     await mp.locator("#crear").click();
+    await expect(mp).toHaveURL(/confirmar-correo/);
+    const codigoConfirmacion = await mp.getByTestId("codigo-confirmacion").textContent();
+    await mp.locator("#confirmacionCodigo").fill(codigoConfirmacion);
+    await mp.getByRole("button", { name: "Confirmar correo" }).click();
     await expect(mp).toHaveURL(/iniciar-sesion/, { timeout: 10000 });
     await mp.locator("#correo").fill("registro-ui@ejemplo.ec");
     await mp.locator("#clave").fill("Registro2026!");
@@ -264,14 +330,24 @@ const web = http.createServer((req, res) => {
     await expect(
       mp.getByRole("heading", { name: "Hola, Prueba" }),
     ).toBeVisible();
-    console.log("PASS: registro existente conectado a base de datos");
+    await mp.getByRole("link", { name: "Vincular mi cuenta" }).click();
+    await mp.locator("#numeroCuentaVinculada").fill("2144556677");
+    await mp.getByRole("button", { name: "Solicitar vinculación" }).click();
+    await expect(mp.getByText("******6677", { exact: true })).toBeVisible();
+    await mp.getByRole("button", { name: "Mostrar número" }).click();
+    await expect(mp.getByText("2144556677", { exact: true })).toBeVisible();
+    console.log("PASS: invitación por QR, código precargado, confirmación y vinculación en el perfil");
     if (errors.length) throw Error("Browser errors: " + errors.join("\n"));
     console.log("PASS: sin errores de JavaScript. Capturas: " + output);
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => web.close(resolve));
-    api.kill();
-    await new Promise((r) => api.once("exit", r));
+    if (api) {
+      api.kill();
+      await new Promise((r) => (api.exitCode !== null ? r() : api.once("exit", r)));
+    }
+    await adminPg.query("DROP SCHEMA IF EXISTS " + esquema + " CASCADE");
+    await adminPg.end();
     fs.rmSync(temporary, { recursive: true, force: true });
   }
 })().catch((e) => {

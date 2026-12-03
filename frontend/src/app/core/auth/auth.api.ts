@@ -1,13 +1,25 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { RespuestaLogin, Usuario } from '../models/domain';
+import {
+  AvisoPrivacidad,
+  DesafioConfirmacion,
+  EstadoReferido,
+  RespuestaLogin,
+  Usuario,
+} from '../models/domain';
 
 export interface NuevoSocio {
   nombre: string;
   correo: string;
   celular: string;
+  /** T-01: provincia donde vive la persona (una de las 24 del Ecuador). */
+  provincia: string;
   clave: string;
+  confirmacionClave: string;
+  aceptaTerminos: boolean;
+  versionAviso: string;
   cuenta?: string;
+  codigoReferido?: string;
   tipoCuenta?: 'ahorros' | 'corriente';
 }
 
@@ -25,7 +37,58 @@ export class AuthApi {
     return this.http.post<{ ok: true }>('/api/auth/logout', {});
   }
   registrar(datos: NuevoSocio) {
-    return this.http.post<{ ok: true }>('/api/auth/register', datos);
+    return this.http.post<DesafioConfirmacion>('/api/auth/register', datos);
+  }
+  avisoPrivacidad() {
+    return this.http.get<AvisoPrivacidad>('/api/auth/aviso-privacidad');
+  }
+  provincias() {
+    return this.http.get<string[]>('/api/auth/provincias');
+  }
+  confirmarCorreo(token: string, codigo: string) {
+    return this.http.post<{ ok: true }>('/api/auth/confirmar-correo', {
+      token,
+      codigo,
+    });
+  }
+  reenviarConfirmacion(token: string) {
+    return this.http.post<{ ok: true; devCodigo?: string }>('/api/auth/reenviar-confirmacion', {
+      token,
+    });
+  }
+  cuentaVinculada(mostrar = false) {
+    return this.http.get<{ numero: string; tipo: string; estado: EstadoReferido } | null>(
+      '/api/auth/cuenta',
+      { params: mostrar ? { mostrar: '1' } : {} },
+    );
+  }
+  vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
+    return this.http.post<{ cuentaEstado: 'PENDIENTE'; cuentaVerificada: false }>(
+      '/api/auth/cuenta',
+      datos,
+    );
+  }
+  /* ---------- HU-055 / HU-056: configuración del perfil ---------- */
+  actualizarPerfil(datos: { nombre?: string; celular?: string; provincia?: string }) {
+    return this.http.patch<Usuario>('/api/auth/perfil', datos);
+  }
+  solicitarCambioCorreo(correo: string, clave: string) {
+    return this.http.post<{ ok: true; destino: string; devCodigo?: string }>(
+      '/api/auth/perfil/correo',
+      { correo, clave },
+    );
+  }
+  confirmarCambioCorreo(codigo: string) {
+    return this.http.post<Usuario>('/api/auth/perfil/correo/confirmar', { codigo });
+  }
+  cambiarClave(actual: string, nueva: string, confirmacion: string) {
+    return this.http.post<{ ok: true }>('/api/auth/perfil/clave', { actual, nueva, confirmacion });
+  }
+  actualizarPrivacidad(perfilPublico: boolean) {
+    return this.http.patch<Usuario>('/api/auth/perfil/privacidad', { perfilPublico });
+  }
+  darDeBaja(clave: string, motivo: string) {
+    return this.http.post<{ ok: true }>('/api/auth/perfil/baja', { clave, motivo });
   }
   olvido(correo: string) {
     return this.http.post<{ message: string; devResetUrl?: string }>('/api/auth/forgot', {

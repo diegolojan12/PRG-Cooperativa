@@ -34,12 +34,12 @@ corregidos (Resumen de Requisitos, Trazabilidad HU/RF/RNF).
 
 ## Migración de base de datos
 
-- **PostgreSQL (único motor):** las migraciones `backend/prisma/sprint1*.sql` se aplican solas, una vez, al iniciar (`Database.init()`) o con `npm run db:init`.
-- **PostgreSQL:** `npm run db:init` aplica `backend/prisma/sprint1-auditoria.sql` y `backend/prisma/sprint1-dominio.sql` una sola vez.
+- **PostgreSQL (único motor):** las migraciones `backend/migraciones/sprint1*.sql` se aplican solas, una vez, al iniciar (`Database.init()`) o con `npm run db:init`.
+- **PostgreSQL:** `npm run db:init` aplica `backend/migraciones/sprint1-auditoria.sql` y `backend/migraciones/sprint1-dominio.sql` una sola vez.
 
 ## Verificación
 
-- `backend`: `npm run test:sprint` — 18 pruebas de integración y criterios de aceptación.
+- `backend`: `npm run test:sprint` — 20 pruebas de integración y criterios de aceptación.
 - `frontend`: `npx ng test --watch=false` — 16 pruebas (guards, inactividad, avisos, menú por rol,
   campos, listado, baja, configuración); `npx ng lint` sin errores; `npx ng build` con carga diferida.
 - `e2e`: `node smoke.cjs` — flujo completo en Chromium (2FA, tablero, CRUD + dictamen + baja,

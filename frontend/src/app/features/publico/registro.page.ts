@@ -1,8 +1,9 @@
 import { ViewportScroller } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
+import { AvisoPrivacidad } from '../../core/models/domain';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { celularPattern, emailPattern, passwordRules, toggle } from '../../shared/validacion';
@@ -13,13 +14,21 @@ const CAMPO_SERVIDOR: Record<string, string> = {
   nombre: 'nombre',
   correo: 'correo',
   celular: 'celular',
+  provincia: 'provincia',
   cuenta: 'numCuenta',
+  codigoReferido: 'codigoReferido',
   clave: 'clave',
+  confirmacionClave: 'clave2',
+  aceptaTerminos: 'terms',
 };
 const PASO_DE: Record<string, number> = {
   nombre: 1,
   correo: 1,
   celular: 1,
+  provincia: 1,
+  codigoReferido: 3,
+  clave2: 3,
+  terms: 3,
   numCuenta: 2,
   clave: 3,
 };
@@ -34,9 +43,13 @@ export class RegistroPage {
   private router = inject(Router);
   private viewport = inject(ViewportScroller);
   private avisos = inject(AvisoService);
-  private identity = { nombre: '', correo: '', celular: '' };
+  private identity = { nombre: '', correo: '', celular: '', provincia: '' };
   private cuenta = '';
 
+  readonly aviso = signal<AvisoPrivacidad | null>(null);
+  readonly provincias = signal<string[]>([]);
+  readonly errorAviso = signal('');
+  readonly codigoReferido = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('ref') ?? '');
   readonly steps = ['Tus datos', 'Tu cuenta', 'Crea tu acceso'];
   readonly step = signal(1);
   readonly progress = computed(() => Math.round((this.step() / this.steps.length) * 100));
@@ -51,22 +64,45 @@ export class RegistroPage {
   );
   readonly toggle = toggle;
 
+  constructor() {
+    void this.cargarAviso();
+    void this.cargarProvincias();
+  }
+
+  async cargarProvincias(): Promise<void> {
+    try {
+      this.provincias.set(await firstValueFrom(this.auth.provincias()));
+    } catch (error) {
+      this.avisos.error(leerError(error).mensaje);
+    }
+  }
+
+  async cargarAviso(): Promise<void> {
+    this.errorAviso.set('');
+    try {
+      this.aviso.set(await firstValueFrom(this.auth.avisoPrivacidad()));
+    } catch (error) {
+      this.errorAviso.set(leerError(error).mensaje);
+    }
+  }
+
   goTo(step: number): void {
     this.errors.set([]);
     this.step.set(step);
     this.viewport.scrollToPosition([0, 0]);
   }
 
-  continueIdentity(name: string, email: string, phone: string): void {
+  continueIdentity(name: string, email: string, phone: string, province: string): void {
     const nombre = name.trim();
     const correo = email.trim();
     const celular = phone.trim();
     const errors: string[] = [];
-    if (nombre.length < 5 || nombre.split(/\s+/).length < 2) errors.push('nombre');
+    if (nombre.length < 3 || nombre.split(/\s+/).length < 2) errors.push('nombre');
     if (!emailPattern.test(correo)) errors.push('correo');
     if (!celularPattern.test(celular)) errors.push('celular');
+    if (!this.provincias().includes(province)) errors.push('provincia');
     if (errors.length) return this.showErrors(errors);
-    this.identity = { nombre, correo, celular };
+    this.identity = { nombre, correo, celular, provincia: province };
     this.goTo(2);
   }
 
@@ -96,7 +132,14 @@ export class RegistroPage {
     const errors: string[] = [];
     if (!this.rules.every((rule) => rule.test(clave))) errors.push('clave');
     if (!confirmation || confirmation !== clave) errors.push('clave2');
+    const codigo = this.codigoReferido().trim().toUpperCase();
+    if (codigo && !/^[A-Z0-9]{8}$/.test(codigo)) errors.push('codigoReferido');
     if (!accepted) errors.push('terms');
+    const aviso = this.aviso();
+    if (!aviso) {
+      this.avisos.error('Carga los términos y el aviso de privacidad antes de continuar.');
+      return;
+    }
     if (errors.length) return this.showErrors(errors);
 
     this.errors.set([]);
@@ -105,8 +148,18 @@ export class RegistroPage {
       const cuenta = this.linked()
         ? { cuenta: this.cuenta, tipoCuenta: tipoCuenta as 'ahorros' | 'corriente' }
         : {};
-      await firstValueFrom(this.auth.registrar({ ...this.identity, ...cuenta, clave }));
-      await this.router.navigate(['/iniciar-sesion'], { queryParams: { registered: '1' } });
+      const confirmacion = await firstValueFrom(
+        this.auth.registrar({
+          ...this.identity,
+          ...cuenta,
+          clave,
+          codigoReferido: codigo,
+          confirmacionClave: confirmation,
+          aceptaTerminos: accepted,
+          versionAviso: aviso.version,
+        }),
+      );
+      await this.router.navigate(['/confirmar-correo'], { state: { confirmacion } });
     } catch (error) {
       const e = leerError(error);
       const campos = Object.keys(e.campos)

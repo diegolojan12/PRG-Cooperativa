@@ -10,6 +10,27 @@ import { ShellComponent } from '../layout/shell.component';
 import { CampoComponent } from '../shared/campo/campo.component';
 import { ConfiguracionPage } from './administracion/configuracion.page';
 import { ReferidosPage } from './referidos/referidos.page';
+import { GestorPage } from './resumen/gestor.page';
+
+describe('Vista previa del gestor', () => {
+  it('muestra ejemplos y solamente accesos autorizados sin consultar contenidos', () => {
+    const http = setup('GESTOR');
+    const fixture = TestBed.createComponent(GestorPage);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Hola, Persona');
+    expect(fixture.nativeElement.textContent).toContain('VISTA PREVIA');
+    const links = Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/panel/aprende',
+      '/panel/publicaciones',
+    ]);
+    TestBed.inject(SessionStore).usuario.update((u) => (u ? { ...u, menu: [] } : u));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('a').length).toBe(0);
+    http.expectNone(() => true);
+    fixture.destroy();
+  });
+});
 
 /** Catálogo de módulos tal como lo entrega el servidor (tabla Modulo). */
 const CATALOGO: ItemMenu[] = [
@@ -86,7 +107,7 @@ describe('Menú por rol (HU-002, RF-08-3)', () => {
     const menu = opciones('GESTOR');
     expect(menu).not.toContain('Referidos');
     expect(menu).not.toContain('Usuarios');
-    expect(menu).toContain('Publicaciones');
+    expect(menu).toContain('Notificaciones');
   });
   it('el socio recibe la experiencia de comunidad, sin opciones administrativas', () => {
     const menu = opciones('SOCIO', ComunidadShellComponent);
@@ -158,7 +179,7 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     const fixture = TestBed.createComponent(ReferidosPage);
     fixture.detectChanges();
     const req = http.expectOne((r) => r.url === '/api/referidos');
-    expect(req.request.params.get('porPagina')).toBe('20');
+    expect(req.request.params.has('porPagina')).toBe(false);
     req.flush(pagina);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -201,7 +222,7 @@ describe('Configuración (RF-14-1)', () => {
   it('rechaza decimales con un mensaje que explica la corrección', () => {
     setup('ADMIN');
     const page = TestBed.createComponent(ConfiguracionPage).componentInstance;
-    page.form.setValue({
+    page.form.patchValue({
       contacto: 'soporte@suma.ec',
       mensajeBienvenida: 'Hola',
       puntosReferido: 10.5,

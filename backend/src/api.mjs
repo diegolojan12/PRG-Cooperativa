@@ -1,9 +1,13 @@
 import express from 'express';
 import { randomBytes } from 'node:crypto';
-import { CodigoVerificacion, CuentaCooperativa, Modulo, Rol, Sesion, Usuario, errorDeDominio } from './dominio/acceso.mjs';
-import { Referido } from './dominio/referidos.mjs';
-import { MovimientoPuntos, Notificacion, ParametroGlobal, RegistroAuditoria } from './dominio/administracion.mjs';
-import nodemailer from 'nodemailer';
+import { AceptacionTerminos, AvisoPrivacidad, CodigoVerificacion, CuentaCooperativa, Modulo, Rol, Sesion, Usuario, errorDeDominio } from './dominio/acceso.mjs';
+import { CodigoReferido, Referido } from './dominio/referidos.mjs';
+import { PROVINCIAS, provincia } from './dominio/provincias.mjs';
+import { ConfirmacionCorreo } from './dominio/confirmacion-correo.mjs';
+import { PerfilPublico } from './dominio/perfil.mjs';
+import { AcreditacionPuntos, Notificacion, ParametroGlobal, RegistroAuditoria, PUNTOS_POR_ACCION } from './dominio/administracion.mjs';
+import { crearCorreo } from './infraestructura/correo.mjs';
+import QRCode from 'qrcode';
 import { Database, hashPassword, verifyPassword, STATES } from './database.mjs';
 
 /* ---------- Constantes documentadas ---------- */
@@ -13,10 +17,9 @@ const CODIGO_2FA_MS = 5 * 60_000; // RNF-06
 const RECUPERACION_MS = 30 * 60_000; // RF-07-1
 const ACTIVACION_MS = 24 * 3600_000; // cuentas creadas por el administrador
 const ASOCIACION_DIAS = 30; // RF-11-5
+const POR_PAGINA_SOCIO = 10;
 const POR_PAGINA_REFERIDOS = 20; // RF-11-3
 const POR_PAGINA_BITACORA = 50; // RF-42-2
-const REINTENTOS_CORREO = 3; // RNF-14
-const ESPERA_REINTENTO_MS = 5 * 60_000; // RNF-14
 const TEXTO_MAX_CONFIG = 500; // RF-14-1
 // Feriados nacionales de fecha fija en Ecuador (MM-DD). Los móviles (Carnaval,
 // Viernes Santo) y los traslados se agregarán cuando exista el calendario oficial.
@@ -61,20 +64,27 @@ const password = (value) => {
     });
   return value;
 };
-const person = (body) => {
-  const nombre = text(body.nombre, 100, 'nombre'),
-    correo = email(body.correo),
-    celular = text(body.celular, 10, 'celular');
+const nombreValido = (value) => {
+  const nombre = text(value, 100, 'nombre');
   if (nombre.length < 3 || nombre.split(/\s+/).length < 2)
     fail('Ingresa nombres y apellidos.', 400, {
       nombre: 'Escribe al menos un nombre y un apellido, por ejemplo Carlos Torres.',
     });
+  return nombre;
+};
+const celularValido = (value) => {
+  const celular = text(value, 10, 'celular');
   if (!/^09\d{8}$/.test(celular))
     fail('Ingresa un celular de 10 dígitos que empiece por 09.', 400, {
       celular: 'Usa 10 dígitos que empiecen por 09, por ejemplo 0991234567.',
     });
-  return { nombre, correo, celular };
+  return celular;
 };
+const person = (body) => ({
+  nombre: nombreValido(body.nombre),
+  correo: email(body.correo),
+  celular: celularValido(body.celular),
+});
 const publicUser = (user) => new Usuario(user);
 /** Fechas guardadas como texto ISO o como Date (columnas TIMESTAMP de PostgreSQL). */
 const toDate = (value) => {
@@ -110,6 +120,9 @@ const fecha = (value, campo) => {
 // Los filtros por día corresponden a la hora continental de Ecuador (UTC−5).
 const inicioDelDia = (value) => new Date(value + 'T00:00:00-05:00').toISOString();
 const finDelDia = (value) => new Date(value + 'T23:59:59.999-05:00').toISOString();
+const csv = (value) => '"' + String(value ?? '')
+  .replace(/^(\s*[=+@-]|[\t\r\n])/, "'$&")
+  .replaceAll('"', '""') + '"';
 const mask = (correo) => correo.replace(/^(.).*(@.*)$/, '$1***$2');
 
 export async function createApi(database) {
@@ -118,6 +131,7 @@ export async function createApi(database) {
   const cifrar = (campo, valor) => db.datos.cifrar(campo, valor);
   const correoIndice = (correo) => db.datos.correoIndice(correo);
   const cuentaIndice = (numero) => numero ? db.datos.huella('cuenta:' + numero) ?? null : null;
+  const celularIndice = (celular) => db.datos.huella('celular:' + celular) ?? null;
   const claveCorreo = (correo) => correoIndice(correo) ?? correo;
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
@@ -162,39 +176,17 @@ export async function createApi(database) {
     );
   };
 
+  const confirmacionCorreo = new ConfirmacionCorreo(db);
+  const acreditacion = new AcreditacionPuntos(db, notify);
 
   /* ---------- Correo con reintentos (RNF-14: 3 reintentos cada 5 min) ---------- */
-  const transporter = process.env.SMTP_HOST
-    ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 1025),
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: process.env.SMTP_USER
-          ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
-          : undefined,
-      })
-    : null;
-  // La cola vive en memoria a propósito: los mensajes incluyen enlaces y códigos
-  // de un solo uso que no deben persistirse en texto plano.
-  function sendMail(message, intento = 0, vence, sigueVigente) {
-    if (!transporter || (vence && Date.parse(vence) <= Date.now())) return;
-    transporter
-      .sendMail({ from: process.env.SMTP_FROM || 'SUMA <no-reply@suma.ec>', ...message })
-      .catch(() => {
-        if (intento >= REINTENTOS_CORREO) {
-          console.error(`No se pudo entregar "${message.subject}" tras ${intento + 1} intentos.`);
-          return;
-        }
-        setTimeout(async () => {
-          try {
-            if (!sigueVigente || await sigueVigente())
-              sendMail(message, intento + 1, vence, sigueVigente);
-          } catch {
-            console.error('No se pudo comprobar la vigencia del correo antes de reintentar.');
-          }
-        }, ESPERA_REINTENTO_MS).unref();
-      });
-  }
+  const correoTransaccional = crearCorreo();
+  const { sendMail } = correoTransaccional;
+  const recuperacionVigente = async (url) => {
+    const token = new URL(url).searchParams.get('token');
+    const [fila] = await db.query('SELECT 1 FROM "Recuperacion" WHERE token=$1 AND expira>$2', [digest(token), now()]);
+    return !!fila;
+  };
 
   /* ---------- Sesión ---------- */
   const readToken = (req) =>
@@ -216,6 +208,10 @@ export async function createApi(database) {
       rol.disponibles = (catalogo ?? (await listarModulos(client))).map((m) => m.id);
     return rol;
   }
+  /** Participa en el programa de referidos (RF-06): rol con experiencia Comunidad y sin alcance global. */
+  const esParticipante = (rol) => Boolean(rol && rol.interfaz === 'COMUNIDAD' && !rol.alcanceGlobal);
+  const participa = async (clave, client) => esParticipante(await cargarRol(clave, client));
+  const ROLES_PARTICIPANTES = `SELECT clave FROM "Rol" WHERE interfaz='COMUNIDAD' AND NOT "alcanceGlobal"`;
   const permisosDe = async (clave, client) =>
     JSON.parse((await db.query('SELECT modulos FROM "RolPermiso" WHERE rol=$1', [clave], client))[0]?.modulos || '[]');
   /** Adjunta al usuario su rol, si es administrador y los módulos que hoy tiene permitidos. */
@@ -244,7 +240,7 @@ export async function createApi(database) {
       'SELECT u.* FROM "Sesion" s JOIN "Usuario" u ON u.id=s."usuarioId" WHERE s.token=$1 AND s.expira>$2',
       [digest(raw), now()],
     );
-    if (!user || !user.activo) fail('Tu sesión terminó. Vuelve a ingresar.', 401);
+    if (!user || !user.activo || !user.correoVerificado) fail('Tu sesión terminó. Vuelve a ingresar.', 401);
     await conPermisos(user);
     if (module && !user.modulos.includes(module))
       fail('No tienes permiso para acceder a este módulo.', 403);
@@ -268,7 +264,7 @@ export async function createApi(database) {
       const [actual] = await db.query(
         'SELECT * FROM "Usuario" WHERE id=$1' + ' FOR UPDATE', [user.id], client,
       );
-      if (!actual?.activo || actual.passwordHash !== user.passwordHash || actual.rol !== user.rol)
+      if (!actual?.activo || !actual.correoVerificado || actual.passwordHash !== user.passwordHash || actual.rol !== user.rol)
         fail('Tus credenciales cambiaron. Vuelve a iniciar sesión.', 401);
       await conPermisos(user, client);
       await db.query('DELETE FROM "Sesion" WHERE expira<$1', [now()], client);
@@ -343,7 +339,8 @@ export async function createApi(database) {
       }
       fail('Correo o contraseña incorrectos.', 401);
     }
-    const requiereSegundoFactor = Boolean((await cargarRol(user.rol))?.requiereSegundoFactor);
+    const requiereSegundoFactor = Boolean(user.correoVerificado && (await cargarRol(user.rol))?.requiereSegundoFactor);
+    if (requiereSegundoFactor) exigirCorreoDisponible();
     const desafioId = requiereSegundoFactor ? randomBytes(16).toString('hex') : null;
     const codigo = requiereSegundoFactor ? CodigoVerificacion.segundoFactor() : null;
     await db.transaction(async (client) => {
@@ -361,11 +358,19 @@ export async function createApi(database) {
         );
       }
     });
+    if (!user.correoVerificado) {
+      const token = await confirmacionCorreo.reanudar(user.id);
+      if (token) return res.json({ requiereConfirmacion: true, token, destino: mask(user.correo) });
+      fail('Vuelve a intentar iniciar sesión.', 409);
+    }
     if (requiereSegundoFactor) {
-      sendMail({
+      void sendMail({
         to: user.correo,
         subject: 'Tu código de acceso a SUMA',
         text: `Tu código de verificación es ${codigo}. Vence en 5 minutos y solo funciona una vez.`,
+      }, 0, new Date(Date.now() + CODIGO_2FA_MS).toISOString(), async () => {
+        const [vigente] = await db.query('SELECT 1 FROM "DosFactor" WHERE id=$1 AND codigo=$2 AND expira>$3 AND intentos<5', [digest(desafioId), digest(codigo), now()]);
+        return !!vigente;
       });
       return res.json({
         requiere2fa: true,
@@ -416,6 +421,162 @@ export async function createApi(database) {
   route('get', '/auth/me', async (req, res) => {
     res.json(await perfil(await current(req)));
   });
+
+  /* ---------- Configuración del perfil (Sprint 2): HU-055 (UR-06, RF-03) y HU-056 (UR-51, RF-46) ---------- */
+  const perfilActualizado = async (id) => {
+    const [fila] = await db.query('SELECT * FROM "Usuario" WHERE id=$1', [id]);
+    return perfil(await conPermisos(fila));
+  };
+  const exigirClave = (usuario, clave) => {
+    if (typeof clave !== 'string' || !verifyPassword(clave, usuario.passwordHash))
+      fail('La contraseña no es correcta.', 400, { clave: 'Escribe tu contraseña actual.' });
+  };
+  /** HU-055 / RF-03-2: el usuario actualiza su nombre, celular o provincia; el celular no puede ser de otra cuenta. */
+  route('patch', '/auth/perfil', async (req, res) => {
+    const usuario = await current(req);
+    const cambios = {};
+    if (req.body.nombre !== undefined) cambios.nombre = nombreValido(req.body.nombre);
+    if (req.body.celular !== undefined) cambios.celular = celularValido(req.body.celular);
+    if (req.body.provincia !== undefined) cambios.provincia = provincia(req.body.provincia);
+    if (!Object.keys(cambios).length) fail('No hay cambios para guardar.');
+    await db.transaction(async (client) => {
+      const campos = [], valores = [usuario.id];
+      const poner = (columna, valor) => {
+        valores.push(valor);
+        campos.push(`"${columna}"=$${valores.length}`);
+      };
+      if (cambios.celular !== undefined) {
+        const indice = celularIndice(cambios.celular);
+        await db.query('SELECT pg_advisory_xact_lock(15274004, hashtext($1))', [indice ?? cambios.celular], client);
+        const [duplicado] = await db.query(
+          'SELECT id FROM "Usuario" WHERE COALESCE("celularIndice",celular)=$1 AND id<>$2',
+          [indice ?? cambios.celular, usuario.id], client,
+        );
+        if (duplicado) fail('Ese celular ya está registrado.', 409, { celular: 'Escribe otro número.' });
+        poner('celular', cifrar('celular', cambios.celular));
+        poner('celularIndice', indice);
+      }
+      if (cambios.nombre !== undefined) poner('nombre', cambios.nombre);
+      if (cambios.provincia !== undefined) poner('provincia', cambios.provincia);
+      await db.query(`UPDATE "Usuario" SET ${campos.join(',')} WHERE id=$1`, valores, client);
+      await log(req, usuario, 'Perfil actualizado', 'Datos cambiados: ' + Object.keys(cambios).join(', '), client, {
+        objetivoId: usuario.id,
+      });
+    });
+    res.json(await perfilActualizado(usuario.id));
+  });
+  /** HU-055 / RF-03-2: cambio de correo, confirmado con un código enviado al correo nuevo. */
+  route('post', '/auth/perfil/correo', async (req, res) => {
+    rate(req, 'cambio-correo', 10);
+    const usuario = await current(req);
+    exigirClave(usuario, req.body.clave);
+    const correo = email(req.body.correo);
+    if (correo === usuario.correo)
+      fail('Ese ya es tu correo.', 400, { correo: 'Escribe un correo distinto al actual.' });
+    exigirCorreoDisponible();
+    const codigo = await db.transaction(async (client) => {
+      const [duplicado] = await db.query(
+        'SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [claveCorreo(correo)], client,
+      );
+      if (duplicado) fail('Ese correo ya está registrado.', 409, { correo: 'Usa otro correo.' });
+      return confirmacionCorreo.iniciarCambio(usuario.id, cifrar('correo', correo), correoIndice(correo), client);
+    });
+    void sendMail({
+      to: correo,
+      subject: 'Confirma tu nuevo correo en SUMA',
+      text: 'Tu código para cambiar el correo es ' + codigo.codigo + '. Vence en 10 minutos y es de un solo uso.',
+    }, 0, codigo.vence, async () => {
+      const [vigente] = await db.query('SELECT 1 FROM "CambioCorreo" WHERE "usuarioId"=$1 AND huella=$2 AND vence>$3 AND intentos<5', [usuario.id, codigo.huella, now()]);
+      return !!vigente;
+    });
+    res.json({ ok: true, destino: mask(correo), ...(devExpose() ? { devCodigo: codigo.codigo } : {}) });
+  });
+  route('post', '/auth/perfil/correo/confirmar', async (req, res) => {
+    rate(req, 'confirmar-cambio-correo', 30);
+    const usuario = await current(req);
+    const cambio = await db.transaction(async (client) => {
+      const nuevo = await confirmacionCorreo.confirmarCambio(usuario.id, req.body.codigo, client);
+      if (!nuevo) return null;
+      const [duplicado] = await db.queryRaw(
+        'SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1 AND id<>$2',
+        [nuevo.correoIndice ?? nuevo.correo, usuario.id], client,
+      );
+      if (duplicado) fail('Ese correo ya está registrado.', 409, { correo: 'Usa otro correo.' });
+      await db.query('UPDATE "Usuario" SET correo=$2,"correoIndice"=$3 WHERE id=$1',
+        [usuario.id, nuevo.correo, nuevo.correoIndice], client);
+      await log(req, usuario, 'Correo actualizado', 'Correo del perfil cambiado y confirmado', client, { objetivoId: usuario.id });
+      await notify(usuario.id, 'Correo actualizado', 'Desde ahora inicias sesión con tu correo nuevo.', client);
+      return nuevo;
+    });
+    if (!cambio)
+      fail('El código no es correcto, venció o agotó sus intentos. Solicita otro.', 400, {
+        codigo: 'Verifica los seis dígitos o solicita un código nuevo.',
+      });
+    void sendMail({
+      to: usuario.correo,
+      subject: 'Tu correo de SUMA cambió',
+      text: 'El correo de tu cuenta SUMA se cambió. Si no fuiste tú, contacta a soporte de inmediato.',
+    });
+    res.json(await perfilActualizado(usuario.id));
+  });
+  /** HU-055 / RF-03-2: cambio de contraseña; cierra las demás sesiones abiertas. */
+  route('post', '/auth/perfil/clave', async (req, res) => {
+    rate(req, 'cambio-clave', 10);
+    const usuario = await current(req);
+    exigirClave(usuario, req.body.actual);
+    const nueva = password(req.body.nueva);
+    if (nueva !== req.body.confirmacion)
+      fail('Las contraseñas no coinciden.', 400, { confirmacion: 'Repite exactamente la contraseña nueva.' });
+    if (verifyPassword(nueva, usuario.passwordHash))
+      fail('La contraseña nueva es igual a la actual.', 400, { clave: 'Escribe una contraseña distinta a la actual.' });
+    await db.transaction(async (client) => {
+      await db.query('UPDATE "Usuario" SET "passwordHash"=$2 WHERE id=$1', [usuario.id, hashPassword(nueva)], client);
+      await db.query('DELETE FROM "Sesion" WHERE "usuarioId"=$1 AND token<>$2', [usuario.id, digest(readToken(req))], client);
+      await log(req, usuario, 'Contraseña cambiada', 'Desde el perfil; se cerraron las demás sesiones', client, { objetivoId: usuario.id });
+    });
+    void sendMail({
+      to: usuario.correo,
+      subject: 'Tu contraseña de SUMA cambió',
+      text: 'La contraseña de tu cuenta SUMA se cambió. Si no fuiste tú, recupera tu acceso y contacta a soporte.',
+    });
+    res.json({ ok: true });
+  });
+  /** HU-056 / RF-46-1: el usuario elige si su perfil es Público o Privado (Privado por defecto). */
+  route('patch', '/auth/perfil/privacidad', async (req, res) => {
+    const usuario = await current(req);
+    if (typeof req.body.perfilPublico !== 'boolean')
+      fail('Elige si tu perfil es Público o Privado.', 400, { perfilPublico: 'Elige Público o Privado.' });
+    await db.query('UPDATE "Usuario" SET "perfilPublico"=$2 WHERE id=$1', [usuario.id, req.body.perfilPublico]);
+    await log(req, usuario, 'Privacidad del perfil', 'Perfil ' + (req.body.perfilPublico ? 'Público' : 'Privado'), undefined, {
+      objetivoId: usuario.id,
+    });
+    res.json(await perfilActualizado(usuario.id));
+  });
+  /** HU-056 / RF-46-2 y RF-46-3: lo único que otro usuario puede ver de un perfil Público. */
+  route('get', '/perfiles/:id', async (req, res) => {
+    await current(req);
+    const id = Number.parseInt(req.params.id, 10);
+    if (!Number.isSafeInteger(id) || id < 1) fail('Perfil no encontrado.', 404);
+    const [fila] = await db.query('SELECT id,nombre,activo,"perfilPublico" FROM "Usuario" WHERE id=$1', [id]);
+    res.json(PerfilPublico.desde(fila));
+  });
+  /** HU-055 / RF-03-3: baja lógica; conserva el historial de referidos y puntos y la bitácora. */
+  route('post', '/auth/perfil/baja', async (req, res) => {
+    rate(req, 'baja-cuenta', 5);
+    const usuario = await current(req);
+    if (usuario.esAdmin)
+      fail('Una cuenta de administrador no se da de baja desde el perfil. Pide a otro administrador que la desactive.', 409);
+    exigirClave(usuario, req.body.clave);
+    const motivo = text(req.body.motivo, 200, 'motivo');
+    await db.transaction(async (client) => {
+      await db.query('UPDATE "Usuario" SET activo=FALSE,"bajaEn"=$2,"bajaMotivo"=$3 WHERE id=$1',
+        [usuario.id, now(), motivo || null], client);
+      await db.query('DELETE FROM "Sesion" WHERE "usuarioId"=$1', [usuario.id], client);
+      await db.query('DELETE FROM "CambioCorreo" WHERE "usuarioId"=$1', [usuario.id], client);
+      await log(req, usuario, 'Baja de cuenta', motivo ? 'Motivo: ' + motivo : 'Sin motivo', client, { objetivoId: usuario.id });
+    });
+    res.clearCookie('suma_session', { path: '/' }).json({ ok: true });
+  });
   async function validarCuentaDisponible(numero, client) {
     const clave = cuentaIndice(numero) ?? numero;
     await db.query('SELECT pg_advisory_xact_lock(15274002, hashtext($1))', [clave], client);
@@ -428,6 +589,87 @@ export async function createApi(database) {
     });
   }
 
+  route('get', '/auth/cuenta', async (req, res) => {
+    const usuario = await current(req);
+    if (!esParticipante(usuario.rolInfo)) fail('La vinculación es para socios y clientes.', 403);
+    const cuenta = usuario.cuenta
+      ? new CuentaCooperativa(usuario.cuenta, usuario.tipoCuenta, usuario.cuentaEstado)
+      : null;
+    res.json(cuenta && {
+      numero: req.query.mostrar === '1' ? cuenta.numeroCuenta : cuenta.numeroEnmascarado(),
+      tipo: cuenta.tipoCuenta, estado: publicUser(usuario).cuentaEstado,
+    });
+  });
+  route('post', '/auth/cuenta', async (req, res) => {
+    const usuario = await current(req);
+    if (!esParticipante(usuario.rolInfo)) fail('La vinculación es para socios y clientes.', 403);
+    const cuenta = new CuentaCooperativa(req.body.cuenta, req.body.tipoCuenta);
+    await db.transaction(async (client) => {
+      const [actual] = await db.query(
+        'SELECT "cuentaEstado",rol,activo FROM "Usuario" WHERE id=$1 FOR UPDATE', [usuario.id], client,
+      );
+      if (!actual?.activo || !(await participa(actual.rol, client))) fail('No tienes permiso para vincular una cuenta.', 403);
+      if (actual.cuentaEstado && !['RECHAZADA','RECHAZADO'].includes(actual.cuentaEstado))
+        fail('Ya tienes una cuenta vinculada o pendiente de revisión.', 409);
+      await validarCuentaDisponible(cuenta.numeroCuenta, client);
+      await db.query(
+        'UPDATE "Usuario" SET cuenta=$2,"tipoCuenta"=$3,"cuentaIndice"=$4,"cuentaEstado"=$5,"cuentaSolicitadaEn"=$6,"cuentaRevisadaEn"=NULL WHERE id=$1',
+        [usuario.id, cifrar('cuenta', cuenta.numeroCuenta), cuenta.tipoCuenta, cuentaIndice(cuenta.numeroCuenta), cuenta.estado, now()], client,
+      );
+      await log(req, usuario, 'Vinculación solicitada', 'Cuenta pendiente de revisión', client, { objetivoId: usuario.id });
+    });
+    res.status(201).json({ cuentaEstado: cuenta.estado, cuentaVerificada: false });
+  });
+  const enviarConfirmacion = (correo, prueba) => void sendMail({
+    to: correo,
+    subject: 'Confirma tu correo en SUMA',
+    text: 'Tu código de confirmación es ' + prueba.codigo + '. Vence en 10 minutos y es de un solo uso.',
+  }, 0, prueba.vence, () => confirmacionCorreo.pendiente(prueba.huella));
+  const exigirCorreoDisponible = () => {
+    if (!correoTransaccional.disponible && !devExpose()) fail('El servicio de correo no está disponible en este momento.', 503);
+  };
+
+  /* ---------- Aviso de privacidad y términos (RF-47, RF-47-4) ---------- */
+  /** Versión vigente: la publicada desde el panel o, antes de la primera publicación, la de la configuración. */
+  async function avisoVigente(client) {
+    const [fila] = await db.query(
+      'SELECT version,terminos,privacidad FROM "AvisoPrivacidad" WHERE vigente', [], client,
+    );
+    return fila ? new AvisoPrivacidad(fila.version, fila.terminos, fila.privacidad) : AvisoPrivacidad.vigente();
+  }
+  /** La primera aceptación deja fijada como vigente la versión de la configuración. */
+  const fijarAvisoInicial = (aviso, client) => db.query(
+    'INSERT INTO "AvisoPrivacidad" (version,terminos,privacidad,vigente,"publicadoEn") VALUES ($1,$2,$3,TRUE,$4) ON CONFLICT DO NOTHING',
+    [aviso.version, aviso.terminos, aviso.privacidad, now()], client,
+  );
+  const compararVersion = (a, b) => {
+    const x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++)
+      if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+    return 0;
+  };
+  route('get', '/auth/aviso-privacidad', async (_, res) => {
+    res.json(await avisoVigente());
+  });
+  route('get', '/auth/provincias', async (_, res) => {
+    res.json(PROVINCIAS);
+  });
+  route('post', '/auth/confirmar-correo', async (req, res) => {
+    rate(req, 'confirmar-correo', 30);
+    const resultado = await confirmacionCorreo.confirmar(req.body.token, req.body.codigo);
+    if (!resultado)
+      fail('El código no es correcto, venció o agotó sus intentos. Solicita otro.', 400, {
+        codigo: 'Verifica los seis dígitos o solicita un código nuevo.',
+      });
+    res.json({ ok: true });
+  });
+  route('post', '/auth/reenviar-confirmacion', async (req, res) => {
+    rate(req, 'reenviar-confirmacion', 15);
+    exigirCorreoDisponible();
+    const prueba = await confirmacionCorreo.reenviar(req.body.token);
+    enviarConfirmacion(prueba.correo, prueba);
+    res.json({ ok: true, ...(devExpose() ? { devCodigo: prueba.codigo } : {}) });
+  });
 
   route('post', '/auth/register', async (req, res) => {
     rate(req, 'register', 12);
@@ -436,15 +678,48 @@ export async function createApi(database) {
     ]);
     if (setting?.valor !== 'true') fail('El registro está cerrado. Contacta a la cooperativa.', 403);
     const p = person(req.body),
+      provinciaUsuario = provincia(req.body.provincia),
       clave = password(req.body.clave);
-    // La Visión v1.1.0 no solicita cédula; la cuenta vinculada tiene 10 dígitos.
+    if (clave !== req.body.confirmacionClave)
+      fail('Las contraseñas no coinciden.', 400, { confirmacionClave: 'Repite exactamente la contraseña.' });
+    const aviso = await avisoVigente();
+    const aceptacion = new AceptacionTerminos(aviso, req.body.aceptaTerminos, req.body.versionAviso, now());
+    exigirCorreoDisponible();
     const cuenta = req.body.cuenta
-      ? new CuentaCooperativa(text(req.body.cuenta, 10, 'cuenta'), req.body.tipoCuenta)
+      ? new CuentaCooperativa(req.body.cuenta, req.body.tipoCuenta)
       : null;
-    await db.transaction(async (client) => {
+    const codigo = req.body.codigoReferido
+      ? new CodigoReferido(text(req.body.codigoReferido, 8, 'codigoReferido').toUpperCase())
+      : null;
+    const prueba = await db.transaction(async (client) => {
+      let socio;
+      if (codigo) {
+        [socio] = await db.query(
+          'SELECT id,correo,"cuentaEstado" FROM "Usuario" WHERE "codigoReferido"=$1 AND activo=$2 AND rol IN (' + ROLES_PARTICIPANTES + ') FOR UPDATE',
+          [codigo.codigo, true], client,
+        );
+        if (!CuentaCooperativa.estaAprobada(socio?.cuentaEstado) || socio.correo === p.correo)
+          fail('El código no pertenece a un socio con una cuenta aprobada.', 400, {
+            codigoReferido: 'Revisa el código o continúa sin él.',
+          });
+      }
       if (cuenta) await validarCuentaDisponible(cuenta.numeroCuenta, client);
+      const indice = celularIndice(p.celular);
+      await db.query('SELECT pg_advisory_xact_lock(15274004, hashtext($1))', [indice ?? p.celular], client);
+      const [duplicado] = await db.query(
+        'SELECT id FROM "Usuario" WHERE COALESCE("celularIndice",celular)=$1', [indice ?? p.celular], client,
+      );
+      if (duplicado) fail('Ese celular ya está registrado.', 409, { celular: 'Escribe otro número o recupera tu cuenta.' });
+      // RF-47-4: si el administrador publicó otra versión mientras la persona se registraba, debe aceptarla.
+      await db.query('LOCK TABLE "AvisoPrivacidad" IN SHARE ROW EXCLUSIVE MODE', [], client);
+      const vigente = await avisoVigente(client);
+      if (vigente.version !== aviso.version || vigente.terminos !== aviso.terminos || vigente.privacidad !== aviso.privacidad)
+        fail('Se publicó una nueva versión de los términos. Ábrela y acéptala para continuar.', 409, {
+          aceptaTerminos: 'Vuelve a abrir los textos vigentes y marca la casilla.',
+        });
+      await fijarAvisoInicial(aviso, client);
       const [user] = await db.query(
-        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *',
+        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn","celularIndice","correoVerificado",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *',
         [
           p.nombre,
           cifrar('correo', p.correo),
@@ -456,9 +731,32 @@ export async function createApi(database) {
           correoIndice(p.correo),
           cuentaIndice(cuenta?.numeroCuenta),
           cuenta ? now() : null,
+          indice,
+          false,
+          provinciaUsuario,
         ],
         client,
       );
+      await db.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)',
+        [user.id, aceptacion.version, aceptacion.fecha], client);
+      if (socio) {
+        const [previo] = await db.query(
+          'SELECT id,"socioId",estado FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL FOR UPDATE',
+          [claveCorreo(p.correo)], client,
+        );
+        if (previo && (previo.socioId !== socio.id || previo.estado !== 'PENDIENTE'))
+          fail('Ya existe un referido activo con ese correo.', 409, { codigoReferido: 'Contacta a soporte para revisar la asociación.' });
+        const [ref] = previo
+          ? await db.query('UPDATE "Referido" SET "usuarioId"=$2,nombre=$3,celular=$4,provincia=$5 WHERE id=$1 RETURNING id', [
+              previo.id, user.id, p.nombre, cifrar('celular', p.celular), provinciaUsuario,
+            ], client)
+          : await db.query(
+              'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn","usuarioId","correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id',
+              [p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), socio.id, now(), user.id, correoIndice(p.correo), provinciaUsuario], client,
+            );
+        await log(req, user, 'Referido asociado por código', 'Registro mediante invitación', client, { objetivoId: ref.id, datos: { socioId: socio.id } });
+        await notify(socio.id, 'Nuevo referido asociado', new Referido({ nombre: p.nombre }).nombreDePila + ' se registró con tu código.', client);
+      }
       await log(req, user, 'Registro', 'Nuevo socio registrado', client, { objetivoId: user.id });
       await notify(
         user.id,
@@ -468,8 +766,13 @@ export async function createApi(database) {
           : 'Tu perfil está listo para sumar.',
         client,
       );
+      return confirmacionCorreo.iniciar(user.id, client);
     });
-    res.status(201).json({ ok: true });
+    enviarConfirmacion(p.correo, prueba);
+    res.status(201).json({
+      ok: true, requiereConfirmacion: true, token: prueba.token, destino: mask(p.correo),
+      ...(devExpose() ? { devCodigo: prueba.codigo } : {}),
+    });
   });
   const resetUrl = (token) =>
     `${process.env.FRONTEND_URL || 'http://localhost:4200'}/recuperar-contrasena?token=${token}`;
@@ -489,13 +792,13 @@ export async function createApi(database) {
     const result = {
       message: 'Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.',
     };
-    if (user?.activo) {
+    if (user?.activo && (correoTransaccional.disponible || devExpose())) {
       const url = await db.transaction((client) => createResetLink(user.id, RECUPERACION_MS, client));
-      sendMail({
+      void sendMail({
         to: correo,
         subject: 'Recupera tu acceso a SUMA',
         text: `Crea una nueva contraseña: ${url}\nEl enlace vence en 30 minutos. Si no lo solicitaste, ignora este mensaje.`,
-      });
+      }, 0, new Date(Date.now() + RECUPERACION_MS).toISOString(), () => recuperacionVigente(url));
       if (devExpose()) result.devResetUrl = url;
       await log(req, user, 'Recuperación solicitada', 'Se generó un enlace temporal');
     }
@@ -558,13 +861,15 @@ export async function createApi(database) {
     const refs = await db.query('SELECT estado FROM "Referido" WHERE "eliminadoEn" IS NULL');
     const aprobados = refs.filter((x) => x.estado === 'APROBADO').length;
     const inicioMes = `${now().slice(0, 7)}-01T00:00:00.000Z`;
+    // RF-45-1 y Acta: usuario activo = realizó al menos 1 actividad en el mes. Entrar o
+    // salir de la plataforma no cuenta como actividad.
     const [activos] = await db.query(
-      'SELECT COUNT(DISTINCT "usuarioId") AS total FROM "Actividad" WHERE accion=$1 AND fecha>=$2',
-      ['Inicio de sesión', inicioMes],
+      'SELECT COUNT(DISTINCT a."usuarioId") AS total FROM "Actividad" a WHERE a.accion NOT IN ($1,$2) AND a.fecha>=$3 AND a."usuarioId" IN (SELECT id FROM "Usuario" WHERE rol IN (' + ROLES_PARTICIPANTES + '))',
+      ['Inicio de sesión', 'Cierre de sesión', inicioMes],
     );
     const [socios] = await db.query(
-      'SELECT COUNT(*) AS total FROM "Usuario" WHERE activo=$1 AND rol=$2',
-      [true, 'SOCIO'],
+      'SELECT COUNT(*) AS registrados, COUNT(*) FILTER (WHERE activo=$1 AND rol IN (' + ROLES_PARTICIPANTES + ')) AS total FROM "Usuario"',
+      [true],
     );
     const pendientes = await db.query(
       'SELECT "creadoEn" FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado=$1',
@@ -575,6 +880,7 @@ export async function createApi(database) {
     );
     return {
       generadoEn: now(),
+      usuariosRegistrados: Number(socios.registrados),
       sociosActivos: Number(socios.total),
       pendientesAtrasados: pendientes.filter((x) => diasHabiles(x.creadoEn) > 2).length,
       estados: Object.fromEntries(
@@ -611,7 +917,7 @@ export async function createApi(database) {
   });
 
   /* ---------- Referidos (RF-11-3 a RF-11-6) ---------- */
-  function referralFilters(req, user) {
+  function referralFilters(req, user, soloPendientes = false) {
     const where = ['r."eliminadoEn" IS NULL'],
       values = [];
     const add = (sql, value) => {
@@ -620,7 +926,8 @@ export async function createApi(database) {
     };
     if (!user.esAdmin) add('r."socioId"=?', user.id);
     const q = req.query;
-    if (q.estado) {
+    if (soloPendientes) add('r.estado=?', 'PENDIENTE');
+    else if (q.estado) {
       if (!STATES.includes(q.estado)) fail('Estado no válido.');
       add('r.estado=?', q.estado);
     }
@@ -635,11 +942,16 @@ export async function createApi(database) {
     }
     const buscar = text(q.buscar, 100, 'buscar').toLowerCase();
     if (buscar) {
-      values.push('%' + buscar + '%');
-      const n = '$' + values.length;
-      values.push(claveCorreo(buscar));
-      const correo = '$' + values.length;
-      where.push('(LOWER(r.nombre) LIKE ' + n + ' OR COALESCE(r."correoIndice",r.correo)=' + correo + ' OR LOWER(u.nombre) LIKE ' + n + ')');
+      if (user.esAdmin) {
+        values.push('%' + buscar + '%');
+        const n = '$' + values.length;
+        values.push(claveCorreo(buscar));
+        const correo = '$' + values.length;
+        where.push('(LOWER(r.nombre) LIKE ' + n + ' OR COALESCE(r."correoIndice",r.correo)=' + correo + ' OR LOWER(u.nombre) LIKE ' + n + ')');
+      } else {
+        // RF-39-1: el socio solo busca por el nombre de pila de sus referidos.
+        add("LOWER(SPLIT_PART(TRIM(r.nombre), ' ', 1)) LIKE ?", '%' + buscar + '%');
+      }
     }
     return { sql: where.join(' AND '), values };
   }
@@ -650,7 +962,7 @@ export async function createApi(database) {
   route('get', '/referidos', async (req, res) => {
     const user = await current(req, 'referidos');
     const { sql, values } = referralFilters(req, user);
-    const porPagina = Math.min(50, Math.max(1, Number.parseInt(req.query.porPagina, 10) || POR_PAGINA_REFERIDOS));
+    const porPagina = user.esAdmin ? POR_PAGINA_REFERIDOS : POR_PAGINA_SOCIO;
     const actual = pagina(req.query.pagina);
     const from = 'FROM "Referido" r JOIN "Usuario" u ON u.id=r."socioId"';
     const [{ total }] = await db.query(`SELECT COUNT(*) AS total ${from} WHERE ${sql}`, values);
@@ -670,7 +982,7 @@ export async function createApi(database) {
       filtros = { campanias: valores('campania'), provincias: valores('provincia') };
     }
     res.json({
-      items: rows.map(shapeReferral),
+      items: rows.map((r) => user.esAdmin ? shapeReferral(r) : new Referido(r).consultaSocio()),
       total: Number(total),
       pagina: actual,
       porPagina,
@@ -681,17 +993,53 @@ export async function createApi(database) {
     });
   });
   route('get', '/referidos/exportar', async (req, res) => {
-    const user = await current(req, 'referidos');
-    const { sql, values } = referralFilters(req, user);
+    await admin(req, 'referidos');
+    const { sql, values } = referralFilters(req, { esAdmin: true }, true);
     const rows = await db.query(
-      `SELECT r.*,u.nombre AS socio FROM "Referido" r JOIN "Usuario" u ON u.id=r."socioId" WHERE ${sql} ORDER BY r.id DESC LIMIT 5000`,
+      'SELECT r.nombre,r.correo,r.celular,u.nombre AS socio,r."creadoEn" FROM "Referido" r JOIN "Usuario" u ON u.id=r."socioId" WHERE ' + sql + ' ORDER BY r.id DESC',
       values,
     );
-    res.json(rows.map(shapeReferral));
+    const lineas = [
+      ['Nombre', 'Correo', 'Celular', 'Socio referidor', 'Fecha de registro'],
+      ...rows.map((r) => [r.nombre, r.correo, r.celular, r.socio, r.creadoEn]),
+    ];
+    res.attachment('SUMA-referidos.csv').type('text/csv').send('\uFEFF' + lineas.map((fila) => fila.map(csv).join(',')).join('\r\n'));
+  });
+  async function generarCodigo(usuario, client) {
+    if (usuario.codigoReferido) return usuario.codigoReferido;
+    await db.query('SELECT pg_advisory_xact_lock(15274005)', [], client);
+    for (let intento = 0; intento < 5; intento++) {
+      const codigo = CodigoReferido.generar().codigo;
+      const [actual] = await db.query(
+        'UPDATE "Usuario" SET "codigoReferido"=$2 WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM "Usuario" WHERE "codigoReferido"=$2) RETURNING "codigoReferido"',
+        [usuario.id, codigo], client,
+      );
+      if (actual) return actual.codigoReferido;
+    }
+    fail('No se pudo generar el enlace. Inténtalo de nuevo.', 503);
+  }
+
+  route('post', '/referidos/mi-codigo', async (req, res) => {
+    const user = await current(req, 'referidos');
+    const codigo = await db.transaction(async (client) => {
+      const [actual] = await db.query(
+        'SELECT id,rol,activo,"cuentaEstado","codigoReferido" FROM "Usuario" WHERE id=$1 FOR UPDATE',
+        [user.id], client,
+      );
+      if (!actual?.activo || !(await participa(actual.rol, client)) || !CuentaCooperativa.estaAprobada(actual.cuentaEstado))
+        fail('Necesitas una cuenta de la Cooperativa aprobada para generar tu enlace.', 403);
+      return generarCodigo(actual, client);
+    });
+    const enlace = new CodigoReferido(codigo).enlace(process.env.FRONTEND_URL || 'http://localhost:4200');
+    res.json({ codigo, enlace, qr: await QRCode.toDataURL(enlace, { width: 256 }) });
   });
   route('post', '/referidos', async (req, res) => {
     const user = await current(req, 'referidos'),
-      p = person(req.body);
+      p = person(req.body),
+      provinciaReferido = provincia(req.body.provincia, { opcional: true });
+    // RF-06-1: sin cuenta vinculada Aprobada no se puede referir.
+    if (!user.esAdmin && !CuentaCooperativa.estaAprobada(user.cuentaEstado))
+      fail('Vincula y verifica tu cuenta de la Cooperativa antes de referir.', 403);
     if (p.correo === user.correo) fail('Usa los datos de otra persona. No puedes referirte a ti mismo.', 400, {
       correo: 'Escribe el correo de la persona que quieres referir.',
     });
@@ -701,8 +1049,8 @@ export async function createApi(database) {
       });
     const row = await db.transaction(async (client) => {
       const [ref] = await db.query(
-        'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"correoIndice") VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
-        [p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), user.id, now(), text(req.body.notas, 500, 'notas'), correoIndice(p.correo)],
+        'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
+        [p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), user.id, now(), text(req.body.notas, 500, 'notas'), correoIndice(p.correo), provinciaReferido],
         client,
       );
       await log(req, user, 'Referido registrado', `Referido #${ref.id}: ${p.nombre}`, client, {
@@ -711,7 +1059,7 @@ export async function createApi(database) {
       await notify(user.id, 'Referido registrado', new Referido(ref).nombreDePila + ' se añadió a tus referidos.', client);
       return ref;
     });
-    res.status(201).json(shapeReferral(row));
+    res.status(201).json(user.esAdmin ? shapeReferral(row) : new Referido(row).consultaSocio());
   });
   async function findReferral(id, user, client) {
     const numero = Number(id);
@@ -733,9 +1081,10 @@ export async function createApi(database) {
         fail('Solo puedes editar tus referidos pendientes. El estado lo actualiza administración.', 403);
       if (ref.usuarioId) fail('Los datos de esta persona están vinculados a su cuenta.', 409);
       const p = person(req.body);
+      const provinciaReferido = provincia(req.body.provincia, { opcional: true }) ?? ref.provincia ?? null;
       await db.query(
-        'UPDATE "Referido" SET nombre=$2,correo=$3,celular=$4,notas=$5,"correoIndice"=$6 WHERE id=$1',
-        [ref.id, p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), text(req.body.notas, 500, 'notas'), correoIndice(p.correo)],
+        'UPDATE "Referido" SET nombre=$2,correo=$3,celular=$4,notas=$5,"correoIndice"=$6,provincia=$7 WHERE id=$1',
+        [ref.id, p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), text(req.body.notas, 500, 'notas'), correoIndice(p.correo), provinciaReferido],
         client,
       );
       await log(req, user, 'Referido actualizado', `Referido #${ref.id}: ${p.nombre}`, client, {
@@ -758,8 +1107,8 @@ export async function createApi(database) {
       if (estado === 'APROBADO') {
         const [cuenta] = await db.query(
           ref.usuarioId
-            ? 'SELECT id,"cuentaEstado" FROM "Usuario" WHERE id=$1 AND activo=$2'
-            : 'SELECT id,"cuentaEstado" FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1 AND activo=$2',
+            ? 'SELECT id,"cuentaEstado" FROM "Usuario" WHERE id=$1 AND activo=$2 AND "correoVerificado"=$2'
+            : 'SELECT id,"cuentaEstado" FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1 AND activo=$2 AND "correoVerificado"=$2',
           [ref.usuarioId ?? claveCorreo(ref.correo), true], client,
         );
         decision.aprobar(cuenta?.cuentaEstado, fechaDecision);
@@ -771,14 +1120,7 @@ export async function createApi(database) {
         ref.id, decision.estado, decision.fechaDecision, destinatario ?? null,
       ], client);
       if (decision.estado === 'APROBADO') {
-        // El crédito se guarda con el valor vigente al aprobar (RF-14).
-        const [config] = await db.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['puntosReferido'], client);
-        const movimiento = new MovimientoPuntos(ref.id, ref.socioId, Number(config?.valor), fechaDecision);
-        await db.query(
-          'INSERT INTO "MovimientoPuntos" ("referidoId","usuarioId",cantidad,fecha) VALUES ($1,$2,$3,$4) ON CONFLICT ("referidoId") DO NOTHING',
-          [movimiento.referidoId, movimiento.usuarioId, movimiento.cantidad, movimiento.fecha],
-          client,
-        );
+        await acreditacion.registrar('REFERIDO', ref.id, [ref.socioId, destinatario], fechaDecision, client);
       }
       await log(req, user, 'Dictamen de referido', `Referido #${ref.id}: ${estado}`, client, {
         objetivoId: ref.id,
@@ -822,12 +1164,12 @@ export async function createApi(database) {
   route('get', '/referidos/asociables', async (req, res) => {
     await admin(req, 'referidos');
     const users = await db.query(
-      'SELECT u.* FROM "Usuario" u WHERE u.rol=$1 AND u.activo=$2 AND NOT EXISTS (SELECT 1 FROM "Referido" r WHERE r."usuarioId"=u.id OR (COALESCE(r."correoIndice",r.correo)=COALESCE(u."correoIndice",u.correo) AND r."eliminadoEn" IS NULL)) ORDER BY u.id DESC',
-      ['SOCIO', true],
+      'SELECT u.* FROM "Usuario" u WHERE u.rol IN (' + ROLES_PARTICIPANTES + ') AND u.activo=$1 AND u."creadoEn">=$2 AND NOT EXISTS (SELECT 1 FROM "Referido" r WHERE r."usuarioId"=u.id OR (COALESCE(r."correoIndice",r.correo)=COALESCE(u."correoIndice",u.correo) AND r."eliminadoEn" IS NULL)) ORDER BY u.id DESC',
+      [true, limiteAsociacion()],
     );
     const socios = await db.query(
-      'SELECT id,nombre,correo FROM "Usuario" WHERE rol=$1 AND activo=$2 AND "cuentaEstado" IN ($3,$4) ORDER BY nombre',
-      ['SOCIO', true, 'APROBADA', 'APROBADO'],
+      'SELECT id,nombre,correo FROM "Usuario" WHERE rol IN (' + ROLES_PARTICIPANTES + ') AND activo=$1 AND "cuentaEstado" IN ($2,$3) ORDER BY nombre',
+      [true, 'APROBADA', 'APROBADO'],
     );
     res.json({
       usuarios: users.filter((u) => toDate(u.creadoEn) >= limiteAsociacion()).map(publicUser),
@@ -844,12 +1186,12 @@ export async function createApi(database) {
       });
     const row = await db.transaction(async (client) => {
       const [target] = await db.query(
-        'SELECT * FROM "Usuario" WHERE id=$1 AND rol=$2 AND activo=$3' + ' FOR UPDATE',
-        [usuarioId, 'SOCIO', true], client,
+        'SELECT * FROM "Usuario" WHERE id=$1 AND rol IN (' + ROLES_PARTICIPANTES + ') AND activo=$2 FOR UPDATE',
+        [usuarioId, true], client,
       );
       const [socio] = await db.query(
-        'SELECT * FROM "Usuario" WHERE id=$1 AND rol=$2 AND activo=$3',
-        [socioId, 'SOCIO', true],
+        'SELECT * FROM "Usuario" WHERE id=$1 AND rol IN (' + ROLES_PARTICIPANTES + ') AND activo=$2',
+        [socioId, true],
         client,
       );
       if (!target || !socio) fail('No se encontró el usuario o el socio.', 404);
@@ -863,7 +1205,7 @@ export async function createApi(database) {
       );
       if (existente) fail('Este usuario ya tiene un referido asociado.', 409);
       const [ref] = await db.query(
-        'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"usuarioId","correoIndice") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
+        'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"usuarioId","correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
         [
           target.nombre,
           cifrar('correo', target.correo),
@@ -873,6 +1215,7 @@ export async function createApi(database) {
           'Asociación manual por administración',
           target.id,
           correoIndice(target.correo),
+          target.provincia ?? null,
         ],
         client,
       );
@@ -931,7 +1274,7 @@ export async function createApi(database) {
     });
     await db.transaction(async (client) => {
       const [fila] = await db.query(
-        'SELECT id,cuenta,"tipoCuenta","cuentaEstado",activo,rol FROM "Usuario" WHERE id=$1' + ' FOR UPDATE', [id], client,
+        'SELECT id,cuenta,"tipoCuenta","cuentaEstado",activo,rol,"codigoReferido" FROM "Usuario" WHERE id=$1 FOR UPDATE', [id], client,
       );
       if (!fila?.cuenta || !fila.activo) fail('No se encontró la cuenta vinculada.', 404);
       const cuenta = new CuentaCooperativa(fila.cuenta, fila.tipoCuenta, fila.cuentaEstado);
@@ -944,6 +1287,7 @@ export async function createApi(database) {
         );
         if (otra) fail('Este número ya está aprobado en otra cuenta.', 409);
         cuenta.aprobar(now());
+        if (await participa(fila.rol, client)) await generarCodigo(fila, client); // RF-09: código al aprobar
       }
       else cuenta.rechazar(text(req.body.motivo, 300, 'motivo'), now());
       await db.query('UPDATE "Usuario" SET "cuentaEstado"=$2,"cuentaRevisadaEn"=$3 WHERE id=$1', [id, cuenta.estado, cuenta.fechaRevision], client);
@@ -958,10 +1302,12 @@ export async function createApi(database) {
   });
   route('post', '/usuarios', async (req, res) => {
     const user = await admin(req, 'usuarios');
+    exigirCorreoDisponible();
     const nombre = text(req.body.nombre, 100, 'nombre'),
       correo = email(req.body.correo),
       rol = text(req.body.rol, 30, 'rol');
-    if (nombre.length < 5 || nombre.split(/\s+/).length < 2)
+    // RF-01-1: la misma regla del registro (3 a 100 caracteres, nombre y apellido).
+    if (nombre.length < 3 || nombre.split(/\s+/).length < 2)
       fail('Ingresa nombres y apellidos.', 400, {
         nombre: 'Escribe al menos un nombre y un apellido.',
       });
@@ -979,11 +1325,11 @@ export async function createApi(database) {
       });
       return { created: nuevo, url: await createResetLink(nuevo.id, ACTIVACION_MS, client) };
     });
-    sendMail({
+    void sendMail({
       to: correo,
       subject: 'Activa tu cuenta en SUMA',
       text: `Se creó tu cuenta de ${nuevoRol.nombre.toLowerCase()}. Define tu contraseña: ${url}\nEl enlace vence en 24 horas.`,
-    });
+    }, 0, new Date(Date.now() + ACTIVACION_MS).toISOString(), () => recuperacionVigente(url));
     res.status(201).json({ ...publicUser(created), ...(devExpose() ? { devResetUrl: url } : {}) });
   });
   route('patch', '/usuarios/:id', async (req, res) => {
@@ -1164,6 +1510,10 @@ export async function createApi(database) {
       mensajeBienvenida: text(req.body.mensajeBienvenida, TEXTO_MAX_CONFIG, 'mensajeBienvenida'),
       puntosReferido: new ParametroGlobal('puntosReferido').actualizar(req.body.puntosReferido),
     };
+    for (const clave of [...Object.keys(PUNTOS_POR_ACCION), 'valorPunto']) {
+      if (Object.hasOwn(req.body, clave))
+        values[clave] = new ParametroGlobal(clave).actualizar(req.body[clave]);
+    }
     if (!['true', 'false'].includes(values.registroAbierto)) fail('Elige si el registro está abierto.');
     if (!values.mensajeBienvenida || values.mensajeBienvenida.length > TEXTO_MAX_CONFIG)
       fail(`El mensaje de bienvenida debe tener entre 1 y ${TEXTO_MAX_CONFIG} caracteres.`, 400, {
@@ -1183,6 +1533,50 @@ export async function createApi(database) {
       }
     });
     res.json({ ok: true });
+  });
+
+  // RF-47-4: el administrador publica una nueva versión numerada; exactamente 1 queda vigente.
+  route('get', '/configuracion/aviso', async (req, res) => {
+    await admin(req, 'configuracion');
+    let vigente = null;
+    try {
+      vigente = await avisoVigente();
+    } catch {
+      vigente = null; // Producción sin textos configurados: el administrador publica la primera versión.
+    }
+    const historial = await db.query(
+      'SELECT version,vigente,"publicadoEn" FROM "AvisoPrivacidad" ORDER BY "publicadoEn" DESC NULLS LAST, version DESC',
+    );
+    const [aceptaciones] = await db.query('SELECT COUNT(*) AS total FROM "AceptacionTerminos"');
+    res.json({ vigente, historial, aceptaciones: Number(aceptaciones.total) });
+  });
+  route('post', '/configuracion/aviso', async (req, res) => {
+    const user = await admin(req, 'configuracion');
+    const version = text(req.body.version, 20, 'version');
+    if (!/^\d+(?:\.\d+)*$/.test(version))
+      fail('La versión debe ser numérica, por ejemplo 1.0 o 1.1.', 400, { version: 'Escribe números separados por puntos, por ejemplo 1.1.' });
+    const terminos = text(req.body.terminos, 20_000, 'terminos'),
+      privacidad = text(req.body.privacidad, 20_000, 'privacidad');
+    if (terminos.length < 20) fail('Escribe el texto completo de los términos.', 400, { terminos: 'Usa al menos 20 caracteres.' });
+    if (privacidad.length < 20) fail('Escribe el texto completo del aviso de privacidad.', 400, { privacidad: 'Usa al menos 20 caracteres.' });
+    await db.transaction(async (client) => {
+      await db.query('LOCK TABLE "AvisoPrivacidad" IN SHARE ROW EXCLUSIVE MODE', [], client);
+      const [actual] = await db.query('SELECT version FROM "AvisoPrivacidad" WHERE vigente', [], client);
+      const [usada] = await db.query('SELECT version FROM "AvisoPrivacidad" WHERE version=$1', [version], client);
+      if (usada || (actual && compararVersion(version, actual.version) <= 0))
+        fail('La nueva versión debe ser mayor que la vigente' + (actual ? ' (' + actual.version + ').' : '.'), 409, {
+          version: 'Usa un número mayor que la versión vigente.',
+        });
+      await db.query('UPDATE "AvisoPrivacidad" SET vigente=FALSE WHERE vigente', [], client);
+      await db.query(
+        'INSERT INTO "AvisoPrivacidad" (version,terminos,privacidad,vigente,"publicadoEn","publicadoPor") VALUES ($1,$2,$3,TRUE,$4,$5)',
+        [version, terminos, privacidad, now(), user.id], client,
+      );
+      await log(req, user, 'Aviso de privacidad publicado', 'Versión ' + version, client, {
+        datos: { anterior: actual?.version ?? null, nuevo: version },
+      });
+    });
+    res.status(201).json({ version });
   });
 
   /* ---------- Bitácora (RF-42-2) ---------- */
@@ -1231,13 +1625,35 @@ export async function createApi(database) {
 
   /* ---------- Notificaciones y ayuda ---------- */
   route('get', '/notificaciones', async (req, res) => {
-    const user = await current(req, 'notificaciones');
+    const user = await current(req, 'notificaciones', false);
     res.json(
       await db.query(
         'SELECT * FROM "Notificacion" WHERE "usuarioId"=$1 ORDER BY id DESC LIMIT 100',
         [user.id],
       ),
     );
+  });
+  route('get', '/notificaciones/bandeja', async (req, res) => {
+    const user = await current(req, 'notificaciones', false);
+    const actual = pagina(req.query.pagina);
+    const [conteos] = await db.query(
+      'SELECT COUNT(*) AS total, SUM(CASE WHEN leida=$2 THEN 1 ELSE 0 END) AS "sinLeer" FROM "Notificacion" WHERE "usuarioId"=$1', [user.id, false],
+    );
+    const items = await db.query(
+      'SELECT id,titulo,mensaje,leida,fecha FROM "Notificacion" WHERE "usuarioId"=$1 ORDER BY id DESC LIMIT 20 OFFSET ' + (actual - 1) * 20, [user.id],
+    );
+    const { cuentaEstado, cuentaVerificada } = publicUser(user);
+    res.json({ items, pagina: actual, porPagina: 20, total: Number(conteos.total), sinLeer: Number(conteos.sinLeer), cuentaEstado, cuentaVerificada });
+  });
+  route('patch', '/notificaciones/:id/leer', async (req, res) => {
+    const user = await current(req, 'notificaciones');
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) fail('No se encontró la notificación.', 404);
+    const n = new Notificacion(user.id);
+    n.marcarLeida();
+    const [actualizada] = await db.query('UPDATE "Notificacion" SET leida=$3 WHERE id=$1 AND "usuarioId"=$2 RETURNING id', [id, n.usuarioId, n.leida]);
+    if (!actualizada) fail('No se encontró la notificación.', 404);
+    res.json({ ok: true });
   });
   route('patch', '/notificaciones/leer', async (req, res) => {
     const user = await current(req, 'notificaciones');
@@ -1251,7 +1667,7 @@ export async function createApi(database) {
   router.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
   router.use((error, _req, res, _next) => {
     const duplicate =
-      error.code === '23505' || String(error.message).includes('UNIQUE constraint failed');
+      error.code === '23505';
     const status = duplicate ? 409 : error.status || 500;
     if (status >= 500) console.error('Error API:', error.message);
     res.status(status).json({

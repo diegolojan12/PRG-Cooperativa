@@ -25,7 +25,20 @@ npm start                    # desarrollo con recarga: http://localhost:4200
 `backend/.env` (copia de `.env.example`) trae `DATABASE_URL=postgresql://suma:suma_dev@localhost:5432/suma`.
 En PowerShell usa `$env:PGADMIN_URL="..."` en lugar de `set`.
 
-Atajo: `scripts\iniciar.ps1` (o doble clic en `INICIAR-SUMA.cmd`) hace todo lo anterior y abre el navegador.
+Atajo: `INICIAR-SUMA.cmd` prepara PostgreSQL, verifica el correo real y abre el navegador. Si falta SMTP,
+pide una cuenta remitente de Gmail y su contraseña de aplicación en un campo oculto. Las credenciales
+quedan en el `backend/.env` local. Luego pide el correo que recibe el código del administrador de prueba
+si todavía no está configurado. El remitente y el destinatario pueden ser cuentas distintas.
+
+Para usar otro correo con el administrador de prueba, añade `SUMA_ADMIN_DEMO_EMAIL=correo-admin@ejemplo.ec`
+a tu `backend/.env`, deja `SEED_DEMO=true` y ejecuta el atajo. SUMA prepara el PostgreSQL indicado por
+`DATABASE_URL` y actualiza el correo de `admin@suma.ec`, conservando su contraseña. Si ya está configurado,
+el siguiente arranque continúa sin volver a modificarlo. La opción solo se aplica en laboratorio.
+
+Al iniciar con `INICIAR-SUMA.cmd`, el backend oculta los códigos de prueba. Para demostrar la entrega,
+inicia sesión con el administrador y comprueba que el código de SUMA aparece en su bandeja. La verificación
+SMTP del arranque solo comprueba conexión y autenticación. Si varias instalaciones usan el mismo correo de
+administrador, todos los códigos se dirigen a esa bandeja. Ver [Correo transaccional](CORREO-TRANSACCIONAL.md).
 
 ## 2. Laboratorio con 3 computadoras
 
@@ -79,7 +92,7 @@ Problemas típicos:
 ## 3. Para quien continúa el proyecto (otra PC, Sprint 2 en adelante)
 
 **¿Qué pasa con la base de datos?** Cada persona tiene la suya, en su propio PostgreSQL. La base **no viaja en git**:
-viaja el *esquema* (las migraciones `backend/prisma/*.sql`) y los datos de prueba se generan solos. Es decir:
+viaja el *esquema* (las migraciones `backend/migraciones/*.sql`) y los datos de prueba se generan solos. Es decir:
 quien clona el repositorio solo necesita crear una base vacía; el resto lo hace el proyecto.
 
 ```bash
@@ -107,7 +120,7 @@ Cuentas de prueba: ver la sección 4.
 
 **Cómo agregar tablas o columnas en el Sprint 2** (para que las migraciones lleguen a todos):
 
-1. Crear un archivo nuevo en `backend/prisma/`, por ejemplo `sprint2-campanias.sql`, con sentencias idempotentes
+1. Crear un archivo nuevo en `backend/migraciones/`, por ejemplo `sprint2-campanias.sql`, con sentencias idempotentes
    (`CREATE TABLE IF NOT EXISTS ...`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ...`).
 2. Agregar su nombre (sin `.sql`) al final de la lista `MIGRACIONES` en `backend/src/database.mjs`.
 3. Al iniciar el backend (o con `npm run db:init`) se aplica una sola vez en cada PC. **No editar migraciones ya publicadas.**
