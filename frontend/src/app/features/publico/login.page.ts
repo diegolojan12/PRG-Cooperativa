@@ -66,8 +66,18 @@ export class LoginPage {
     if (this.busy()) return;
     const correo = email.trim();
     this.invalidEmail.set(!emailPattern.test(correo));
+    // Enter con el correo listo y la contraseña aún vacía: pasa a la contraseña sin marcar error.
+    if (!this.invalidEmail() && !clave) {
+      this.invalidPassword.set(false);
+      document.getElementById('clave')?.focus();
+      return;
+    }
     this.invalidPassword.set(clave.length < 8);
-    if (this.invalidEmail() || this.invalidPassword()) return;
+    // Si algo falla, el foco va al primer campo con error (el lector anuncia su mensaje).
+    if (this.invalidEmail() || this.invalidPassword()) {
+      document.getElementById(this.invalidEmail() ? 'correo' : 'clave')?.focus();
+      return;
+    }
 
     this.busy.set(true);
     this.bloqueadoHasta.set(null);

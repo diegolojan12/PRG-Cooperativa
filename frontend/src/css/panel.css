@@ -3,7 +3,7 @@
   --blue: #2e6dad;
   --yellow: #ffc600;
   --ink: #173455;
-  --muted: #748398;
+  --muted: #56677d;
   --line: #e5eaf1;
   color: var(--ink);
   font-size: 14px;
@@ -32,10 +32,15 @@
 .suma-app input,
 .suma-app select,
 .suma-app textarea {
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
+/* Foco visible (WCAG 2.4.7): contorno de 2 px pegado al elemento, sin invadir lo de al lado. */
 .suma-app :focus-visible {
-  outline: 3px solid #2e6dad;
+  outline: 2px solid #2e6dad;
+}
+/* En contenedores con desplazamiento el contorno va por dentro; si sale, el contenedor lo recorta. */
+.suma-app :is(.s-sidebar > nav, .s-table-scroll) :is(a, button, input, select):focus-visible {
+  outline-offset: -2px;
 }
 .suma-app button {
   cursor: pointer;
@@ -804,91 +809,94 @@
   background: #5baa8c;
 }
 
-/* ---------- Seguimiento del referido por etapas (como un pedido en camino) ---------- */
+/* ---------- Seguimiento del referido por etapas: línea de tiempo vertical ----------
+   Una etapa por renglón (punto + nombre + fecha) para que los textos nunca se encimen. */
 .s-etapas {
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 10px 0 2px;
+  margin: 10px 0 0;
   padding: 0;
-  min-width: 240px;
-  max-width: 340px;
+  min-width: 190px;
 }
 .s-etapa {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 16px 1fr;
   align-items: center;
-  text-align: center;
-  gap: 4px;
-  font-size: 10.5px;
-  color: #8e99a9;
+  column-gap: 9px;
+  padding-bottom: 8px;
 }
-/* Línea que une cada etapa con la anterior. */
-.s-etapa + .s-etapa::before {
+.s-etapa:last-child {
+  padding-bottom: 0;
+}
+/* Tramo que une cada punto con el siguiente. */
+.s-etapa:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 9px;
-  right: 50%;
-  width: 100%;
-  height: 2px;
-  background: #e4e9f0;
-  z-index: 0;
+  left: 7px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: #dfe5ee;
 }
-.s-etapa[data-estado='HECHA']::before,
-.s-etapa[data-estado='EN_CURSO']::before {
-  background: #5baa8c;
-}
-.s-etapa[data-clave='RECHAZADO']::before {
-  background: #d47c81;
+.s-etapa[data-estado='HECHA']:not(:last-child)::after {
+  background: #4f9e80;
 }
 .s-etapa-punto {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #fff;
-  border: 2px solid #d7dee8;
+  border: 2px solid #8a9ab0;
   color: #fff;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1;
 }
 .s-etapa[data-estado='HECHA'] .s-etapa-punto {
-  background: #5baa8c;
-  border-color: #5baa8c;
+  background: #2f7d62;
+  border-color: #2f7d62;
 }
 .s-etapa[data-estado='EN_CURSO'] .s-etapa-punto {
-  border-color: #e5bb43;
+  border-color: #b88a12;
   background: #fff5d5;
-  box-shadow: 0 0 0 4px rgba(229, 187, 67, 0.18);
 }
 .s-etapa[data-estado='EN_CURSO'] .s-etapa-punto::after {
   content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e5bb43;
+  background: #b88a12;
   animation: s-etapa-pulso 1.6s ease-in-out infinite;
 }
 .s-etapa[data-clave='RECHAZADO'] .s-etapa-punto {
-  background: #d47c81;
-  border-color: #d47c81;
+  background: #b3434c;
+  border-color: #b3434c;
 }
-.s-etapa strong {
+.s-etapa-texto {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  line-height: 1.3;
+}
+.suma-app .s-etapa-texto strong {
+  font-size: 12px;
   font-weight: 600;
-  color: #4a5668;
+  color: var(--ink);
 }
-.s-etapa[data-estado='PENDIENTE'] strong {
-  color: #9ba6b5;
-  font-weight: 500;
+.suma-app .s-etapa[data-estado='PENDIENTE'] .s-etapa-texto strong {
+  font-weight: 400;
+  color: #4d617b;
 }
-.s-etapa small {
-  color: #8e99a9;
-  font-size: 10px;
+.suma-app .s-etapa-texto small {
+  display: inline;
+  margin: 0;
+  font-size: 12px;
+  color: #5a6b82;
 }
 @keyframes s-etapa-pulso {
   50% {
@@ -1681,14 +1689,20 @@
 }
 /* RF-49-4: menú del rol completo desde 768 px; desplegable en pantallas menores */
 @media (max-width: 767.98px) {
+  /* Cerrado queda oculto también para el teclado (visibility); se oculta al terminar de deslizarse. */
   .s-sidebar {
     transform: translateX(-100%);
-    transition: transform 0.2s;
+    visibility: hidden;
+    transition:
+      transform 0.2s,
+      visibility 0s 0.2s;
     width: 250px;
     box-shadow: 10px 0 35px #122e601a;
   }
   .s-sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s;
   }
   .s-scrim {
     display: block;
@@ -2486,16 +2500,24 @@ app-perfil-page .s-heading-actions {
 
 /* ---------- Sprint 3: validación automática, campañas y puntos ---------- */
 /* HU-020 / RNF-16: causa del estado. Se distingue por texto, icono y color (WCAG 1.4.1). */
-.s-cause {
+/* Motivo o requisito pendiente: nota breve con fondo propio, separada de las etapas. */
+.suma-app .s-cause {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
+  align-items: flex-start;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 10px;
   max-width: 280px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: #5b6b80;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f3f6fa;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #4d617b;
   white-space: normal;
+}
+.suma-app .s-cause + .s-cause {
+  margin-top: 6px;
 }
 .s-cause app-icon {
   width: 12px;
@@ -2601,4 +2623,101 @@ app-perfil-page .s-heading-actions {
   margin: 0 0 12px;
   font-size: 12px;
   color: #46576d;
+}
+
+/* ---------- Pantallas del socio que reutilizan estilos del panel ----------
+   WCAG 1.4.3: grises más oscuros (4,5:1 sobre el fondo real) y texto auxiliar de al menos 12 px.
+   Solo afecta al socio (.suma-app); administración y gestor se revisan aparte. */
+.suma-app .s-eyebrow.muted {
+  color: #4d617b;
+  font-size: 11px;
+}
+.suma-app main th {
+  color: #4d617b;
+  font-size: 12px;
+}
+.suma-app main td {
+  color: #3d5677;
+}
+.suma-app main td small,
+.suma-app .s-pagination,
+.suma-app .s-info-line,
+.suma-app .s-notification p,
+.suma-app .s-contact-note,
+.suma-app .s-consent {
+  color: #4d617b;
+}
+.suma-app .s-field .s-help {
+  color: #4d617b;
+  font-size: 12px;
+}
+.suma-app main td small,
+.suma-app .s-pagination,
+.suma-app .s-info-line,
+.suma-app .s-notification small,
+.suma-app .s-contact-note small {
+  font-size: 12px;
+}
+.suma-app .s-notification small {
+  color: #5a6b82;
+}
+.suma-app .s-required {
+  color: #8a5d00;
+}
+.suma-app .s-status {
+  font-size: 12px;
+  color: #765800;
+}
+.suma-app .s-status[data-state='INICIAL'] {
+  color: #3d4f69;
+}
+.suma-app .s-status[data-state='APROBADO'],
+.suma-app .s-status[data-state='EXITOSO'] {
+  color: #1d6550;
+}
+.suma-app .s-status[data-state='RECHAZADO'] {
+  color: #993640;
+}
+.suma-app .s-pagination .s-secondary {
+  font-size: 12px;
+}
+
+/* Etiquetas pequeñas de administración: mínimo 11-12 px y grises con 4,5:1. */
+.suma-app .s-role-pill {
+  color: #4d617b;
+  font-size: 12px;
+}
+.suma-app .s-role-pill.admin {
+  color: var(--blue);
+}
+.suma-app .s-info-banner p {
+  color: #3f5a7a;
+  font-size: 12px;
+}
+.suma-app .s-mini-stats span {
+  font-size: 12px;
+}
+.suma-app .s-you,
+.suma-app .s-new {
+  font-size: 11px;
+  font-weight: 600;
+}
+.suma-app .s-footer {
+  color: #56677d;
+  font-size: 12px;
+}
+.suma-app .s-profile small {
+  font-size: 11px;
+}
+.suma-app .s-nav-label,
+.suma-app .s-version {
+  font-size: 11px;
+}
+/* La etiqueta del menú usa gris claro sobre fondo oscuro; dentro del contenido (fondo claro) se oscurece. */
+.suma-app main .s-nav-label {
+  color: #56677d;
+}
+/* Sobre el enlace activo (fondo amarillo) el contorno blanco no se ve: se usa azul oscuro. */
+.s-sidebar nav a.active:focus-visible {
+  outline-color: var(--navy);
 }

@@ -5,11 +5,10 @@
       type="button"
       class="s-scrim"
       aria-label="Cerrar menú"
-      (click)="menuAbierto.set(false)"
-      (keydown.escape)="menuAbierto.set(false)"
+      (click)="cerrarMenu()"
     ></button>
   }
-  <aside class="s-sidebar" [class.open]="menuAbierto()">
+  <aside id="menu-lateral" class="s-sidebar" [class.open]="menuAbierto()">
     <a class="s-brand" routerLink="/"
       ><span class="logoIcon"><i></i><i></i><i></i></span>SUMA<span class="s-brand-dot">.</span></a
     >
@@ -62,10 +61,12 @@
     <header class="s-topbar">
       <button
         type="button"
+        #botonMenu
         class="s-menu"
         aria-label="Abrir menú"
+        aria-controls="menu-lateral"
         [attr.aria-expanded]="menuAbierto()"
-        (click)="menuAbierto.set(!menuAbierto())"
+        (click)="alternarMenu()"
       >
         <app-icon name="menu" />
       </button>

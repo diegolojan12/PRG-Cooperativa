@@ -23,6 +23,7 @@ import { SessionStore } from '../core/auth/session.store';
 import { leerError } from '../core/http/api-error';
 import { ItemMenu } from '../core/models/domain';
 import { AvisoService } from '../core/ui/aviso.service';
+import { enfocarAlAparecer, gestionarFocoAlNavegar } from '../core/ui/foco-navegacion';
 import { NotificacionesStore } from '../features/notificaciones/notificaciones.store';
 import { IconComponent } from '../shared/icon/icon.component';
 import { ModalComponent } from '../shared/modal/modal.component';
@@ -42,6 +43,8 @@ const tituloDe = (snapshot: ActivatedRouteSnapshot): string => {
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ModalComponent],
   templateUrl: './shell.component.html',
+  // Escape cierra el menú lateral (móvil) y devuelve el foco a su botón.
+  host: { '(document:keydown.escape)': 'menuAbierto() && cerrarMenu()' },
 })
 export class ShellComponent {
   private router = inject(Router);
@@ -51,6 +54,7 @@ export class ShellComponent {
   protected notificaciones = inject(NotificacionesStore);
 
   readonly contenido = viewChild.required<ElementRef<HTMLElement>>('content');
+  readonly botonMenu = viewChild<ElementRef<HTMLButtonElement>>('botonMenu');
   readonly menuAbierto = signal(false);
   readonly confirmarSalida = signal(false);
   readonly saliendo = signal(false);
@@ -93,7 +97,24 @@ export class ShellComponent {
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.menuAbierto.set(false));
+    gestionarFocoAlNavegar(this.router, () => this.contenido().nativeElement);
     if (this.session.puede('notificaciones')) this.notificaciones.sondear(destruccion);
+  }
+
+  /** Abre o cierra el menú lateral del móvil; al abrirlo, el foco entra a su primera opción. */
+  alternarMenu(): void {
+    if (this.menuAbierto()) {
+      this.cerrarMenu();
+      return;
+    }
+    this.menuAbierto.set(true);
+    enfocarAlAparecer('#menu-lateral nav a');
+  }
+
+  /** Cierra el menú lateral y devuelve el foco al botón que lo abrió. */
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+    this.botonMenu()?.nativeElement.focus();
   }
 
   saltarAlContenido(event: Event): void {

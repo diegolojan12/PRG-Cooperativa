@@ -253,7 +253,7 @@
                 <span class="s-status" [attr.data-state]="ref.estado">{{
                   etiquetas[ref.estado]
                 }}</span>
-                <!-- Seguimiento por etapas: Inicial → En revisión de cuenta → Exitoso / Rechazado. -->
+                <!-- Seguimiento por etapas (línea de tiempo vertical): Inicial → En revisión → Exitoso / Rechazado. -->
                 @if (ref.progreso?.length) {
                   <ol class="s-etapas" [attr.aria-label]="'Etapas de ' + ref.nombre">
                     @for (e of ref.progreso; track e.clave) {
@@ -261,14 +261,16 @@
                         <span class="s-etapa-punto" aria-hidden="true">{{
                           e.estado === 'HECHA' ? (e.clave === 'RECHAZADO' ? '✕' : '✓') : ''
                         }}</span>
-                        <strong>{{ e.titulo }}</strong>
-                        <small>
-                          @if (e.fecha) {
-                            {{ e.fecha | date: 'dd/MM' : '-0500' }}
-                          } @else if (e.estado === 'PENDIENTE') {
-                            Pendiente
-                          }
-                        </small>
+                        <span class="s-etapa-texto">
+                          <strong>{{ e.titulo }}</strong>
+                          <small>
+                            @if (e.fecha) {
+                              {{ e.fecha | date: 'dd/MM' : '-0500' }}
+                            } @else if (e.estado === 'PENDIENTE') {
+                              Pendiente
+                            }
+                          </small>
+                        </span>
                         <span class="s-sr-only">{{ textoEtapa[e.estado] }}</span>
                       </li>
                     }
