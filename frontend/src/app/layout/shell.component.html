@@ -45,13 +45,6 @@
       }
     </nav>
     <div class="s-sidebar-bottom">
-      @if (!session.esAdmin()) {
-        <div class="s-community">
-          <span class="s-tiny">CRECEMOS JUNTOS</span
-          ><strong>Cada conexión<br />es un nuevo comienzo.</strong
-          ><span class="s-community-art" aria-hidden="true">↗</span>
-        </div>
-      }
       <button type="button" class="s-logout" (click)="confirmarSalida.set(true)">
         <app-icon name="logout" />Cerrar sesión</button
       ><span class="s-version">SUMA · Tu comunidad, más cerca</span>
@@ -106,7 +99,7 @@
       <router-outlet />
       <footer class="s-footer">
         <span>© {{ anio }} SUMA · Conectamos para crecer.</span
-        ><span>Hecho para nuestra comunidad <span class="s-footer-star">✦</span></span>
+        ><span>Hecho para nuestra comunidad <span class="s-footer-star" aria-hidden="true">✦</span></span>
       </footer>
     </main>
   </div>

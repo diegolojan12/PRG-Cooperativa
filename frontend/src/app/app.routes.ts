@@ -156,7 +156,7 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         data: { titulo: 'Resumen' },
-        title: 'Mi comunidad · SUMA',
+        title: 'Resumen de contenidos · SUMA',
         loadComponent: () => import('./features/resumen/gestor.page').then((m) => m.GestorPage),
       },
       {
