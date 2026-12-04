@@ -18,6 +18,7 @@
     "db:crear": "node --env-file=.env scripts/crear-bd.mjs",
     "db:init": "node --env-file=.env scripts/database.mjs",
     "db:seed": "node --env-file=.env scripts/seed.mjs",
+    "db:demo-referidos": "node --env-file=.env scripts/demo-referidos.mjs",
     "db:respaldo": "node --env-file=.env scripts/respaldo.mjs",
     "db:replica": "node --env-file=.env scripts/cargar-replica.mjs",
     "start:local": "node --env-file=.env dist/main.js",

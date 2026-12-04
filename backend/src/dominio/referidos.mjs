@@ -41,7 +41,7 @@ export class CodigoReferido {
 /**
  * Ciclo de vida del referido (nueva lógica acordada con la Cooperativa, 2026-12):
  *   INICIAL      la persona fue registrada en SUMA (por el socio o con su código).
- *   EN_REVISION  se le envió el enlace para abrir su cuenta y se espera que aparezca en la base.
+ *   EN_REVISION  ya tiene perfil en SUMA; debe abrir su cuenta en una agencia (en persona) y se espera que aparezca en la base.
  *   EXITOSO      la cuenta ya existe y está activa en la base de clientes de la Cooperativa.
  *   RECHAZADO    ya era cliente, la Cooperativa no aprobó la cuenta, venció el plazo u otra regla.
  * Un referido nunca puede tener cuenta en la Cooperativa al momento de ser referido.
@@ -116,6 +116,19 @@ export class Referido {
       editable: this.editablePorSocio,
       linkEnviadoEn: this.linkEnviadoEn ?? null,
       fechaDecision: this.fechaDecision ?? null,
+      progreso: this.progreso(),
+    };
+  }
+  /**
+   * Lo que ve la persona referida sobre su propia invitación: quién la invitó (nombre de pila),
+   * en qué etapa va y la causa genérica. No expone datos del socio ni reglas internas.
+   */
+  consultaInvitado(nombreSocio) {
+    const exitoso = this.estado === ESTADOS_REFERIDO.EXITOSO;
+    return {
+      socio: new Referido({ nombre: nombreSocio || 'un socio' }).nombreDePila,
+      estado: this.estado,
+      causa: exitoso ? null : (this.causa ?? null),
       progreso: this.progreso(),
     };
   }

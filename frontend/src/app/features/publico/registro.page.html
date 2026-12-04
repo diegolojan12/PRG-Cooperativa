@@ -122,17 +122,14 @@
         @if (esReferido()) {
           <p class="lead">Vienes invitado por un socio de SUMA.</p>
           <div class="cuentaBox visible" id="cuentaReferido">
-            <span class="icono amarillo" aria-hidden="true">✉️</span>
+            <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-agencia" /></span>
             <p>
               <strong>No necesitas una cuenta en la Cooperativa para registrarte.</strong>
-              Al crear tu perfil te enviaremos a tu correo el enlace para abrir tu cuenta de
-              ahorro, con los beneficios de tu invitación.
+              Crea tu perfil y luego acércate a una agencia de la Cooperativa para abrir tu cuenta
+              de ahorro. Al abrirla se activan los beneficios de tu invitación.
             </p>
-            <ol class="etapasReferido">
-              <li>Creas tu perfil en SUMA.</li>
-              <li>Abres tu cuenta con el enlace que te enviamos.</li>
-              <li>La Cooperativa la aprueba y tu invitación queda como exitosa.</li>
-            </ol>
+            <!-- Mismo recorrido que verá luego en su panel; aquí está en el paso 1. -->
+            <app-linea-etapas class="etapasReferido" [etapas]="etapasReferido" etiqueta="Pasos de tu invitación" />
             <div class="nota" style="margin-bottom: 0">
               Si tu correo ya tiene una cuenta en la Cooperativa, no puedes registrarte como
               referido: quita el código en el siguiente paso.
@@ -152,7 +149,7 @@
               [attr.aria-pressed]="linked() === true"
               (click)="chooseAccount(true)"
             >
-              <span class="icono amarillo">💳</span>
+              <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-tarjeta" /></span>
               <strong>Sí, tengo cuenta</strong>
               <small>Solicita su vinculación a la cooperativa.</small>
             </button>
@@ -164,7 +161,7 @@
               [attr.aria-pressed]="linked() === false"
               (click)="chooseAccount(false)"
             >
-              <span class="icono azul">?</span>
+              <span class="icono azul" aria-hidden="true"><app-icon name="ayuda" /></span>
               <strong>No, aún no</strong>
               <small>Puedes crear tu perfil y vincularla después.</small>
             </button>

@@ -135,7 +135,7 @@ export class ReglaReferido {
     return ResultadoValidacion.referido(
       EN_REVISION,
       TIPO_CAUSA.REQUISITO,
-      'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.',
+      'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.',
     );
   }
 }
@@ -422,7 +422,7 @@ export class ValidacionAutomatica {
         await this.notificar(
           ref.socioId,
           'Tu referido está en revisión de cuenta',
-          nombre + ' recibió el enlace para abrir su cuenta en la Cooperativa.',
+          nombre + ' ya tiene su perfil en SUMA; falta que abra su cuenta en una agencia de la Cooperativa.',
           client,
           'referido:' + ref.id + ':EN_REVISION',
         );

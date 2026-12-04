@@ -437,6 +437,7 @@ section.mainSlider h1{
 }
 .icono.amarillo{ background: #fff2c2; }
 .icono.azul{ background: #e6eefb; }
+.icono app-icon{ width: 24px; height: 24px; color: var(--azul-oscuro); }
 
 .f-puntos{ left: -30px; top: 180px; }
 .f-insignia{ right: -20px; top: 100px; }
@@ -1332,7 +1333,8 @@ app-login-page, app-registro-page, app-recuperar-page, app-confirmar-correo-page
 #cuentaReferido .icono{ width: 48px; height: 48px; margin-bottom: 14px; }
 #cuentaReferido p{ color: var(--azul-oscuro); line-height: 1.5; margin: 0 0 14px; }
 #cuentaReferido p strong{ display: block; margin-bottom: 4px; }
-.etapasReferido{ margin: 0 0 16px; padding-left: 20px; color: var(--gris-texto); line-height: 1.7; }
+/* Línea de tiempo del referido en el registro (los estilos de los pasos vienen del componente). */
+.etapasReferido{ margin: 14px 0 16px; }
 .codigoInput{ letter-spacing: 12px; text-align: left; }
 
 /* ---------- Contrasena ---------- */

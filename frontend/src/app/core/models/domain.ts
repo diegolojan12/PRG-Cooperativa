@@ -127,7 +127,7 @@ export interface Referido {
   ultimoIntento?: string | null;
   /** Inicial cargado a mano y sin cuenta en SUMA: el socio puede corregir sus datos (HU-011). */
   editable?: boolean;
-  /** Fecha en que se envió el enlace para abrir la cuenta en la Cooperativa. */
+  /** Fecha en que se le pidió abrir la cuenta en una agencia de la Cooperativa. */
   linkEnviadoEn?: string | null;
   progreso?: EtapaReferido[];
 }

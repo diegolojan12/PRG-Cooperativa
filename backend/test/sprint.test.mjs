@@ -441,7 +441,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const consulta = await nuevoSocio.get('/api/referidos');
       assert.equal(consulta.body.items[0].nombre, 'Invitada');
       assert.equal(consulta.body.items[0].estado, 'EN_REVISION', 'el invitado no necesita cuenta: recibe el enlace');
-      assert.equal(consulta.body.items[0].causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
+      assert.equal(consulta.body.items[0].causa, 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.');
       assert.deepEqual(consulta.body.items[0].progreso.map((e) => e.estado), ['HECHA', 'EN_CURSO', 'PENDIENTE']);
       assert.equal((await nuevoSocio.get('/api/referidos/exportar')).status, 403);
       const descarga = await admin.get('/api/referidos/exportar');
@@ -791,7 +791,7 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
       assert.equal(ultimo.anterior, 'INICIAL');
       assert.equal(ultimo.nuevo, 'EN_REVISION');
       assert.equal(ultimo.enlaceEnviado, true);
-      assert.equal(ultimo.causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
+      assert.equal(ultimo.causa, 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.');
     });
 
     await t.test('RF-11-5: no se asocia a quien se registró hace más de 30 días', async () => {

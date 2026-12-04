@@ -7,6 +7,8 @@ import { AvisoPrivacidad } from '../../core/models/domain';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { celularPattern, emailPattern, passwordRules, toggle } from '../../shared/validacion';
+import { Etapa, LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 import { AuthPreviewComponent } from './auth-preview.component';
 
 /** Campos del formulario que el servidor puede marcar con error. */
@@ -35,10 +37,16 @@ const PASO_DE: Record<string, number> = {
 
 @Component({
   selector: 'app-registro-page',
-  imports: [RouterLink, AuthPreviewComponent],
+  imports: [RouterLink, AuthPreviewComponent, LineaEtapasComponent, IconComponent],
   templateUrl: './registro.page.html',
 })
 export class RegistroPage {
+  /** Recorrido de quien llega invitado: está creando su perfil (paso 1). */
+  readonly etapasReferido: Etapa[] = [
+    { titulo: 'Creas tu perfil en SUMA', detalle: 'Estás aquí.', estado: 'EN_CURSO' },
+    { titulo: 'Abres tu cuenta de ahorro', detalle: 'En persona, en una agencia de la Cooperativa.', estado: 'PENDIENTE' },
+    { titulo: 'Invitación exitosa', detalle: 'La Cooperativa confirma tu cuenta y ambos suman puntos.', estado: 'PENDIENTE' },
+  ];
   private auth = inject(AuthApi);
   private router = inject(Router);
   private viewport = inject(ViewportScroller);
@@ -52,7 +60,7 @@ export class RegistroPage {
   readonly codigoReferido = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('ref') ?? '');
   /**
    * Quien llega con un código es referido: por definición no tiene cuenta en la Cooperativa,
-   * así que no se le pregunta. Al registrarse recibe por correo el enlace para abrirla.
+   * así que no se le pregunta. La cuenta se abre en persona, en una agencia.
    */
   readonly esReferido = computed(() => /^[A-Z0-9]{8}$/.test(this.codigoReferido().trim().toUpperCase()));
   readonly steps = ['Tus datos', 'Tu cuenta', 'Crea tu acceso'];

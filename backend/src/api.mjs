@@ -29,12 +29,10 @@ const POR_PAGINA_BITACORA = 50; // RF-42-2
 const POR_PAGINA_PUNTOS = 20; // RF-12-3
 const POR_PAGINA_CAMPANIAS = 20;
 /**
- * Página para abrir una cuenta de ahorro (se envía a cada referido). Por defecto es el simulador de
- * apertura de SUMA (/abrir-cuenta); en producción se configura la página oficial de la Cooperativa,
- * por ejemplo https://www.lorente.fin.ec/ahorro-socio/.
+ * La cuenta de ahorro se abre en persona, en una agencia de la Cooperativa. Si se configura, el correo
+ * al referido incluye la página oficial con requisitos y agencias (p. ej. https://www.lorente.fin.ec/ahorro-socio/).
  */
-const URL_APERTURA_CUENTA =
-  process.env.SUMA_URL_APERTURA_CUENTA || new URL('/abrir-cuenta', process.env.FRONTEND_URL || 'http://localhost:4200').href;
+const URL_INFO_APERTURA = process.env.SUMA_URL_APERTURA_CUENTA || null;
 const PROCESO_MS = 60_000; // revisión de reintentos vencidos; el intervalo real es reintentoValidacionMinutos
 const TEXTO_MAX_CONFIG = 500; // RF-14-1
 const PALABRAS_BLOQUEADAS_MAX = 2000; // parámetro de moderación (lista separada por comas)
@@ -297,7 +295,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
     const [fila] = await db.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['puntosReferido']);
     return { puntos: Number(fila?.valor) || 0, campania: null };
   }
-  /** Correo con el enlace oficial para abrir la cuenta de ahorro y los beneficios de SUMA. */
+  /** Correo que invita a abrir la cuenta de ahorro en una agencia, con los beneficios de SUMA. */
   async function enviarEnlaceApertura({ persona, socio }) {
     if (!persona?.correo) return;
     const beneficios = await beneficiosReferido(socio?.provincia);
@@ -310,9 +308,9 @@ export async function createApi(database = undefined, { fuente = undefined, base
         'Hola ' + nombre + ',',
         '',
         (invitador ? invitador + ' te invitó a SUMA. ' : 'Ya tienes tu perfil en SUMA. ') +
-          'El último paso es abrir tu cuenta de ahorro en la Cooperativa Padre Julián Lorente:',
-        '',
-        URL_APERTURA_CUENTA,
+          'El último paso es abrir tu cuenta de ahorro en la Cooperativa Padre Julián Lorente.',
+        'La cuenta se abre en persona: acércate a cualquier agencia de la Cooperativa.',
+        ...(URL_INFO_APERTURA ? ['Requisitos y agencias: ' + URL_INFO_APERTURA] : []),
         '',
         'Beneficios al abrir tu cuenta:',
         beneficios.puntos > 0
@@ -321,7 +319,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         invitador ? '- ' + invitador + ' también gana puntos por invitarte.' : '- Puedes invitar a tus conocidos y ganar puntos.',
         '- Canjeas tus puntos por beneficios de la Cooperativa.',
         '',
-        'Cuando la Cooperativa apruebe tu cuenta, tu invitación quedará como exitosa automáticamente.',
+        'Cuando la Cooperativa registre tu cuenta, tu invitación quedará como exitosa automáticamente.',
       ].join('\n'),
     });
   }
@@ -988,7 +986,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         'Bienvenido a SUMA',
         cuenta
           ? 'Validaremos tu cuenta de la Cooperativa automáticamente cuando confirmes tu correo.'
-          : 'Te enviamos a tu correo el enlace para abrir tu cuenta de ahorro en la Cooperativa con tus beneficios.',
+          : 'El siguiente paso es abrir tu cuenta de ahorro en una agencia de la Cooperativa. Te enviamos los detalles a tu correo.',
         client,
       );
       return { ...(await confirmacionCorreo.iniciar(user.id, client)), usuarioId: user.id, validacionId, referido: !!socio };
@@ -1444,6 +1442,20 @@ export async function createApi(database = undefined, { fuente = undefined, base
 
   // Se registra después de /referidos/asociables para no capturar esa ruta.
   /** HU-011: el socio abre los datos que él mismo cargó de un referido Pendiente sin cuenta, para corregirlos. */
+  /**
+   * La persona referida consulta en qué etapa va su invitación (Inicial → En revisión → Exitoso).
+   * Responde null si la cuenta no llegó por una invitación.
+   */
+  route('get', '/mi-invitacion', async (req, res) => {
+    const user = await current(req);
+    const [ref] = await db.query(
+      `SELECT r.*, s.nombre AS "nombreSocio" FROM "Referido" r JOIN "Usuario" s ON s.id=r."socioId"
+        WHERE r."usuarioId"=$1 AND r."eliminadoEn" IS NULL ORDER BY r."creadoEn" DESC LIMIT 1`,
+      [user.id],
+    );
+    res.json(ref ? new Referido(ref).consultaInvitado(ref.nombreSocio) : null);
+  });
+
   route('get', '/referidos/:id', async (req, res) => {
     const user = await current(req, 'referidos');
     const ref = await db.transaction((client) => findReferral(req.params.id, user, client));

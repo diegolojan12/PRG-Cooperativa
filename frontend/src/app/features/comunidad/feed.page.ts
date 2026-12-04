@@ -16,6 +16,7 @@ import {
   TipoPublicacion,
 } from './contenido-ejemplo';
 import { InvitacionComponent } from '../referidos/invitacion.component';
+import { MiInvitacionEstadoComponent } from '../referidos/mi-invitacion-estado.component';
 
 interface Publicacion extends PublicacionEjemplo {
   meGusta: boolean;
@@ -30,7 +31,7 @@ interface Publicacion extends PublicacionEjemplo {
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [RouterLink, IconComponent, DatePipe, DecimalPipe, ContarDirective, InvitacionComponent],
+  imports: [RouterLink, IconComponent, DatePipe, DecimalPipe, ContarDirective, InvitacionComponent, MiInvitacionEstadoComponent],
   templateUrl: './feed.page.html',
 })
 export class FeedPage implements OnInit {

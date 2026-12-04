@@ -1236,3 +1236,25 @@
     transition: none !important;
   }
 }
+
+/* ---------- Seguimiento de la invitación (persona referida) ---------- */
+.cm-invite-status {
+  padding: 20px 22px;
+  display: grid;
+  gap: 18px;
+}
+.cm-invite-status h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.cm-invite-status header p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cm-invite-status .cm-cta {
+  justify-self: start;
+  margin: 0;
+  font-weight: 700;
+}

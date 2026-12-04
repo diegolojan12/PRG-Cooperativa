@@ -282,7 +282,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.equal(ok.status, 201, JSON.stringify(ok.body));
       assert.equal(ok.body.socio, 'Daniela');
       assert.equal(ok.body.estado, 'EN_REVISION', 'asociar no equivale a aprobar: recibe el enlace');
-      assert.equal(ok.body.causa, 'Le enviamos el enlace para abrir su cuenta; esperamos la confirmación de la Cooperativa.');
+      assert.equal(ok.body.causa, 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.');
       const ref = await referidoDe(persona.id);
       assert.equal(ref.socioId, socioDemo.id);
       assert.equal((await aceptar(codigoSocio)).status, 409, 'un solo socio referidor');

@@ -13,6 +13,9 @@
       <p>{{ resumen()?.bienvenida || 'Cada conexión suma. Mira las novedades de la cooperativa y participa.' }}</p>
     </section>
 
+    <!-- Seguimiento de la invitación: solo aparece si la cuenta llegó por un referido. -->
+    <app-mi-invitacion-estado />
+
     <form class="cm-card cm-compose" (submit)="$event.preventDefault(); publicar()">
       <span class="cm-avatar">{{ iniciales() }}</span>
       <div class="cm-compose-body">
