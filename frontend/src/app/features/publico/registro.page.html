@@ -55,7 +55,7 @@
               placeholder="nombre@correo.com"
             />
             <span class="ayuda" id="ayudaCorreo"
-              >Recibirás los avisos de tu cuenta en este correo.</span
+              >Recibirás los avisos en este correo. Si ya eres cliente de la Cooperativa, usa el que registraste allí.</span
             >
             <span class="msgError" id="errorCorreo"
               >El correo está incompleto. Escríbelo completo, por ejemplo nombre@correo.com.</span
@@ -136,78 +136,18 @@
             </div>
           </div>
         }
-        <!-- Se oculta (no se quita) para conservar las referencias #tipo y #numCuenta. -->
-        <div [hidden]="esReferido()">
-          <p class="lead">¿Tienes una cuenta de ahorros o corriente en la Cooperativa?</p>
-
-          <div class="opciones">
-            <button
-              type="button"
-              class="opcion"
-              id="opSi"
-              [class.sel]="linked() === true"
-              [attr.aria-pressed]="linked() === true"
-              (click)="chooseAccount(true)"
-            >
-              <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-tarjeta" /></span>
-              <strong>Sí, tengo cuenta</strong>
-              <small>Solicita su vinculación a la cooperativa.</small>
-            </button>
-            <button
-              type="button"
-              class="opcion"
-              id="opNo"
-              [class.sel]="linked() === false"
-              [attr.aria-pressed]="linked() === false"
-              (click)="chooseAccount(false)"
-            >
-              <span class="icono azul" aria-hidden="true"><app-icon name="ayuda" /></span>
-              <strong>No, aún no</strong>
-              <small>Puedes crear tu perfil y vincularla después.</small>
-            </button>
+        @if (!esReferido()) {
+          <p class="lead">Si ya eres cliente, te reconocemos por tu correo.</p>
+          <div class="cuentaBox visible" id="cuentaCliente">
+            <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-agencia" /></span>
+            <p>
+              <strong>No necesitas escribir tu número de cuenta.</strong>
+              Si ya tienes una cuenta de ahorro en la Cooperativa, regístrate con el mismo correo que
+              diste en tu agencia: al confirmarlo, la reconocemos sola. Si aún no la tienes, crea tu
+              perfil y ábrela después en cualquier agencia (es en persona).
+            </p>
           </div>
-          <span class="msgErrorSuelto" id="errorOpcion" [hidden]="!errors().includes('account')"
-            >Selecciona una opción para continuar.</span
-          >
-
-          <div class="cuentaBox" id="cuentaBox" [class.visible]="linked() === true">
-            <div class="fila2">
-              <div class="campo" id="campoTipo">
-                <label for="tipo">Tipo de cuenta</label>
-                <select id="tipo" #tipo aria-describedby="ayudaTipo">
-                  <option value="ahorros">Ahorros</option>
-                  <option value="corriente">Corriente</option>
-                </select>
-                <span class="ayuda" id="ayudaTipo">Selecciona el tipo de tu cuenta.</span>
-              </div>
-              <div class="campo" id="campoNumCuenta" [class.error]="errors().includes('numCuenta')">
-                <label for="numCuenta">Número de cuenta</label>
-                <input
-                  type="text"
-                  id="numCuenta"
-                  #numCuenta
-                  [attr.aria-invalid]="errors().includes('numCuenta')"
-                  inputmode="numeric"
-                  aria-describedby="ayudaNumCuenta errorNumCuenta"
-                  placeholder="Ej. 2100123456"
-                  maxlength="10"
-                />
-                <span class="ayuda" id="ayudaNumCuenta"
-                  >10 dígitos, sin guiones. Ej. 2100123456.</span
-                >
-                <span class="msgError" id="errorNumCuenta"
-                  >La cuenta tiene exactamente 10 dígitos. Revisa que no falten números.</span
-                >
-              </div>
-            </div>
-
-            <div class="nota" style="margin-bottom: 0">
-              Al confirmar tu correo validaremos la cuenta automáticamente con la base de la
-              Cooperativa (titular, número y condición habilitada). Crear tu perfil no abre ni mueve
-              una cuenta bancaria.
-            </div>
-          </div>
-        </div>
+        }
 
         <div class="accionesPaso">
           <button type="button" class="btnOutline" id="atras2" (click)="goTo(1)">Atrás</button>
@@ -215,7 +155,7 @@
             type="button"
             class="btnPrimario btnBtn"
             id="sig2"
-            (click)="continueAccount(numCuenta.value)"
+            (click)="continueAccount()"
           >
             Continuar <span>→</span>
           </button>
@@ -345,7 +285,7 @@
             class="btnPrimario btnBtn"
             id="crear"
             [disabled]="busy()"
-            (click)="submit(clave.value, clave2.value, acepto.checked, tipo.value)"
+            (click)="submit(clave.value, clave2.value, acepto.checked)"
           >
             {{ busy() ? 'Creando cuenta…' : 'Crear cuenta' }}
           </button>

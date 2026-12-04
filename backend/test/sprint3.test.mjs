@@ -169,6 +169,22 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.equal(fila.nombre, 'Carla');
       assert.equal(fila.causa, null);
       assert.deepEqual(fila.progreso.map((e) => [e.clave, e.estado]), [['INICIAL', 'HECHA'], ['EN_REVISION', 'HECHA'], ['EXITOSO', 'HECHA']]);
+      // Al abrir su cuenta en la agencia queda como socia verificada (reconocida por su correo) y puede invitar.
+      const [verificada] = await db.query('SELECT "cuentaEstado","codigoReferido" FROM "Usuario" WHERE id=$1', [persona.id]);
+      assert.equal(verificada.cuentaEstado, 'APROBADO');
+      assert.ok(verificada.codigoReferido);
+    });
+
+    await t.test('Cuenta presencial: quien ya es cliente se reconoce por su correo, sin número de cuenta', async () => {
+      clientes.abrir('ya-cliente@ejemplo.ec');
+      const persona = await registrar({ nombre: 'Rosa Reconocida', correo: 'ya-cliente@ejemplo.ec', celular: '0980000010' });
+      assert.equal(persona.cuentaEstado, 'APROBADO');
+      const avisos = await db.query('SELECT titulo FROM "Notificacion" WHERE "usuarioId"=$1', [persona.id]);
+      assert.ok(avisos.some((n) => n.titulo === 'Tu cuenta de la Cooperativa está verificada'));
+      // Con la cuenta inactiva no se reconoce.
+      clientes.abrir('inactiva@ejemplo.ec', false);
+      const otra = await registrar({ nombre: 'Iván Inactivo', correo: 'inactiva@ejemplo.ec', celular: '0980000011' });
+      assert.notEqual(otra.cuentaEstado, 'APROBADO');
     });
 
     await t.test('RF-13-5: con la campaña Pausada no se acreditan sus puntos', async () => {

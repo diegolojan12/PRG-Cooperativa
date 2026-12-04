@@ -4,7 +4,7 @@
     --azul: #2b6cb5;
     --amarillo: #ffc400;
     --amarillo-claro: #f6d44a;
-    --gris-texto: #6b7a90;
+    --gris-texto: #5d6b80; /* 5.4:1 sobre blanco (WCAG AA) */
     --fondo: #f7f9fc;
 }
 
@@ -1330,9 +1330,9 @@ app-login-page, app-registro-page, app-recuperar-page, app-confirmar-correo-page
     margin-bottom: 26px;
 }
 .cuentaBox.visible{ display: block; }
-#cuentaReferido .icono{ width: 48px; height: 48px; margin-bottom: 14px; }
-#cuentaReferido p{ color: var(--azul-oscuro); line-height: 1.5; margin: 0 0 14px; }
-#cuentaReferido p strong{ display: block; margin-bottom: 4px; }
+#cuentaReferido .icono, #cuentaCliente .icono{ width: 48px; height: 48px; margin-bottom: 14px; }
+#cuentaReferido p, #cuentaCliente p{ color: var(--azul-oscuro); line-height: 1.5; margin: 0 0 14px; }
+#cuentaReferido p strong, #cuentaCliente p strong{ display: block; margin-bottom: 4px; }
 /* Línea de tiempo del referido en el registro (los estilos de los pasos vienen del componente). */
 .etapasReferido{ margin: 14px 0 16px; }
 .codigoInput{ letter-spacing: 12px; text-align: left; }

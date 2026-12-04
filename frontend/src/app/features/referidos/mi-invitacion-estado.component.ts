@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { SessionStore } from '../../core/auth/session.store';
 import { EstadoReferido, EtapaReferido } from '../../core/models/domain';
 import { AgenciasCercanasComponent } from '../../shared/agencias/agencias-cercanas.component';
 import { Etapa, LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
@@ -41,6 +42,10 @@ const TEXTOS: Record<EtapaReferido['clave'], { titulo: string; enCurso?: string;
         </header>
         <app-linea-etapas [etapas]="etapas()" etiqueta="Etapas de tu invitación" />
         @if (d.estado === 'INICIAL' || d.estado === 'EN_REVISION') {
+          <p class="cm-invite-correo">
+            Al abrir tu cuenta, da este mismo correo: <strong>{{ correo() }}</strong>. Así la
+            reconocemos sola y completas tu invitación.
+          </p>
           <app-agencias-cercanas />
         } @else if (d.estado === 'EXITOSO') {
           <a class="cm-cta" routerLink="/panel/puntos">Ver mis puntos</a>
@@ -51,6 +56,8 @@ const TEXTOS: Record<EtapaReferido['clave'], { titulo: string; enCurso?: string;
 })
 export class MiInvitacionEstadoComponent implements OnInit {
   private http = inject(HttpClient);
+  private sesion = inject(SessionStore);
+  readonly correo = computed(() => this.sesion.usuario()?.correo ?? '');
   readonly datos = signal<MiInvitacion | null>(null);
 
   readonly etapas = computed<Etapa[]>(() =>

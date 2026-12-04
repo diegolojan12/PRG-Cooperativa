@@ -309,7 +309,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         '',
         (invitador ? invitador + ' te invitó a SUMA. ' : 'Ya tienes tu perfil en SUMA. ') +
           'El último paso es abrir tu cuenta de ahorro en la Cooperativa Padre Julián Lorente.',
-        'La cuenta se abre en persona: acércate a cualquier agencia de la Cooperativa.',
+        'La cuenta se abre en persona: acércate a cualquier agencia de la Cooperativa y da este mismo correo (' + persona.correo + ').',
         ...(URL_INFO_APERTURA ? ['Requisitos y agencias: ' + URL_INFO_APERTURA] : []),
         '',
         'Beneficios al abrir tu cuenta:',
@@ -319,7 +319,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         invitador ? '- ' + invitador + ' también gana puntos por invitarte.' : '- Puedes invitar a tus conocidos y ganar puntos.',
         '- Canjeas tus puntos por beneficios de la Cooperativa.',
         '',
-        'Cuando la Cooperativa registre tu cuenta, tu invitación quedará como exitosa automáticamente.',
+        'Así reconocemos tu cuenta sola y tu invitación queda como exitosa, sin trámites extra.',
       ].join('\n'),
     });
   }
@@ -761,6 +761,14 @@ export async function createApi(database = undefined, { fuente = undefined, base
       siguienteReintento: ultima?.siguienteReintento ?? null,
     });
   });
+  // La cuenta se abre en persona: se consulta si el correo confirmado ya tiene una cuenta activa.
+  route('post', '/auth/cuenta/reconocer', async (req, res) => {
+    const usuario = await current(req);
+    if (!esParticipante(usuario.rolInfo)) fail('La verificación de cuenta es para socios y clientes.', 403);
+    const reconocida = await validacion.reconocerPorCorreo(usuario.id);
+    const [actual] = await db.query('SELECT "cuentaEstado" FROM "Usuario" WHERE id=$1', [usuario.id]);
+    res.json({ reconocida, cuentaVerificada: CuentaCooperativa.estaAprobada(actual?.cuentaEstado) });
+  });
   /**
    * Vincula una cuenta de la Cooperativa al usuario y la valida al momento contra la fuente institucional.
    * `req` es null cuando lo hace el sistema (cuenta abierta en el simulador de apertura).
@@ -986,7 +994,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         'Bienvenido a SUMA',
         cuenta
           ? 'Validaremos tu cuenta de la Cooperativa automáticamente cuando confirmes tu correo.'
-          : 'El siguiente paso es abrir tu cuenta de ahorro en una agencia de la Cooperativa. Te enviamos los detalles a tu correo.',
+          : 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da este mismo correo y la reconoceremos sola.',
         client,
       );
       return { ...(await confirmacionCorreo.iniciar(user.id, client)), usuarioId: user.id, validacionId, referido: !!socio };

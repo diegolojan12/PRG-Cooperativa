@@ -22,20 +22,11 @@
 
 @if (!session.esAdmin() && !session.usuario()?.cuentaVerificada) {
   <div class="s-info-banner">
-    @if (session.usuario()?.cuentaEstado === 'PENDIENTE') {
-      <p>
-        Estamos validando tu cuenta con la base de la Cooperativa de forma automática. Podrás
-        referir apenas se apruebe.
-      </p>
-      <a class="s-secondary" routerLink="/panel/mi-cuenta">Ver el estado de mi cuenta</a>
-    } @else {
-      <p>
-        Para referir necesitas una cuenta de la Cooperativa verificada. Si ya eres socio, vincúlala;
-        si no, ábrela aquí mismo y se vinculará sola al aprobarse.
-      </p>
-      <a class="s-primary" routerLink="/panel/abrir-cuenta">Crear cuenta de ahorro</a>
-      <a class="s-secondary" routerLink="/panel/mi-cuenta">Vincular mi cuenta</a>
-    }
+    <p>
+      Para referir necesitas una cuenta de ahorro activa en la Cooperativa. Se abre en persona, en
+      una agencia, y la reconocemos sola por tu correo.
+    </p>
+    <a class="s-secondary" routerLink="/panel/mi-cuenta">Ver el estado de mi cuenta</a>
   </div>
 }
 

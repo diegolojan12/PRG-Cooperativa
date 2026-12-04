@@ -36,7 +36,7 @@ try {
     if (aviso)
       await db.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)', [u.id, aviso.version, ahora.toISOString()]);
     await db.query('INSERT INTO "Notificacion" ("usuarioId",titulo,mensaje,fecha) VALUES ($1,$2,$3,$4)', [
-      u.id, 'Bienvenido a SUMA', 'El siguiente paso es abrir tu cuenta de ahorro en una agencia de la Cooperativa. Te enviamos los detalles a tu correo.', ahora.toISOString(),
+      u.id, 'Bienvenido a SUMA', 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da este mismo correo y la reconoceremos sola.', ahora.toISOString(),
     ]);
     return u.id;
   }

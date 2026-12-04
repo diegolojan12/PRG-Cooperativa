@@ -29,7 +29,7 @@
         </a>
       }
     </nav>
-    @if (session.puede('referidos')) {
+    @if (puedeReferir()) {
       <a class="cm-cta" routerLink="/panel/referidos" [queryParams]="{ nuevo: 1 }">
         <app-icon name="plus" />Nuevo referido
       </a>

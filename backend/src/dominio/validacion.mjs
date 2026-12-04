@@ -295,8 +295,55 @@ export class ValidacionAutomatica {
     return efecto.resultado;
   }
 
+  /**
+   * La cuenta de ahorro se abre en persona, en una agencia, y la Cooperativa no comparte números de
+   * cuenta: quien tiene una cuenta activa se reconoce por su correo confirmado en SUMA, consultando
+   * la base de clientes (solo "activa sí/no"). Sirve para el cliente que se registra y para el
+   * referido que ya abrió su cuenta. Devuelve true si la cuenta quedó verificada en esta llamada.
+   */
+  async reconocerPorCorreo(usuarioId, ahora = new Date()) {
+    const [previo] = await this.db.query(
+      'SELECT correo,activo,"correoVerificado","cuentaEstado",rol FROM "Usuario" WHERE id=$1',
+      [usuarioId],
+    );
+    if (!previo?.activo || !previo.correoVerificado || CuentaCooperativa.estaAprobada(previo.cuentaEstado)) return false;
+    if (!(await this.participa(previo.rol))) return false;
+    let consulta;
+    try {
+      consulta = await this.baseClientes.buscarPorCorreo(previo.correo);
+    } catch {
+      return false; // sin respuesta de la base: se vuelve a intentar en el próximo cambio o revisión
+    }
+    if (!consulta?.disponible || !consulta.cliente?.activa) return false;
+    return this.db.transaction(async (client) => {
+      const [usuario] = await this.db.queryRaw(
+        `UPDATE "Usuario" SET "cuentaEstado"='APROBADO',"tipoCuenta"=COALESCE("tipoCuenta",'ahorros'),
+           "cuentaCausa"=NULL,"cuentaRevisadaEn"=$2
+         WHERE id=$1 AND activo AND COALESCE("cuentaEstado",'') NOT IN ('APROBADO','APROBADA')
+         RETURNING id,rol,"codigoReferido"`,
+        [usuarioId, ISO(ahora)],
+        client,
+      );
+      if (!usuario) return false;
+      await this.generarCodigo(usuario, client); // ya puede invitar
+      await this.auditar('Cuenta reconocida por correo', 'La base de clientes confirma una cuenta activa', client, {
+        objetivoId: usuarioId,
+        datos: { anterior: previo.cuentaEstado ?? null, nuevo: 'APROBADO', reglaVersion: REGLA_VALIDACION },
+      });
+      await this.notificar(
+        usuarioId,
+        'Tu cuenta de la Cooperativa está verificada',
+        'Reconocimos tu cuenta de ahorro por tu correo. Ya puedes invitar a tus conocidos y ganar puntos.',
+        client,
+        'cuenta:' + usuarioId + ':CORREO',
+      );
+      return true;
+    });
+  }
+
   /** Reevaluación tras confirmar el correo, dar de baja o validar la cuenta (RF-11-4). */
   async alCambiarUsuario(usuarioId, ahora = new Date()) {
+    await this.reconocerPorCorreo(usuarioId, ahora);
     const [pendiente] = await this.db.query(
       'SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2',
       [usuarioId, 'PENDIENTE'],
@@ -442,6 +489,9 @@ export class ValidacionAutomatica {
     if (!efecto) return null;
     if (efecto.enviarEnlace && this.enviarEnlaceApertura)
       await this.enviarEnlaceApertura({ persona: efecto.persona, socio: efecto.socio, referido: efecto.referido });
+    // Al abrir su cuenta, la persona referida también queda como socia verificada.
+    if (efecto.resultado.estado === ESTADOS_REFERIDO.EXITOSO && efecto.persona)
+      await this.reconocerPorCorreo(efecto.persona.id, ahora);
     return efecto.resultado;
   }
 

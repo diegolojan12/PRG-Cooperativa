@@ -1253,6 +1253,16 @@
   font-size: 14px;
   color: var(--muted);
 }
+.cm-invite-correo {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--navy);
+  border-radius: 8px;
+  background: #f3f6fb;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--navy);
+}
 .cm-invite-status .cm-cta {
   justify-self: start;
   margin: 0;

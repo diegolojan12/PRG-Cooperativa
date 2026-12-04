@@ -64,6 +64,10 @@ export class AuthApi {
       { params: mostrar ? { mostrar: '1' } : {} },
     );
   }
+  /** Consulta si el correo confirmado ya tiene una cuenta activa en la Cooperativa (abierta en agencia). */
+  reconocerCuenta() {
+    return this.http.post<{ reconocida: boolean; cuentaVerificada: boolean }>('/api/auth/cuenta/reconocer', {});
+  }
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
     /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */
     return this.http.post<{

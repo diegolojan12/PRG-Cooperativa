@@ -47,14 +47,21 @@ export class ComunidadShellComponent {
   readonly saliendo = signal(false);
   readonly anio = new Date().getFullYear();
 
+  /** Solo quien tiene su cuenta de la Cooperativa verificada puede referir (la cuenta se abre en agencia). */
+  readonly puedeReferir = computed(
+    () => this.session.puede('referidos') && !!this.session.usuario()?.cuentaVerificada,
+  );
+  private readonly visibles = computed(() =>
+    this.session.menu().filter((m) => m.id !== 'referidos' || this.puedeReferir()),
+  );
   readonly menu = computed(() =>
-    this.session.menu().filter((m) => m.id !== 'notificaciones' && m.id !== 'ayuda'),
+    this.visibles().filter((m) => m.id !== 'notificaciones' && m.id !== 'ayuda'),
   );
   readonly utilidades = computed(() =>
-    this.session.menu().filter((m) => m.id === 'notificaciones' || m.id === 'ayuda'),
+    this.visibles().filter((m) => m.id === 'notificaciones' || m.id === 'ayuda'),
   );
   readonly pestanas = computed(() => {
-    const permitidos = this.session.menu().filter((m) => m.disponible || PESTANAS.includes(m.id));
+    const permitidos = this.visibles().filter((m) => m.disponible || PESTANAS.includes(m.id));
     return PESTANAS.map((id) => permitidos.find((m) => m.id === id))
       .filter((m): m is NonNullable<typeof m> => !!m)
       .slice(0, 4);

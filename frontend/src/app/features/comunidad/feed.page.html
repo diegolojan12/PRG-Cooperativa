@@ -150,19 +150,26 @@
           </div>
           <div>
             <strong>Mis puntos</strong>
-            <p>{{ avance() }}% de tus referidos ya son exitosos.</p>
+            @if (session.usuario()?.cuentaVerificada) {
+              <p>{{ avance() }}% de tus referidos ya son exitosos.</p>
+            } @else {
+              <p>Sumas puntos al participar en SUMA.</p>
+            }
           </div>
         </div>
-        <div class="cm-mini-stats">
-          <div>
-            <strong [appContar]="r.referidos"></strong
-            ><small>Referidos</small>
+        <!-- Solo quien puede referir (cuenta verificada) ve sus números de referidos. -->
+        @if (session.usuario()?.cuentaVerificada) {
+          <div class="cm-mini-stats">
+            <div>
+              <strong [appContar]="r.referidos"></strong
+              ><small>Referidos</small>
+            </div>
+            <div>
+              <strong [appContar]="r.estados.EXITOSO"></strong
+              ><small>Exitosos</small>
+            </div>
           </div>
-          <div>
-            <strong [appContar]="r.estados.EXITOSO"></strong
-            ><small>Exitosos</small>
-          </div>
-        </div>
+        }
         @if (session.puede('puntos')) {
           <a class="cm-foot" routerLink="/panel/puntos">Ver mi saldo e historial</a>
         }
@@ -188,17 +195,12 @@
         }
       </section>
     }
-    <!-- HU-017 / HU-018 / RF-06-2: compartir en menos de 15 s, o el aviso para vincular la cuenta. -->
-    @if (session.puede('referidos')) {
+    <!-- HU-017 / HU-018 / RF-06-2: compartir en menos de 15 s; solo con la cuenta de la Cooperativa verificada. -->
+    @if (session.puede('referidos') && session.usuario()?.cuentaVerificada) {
       <section class="cm-card cm-widget" aria-labelledby="invitaTitulo">
         <h2 id="invitaTitulo">Invita y gana</h2>
-        @if (session.usuario()?.cuentaVerificada) {
-          <app-invitacion [compacta]="true" />
-          <a class="cm-foot" routerLink="/panel/mi-cuenta">Ver mi código QR</a>
-        } @else {
-          <p>Para referir necesitas tu cuenta de la Cooperativa aprobada.</p>
-          <a class="cm-cta" routerLink="/panel/mi-cuenta">Vincular mi cuenta</a>
-        }
+        <app-invitacion [compacta]="true" />
+        <a class="cm-foot" routerLink="/panel/mi-cuenta">Ver mi código QR</a>
       </section>
     }
     <section class="cm-card cm-widget" aria-labelledby="tendenciasTitulo">

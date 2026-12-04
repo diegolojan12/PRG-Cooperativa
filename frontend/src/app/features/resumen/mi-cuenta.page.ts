@@ -1,196 +1,147 @@
 import { RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
-import { CuentaVinculada, ETIQUETAS_CAUSA, ETIQUETAS_ESTADO_CUENTA } from '../../core/models/domain';
+import { CuentaVinculada } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
-import { CampoComponent } from '../../shared/campo/campo.component';
+import { enfocarAlAparecer } from '../../core/ui/foco-navegacion';
+import { AgenciasCercanasComponent } from '../../shared/agencias/agencias-cercanas.component';
 import { InvitacionComponent } from '../referidos/invitacion.component';
 
+/**
+ * Mi cuenta de la Cooperativa. La cuenta de ahorro se abre en persona, en una agencia, y la
+ * Cooperativa no comparte números de cuenta: SUMA la reconoce por el correo confirmado.
+ * HU-017: con la cuenta verificada aparece el enlace y el QR para invitar.
+ */
 @Component({
   selector: 'app-mi-cuenta-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, CampoComponent, InvitacionComponent],
+  imports: [RouterLink, InvitacionComponent, AgenciasCercanasComponent],
   template: `
-    <div class="s-page-heading"><h1>Mi cuenta de la Cooperativa</h1></div>
-    <section class="s-card s-settings">
-      @if (error()) {
-        <p role="alert">{{ error() }}</p>
-      }
-      @if (cargando()) {
-        <p role="status">Consultando tu cuenta…</p>
-      } @else {
+    <div class="s-page-heading">
+      <div>
+        <h1>Mi cuenta de la Cooperativa</h1>
+        <p>La cuenta de ahorro se abre en persona, en una agencia de la Cooperativa.</p>
+      </div>
+    </div>
+    <section class="s-card s-settings mc-estado" aria-labelledby="estadoCuentaTitulo">
+      @if (verificada()) {
+        <h2 id="estadoCuentaTitulo" tabindex="-1">Tu cuenta está verificada</h2>
+        <p>
+          La Cooperativa confirma una cuenta de ahorro activa con tu correo. Ya puedes invitar a tus
+          conocidos y canjear tus puntos.
+        </p>
         @if (cuenta(); as c) {
-          <p>
-            {{ c.tipo === 'ahorros' ? 'Ahorros' : 'Corriente' }} ·
-            <span class="s-status" [attr.data-state]="c.estado">{{ estados[c.estado] }}</span>
-          </p>
           <p>
             Número de cuenta <strong>{{ c.numero }}</strong>
           </p>
-          <!-- HU-016 / RNF-16: resultado de la validación automática con su causa. -->
-          @if (c.estado === 'APROBADO') {
-            <p>Validada automáticamente con la base de la Cooperativa. Ya puedes referir y canjear.</p>
-          } @else if (c.causa) {
-            <p role="status">
-              @if (c.tipoCausa) {
-                <span class="s-chip">{{ causas[c.tipoCausa] }}</span>
-              }
-              {{ c.causa }}
-            </p>
-            @if (c.estado === 'PENDIENTE' && c.siguienteReintento) {
-              <p class="s-cause" data-causa="TECNICA">
-                Próximo intento automático: {{ c.siguienteReintento | date: 'dd/MM/yyyy HH:mm' : '-0500' }}.
-                No necesitas hacer nada.
-              </p>
-            }
-            @if (c.estado === 'RECHAZADO') {
-              <p class="s-cause">Revisa el tipo y el número, y vuelve a solicitar la vinculación.</p>
-            }
-          }
-          <div class="s-heading-actions">
-            <button
-              type="button"
-              class="s-secondary"
-              (click)="cargar(!visible())"
-              [disabled]="ocupado()"
-            >
-              {{ visible() ? 'Ocultar número' : 'Mostrar número' }}
-            </button>
-            <button type="button" class="s-secondary" (click)="cargar()" [disabled]="ocupado()">
-              Actualizar estado
-            </button>
-          </div>
         }
-        @if (cargada() && (!cuenta() || cuenta()?.estado === 'RECHAZADO')) {
-          <form [formGroup]="form" (ngSubmit)="vincular()" novalidate>
-            <h2>Vincular mi cuenta</h2>
-            <p class="s-cause">
-              ¿Aún no tienes cuenta en la Cooperativa?
-              <a routerLink="/panel/abrir-cuenta">Crea tu cuenta de ahorro</a> y se vinculará sola al aprobarse.
-            </p>
-            <app-campo
-              para="tipoCuentaVinculada"
-              etiqueta="Tipo de cuenta"
-              ayuda="Elige Ahorros o Corriente."
-            >
-              <select
-                id="tipoCuentaVinculada"
-                formControlName="tipoCuenta"
-                aria-describedby="tipoCuentaVinculada-ayuda"
-              >
-                <option value="ahorros">Ahorros</option>
-                <option value="corriente">Corriente</option>
-              </select>
-            </app-campo>
-            <app-campo
-              para="numeroCuentaVinculada"
-              etiqueta="Número de cuenta"
-              ayuda="Ingresa exactamente 10 dígitos. Ej. 2100123456."
-              [requerido]="true"
-              [error]="errorNumero() || null"
-            >
-              <input
-                id="numeroCuentaVinculada"
-                formControlName="cuenta"
-                inputmode="numeric"
-                maxlength="10"
-                aria-describedby="numeroCuentaVinculada-ayuda numeroCuentaVinculada-error"
-                [attr.aria-invalid]="!!errorNumero()"
-              />
-            </app-campo>
-            <button type="submit" class="s-primary" [disabled]="ocupado()">
-              Solicitar vinculación
-            </button>
-          </form>
-        } @else if (!cargada()) {
-          <button type="button" class="s-secondary" (click)="cargar()">Volver a intentar</button>
-        }
+      } @else {
+        <h2 id="estadoCuentaTitulo" tabindex="-1">Aún no encontramos tu cuenta</h2>
+        <p>
+          Reconocemos tu cuenta de ahorro por tu correo,
+          <strong>{{ correo() }}</strong>. No necesitas escribir el número de cuenta.
+        </p>
+        <ul class="mc-casos">
+          <li>
+            <strong>Si aún no tienes cuenta:</strong> acércate a una agencia y, al abrirla, da este
+            mismo correo.
+          </li>
+          <li>
+            <strong>Si ya eres cliente:</strong> puede que en la Cooperativa tengas registrado otro
+            correo. Actualízalo en tu agencia o cambia tu correo en
+            <a routerLink="/panel/perfil">Mi perfil</a>.
+          </li>
+        </ul>
+        <div class="mc-consulta">
+          <!-- aria-disabled (no disabled) para que el foco no se pierda mientras consulta. -->
+          <button type="button" class="s-secondary" (click)="consultar()" [attr.aria-disabled]="ocupado()">
+            {{ ocupado() ? 'Consultando…' : 'Volver a consultar' }}
+          </button>
+          <p class="mc-mensaje" role="status">{{ mensaje() }}</p>
+        </div>
+        <app-agencias-cercanas />
       }
     </section>
-    @if (cuenta()?.estado === 'APROBADO') {
+    @if (verificada()) {
       <section class="s-card s-settings" aria-labelledby="invitacionTitulo">
         <h2 id="invitacionTitulo">Mi invitación</h2>
         <app-invitacion />
       </section>
     }
   `,
+  styles: `
+    .mc-estado {
+      display: grid;
+      gap: 12px;
+    }
+    .mc-estado h2,
+    .mc-estado p {
+      margin: 0;
+    }
+    .mc-casos {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      line-height: 1.5;
+    }
+    .mc-consulta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .mc-mensaje {
+      font-size: 13px;
+      color: #4d617b;
+    }
+  `,
 })
-/** HU-015 (vincular), HU-017 (enlace y QR al aprobarse) y RF-05-5 (número enmascarado). */
 export class MiCuentaPage implements OnInit {
   private auth = inject(AuthApi);
   private avisos = inject(AvisoService);
   private sesion = inject(SessionStore);
-  private fb = inject(FormBuilder).nonNullable;
 
-  readonly estados = ETIQUETAS_ESTADO_CUENTA;
-  readonly causas = ETIQUETAS_CAUSA;
+  readonly verificada = computed(() => !!this.sesion.usuario()?.cuentaVerificada);
+  readonly correo = computed(() => this.sesion.usuario()?.correo ?? '');
+  /** Solo para cuentas vinculadas antes por número (se muestra enmascarado). */
   readonly cuenta = signal<CuentaVinculada | null>(null);
-  readonly cargada = signal(false);
-  readonly cargando = signal(false);
-  readonly visible = signal(false);
   readonly ocupado = signal(false);
-  readonly error = signal('');
-  readonly errorNumero = signal('');
-  readonly form = this.fb.group({
-    tipoCuenta: ['ahorros'],
-    cuenta: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
-  });
+  readonly mensaje = signal('');
 
   ngOnInit(): void {
-    void this.cargar();
+    if (this.verificada()) void this.cargarNumero();
+    else void this.consultar(true);
   }
 
-  async cargar(mostrar = false): Promise<void> {
-    this.cargando.set(true);
-    this.error.set('');
+  private async cargarNumero(): Promise<void> {
     try {
-      const cuenta = await firstValueFrom(this.auth.cuentaVinculada(mostrar));
-      this.cuenta.set(cuenta);
-      this.visible.set(mostrar);
-      this.cargada.set(true);
-      this.sesion.usuario.update(
-        (u) =>
-          u && {
-            ...u,
-            cuentaEstado: cuenta?.estado ?? null,
-            cuentaVerificada: cuenta?.estado === 'APROBADO',
-          },
-      );
-    } catch (error) {
-      this.error.set(leerError(error).mensaje);
-    } finally {
-      this.cargando.set(false);
+      this.cuenta.set(await firstValueFrom(this.auth.cuentaVinculada()));
+    } catch {
+      this.cuenta.set(null);
     }
   }
 
-  async vincular(): Promise<void> {
+  /** Pregunta a la base de clientes si el correo ya tiene una cuenta activa. */
+  async consultar(silencioso = false): Promise<void> {
     if (this.ocupado()) return;
-    this.error.set('');
-    this.errorNumero.set(this.form.invalid ? 'Ingresa exactamente 10 dígitos.' : '');
-    if (this.form.invalid) return;
     this.ocupado.set(true);
+    this.mensaje.set('');
     try {
-      const r = await firstValueFrom(this.auth.vincularCuenta(this.form.getRawValue()));
-      this.form.reset();
-      // HU-015: el resultado llega en la misma respuesta cuando la base institucional está disponible.
-      if (r.cuentaEstado === 'APROBADO')
-        this.avisos.exito('¡Listo! Validamos tu cuenta con la Cooperativa. Ya puedes referir.');
-      else if (r.cuentaEstado === 'RECHAZADO')
-        this.avisos.error('No pudimos validar la cuenta. ' + (r.causa ?? ''));
-      else
-        this.avisos.exito(
-          'Recibimos tu solicitud. ' + (r.causa ?? 'La validaremos automáticamente en unos minutos.'),
-        );
-      await this.cargar();
-      await this.sesion.refrescar();
+      const r = await firstValueFrom(this.auth.reconocerCuenta());
+      if (r.cuentaVerificada) {
+        await this.sesion.refrescar();
+        this.avisos.exito('¡Listo! Encontramos tu cuenta de la Cooperativa. Ya puedes invitar.');
+        // El botón desaparece al verificarse: el foco pasa al nuevo título del estado.
+        if (!silencioso) enfocarAlAparecer('#estadoCuentaTitulo');
+        void this.cargarNumero();
+      } else if (!silencioso) {
+        this.mensaje.set('Todavía no aparece una cuenta activa con tu correo. Vuelve a consultar después de abrirla.');
+      }
     } catch (error) {
-      const e = leerError(error);
-      this.errorNumero.set(e.campos['cuenta'] ?? '');
-      this.error.set(e.mensaje);
+      if (!silencioso) this.mensaje.set(leerError(error).mensaje);
     } finally {
       this.ocupado.set(false);
     }

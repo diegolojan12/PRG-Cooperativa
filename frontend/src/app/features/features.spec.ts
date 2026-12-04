@@ -79,17 +79,22 @@ const usuario = (rol: Rol): Usuario => {
   };
 };
 
-const setup = (rol: Rol) => {
+const setup = (rol: Rol, extra: Partial<Usuario> = {}) => {
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
   });
-  TestBed.inject(SessionStore).usuario.set(usuario(rol));
+  TestBed.inject(SessionStore).usuario.set({ ...usuario(rol), ...extra });
   return TestBed.inject(HttpTestingController);
 };
 
 describe('Menú por rol (HU-002, RF-08-3)', () => {
-  const opciones = (rol: Rol, tipo: Type<unknown> = ShellComponent, etiqueta = 'Navegación principal') => {
-    const http = setup(rol);
+  const opciones = (
+    rol: Rol,
+    tipo: Type<unknown> = ShellComponent,
+    etiqueta = 'Navegación principal',
+    extra: Partial<Usuario> = {},
+  ) => {
+    const http = setup(rol, extra);
     const fixture = TestBed.createComponent(tipo);
     fixture.detectChanges();
     http.match(() => true).forEach((r) => r.flush([]));
@@ -112,11 +117,16 @@ describe('Menú por rol (HU-002, RF-08-3)', () => {
     expect(menu).toContain('Notificaciones');
   });
   it('el socio recibe la experiencia de comunidad, sin opciones administrativas', () => {
-    const menu = opciones('SOCIO', ComunidadShellComponent);
+    const menu = opciones('SOCIO', ComunidadShellComponent, 'Navegación principal', { cuentaVerificada: true });
     expect(menu).toContain('Inicio');
     expect(menu).toContain('Referidos');
     expect(menu).not.toContain('Usuarios');
     expect(menu).not.toContain('Configuración');
+  });
+  it('sin cuenta de ahorro verificada, el socio no ve Referidos (la cuenta se abre en agencia)', () => {
+    const menu = opciones('SOCIO', ComunidadShellComponent);
+    expect(menu).toContain('Inicio');
+    expect(menu).not.toContain('Referidos');
   });
   it('un rol nuevo creado por el administrador obtiene exactamente el menú que se le asignó', () => {
     PERFILES['ASESOR'] = {

@@ -17,7 +17,6 @@ const CAMPO_SERVIDOR: Record<string, string> = {
   correo: 'correo',
   celular: 'celular',
   provincia: 'provincia',
-  cuenta: 'numCuenta',
   codigoReferido: 'codigoReferido',
   clave: 'clave',
   confirmacionClave: 'clave2',
@@ -31,7 +30,6 @@ const PASO_DE: Record<string, number> = {
   codigoReferido: 3,
   clave2: 3,
   terms: 3,
-  numCuenta: 2,
   clave: 3,
 };
 
@@ -52,7 +50,6 @@ export class RegistroPage {
   private viewport = inject(ViewportScroller);
   private avisos = inject(AvisoService);
   private identity = { nombre: '', correo: '', celular: '', provincia: '' };
-  private cuenta = '';
 
   readonly aviso = signal<AvisoPrivacidad | null>(null);
   readonly provincias = signal<string[]>([]);
@@ -66,7 +63,6 @@ export class RegistroPage {
   readonly steps = ['Tus datos', 'Tu cuenta', 'Crea tu acceso'];
   readonly step = signal(1);
   readonly progress = computed(() => Math.round((this.step() / this.steps.length) * 100));
-  readonly linked = signal<boolean | null>(null);
   readonly errors = signal<string[]>([]);
   readonly busy = signal(false);
   readonly password = signal('');
@@ -119,29 +115,15 @@ export class RegistroPage {
     this.goTo(2);
   }
 
-  chooseAccount(linked: boolean): void {
-    this.linked.set(linked);
-    this.errors.set([]);
-  }
-
-  /** La Visión v1.1.0 no pide cédula; la cuenta vinculada tiene 10 dígitos (HU-015). */
-  continueAccount(account: string): void {
-    if (this.esReferido()) return this.goTo(3);
-    if (this.linked() === null) return this.showErrors(['account']);
-    if (this.linked()) {
-      const cuenta = account.trim();
-      if (!/^\d{10}$/.test(cuenta)) return this.showErrors(['numCuenta']);
-      this.cuenta = cuenta;
-    }
+  /**
+   * La cuenta se abre en persona y la Cooperativa no comparte números de cuenta: no se pide.
+   * Quien ya es cliente se reconoce por su correo al confirmarlo.
+   */
+  continueAccount(): void {
     this.goTo(3);
   }
 
-  async submit(
-    clave: string,
-    confirmation: string,
-    accepted: boolean,
-    tipoCuenta: string,
-  ): Promise<void> {
+  async submit(clave: string, confirmation: string, accepted: boolean): Promise<void> {
     if (this.busy()) return;
     const errors: string[] = [];
     if (!this.rules.every((rule) => rule.test(clave))) errors.push('clave');
@@ -159,13 +141,9 @@ export class RegistroPage {
     this.errors.set([]);
     this.busy.set(true);
     try {
-      const cuenta = this.linked() && !codigo
-        ? { cuenta: this.cuenta, tipoCuenta: tipoCuenta as 'ahorros' | 'corriente' }
-        : {};
       const confirmacion = await firstValueFrom(
         this.auth.registrar({
           ...this.identity,
-          ...cuenta,
           clave,
           codigoReferido: codigo,
           confirmacionClave: confirmation,
