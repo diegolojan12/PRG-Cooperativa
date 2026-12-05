@@ -183,10 +183,16 @@
   border: 0;
   background: transparent;
   color: #778498;
-  padding: 22px 14px;
+  /* Compacto: el contorno de foco abraza el botón y no tapa el texto de abajo. */
+  padding: 11px 14px;
+  margin: 6px 0 10px;
+  border-radius: 10px;
   font-size: 12px;
   width: 100%;
   text-align: left;
+}
+.suma-app .s-logout:focus-visible {
+  outline-offset: -2px;
 }
 .s-logout:hover {
   color: #bd4141;
