@@ -131,7 +131,7 @@ try {
     }
     Write-Host "SUMA esta lista ($Modo)."
     if ($Modo -ne 'Backend') { Write-Host "Web: http://localhost:$PuertoWeb" }
-    Write-Host 'Cuentas de prueba (clave inicial Suma2026!): gestor@suma.ec | socio@suma.ec'
+    Write-Host 'Cuentas de prueba (clave inicial Suma2026!): gestor@suma.ec | socio@suma.ec | referidos: jorge@suma.ec, maria@suma.ec'
     Write-Host 'Administrador de prueba: admin@suma.ec o el correo configurado en SUMA_ADMIN_DEMO_EMAIL.'
     Read-Host 'Pulsa Enter para cerrar (solo se detienen los servidores iniciados por esta ventana)'
 } finally {

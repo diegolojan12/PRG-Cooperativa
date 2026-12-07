@@ -6,15 +6,18 @@ import { AuthApi } from '../../core/auth/auth.api';
 import { leerError } from '../../core/http/api-error';
 import { DesafioConfirmacion } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
+import { etapasRegistro } from '../../shared/etapas/etapas-registro';
+import { LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
 import { AuthPreviewComponent } from './auth-preview.component';
 
 @Component({
   selector: 'app-confirmar-correo-page',
-  imports: [RouterLink, AuthPreviewComponent],
+  imports: [RouterLink, AuthPreviewComponent, LineaEtapasComponent],
   template: `
     <div class="authLayout">
       <section class="authLado">
         <div class="authCard">
+          <app-linea-etapas class="etapasRegistro" [etapas]="etapas" [horizontal]="true" etiqueta="Etapas de tu cuenta" />
           <h1>Confirma tu correo</h1>
           @if (desafio) {
             <p>Ingresa el código enviado a {{ desafio.destino }}. Vence en 10 minutos.</p>
@@ -72,8 +75,14 @@ export class ConfirmarCorreoPage {
   private auth = inject(AuthApi);
   private router = inject(Router);
   private avisos = inject(AvisoService);
-  readonly desafio = (inject(Location).getState() as { confirmacion?: DesafioConfirmacion } | null)
-    ?.confirmacion;
+  private readonly estado = inject(Location).getState() as {
+    confirmacion?: DesafioConfirmacion;
+    referido?: boolean;
+  } | null;
+  readonly desafio = this.estado?.confirmacion;
+  private readonly referido = this.estado?.referido === true;
+  /** Confirmar el correo es lo último del registro: hasta entonces el paso 1 sigue en espera. */
+  readonly etapas = etapasRegistro(false, this.referido);
   readonly devCodigo = signal(this.desafio?.devCodigo);
   readonly ocupado = signal(false);
   readonly error = signal('');
@@ -91,7 +100,7 @@ export class ConfirmarCorreoPage {
       await firstValueFrom(this.auth.confirmarCorreo(this.desafio.token, codigo.trim()));
       await this.router.navigate(['/iniciar-sesion'], {
         replaceUrl: true,
-        queryParams: { registered: '1' },
+        queryParams: { registered: '1', ...(this.referido ? { referido: '1' } : {}) },
       });
     } catch (error) {
       this.error.set(leerError(error).mensaje);

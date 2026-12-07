@@ -128,6 +128,7 @@ export class Database {
         ['demoInicializado'],
       );
       if (!done) await this.seed();
+      await this.sembrarReferidosDemo();
       await this.sembrarDemoSprint4();
       await this.sembrarAprendeModulos();
       await this.sembrarCapacitacionesNuevas();
@@ -228,7 +229,7 @@ export class Database {
     const fiveDaysAgo = new Date(Date.now() - 5 * 86400000).toISOString();
     for (const [nombre, correo, celular, estado, creadoEn] of [
       ['Carlos Torres', 'carlos@ejemplo.ec', '0990000001', 'INICIAL', fiveDaysAgo],
-      ['María López', 'maria@ejemplo.ec', '0990000002', 'INICIAL', new Date().toISOString()],
+      ['María López', 'maria@suma.ec', '0990000002', 'INICIAL', new Date().toISOString()],
       ['Luis Ramírez', 'luis@ejemplo.ec', '0990000003', 'EXITOSO', new Date().toISOString()],
     ]) {
       const [exists] = await this.query(
@@ -245,6 +246,67 @@ export class Database {
       'INSERT INTO "Configuracion" (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING',
       ['demoInicializado', 'true'],
     );
+  }
+  /**
+   * Personas referidas de prueba (idempotente, en cada arranque): Jorge Loján y María López llegaron por la
+   * invitación de Daniela, ya tienen cuenta en SUMA (clave Suma2026!) y van en "Cuenta en revisión".
+   * Las bases creadas con los correos anteriores (@ejemplo.ec) se pasan a @suma.ec.
+   */
+  async sembrarReferidosDemo() {
+    const indice = (c) => this.datos.correoIndice(c) ?? c;
+    const [socio] = await this.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [indice('socio@suma.ec')]);
+    if (!socio) return;
+    const [aviso] = await this.query('SELECT version FROM "AvisoPrivacidad" WHERE vigente');
+    const ahora = new Date();
+    const haceDias = (d) => new Date(ahora.getTime() - d * 86_400_000).toISOString();
+    const causa = 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.';
+    for (const [nombre, anterior, correo, celular, creadoEn, enlaceEn] of [
+      ['Jorge Loján', 'jorge@ejemplo.ec', 'jorge@suma.ec', '0990000004', haceDias(2), haceDias(1)],
+      ['María López', 'maria@ejemplo.ec', 'maria@suma.ec', '0990000002', haceDias(0), ahora.toISOString()],
+    ]) {
+      for (const tabla of ['Usuario', 'Referido'])
+        await this.query(
+          `UPDATE "${tabla}" SET correo=$2,"correoIndice"=$3 WHERE COALESCE("correoIndice",correo)=$1
+             AND NOT EXISTS (SELECT 1 FROM "${tabla}" WHERE COALESCE("correoIndice",correo)=$4)`,
+          [indice(anterior), this.datos.cifrar('correo', correo), this.datos.correoIndice(correo), indice(correo)],
+        );
+      let [usuario] = await this.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [indice(correo)]);
+      if (!usuario) {
+        [usuario] = await this.query(
+          `INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash","correoIndice","celularIndice","correoVerificado",provincia)
+           VALUES ($1,$2,$3,$4,$5,$6,TRUE,'Loja') RETURNING id`,
+          [nombre, this.datos.cifrar('correo', correo), this.datos.cifrar('celular', celular), hashPassword('Suma2026!'),
+            this.datos.correoIndice(correo), this.datos.huella('celular:' + celular) ?? null],
+        );
+        if (aviso)
+          await this.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)', [usuario.id, aviso.version, ahora.toISOString()]);
+        await this.query('INSERT INTO "Notificacion" ("usuarioId",titulo,mensaje,fecha) VALUES ($1,$2,$3,$4)', [
+          usuario.id, 'Bienvenido a SUMA',
+          'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da este mismo correo y la reconoceremos sola.',
+          ahora.toISOString(),
+        ]);
+      }
+      const [ref] = await this.query(
+        'SELECT id,estado FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL',
+        [indice(correo)],
+      );
+      const id = ref
+        ? ref.id
+        : (
+            await this.query(
+              `INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn","correoIndice",provincia)
+               VALUES ($1,$2,$3,$4,$5,$6,'Loja') RETURNING id`,
+              [nombre, this.datos.cifrar('correo', correo), this.datos.cifrar('celular', celular), socio.id, creadoEn, this.datos.correoIndice(correo)],
+            )
+          )[0].id;
+      if (ref && !['INICIAL', 'EN_REVISION'].includes(ref.estado)) continue; // ya decidido: no se toca
+      // El enlace de apertura se marca como enviado para no escribir a estos correos de prueba.
+      await this.query(
+        `UPDATE "Referido" SET "usuarioId"=$2, estado='EN_REVISION', causa=$3, "tipoCausa"='REQUISITO',
+           "linkEnviadoEn"=COALESCE("linkEnviadoEn",$4), "siguienteReintento"=COALESCE("siguienteReintento",$5) WHERE id=$1`,
+        [id, usuario.id, causa, enlaceEn, ahora.toISOString()],
+      );
+    }
   }
   /** Datos de demostración del Sprint 4 (una sola vez): asesor, capacitación publicada, taller y reto. */
   async sembrarDemoSprint4() {

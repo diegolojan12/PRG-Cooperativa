@@ -185,6 +185,26 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       clientes.abrir('inactiva@ejemplo.ec', false);
       const otra = await registrar({ nombre: 'Iván Inactivo', correo: 'inactiva@ejemplo.ec', celular: '0980000011' });
       assert.notEqual(otra.cuentaEstado, 'APROBADO');
+      // Sin invitación y sin cuenta: se muestra como Referido y ve el camino para abrir su cuenta.
+      const sesion = request.agent(app);
+      await sesion.post('/api/auth/login').send({ correo: 'inactiva@ejemplo.ec', clave: 'Valida2026!' });
+      assert.equal((await sesion.get('/api/auth/me')).body.rolNombre, 'Referido');
+      const camino = (await sesion.get('/api/mi-invitacion')).body;
+      assert.equal(camino.socio, null);
+      assert.deepEqual(camino.progreso.map((e) => e.estado), ['HECHA', 'EN_CURSO', 'PENDIENTE']);
+      // Ya reconocida, conserva su rol y no ve el camino.
+      const rosa = request.agent(app);
+      await rosa.post('/api/auth/login').send({ correo: 'ya-cliente@ejemplo.ec', clave: 'Valida2026!' });
+      assert.notEqual((await rosa.get('/api/auth/me')).body.rolNombre, 'Referido');
+      assert.equal((await rosa.get('/api/mi-invitacion')).body, null);
+      // Referidos de prueba de la semilla: entran con Suma2026! y van en "Cuenta en revisión".
+      for (const correo of ['jorge@suma.ec', 'maria@suma.ec']) {
+        const demo = request.agent(app);
+        assert.equal((await demo.post('/api/auth/login').send({ correo, clave: 'Suma2026!' })).status, 200, correo);
+        const inv = (await demo.get('/api/mi-invitacion')).body;
+        assert.equal(inv.socio, 'Daniela');
+        assert.equal(inv.estado, 'EN_REVISION');
+      }
     });
 
     await t.test('RF-13-5: con la campaña Pausada no se acreditan sus puntos', async () => {

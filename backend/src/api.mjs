@@ -384,13 +384,15 @@ export async function createApi(database = undefined, { fuente = undefined, base
   /** Respuesta de sesión: perfil + módulos permitidos + menú (HU-002: el menú sale del rol). */
   async function perfil(user) {
     const catalogo = await listarModulos();
+    const publico = publicUser(user);
     return {
-      ...publicUser(user),
+      ...publico,
       modulos: user.modulos,
       menu: catalogo.filter((m) => user.modulos.includes(m.id)).map(({ ambito: _ambito, ...m }) => m),
       esAdmin: user.esAdmin,
       interfaz: user.rolInfo?.interfaz ?? 'COMUNIDAD',
-      rolNombre: user.rolInfo?.nombre ?? user.rol,
+      // Quien aún no tiene su cuenta de ahorro reconocida es "Referido"; al reconocerla pasa a su rol.
+      rolNombre: esParticipante(user.rolInfo) && !publico.cuentaVerificada ? 'Referido' : (user.rolInfo?.nombre ?? user.rol),
     };
   }
   async function current(req, module, renovar = true) {
@@ -1472,7 +1474,20 @@ export async function createApi(database = undefined, { fuente = undefined, base
         WHERE r."usuarioId"=$1 AND r."eliminadoEn" IS NULL ORDER BY r."creadoEn" DESC LIMIT 1`,
       [user.id],
     );
-    res.json(ref ? new Referido(ref).consultaInvitado(ref.nombreSocio) : null);
+    if (ref) return res.json(new Referido(ref).consultaInvitado(ref.nombreSocio));
+    // Quien se registró sin invitación y aún no tiene cuenta de ahorro ve el mismo camino, sin socio.
+    if (!esParticipante(user.rolInfo) || publicUser(user).cuentaVerificada) return res.json(null);
+    const etapa = (clave, titulo, estado, fecha = null) => ({ clave, titulo, estado, fecha });
+    res.json({
+      socio: null,
+      estado: 'EN_REVISION',
+      causa: null,
+      progreso: [
+        etapa('INICIAL', 'Registro en SUMA', 'HECHA', user.creadoEn ?? null),
+        etapa('EN_REVISION', 'Apertura de cuenta', 'EN_CURSO'),
+        etapa('EXITOSO', 'Cuenta verificada', 'PENDIENTE'),
+      ],
+    });
   });
 
   route('get', '/referidos/:id', async (req, res) => {

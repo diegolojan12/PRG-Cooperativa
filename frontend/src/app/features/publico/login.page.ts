@@ -9,11 +9,13 @@ import { Desafio2fa, Usuario, requiere2fa } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { ReferidosApi } from '../referidos/referidos.api';
 import { emailPattern, toggle } from '../../shared/validacion';
+import { etapasRegistro } from '../../shared/etapas/etapas-registro';
+import { LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
 import { AuthPreviewComponent } from './auth-preview.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [DatePipe, RouterLink, AuthPreviewComponent],
+  imports: [DatePipe, RouterLink, AuthPreviewComponent, LineaEtapasComponent],
   templateUrl: './login.page.html',
 })
 export class LoginPage {
@@ -53,6 +55,11 @@ export class LoginPage {
   readonly invalidCode = signal<string | null>(null);
   readonly busy = signal(false);
   readonly toggle = toggle;
+
+  /** Recién registrado: el paso 1 ya está hecho; el siguiente es abrir la cuenta de ahorro. */
+  readonly etapasCuenta = this.params.has('registered')
+    ? etapasRegistro(true, this.params.get('referido') === '1')
+    : null;
 
   constructor() {
     if (this.params.has('registered'))

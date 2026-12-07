@@ -15,6 +15,7 @@
       <div class="barra grande">
         <div class="barraRelleno" id="barraPaso" [style.width.%]="progress()"></div>
       </div>
+      <app-linea-etapas class="etapasRegistro" [etapas]="etapas()" [horizontal]="true" etiqueta="Etapas de tu cuenta" />
 
       <!-- ============ PASO 1: DATOS ============ -->
       <div class="pasoForm" [class.activo]="step() === 1" id="paso1">
@@ -128,8 +129,6 @@
               Crea tu perfil y luego acércate a una agencia de la Cooperativa para abrir tu cuenta
               de ahorro. Al abrirla se activan los beneficios de tu invitación.
             </p>
-            <!-- Mismo recorrido que verá luego en su panel; aquí está en el paso 1. -->
-            <app-linea-etapas class="etapasReferido" [etapas]="etapasReferido" etiqueta="Pasos de tu invitación" />
             <div class="nota" style="margin-bottom: 0">
               Si tu correo ya tiene una cuenta en la Cooperativa, no puedes registrarte como
               referido: quita el código en el siguiente paso.

@@ -67,6 +67,9 @@
           <button type="button" class="linkBoton" (click)="volver()">← Usar otra cuenta</button>
         </p>
       } @else {
+        @if (etapasCuenta; as etapas) {
+          <app-linea-etapas class="etapasRegistro" [etapas]="etapas" [horizontal]="true" etiqueta="Etapas de tu cuenta" />
+        }
         <span class="eyebrow">ACCESO PARA SOCIOS</span>
         <h1>Bienvenido de nuevo</h1>
         <p class="lead">Ingresa para seguir sumando puntos.</p>

@@ -48,7 +48,7 @@ export class InstalarAppService {
       this.instalada.set(true);
       this.evento.set(null);
     });
-    matchMedia('(display-mode: standalone)').addEventListener('change', (e) => this.instalada.set(e.matches));
+    window.matchMedia?.('(display-mode: standalone)').addEventListener('change', (e) => this.instalada.set(e.matches));
   }
 
   /** Debe llamarse desde el toque de la persona: el navegador solo abre su diálogo así. */
@@ -76,6 +76,6 @@ export class InstalarAppService {
   private static enModoApp(): boolean {
     if (typeof window === 'undefined') return false;
     const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    return iosStandalone || matchMedia('(display-mode: standalone)').matches;
+    return iosStandalone || window.matchMedia?.('(display-mode: standalone)').matches === true;
   }
 }

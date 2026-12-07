@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
 
 /** Una etapa del recorrido: hecha, en curso, pendiente o cerrada sin éxito. */
 export interface Etapa {
@@ -7,6 +8,8 @@ export interface Etapa {
   detalle?: string;
   estado: 'HECHA' | 'EN_CURSO' | 'PENDIENTE' | 'FALLIDA';
   fecha?: string | null;
+  /** Ícono en lugar del número (p. ej. un reloj de arena mientras la etapa está en curso). */
+  icono?: string;
 }
 
 const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
@@ -22,7 +25,8 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
  */
 @Component({
   selector: 'app-linea-etapas',
-  imports: [DatePipe],
+  imports: [DatePipe, IconComponent],
+  host: { '[class.le-fila]': 'horizontal()' },
   template: `
     <ol class="le" [attr.aria-label]="etiqueta()">
       @for (e of etapas(); track $index) {
@@ -31,7 +35,13 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
             @switch (e.estado) {
               @case ('HECHA') { ✓ }
               @case ('FALLIDA') { ✕ }
-              @default { {{ $index + 1 }} }
+              @default {
+                @if (e.icono) {
+                  <app-icon [name]="e.icono" />
+                } @else {
+                  {{ $index + 1 }}
+                }
+              }
             }
           </span>
           <div class="le-texto">
@@ -151,6 +161,36 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
+    .le-punto app-icon {
+      width: 16px;
+      height: 16px;
+    }
+    /* Fila forzada (registro): siempre horizontal, aunque el contenedor sea angosto. */
+    :host(.le-fila) .le {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 10px;
+    }
+    :host(.le-fila) .le-paso {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      row-gap: 8px;
+      padding-bottom: 0;
+    }
+    :host(.le-fila) .le-paso:not(:last-child)::after {
+      left: 40px;
+      right: -6px;
+      top: 15px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    :host(.le-fila) .le-texto {
+      padding-top: 0;
+    }
+    :host(.le-fila) .le-texto strong {
+      font-size: 13px;
+    }
     /* Horizontal cuando el contenedor es ancho: números en fila unidos por una línea, texto debajo. */
     @container (min-width: 520px) {
       .le {
@@ -181,5 +221,7 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
 export class LineaEtapasComponent {
   readonly etapas = input.required<Etapa[]>();
   readonly etiqueta = input('Etapas');
+  /** Siempre en fila, también en pantallas angostas. */
+  readonly horizontal = input(false);
   protected readonly textoEstado = TEXTO_ESTADO;
 }

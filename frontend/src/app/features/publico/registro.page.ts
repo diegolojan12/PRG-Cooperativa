@@ -7,7 +7,8 @@ import { AvisoPrivacidad } from '../../core/models/domain';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { celularPattern, emailPattern, passwordRules, toggle } from '../../shared/validacion';
-import { Etapa, LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
+import { etapasRegistro } from '../../shared/etapas/etapas-registro';
+import { LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { AuthPreviewComponent } from './auth-preview.component';
 
@@ -39,12 +40,6 @@ const PASO_DE: Record<string, number> = {
   templateUrl: './registro.page.html',
 })
 export class RegistroPage {
-  /** Recorrido de quien llega invitado: está creando su perfil (paso 1). */
-  readonly etapasReferido: Etapa[] = [
-    { titulo: 'Creas tu perfil en SUMA', detalle: 'Estás aquí.', estado: 'EN_CURSO' },
-    { titulo: 'Abres tu cuenta de ahorro', detalle: 'En persona, en una agencia de la Cooperativa.', estado: 'PENDIENTE' },
-    { titulo: 'Invitación exitosa', detalle: 'La Cooperativa confirma tu cuenta y ambos suman puntos.', estado: 'PENDIENTE' },
-  ];
   private auth = inject(AuthApi);
   private router = inject(Router);
   private viewport = inject(ViewportScroller);
@@ -60,6 +55,8 @@ export class RegistroPage {
    * así que no se le pregunta. La cuenta se abre en persona, en una agencia.
    */
   readonly esReferido = computed(() => /^[A-Z0-9]{8}$/.test(this.codigoReferido().trim().toUpperCase()));
+  /** Mismo recorrido que verá luego en su panel; aquí el paso 1 está en espera. */
+  readonly etapas = computed(() => etapasRegistro(false, this.esReferido()));
   readonly steps = ['Tus datos', 'Tu cuenta', 'Crea tu acceso'];
   readonly step = signal(1);
   readonly progress = computed(() => Math.round((this.step() / this.steps.length) * 100));
@@ -151,7 +148,7 @@ export class RegistroPage {
           versionAviso: aviso.version,
         }),
       );
-      await this.router.navigate(['/confirmar-correo'], { state: { confirmacion } });
+      await this.router.navigate(['/confirmar-correo'], { state: { confirmacion, referido: this.esReferido() } });
     } catch (error) {
       const e = leerError(error);
       const campos = Object.keys(e.campos)
