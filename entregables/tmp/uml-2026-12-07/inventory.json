@@ -1,0 +1,49 @@
+{
+    "source":  "C:\\Users\\dbast\\OneDrive\\Desktop\\Uni\\Cuarto\\PRG-Cooperativa\\entregables\\SUMA-Diagramas_Vistas_Final.eapx",
+    "sha256":  "9B96B7BD36AFEE364879603EE83E7BB03B4E34A07D7C5A1393E3474E49342879",
+    "mode":  "Read",
+    "tables":  {
+                   "t_package":  153,
+                   "t_object":  2993,
+                   "t_diagram":  292,
+                   "t_connector":  3806,
+                   "t_diagramobjects":  2691,
+                   "t_diagramlinks":  3059,
+                   "t_xref":  714,
+                   "t_attribute":  202,
+                   "t_operation":  833,
+                   "t_operationparams":  1166,
+                   "t_objectproperties":  857,
+                   "t_connectortag":  10
+               },
+    "maxIds":  {
+                   "Object_ID":  12852,
+                   "Package_ID":  1134,
+                   "Diagram_ID":  1159,
+                   "Connector_ID":  14119,
+                   "Attribute_ID":  365,
+                   "OperationID":  100689
+               },
+    "diagramTypes":  [
+                         {
+                             "type":  "Use Case",
+                             "count":  125
+                         },
+                         {
+                             "type":  "Analysis",
+                             "count":  1
+                         },
+                         {
+                             "type":  "Logical",
+                             "count":  7
+                         },
+                         {
+                             "type":  "Sequence",
+                             "count":  109
+                         },
+                         {
+                             "type":  "Activity",
+                             "count":  50
+                         }
+                     ]
+}

@@ -1,0 +1,1760 @@
+[
+  {
+    "diagram": 197,
+    "name": "General 01 - Gestión de usuarios",
+    "group": "generales",
+    "file": "generales/Modulo-01.png"
+  },
+  {
+    "diagram": 198,
+    "name": "General 02 - Validación de usuarios",
+    "group": "generales",
+    "file": "generales/Modulo-02.png"
+  },
+  {
+    "diagram": 199,
+    "name": "General 03 - Administración",
+    "group": "generales",
+    "file": "generales/Modulo-03.png"
+  },
+  {
+    "diagram": 200,
+    "name": "General 04 - Referidos",
+    "group": "generales",
+    "file": "generales/Modulo-04.png"
+  },
+  {
+    "diagram": 201,
+    "name": "General 05 - Puntos y recompensas",
+    "group": "generales",
+    "file": "generales/Modulo-05.png"
+  },
+  {
+    "diagram": 202,
+    "name": "General 06 - Gamificación",
+    "group": "generales",
+    "file": "generales/Modulo-06.png"
+  },
+  {
+    "diagram": 203,
+    "name": "General 07 - Juegos",
+    "group": "generales",
+    "file": "generales/Modulo-07.png"
+  },
+  {
+    "diagram": 204,
+    "name": "General 08 - Capacitaciones",
+    "group": "generales",
+    "file": "generales/Modulo-08.png"
+  },
+  {
+    "diagram": 205,
+    "name": "General 09 - Talleres",
+    "group": "generales",
+    "file": "generales/Modulo-09.png"
+  },
+  {
+    "diagram": 206,
+    "name": "General 10 - Comunidad",
+    "group": "generales",
+    "file": "generales/Modulo-10.png"
+  },
+  {
+    "diagram": 207,
+    "name": "General 11 - Salud y bienestar",
+    "group": "generales",
+    "file": "generales/Modulo-11.png"
+  },
+  {
+    "diagram": 208,
+    "name": "General 12 - Búsquedas",
+    "group": "generales",
+    "file": "generales/Modulo-12.png"
+  },
+  {
+    "diagram": 209,
+    "name": "General 13 - Notificaciones",
+    "group": "generales",
+    "file": "generales/Modulo-13.png"
+  },
+  {
+    "diagram": 210,
+    "name": "General 14 - Reportes",
+    "group": "generales",
+    "file": "generales/Modulo-14.png"
+  },
+  {
+    "diagram": 211,
+    "name": "General 15 - Encuestas",
+    "group": "generales",
+    "file": "generales/Modulo-15.png"
+  },
+  {
+    "diagram": 212,
+    "name": "General 16 - Usuarios y perfiles",
+    "group": "generales",
+    "file": "generales/Modulo-16.png"
+  },
+  {
+    "diagram": 1160,
+    "name": "General 17 - Oportunidades comerciales",
+    "group": "generales",
+    "file": "generales/Modulo-17.png"
+  },
+  {
+    "diagram": 1161,
+    "name": "General 18 - Convenios y marcas aliadas",
+    "group": "generales",
+    "file": "generales/Modulo-18.png"
+  },
+  {
+    "diagram": 1162,
+    "name": "General 19 - Generación asistida con IA",
+    "group": "generales",
+    "file": "generales/Modulo-19.png"
+  },
+  {
+    "diagram": 1163,
+    "name": "General 20 - Agencias de la Cooperativa",
+    "group": "generales",
+    "file": "generales/Modulo-20.png"
+  },
+  {
+    "diagram": 147,
+    "name": "RF-01 Hijo - Registro de cuenta en 3 pasos",
+    "group": "requisitos",
+    "file": "requisitos/RF-01.png"
+  },
+  {
+    "diagram": 148,
+    "name": "RF-02 Hijo - Confirmación de correo",
+    "group": "requisitos",
+    "file": "requisitos/RF-02.png"
+  },
+  {
+    "diagram": 149,
+    "name": "RF-03 Hijo - Consulta, actualización y baja del perfil",
+    "group": "requisitos",
+    "file": "requisitos/RF-03.png"
+  },
+  {
+    "diagram": 150,
+    "name": "RF-04 Hijo - Autenticación y cierre de sesión",
+    "group": "requisitos",
+    "file": "requisitos/RF-04.png"
+  },
+  {
+    "diagram": 151,
+    "name": "RF-05 Hijo - Vinculación y validación automática de cuenta",
+    "group": "requisitos",
+    "file": "requisitos/RF-05.png"
+  },
+  {
+    "diagram": 152,
+    "name": "RF-06 Hijo - Acceso según la verificación de la cuenta",
+    "group": "requisitos",
+    "file": "requisitos/RF-06.png"
+  },
+  {
+    "diagram": 153,
+    "name": "RF-07 Hijo - Recuperación de acceso",
+    "group": "requisitos",
+    "file": "requisitos/RF-07.png"
+  },
+  {
+    "diagram": 154,
+    "name": "RF-08 Hijo - Roles y permisos",
+    "group": "requisitos",
+    "file": "requisitos/RF-08.png"
+  },
+  {
+    "diagram": 155,
+    "name": "RF-09 Hijo - Enlace de referido y código QR",
+    "group": "requisitos",
+    "file": "requisitos/RF-09.png"
+  },
+  {
+    "diagram": 156,
+    "name": "RF-10 Hijo - Compartir el enlace de referido",
+    "group": "requisitos",
+    "file": "requisitos/RF-10.png"
+  },
+  {
+    "diagram": 157,
+    "name": "RF-11 Hijo - Registro y gestión de referidos",
+    "group": "requisitos",
+    "file": "requisitos/RF-11.png"
+  },
+  {
+    "diagram": 158,
+    "name": "RF-12 Hijo - Asignación automática de puntos",
+    "group": "requisitos",
+    "file": "requisitos/RF-12.png"
+  },
+  {
+    "diagram": 159,
+    "name": "RF-13 Hijo - Campañas de referidos",
+    "group": "requisitos",
+    "file": "requisitos/RF-13.png"
+  },
+  {
+    "diagram": 160,
+    "name": "RF-14 Hijo - Parámetros globales",
+    "group": "requisitos",
+    "file": "requisitos/RF-14.png"
+  },
+  {
+    "diagram": 161,
+    "name": "RF-15 Hijo - Ajuste manual de puntos",
+    "group": "requisitos",
+    "file": "requisitos/RF-15.png"
+  },
+  {
+    "diagram": 162,
+    "name": "RF-16 Hijo - Niveles y ranking",
+    "group": "requisitos",
+    "file": "requisitos/RF-16.png"
+  },
+  {
+    "diagram": 163,
+    "name": "RF-17 Hijo - Insignias",
+    "group": "requisitos",
+    "file": "requisitos/RF-17.png"
+  },
+  {
+    "diagram": 164,
+    "name": "RF-18 Hijo - Retos",
+    "group": "requisitos",
+    "file": "requisitos/RF-18.png"
+  },
+  {
+    "diagram": 165,
+    "name": "RF-19 Hijo - Banco de preguntas de educación financiera",
+    "group": "requisitos",
+    "file": "requisitos/RF-19.png"
+  },
+  {
+    "diagram": 166,
+    "name": "RF-20 Hijo - Partida de trivia",
+    "group": "requisitos",
+    "file": "requisitos/RF-20.png"
+  },
+  {
+    "diagram": 167,
+    "name": "RF-21 Hijo - Gestión de capacitaciones",
+    "group": "requisitos",
+    "file": "requisitos/RF-21.png"
+  },
+  {
+    "diagram": 168,
+    "name": "RF-22 Hijo - Evaluación y certificado",
+    "group": "requisitos",
+    "file": "requisitos/RF-22.png"
+  },
+  {
+    "diagram": 169,
+    "name": "RF-23 Hijo - Gestión de talleres",
+    "group": "requisitos",
+    "file": "requisitos/RF-23.png"
+  },
+  {
+    "diagram": 170,
+    "name": "RF-24 Hijo - Inscripción a talleres",
+    "group": "requisitos",
+    "file": "requisitos/RF-24.png"
+  },
+  {
+    "diagram": 171,
+    "name": "RF-25 Hijo - Registro de asistencia",
+    "group": "requisitos",
+    "file": "requisitos/RF-25.png"
+  },
+  {
+    "diagram": 172,
+    "name": "RF-26 Hijo - Publicaciones en el muro",
+    "group": "requisitos",
+    "file": "requisitos/RF-26.png"
+  },
+  {
+    "diagram": 173,
+    "name": "RF-27 Hijo - Comentarios",
+    "group": "requisitos",
+    "file": "requisitos/RF-27.png"
+  },
+  {
+    "diagram": 174,
+    "name": "RF-28 Hijo - Reacciones",
+    "group": "requisitos",
+    "file": "requisitos/RF-28.png"
+  },
+  {
+    "diagram": 175,
+    "name": "RF-29 Hijo - Publicaciones fijadas",
+    "group": "requisitos",
+    "file": "requisitos/RF-29.png"
+  },
+  {
+    "diagram": 176,
+    "name": "RF-30 Hijo - Moderación de contenidos",
+    "group": "requisitos",
+    "file": "requisitos/RF-30.png"
+  },
+  {
+    "diagram": 177,
+    "name": "RF-31 Hijo - Contenidos y servicios de salud",
+    "group": "requisitos",
+    "file": "requisitos/RF-31.png"
+  },
+  {
+    "diagram": 178,
+    "name": "RF-32 Hijo - Catálogo de premios",
+    "group": "requisitos",
+    "file": "requisitos/RF-32.png"
+  },
+  {
+    "diagram": 179,
+    "name": "RF-33 Hijo - Canje de premios",
+    "group": "requisitos",
+    "file": "requisitos/RF-33.png"
+  },
+  {
+    "diagram": 180,
+    "name": "RF-34 Hijo - Favoritos",
+    "group": "requisitos",
+    "file": "requisitos/RF-34.png"
+  },
+  {
+    "diagram": 181,
+    "name": "RF-35 Hijo - Meta de canje",
+    "group": "requisitos",
+    "file": "requisitos/RF-35.png"
+  },
+  {
+    "diagram": 182,
+    "name": "RF-36 Hijo - Búsqueda global",
+    "group": "requisitos",
+    "file": "requisitos/RF-36.png"
+  },
+  {
+    "diagram": 183,
+    "name": "RF-37 Hijo - Bandeja y alertas de campañas",
+    "group": "requisitos",
+    "file": "requisitos/RF-37.png"
+  },
+  {
+    "diagram": 184,
+    "name": "RF-38 Hijo - Alertas de puntos, nivel, insignias y canjes",
+    "group": "requisitos",
+    "file": "requisitos/RF-38.png"
+  },
+  {
+    "diagram": 185,
+    "name": "RF-39 Hijo - Alertas de referidos y de cuenta vinculada",
+    "group": "requisitos",
+    "file": "requisitos/RF-39.png"
+  },
+  {
+    "diagram": 186,
+    "name": "RF-40 Hijo - Recordatorios automáticos",
+    "group": "requisitos",
+    "file": "requisitos/RF-40.png"
+  },
+  {
+    "diagram": 187,
+    "name": "RF-41 Hijo - Solicitudes de soporte",
+    "group": "requisitos",
+    "file": "requisitos/RF-41.png"
+  },
+  {
+    "diagram": 188,
+    "name": "RF-42 Hijo - Bitácora de auditoría",
+    "group": "requisitos",
+    "file": "requisitos/RF-42.png"
+  },
+  {
+    "diagram": 189,
+    "name": "RF-43 Hijo - Reporte de referidos",
+    "group": "requisitos",
+    "file": "requisitos/RF-43.png"
+  },
+  {
+    "diagram": 190,
+    "name": "RF-44 Hijo - Encuestas de satisfacción",
+    "group": "requisitos",
+    "file": "requisitos/RF-44.png"
+  },
+  {
+    "diagram": 191,
+    "name": "RF-45 Hijo - Tablero de indicadores",
+    "group": "requisitos",
+    "file": "requisitos/RF-45.png"
+  },
+  {
+    "diagram": 192,
+    "name": "RF-46 Hijo - Privacidad del perfil",
+    "group": "requisitos",
+    "file": "requisitos/RF-46.png"
+  },
+  {
+    "diagram": 193,
+    "name": "RF-47 Hijo - Autorización de tratamiento de datos",
+    "group": "requisitos",
+    "file": "requisitos/RF-47.png"
+  },
+  {
+    "diagram": 194,
+    "name": "RF-48 Hijo - Pantalla de inicio",
+    "group": "requisitos",
+    "file": "requisitos/RF-48.png"
+  },
+  {
+    "diagram": 195,
+    "name": "RF-49 Hijo - Navegación, ayudas y mensajes de la interfaz",
+    "group": "requisitos",
+    "file": "requisitos/RF-49.png"
+  },
+  {
+    "diagram": 196,
+    "name": "RF-50 Hijo - Validación automática contra la base institucional",
+    "group": "requisitos",
+    "file": "requisitos/RF-50.png"
+  },
+  {
+    "diagram": 1164,
+    "name": "RF-51 Hijo - Campañas de premios",
+    "group": "requisitos",
+    "file": "requisitos/RF-51.png"
+  },
+  {
+    "diagram": 1165,
+    "name": "RF-52 Hijo - Productos y solicitud de contacto",
+    "group": "requisitos",
+    "file": "requisitos/RF-52.png"
+  },
+  {
+    "diagram": 1166,
+    "name": "RF-53 Hijo - Bandeja del asesor comercial",
+    "group": "requisitos",
+    "file": "requisitos/RF-53.png"
+  },
+  {
+    "diagram": 1167,
+    "name": "RF-54 Hijo - Marcas aliadas en la portada",
+    "group": "requisitos",
+    "file": "requisitos/RF-54.png"
+  },
+  {
+    "diagram": 1168,
+    "name": "RF-55 Hijo - Juegos interactivos",
+    "group": "requisitos",
+    "file": "requisitos/RF-55.png"
+  },
+  {
+    "diagram": 1169,
+    "name": "RF-56 Hijo - Gestión de juegos interactivos",
+    "group": "requisitos",
+    "file": "requisitos/RF-56.png"
+  },
+  {
+    "diagram": 1170,
+    "name": "RF-57 Hijo - Borradores generados con IA",
+    "group": "requisitos",
+    "file": "requisitos/RF-57.png"
+  },
+  {
+    "diagram": 1171,
+    "name": "RF-58 Hijo - Cupones de convenios",
+    "group": "requisitos",
+    "file": "requisitos/RF-58.png"
+  },
+  {
+    "diagram": 1172,
+    "name": "RF-59 Hijo - Beneficios financieros con puntos",
+    "group": "requisitos",
+    "file": "requisitos/RF-59.png"
+  },
+  {
+    "diagram": 1173,
+    "name": "RF-60 Hijo - Agencias cercanas",
+    "group": "requisitos",
+    "file": "requisitos/RF-60.png"
+  },
+  {
+    "diagram": 19,
+    "name": "Diagrama de contexto de SUMA",
+    "group": "contexto",
+    "file": "contexto/Contexto-SUMA.png"
+  },
+  {
+    "diagram": 21,
+    "name": "00 Clases general del sistema",
+    "group": "clases",
+    "file": "clases/Clases-general.png"
+  },
+  {
+    "diagram": 1174,
+    "name": "Acceso y privacidad",
+    "group": "clases",
+    "file": "clases/Clases-1174.png"
+  },
+  {
+    "diagram": 1175,
+    "name": "Referidos y validación",
+    "group": "clases",
+    "file": "clases/Clases-1175.png"
+  },
+  {
+    "diagram": 1176,
+    "name": "Puntos y gamificación",
+    "group": "clases",
+    "file": "clases/Clases-1176.png"
+  },
+  {
+    "diagram": 1177,
+    "name": "Aprendizaje y talleres",
+    "group": "clases",
+    "file": "clases/Clases-1177.png"
+  },
+  {
+    "diagram": 1178,
+    "name": "Juegos e IA",
+    "group": "clases",
+    "file": "clases/Clases-1178.png"
+  },
+  {
+    "diagram": 1179,
+    "name": "Productos convenios y agencias",
+    "group": "clases",
+    "file": "clases/Clases-1179.png"
+  },
+  {
+    "diagram": 1180,
+    "name": "Comunidad y recompensas",
+    "group": "clases",
+    "file": "clases/Clases-1180.png"
+  },
+  {
+    "diagram": 1181,
+    "name": "Administración y reportes",
+    "group": "clases",
+    "file": "clases/Clases-1181.png"
+  },
+  {
+    "diagram": 1182,
+    "name": "ACT-RF-01 - Registro de cuenta en 3 pasos",
+    "group": "actividades",
+    "file": "actividades/RF-01-activity.png"
+  },
+  {
+    "diagram": 1183,
+    "name": "SEQ-RF-01-01 - Registrar cuenta",
+    "group": "secuencias",
+    "file": "secuencias/RF-01-01-sequence.png"
+  },
+  {
+    "diagram": 1184,
+    "name": "ACT-RF-02 - Confirmación de correo",
+    "group": "actividades",
+    "file": "actividades/RF-02-activity.png"
+  },
+  {
+    "diagram": 1185,
+    "name": "SEQ-RF-02-01 - Emitir o reenviar código",
+    "group": "secuencias",
+    "file": "secuencias/RF-02-01-sequence.png"
+  },
+  {
+    "diagram": 1186,
+    "name": "SEQ-RF-02-02 - Confirmar correo",
+    "group": "secuencias",
+    "file": "secuencias/RF-02-02-sequence.png"
+  },
+  {
+    "diagram": 1187,
+    "name": "ACT-RF-03 - Consulta, actualización y baja del perfil",
+    "group": "actividades",
+    "file": "actividades/RF-03-activity.png"
+  },
+  {
+    "diagram": 1188,
+    "name": "SEQ-RF-03-01 - Consultar perfil",
+    "group": "secuencias",
+    "file": "secuencias/RF-03-01-sequence.png"
+  },
+  {
+    "diagram": 1189,
+    "name": "SEQ-RF-03-02 - Actualizar perfil",
+    "group": "secuencias",
+    "file": "secuencias/RF-03-02-sequence.png"
+  },
+  {
+    "diagram": 1190,
+    "name": "SEQ-RF-03-03 - Dar de baja perfil",
+    "group": "secuencias",
+    "file": "secuencias/RF-03-03-sequence.png"
+  },
+  {
+    "diagram": 1191,
+    "name": "ACT-RF-04 - Autenticación y cierre de sesión",
+    "group": "actividades",
+    "file": "actividades/RF-04-activity.png"
+  },
+  {
+    "diagram": 1192,
+    "name": "SEQ-RF-04-01 - Iniciar sesión",
+    "group": "secuencias",
+    "file": "secuencias/RF-04-01-sequence.png"
+  },
+  {
+    "diagram": 1193,
+    "name": "SEQ-RF-04-02 - Expirar sesión",
+    "group": "secuencias",
+    "file": "secuencias/RF-04-02-sequence.png"
+  },
+  {
+    "diagram": 1194,
+    "name": "SEQ-RF-04-03 - Cerrar sesión",
+    "group": "secuencias",
+    "file": "secuencias/RF-04-03-sequence.png"
+  },
+  {
+    "diagram": 1195,
+    "name": "ACT-RF-05 - Vinculación y validación automática de cuenta",
+    "group": "actividades",
+    "file": "actividades/RF-05-activity.png"
+  },
+  {
+    "diagram": 1196,
+    "name": "SEQ-RF-05-01 - Solicitar vinculación",
+    "group": "secuencias",
+    "file": "secuencias/RF-05-01-sequence.png"
+  },
+  {
+    "diagram": 1197,
+    "name": "SEQ-RF-05-02 - Consultar seguimiento",
+    "group": "secuencias",
+    "file": "secuencias/RF-05-02-sequence.png"
+  },
+  {
+    "diagram": 1198,
+    "name": "SEQ-RF-05-03 - Consultar cuenta",
+    "group": "secuencias",
+    "file": "secuencias/RF-05-03-sequence.png"
+  },
+  {
+    "diagram": 1199,
+    "name": "SEQ-RF-05-04 - Corregir cuenta rechazada",
+    "group": "secuencias",
+    "file": "secuencias/RF-05-04-sequence.png"
+  },
+  {
+    "diagram": 1200,
+    "name": "ACT-RF-06 - Acceso según la verificación de la cuenta",
+    "group": "actividades",
+    "file": "actividades/RF-06-activity.png"
+  },
+  {
+    "diagram": 1201,
+    "name": "SEQ-RF-06-01 - Solicitar función",
+    "group": "secuencias",
+    "file": "secuencias/RF-06-01-sequence.png"
+  },
+  {
+    "diagram": 1202,
+    "name": "ACT-RF-07 - Recuperación de acceso",
+    "group": "actividades",
+    "file": "actividades/RF-07-activity.png"
+  },
+  {
+    "diagram": 1203,
+    "name": "SEQ-RF-07-01 - Solicitar recuperación",
+    "group": "secuencias",
+    "file": "secuencias/RF-07-01-sequence.png"
+  },
+  {
+    "diagram": 1204,
+    "name": "SEQ-RF-07-02 - Restablecer contraseña",
+    "group": "secuencias",
+    "file": "secuencias/RF-07-02-sequence.png"
+  },
+  {
+    "diagram": 1205,
+    "name": "ACT-RF-08 - Roles y permisos",
+    "group": "actividades",
+    "file": "actividades/RF-08-activity.png"
+  },
+  {
+    "diagram": 1206,
+    "name": "SEQ-RF-08-01 - Gestionar roles",
+    "group": "secuencias",
+    "file": "secuencias/RF-08-01-sequence.png"
+  },
+  {
+    "diagram": 1207,
+    "name": "SEQ-RF-08-02 - Asignar rol inicial",
+    "group": "secuencias",
+    "file": "secuencias/RF-08-02-sequence.png"
+  },
+  {
+    "diagram": 1208,
+    "name": "SEQ-RF-08-03 - Acceder a función",
+    "group": "secuencias",
+    "file": "secuencias/RF-08-03-sequence.png"
+  },
+  {
+    "diagram": 1209,
+    "name": "ACT-RF-09 - Enlace de referido y código QR",
+    "group": "actividades",
+    "file": "actividades/RF-09-activity.png"
+  },
+  {
+    "diagram": 1210,
+    "name": "SEQ-RF-09-01 - Generar identidad de referido",
+    "group": "secuencias",
+    "file": "secuencias/RF-09-01-sequence.png"
+  },
+  {
+    "diagram": 1211,
+    "name": "SEQ-RF-09-02 - Descargar QR",
+    "group": "secuencias",
+    "file": "secuencias/RF-09-02-sequence.png"
+  },
+  {
+    "diagram": 1212,
+    "name": "ACT-RF-10 - Compartir el enlace de referido",
+    "group": "actividades",
+    "file": "actividades/RF-10-activity.png"
+  },
+  {
+    "diagram": 1213,
+    "name": "SEQ-RF-10-01 - Compartir enlace",
+    "group": "secuencias",
+    "file": "secuencias/RF-10-01-sequence.png"
+  },
+  {
+    "diagram": 1214,
+    "name": "ACT-RF-11 - Registro y gestión de referidos",
+    "group": "actividades",
+    "file": "actividades/RF-11-activity.png"
+  },
+  {
+    "diagram": 1215,
+    "name": "SEQ-RF-11-01 - Registrar o reevaluar relación",
+    "group": "secuencias",
+    "file": "secuencias/RF-11-01-sequence.png"
+  },
+  {
+    "diagram": 1216,
+    "name": "SEQ-RF-11-02 - Consultar referidos",
+    "group": "secuencias",
+    "file": "secuencias/RF-11-02-sequence.png"
+  },
+  {
+    "diagram": 1217,
+    "name": "SEQ-RF-11-03 - Consultar y exportar global",
+    "group": "secuencias",
+    "file": "secuencias/RF-11-03-sequence.png"
+  },
+  {
+    "diagram": 1218,
+    "name": "SEQ-RF-11-04 - Asociar usuario sin código",
+    "group": "secuencias",
+    "file": "secuencias/RF-11-04-sequence.png"
+  },
+  {
+    "diagram": 1219,
+    "name": "SEQ-RF-11-05 - Ocultar referido",
+    "group": "secuencias",
+    "file": "secuencias/RF-11-05-sequence.png"
+  },
+  {
+    "diagram": 1220,
+    "name": "ACT-RF-12 - Asignación automática de puntos",
+    "group": "actividades",
+    "file": "actividades/RF-12-activity.png"
+  },
+  {
+    "diagram": 1221,
+    "name": "SEQ-RF-12-01 - Acreditar actividad o referido",
+    "group": "secuencias",
+    "file": "secuencias/RF-12-01-sequence.png"
+  },
+  {
+    "diagram": 1222,
+    "name": "SEQ-RF-12-02 - Consultar puntos",
+    "group": "secuencias",
+    "file": "secuencias/RF-12-02-sequence.png"
+  },
+  {
+    "diagram": 1223,
+    "name": "ACT-RF-13 - Campañas de referidos",
+    "group": "actividades",
+    "file": "actividades/RF-13-activity.png"
+  },
+  {
+    "diagram": 1224,
+    "name": "SEQ-RF-13-01 - Crear o editar campaña",
+    "group": "secuencias",
+    "file": "secuencias/RF-13-01-sequence.png"
+  },
+  {
+    "diagram": 1225,
+    "name": "SEQ-RF-13-02 - Cambiar estado o cerrar",
+    "group": "secuencias",
+    "file": "secuencias/RF-13-02-sequence.png"
+  },
+  {
+    "diagram": 1226,
+    "name": "SEQ-RF-13-03 - Consultar campañas vigentes",
+    "group": "secuencias",
+    "file": "secuencias/RF-13-03-sequence.png"
+  },
+  {
+    "diagram": 1227,
+    "name": "ACT-RF-14 - Parámetros globales",
+    "group": "actividades",
+    "file": "actividades/RF-14-activity.png"
+  },
+  {
+    "diagram": 1228,
+    "name": "SEQ-RF-14-01 - Actualizar parámetro",
+    "group": "secuencias",
+    "file": "secuencias/RF-14-01-sequence.png"
+  },
+  {
+    "diagram": 1229,
+    "name": "ACT-RF-15 - Ajuste manual de puntos",
+    "group": "actividades",
+    "file": "actividades/RF-15-activity.png"
+  },
+  {
+    "diagram": 1230,
+    "name": "SEQ-RF-15-01 - Ajustar saldo",
+    "group": "secuencias",
+    "file": "secuencias/RF-15-01-sequence.png"
+  },
+  {
+    "diagram": 1231,
+    "name": "ACT-RF-16 - Niveles y ranking",
+    "group": "actividades",
+    "file": "actividades/RF-16-activity.png"
+  },
+  {
+    "diagram": 1232,
+    "name": "SEQ-RF-16-01 - Recalcular nivel",
+    "group": "secuencias",
+    "file": "secuencias/RF-16-01-sequence.png"
+  },
+  {
+    "diagram": 1233,
+    "name": "SEQ-RF-16-02 - Consultar avance y ranking",
+    "group": "secuencias",
+    "file": "secuencias/RF-16-02-sequence.png"
+  },
+  {
+    "diagram": 1234,
+    "name": "SEQ-RF-16-03 - Configurar niveles",
+    "group": "secuencias",
+    "file": "secuencias/RF-16-03-sequence.png"
+  },
+  {
+    "diagram": 1235,
+    "name": "ACT-RF-17 - Insignias",
+    "group": "actividades",
+    "file": "actividades/RF-17-activity.png"
+  },
+  {
+    "diagram": 1236,
+    "name": "SEQ-RF-17-01 - Crear insignia",
+    "group": "secuencias",
+    "file": "secuencias/RF-17-01-sequence.png"
+  },
+  {
+    "diagram": 1237,
+    "name": "SEQ-RF-17-02 - Inactivar insignia",
+    "group": "secuencias",
+    "file": "secuencias/RF-17-02-sequence.png"
+  },
+  {
+    "diagram": 1238,
+    "name": "SEQ-RF-17-03 - Otorgar insignia",
+    "group": "secuencias",
+    "file": "secuencias/RF-17-03-sequence.png"
+  },
+  {
+    "diagram": 1239,
+    "name": "SEQ-RF-17-04 - Consultar insignias",
+    "group": "secuencias",
+    "file": "secuencias/RF-17-04-sequence.png"
+  },
+  {
+    "diagram": 1240,
+    "name": "ACT-RF-18 - Retos",
+    "group": "actividades",
+    "file": "actividades/RF-18-activity.png"
+  },
+  {
+    "diagram": 1241,
+    "name": "SEQ-RF-18-01 - Crear o finalizar reto",
+    "group": "secuencias",
+    "file": "secuencias/RF-18-01-sequence.png"
+  },
+  {
+    "diagram": 1242,
+    "name": "SEQ-RF-18-02 - Actualizar avance",
+    "group": "secuencias",
+    "file": "secuencias/RF-18-02-sequence.png"
+  },
+  {
+    "diagram": 1243,
+    "name": "ACT-RF-19 - Banco de preguntas de educación financiera",
+    "group": "actividades",
+    "file": "actividades/RF-19-activity.png"
+  },
+  {
+    "diagram": 1244,
+    "name": "SEQ-RF-19-01 - Crear pregunta",
+    "group": "secuencias",
+    "file": "secuencias/RF-19-01-sequence.png"
+  },
+  {
+    "diagram": 1245,
+    "name": "SEQ-RF-19-02 - Filtrar preguntas",
+    "group": "secuencias",
+    "file": "secuencias/RF-19-02-sequence.png"
+  },
+  {
+    "diagram": 1246,
+    "name": "SEQ-RF-19-03 - Desactivar pregunta",
+    "group": "secuencias",
+    "file": "secuencias/RF-19-03-sequence.png"
+  },
+  {
+    "diagram": 1247,
+    "name": "ACT-RF-20 - Partida de trivia",
+    "group": "actividades",
+    "file": "actividades/RF-20-activity.png"
+  },
+  {
+    "diagram": 1248,
+    "name": "SEQ-RF-20-01 - Jugar partida",
+    "group": "secuencias",
+    "file": "secuencias/RF-20-01-sequence.png"
+  },
+  {
+    "diagram": 1249,
+    "name": "ACT-RF-21 - Gestión de capacitaciones",
+    "group": "actividades",
+    "file": "actividades/RF-21-activity.png"
+  },
+  {
+    "diagram": 1250,
+    "name": "SEQ-RF-21-01 - Preparar material y módulos",
+    "group": "secuencias",
+    "file": "secuencias/RF-21-01-sequence.png"
+  },
+  {
+    "diagram": 1251,
+    "name": "SEQ-RF-21-02 - Publicar capacitación",
+    "group": "secuencias",
+    "file": "secuencias/RF-21-02-sequence.png"
+  },
+  {
+    "diagram": 1252,
+    "name": "SEQ-RF-21-03 - Consultar catálogo",
+    "group": "secuencias",
+    "file": "secuencias/RF-21-03-sequence.png"
+  },
+  {
+    "diagram": 1253,
+    "name": "SEQ-RF-21-04 - Desactivar capacitación",
+    "group": "secuencias",
+    "file": "secuencias/RF-21-04-sequence.png"
+  },
+  {
+    "diagram": 1254,
+    "name": "ACT-RF-22 - Evaluación y certificado",
+    "group": "actividades",
+    "file": "actividades/RF-22-activity.png"
+  },
+  {
+    "diagram": 1255,
+    "name": "SEQ-RF-22-01 - Rendir evaluación de módulo",
+    "group": "secuencias",
+    "file": "secuencias/RF-22-01-sequence.png"
+  },
+  {
+    "diagram": 1256,
+    "name": "SEQ-RF-22-02 - Rendir prueba final",
+    "group": "secuencias",
+    "file": "secuencias/RF-22-02-sequence.png"
+  },
+  {
+    "diagram": 1257,
+    "name": "SEQ-RF-22-03 - Descargar certificado",
+    "group": "secuencias",
+    "file": "secuencias/RF-22-03-sequence.png"
+  },
+  {
+    "diagram": 1258,
+    "name": "ACT-RF-23 - Gestión de talleres",
+    "group": "actividades",
+    "file": "actividades/RF-23-activity.png"
+  },
+  {
+    "diagram": 1259,
+    "name": "SEQ-RF-23-01 - Crear o editar taller",
+    "group": "secuencias",
+    "file": "secuencias/RF-23-01-sequence.png"
+  },
+  {
+    "diagram": 1260,
+    "name": "SEQ-RF-23-02 - Consultar calendario",
+    "group": "secuencias",
+    "file": "secuencias/RF-23-02-sequence.png"
+  },
+  {
+    "diagram": 1261,
+    "name": "SEQ-RF-23-03 - Cancelar taller",
+    "group": "secuencias",
+    "file": "secuencias/RF-23-03-sequence.png"
+  },
+  {
+    "diagram": 1262,
+    "name": "SEQ-RF-23-04 - Generar borrador de taller",
+    "group": "secuencias",
+    "file": "secuencias/RF-23-04-sequence.png"
+  },
+  {
+    "diagram": 1263,
+    "name": "ACT-RF-24 - Inscripción a talleres",
+    "group": "actividades",
+    "file": "actividades/RF-24-activity.png"
+  },
+  {
+    "diagram": 1264,
+    "name": "SEQ-RF-24-01 - Inscribirse",
+    "group": "secuencias",
+    "file": "secuencias/RF-24-01-sequence.png"
+  },
+  {
+    "diagram": 1265,
+    "name": "SEQ-RF-24-02 - Anular inscripción",
+    "group": "secuencias",
+    "file": "secuencias/RF-24-02-sequence.png"
+  },
+  {
+    "diagram": 1266,
+    "name": "ACT-RF-25 - Registro de asistencia",
+    "group": "actividades",
+    "file": "actividades/RF-25-activity.png"
+  },
+  {
+    "diagram": 1267,
+    "name": "SEQ-RF-25-01 - Marcar asistencia",
+    "group": "secuencias",
+    "file": "secuencias/RF-25-01-sequence.png"
+  },
+  {
+    "diagram": 1268,
+    "name": "ACT-RF-26 - Publicaciones en el muro",
+    "group": "actividades",
+    "file": "actividades/RF-26-activity.png"
+  },
+  {
+    "diagram": 1269,
+    "name": "SEQ-RF-26-01 - Publicar o editar",
+    "group": "secuencias",
+    "file": "secuencias/RF-26-01-sequence.png"
+  },
+  {
+    "diagram": 1270,
+    "name": "SEQ-RF-26-02 - Consultar muro",
+    "group": "secuencias",
+    "file": "secuencias/RF-26-02-sequence.png"
+  },
+  {
+    "diagram": 1271,
+    "name": "SEQ-RF-26-03 - Eliminar publicación propia",
+    "group": "secuencias",
+    "file": "secuencias/RF-26-03-sequence.png"
+  },
+  {
+    "diagram": 1272,
+    "name": "ACT-RF-27 - Comentarios",
+    "group": "actividades",
+    "file": "actividades/RF-27-activity.png"
+  },
+  {
+    "diagram": 1273,
+    "name": "SEQ-RF-27-01 - Comentar",
+    "group": "secuencias",
+    "file": "secuencias/RF-27-01-sequence.png"
+  },
+  {
+    "diagram": 1274,
+    "name": "SEQ-RF-27-02 - Consultar comentarios",
+    "group": "secuencias",
+    "file": "secuencias/RF-27-02-sequence.png"
+  },
+  {
+    "diagram": 1275,
+    "name": "SEQ-RF-27-03 - Eliminar comentario propio",
+    "group": "secuencias",
+    "file": "secuencias/RF-27-03-sequence.png"
+  },
+  {
+    "diagram": 1276,
+    "name": "ACT-RF-28 - Reacciones",
+    "group": "actividades",
+    "file": "actividades/RF-28-activity.png"
+  },
+  {
+    "diagram": 1277,
+    "name": "SEQ-RF-28-01 - Reaccionar o retirar reacción",
+    "group": "secuencias",
+    "file": "secuencias/RF-28-01-sequence.png"
+  },
+  {
+    "diagram": 1278,
+    "name": "ACT-RF-29 - Publicaciones fijadas",
+    "group": "actividades",
+    "file": "actividades/RF-29-activity.png"
+  },
+  {
+    "diagram": 1279,
+    "name": "SEQ-RF-29-01 - Fijar publicación oficial",
+    "group": "secuencias",
+    "file": "secuencias/RF-29-01-sequence.png"
+  },
+  {
+    "diagram": 1280,
+    "name": "SEQ-RF-29-02 - Retirar fijación vencida",
+    "group": "secuencias",
+    "file": "secuencias/RF-29-02-sequence.png"
+  },
+  {
+    "diagram": 1281,
+    "name": "ACT-RF-30 - Moderación de contenidos",
+    "group": "actividades",
+    "file": "actividades/RF-30-activity.png"
+  },
+  {
+    "diagram": 1282,
+    "name": "SEQ-RF-30-01 - Reportar contenido",
+    "group": "secuencias",
+    "file": "secuencias/RF-30-01-sequence.png"
+  },
+  {
+    "diagram": 1283,
+    "name": "SEQ-RF-30-02 - Resolver moderación",
+    "group": "secuencias",
+    "file": "secuencias/RF-30-02-sequence.png"
+  },
+  {
+    "diagram": 1284,
+    "name": "SEQ-RF-30-03 - Validar contenido antes de publicarlo",
+    "group": "secuencias",
+    "file": "secuencias/RF-30-03-sequence.png"
+  },
+  {
+    "diagram": 1285,
+    "name": "ACT-RF-31 - Contenidos y servicios de salud",
+    "group": "actividades",
+    "file": "actividades/RF-31-activity.png"
+  },
+  {
+    "diagram": 1286,
+    "name": "SEQ-RF-31-01 - Publicar contenido de salud",
+    "group": "secuencias",
+    "file": "secuencias/RF-31-01-sequence.png"
+  },
+  {
+    "diagram": 1287,
+    "name": "SEQ-RF-31-02 - Consultar salud",
+    "group": "secuencias",
+    "file": "secuencias/RF-31-02-sequence.png"
+  },
+  {
+    "diagram": 1288,
+    "name": "SEQ-RF-31-03 - Despublicar",
+    "group": "secuencias",
+    "file": "secuencias/RF-31-03-sequence.png"
+  },
+  {
+    "diagram": 1289,
+    "name": "ACT-RF-32 - Catálogo de premios",
+    "group": "actividades",
+    "file": "actividades/RF-32-activity.png"
+  },
+  {
+    "diagram": 1290,
+    "name": "SEQ-RF-32-01 - Crear premio",
+    "group": "secuencias",
+    "file": "secuencias/RF-32-01-sequence.png"
+  },
+  {
+    "diagram": 1291,
+    "name": "SEQ-RF-32-02 - Consultar catálogo",
+    "group": "secuencias",
+    "file": "secuencias/RF-32-02-sequence.png"
+  },
+  {
+    "diagram": 1292,
+    "name": "SEQ-RF-32-03 - Descontar inventario",
+    "group": "secuencias",
+    "file": "secuencias/RF-32-03-sequence.png"
+  },
+  {
+    "diagram": 1293,
+    "name": "SEQ-RF-32-04 - Inactivar premio",
+    "group": "secuencias",
+    "file": "secuencias/RF-32-04-sequence.png"
+  },
+  {
+    "diagram": 1294,
+    "name": "ACT-RF-33 - Canje de premios",
+    "group": "actividades",
+    "file": "actividades/RF-33-activity.png"
+  },
+  {
+    "diagram": 1295,
+    "name": "SEQ-RF-33-01 - Canjear premio",
+    "group": "secuencias",
+    "file": "secuencias/RF-33-01-sequence.png"
+  },
+  {
+    "diagram": 1296,
+    "name": "SEQ-RF-33-02 - Consultar mis canjes",
+    "group": "secuencias",
+    "file": "secuencias/RF-33-02-sequence.png"
+  },
+  {
+    "diagram": 1297,
+    "name": "SEQ-RF-33-03 - Actualizar entrega",
+    "group": "secuencias",
+    "file": "secuencias/RF-33-03-sequence.png"
+  },
+  {
+    "diagram": 1298,
+    "name": "SEQ-RF-33-04 - Consultar historial global",
+    "group": "secuencias",
+    "file": "secuencias/RF-33-04-sequence.png"
+  },
+  {
+    "diagram": 1299,
+    "name": "ACT-RF-34 - Favoritos",
+    "group": "actividades",
+    "file": "actividades/RF-34-activity.png"
+  },
+  {
+    "diagram": 1300,
+    "name": "SEQ-RF-34-01 - Guardar favorito",
+    "group": "secuencias",
+    "file": "secuencias/RF-34-01-sequence.png"
+  },
+  {
+    "diagram": 1301,
+    "name": "SEQ-RF-34-02 - Quitar favorito",
+    "group": "secuencias",
+    "file": "secuencias/RF-34-02-sequence.png"
+  },
+  {
+    "diagram": 1302,
+    "name": "SEQ-RF-34-03 - Consultar favoritos",
+    "group": "secuencias",
+    "file": "secuencias/RF-34-03-sequence.png"
+  },
+  {
+    "diagram": 1303,
+    "name": "ACT-RF-35 - Meta de canje",
+    "group": "actividades",
+    "file": "actividades/RF-35-activity.png"
+  },
+  {
+    "diagram": 1304,
+    "name": "SEQ-RF-35-01 - Elegir meta",
+    "group": "secuencias",
+    "file": "secuencias/RF-35-01-sequence.png"
+  },
+  {
+    "diagram": 1305,
+    "name": "SEQ-RF-35-02 - Actualizar progreso de meta",
+    "group": "secuencias",
+    "file": "secuencias/RF-35-02-sequence.png"
+  },
+  {
+    "diagram": 1306,
+    "name": "ACT-RF-36 - Búsqueda global",
+    "group": "actividades",
+    "file": "actividades/RF-36-activity.png"
+  },
+  {
+    "diagram": 1307,
+    "name": "SEQ-RF-36-01 - Buscar",
+    "group": "secuencias",
+    "file": "secuencias/RF-36-01-sequence.png"
+  },
+  {
+    "diagram": 1308,
+    "name": "ACT-RF-37 - Bandeja y alertas de campañas",
+    "group": "actividades",
+    "file": "actividades/RF-37-activity.png"
+  },
+  {
+    "diagram": 1309,
+    "name": "SEQ-RF-37-01 - Notificar campaña",
+    "group": "secuencias",
+    "file": "secuencias/RF-37-01-sequence.png"
+  },
+  {
+    "diagram": 1310,
+    "name": "SEQ-RF-37-02 - Leer bandeja",
+    "group": "secuencias",
+    "file": "secuencias/RF-37-02-sequence.png"
+  },
+  {
+    "diagram": 1311,
+    "name": "SEQ-RF-37-03 - Purgar informativas",
+    "group": "secuencias",
+    "file": "secuencias/RF-37-03-sequence.png"
+  },
+  {
+    "diagram": 1312,
+    "name": "ACT-RF-38 - Alertas de puntos, nivel, insignias y canjes",
+    "group": "actividades",
+    "file": "actividades/RF-38-activity.png"
+  },
+  {
+    "diagram": 1313,
+    "name": "SEQ-RF-38-01 - Notificar recompensa",
+    "group": "secuencias",
+    "file": "secuencias/RF-38-01-sequence.png"
+  },
+  {
+    "diagram": 1314,
+    "name": "ACT-RF-39 - Alertas de referidos y de cuenta vinculada",
+    "group": "actividades",
+    "file": "actividades/RF-39-activity.png"
+  },
+  {
+    "diagram": 1315,
+    "name": "SEQ-RF-39-01 - Notificar resultado automático",
+    "group": "secuencias",
+    "file": "secuencias/RF-39-01-sequence.png"
+  },
+  {
+    "diagram": 1316,
+    "name": "ACT-RF-40 - Recordatorios automáticos",
+    "group": "actividades",
+    "file": "actividades/RF-40-activity.png"
+  },
+  {
+    "diagram": 1317,
+    "name": "SEQ-RF-40-01 - Recordar taller",
+    "group": "secuencias",
+    "file": "secuencias/RF-40-01-sequence.png"
+  },
+  {
+    "diagram": 1318,
+    "name": "SEQ-RF-40-02 - Recordar reto",
+    "group": "secuencias",
+    "file": "secuencias/RF-40-02-sequence.png"
+  },
+  {
+    "diagram": 1319,
+    "name": "ACT-RF-41 - Solicitudes de soporte",
+    "group": "actividades",
+    "file": "actividades/RF-41-activity.png"
+  },
+  {
+    "diagram": 1320,
+    "name": "SEQ-RF-41-01 - Crear solicitud",
+    "group": "secuencias",
+    "file": "secuencias/RF-41-01-sequence.png"
+  },
+  {
+    "diagram": 1321,
+    "name": "SEQ-RF-41-02 - Atender y cerrar",
+    "group": "secuencias",
+    "file": "secuencias/RF-41-02-sequence.png"
+  },
+  {
+    "diagram": 1322,
+    "name": "SEQ-RF-41-03 - Consultar mis solicitudes",
+    "group": "secuencias",
+    "file": "secuencias/RF-41-03-sequence.png"
+  },
+  {
+    "diagram": 1323,
+    "name": "ACT-RF-42 - Bitácora de auditoría",
+    "group": "actividades",
+    "file": "actividades/RF-42-activity.png"
+  },
+  {
+    "diagram": 1324,
+    "name": "SEQ-RF-42-01 - Registrar auditoría",
+    "group": "secuencias",
+    "file": "secuencias/RF-42-01-sequence.png"
+  },
+  {
+    "diagram": 1325,
+    "name": "SEQ-RF-42-02 - Consultar bitácora",
+    "group": "secuencias",
+    "file": "secuencias/RF-42-02-sequence.png"
+  },
+  {
+    "diagram": 1326,
+    "name": "ACT-RF-43 - Reporte de referidos",
+    "group": "actividades",
+    "file": "actividades/RF-43-activity.png"
+  },
+  {
+    "diagram": 1327,
+    "name": "SEQ-RF-43-01 - Generar reporte de referidos",
+    "group": "secuencias",
+    "file": "secuencias/RF-43-01-sequence.png"
+  },
+  {
+    "diagram": 1328,
+    "name": "ACT-RF-44 - Encuestas de satisfacción",
+    "group": "actividades",
+    "file": "actividades/RF-44-activity.png"
+  },
+  {
+    "diagram": 1329,
+    "name": "SEQ-RF-44-01 - Responder encuesta",
+    "group": "secuencias",
+    "file": "secuencias/RF-44-01-sequence.png"
+  },
+  {
+    "diagram": 1330,
+    "name": "ACT-RF-45 - Tablero de indicadores",
+    "group": "actividades",
+    "file": "actividades/RF-45-activity.png"
+  },
+  {
+    "diagram": 1331,
+    "name": "SEQ-RF-45-01 - Consultar indicadores",
+    "group": "secuencias",
+    "file": "secuencias/RF-45-01-sequence.png"
+  },
+  {
+    "diagram": 1332,
+    "name": "SEQ-RF-45-02 - Exportar indicadores",
+    "group": "secuencias",
+    "file": "secuencias/RF-45-02-sequence.png"
+  },
+  {
+    "diagram": 1333,
+    "name": "ACT-RF-46 - Privacidad del perfil",
+    "group": "actividades",
+    "file": "actividades/RF-46-activity.png"
+  },
+  {
+    "diagram": 1334,
+    "name": "SEQ-RF-46-01 - Cambiar privacidad",
+    "group": "secuencias",
+    "file": "secuencias/RF-46-01-sequence.png"
+  },
+  {
+    "diagram": 1335,
+    "name": "SEQ-RF-46-02 - Consultar perfil ajeno",
+    "group": "secuencias",
+    "file": "secuencias/RF-46-02-sequence.png"
+  },
+  {
+    "diagram": 1336,
+    "name": "ACT-RF-47 - Autorización de tratamiento de datos",
+    "group": "actividades",
+    "file": "actividades/RF-47-activity.png"
+  },
+  {
+    "diagram": 1337,
+    "name": "SEQ-RF-47-01 - Aceptar aviso al registrarse",
+    "group": "secuencias",
+    "file": "secuencias/RF-47-01-sequence.png"
+  },
+  {
+    "diagram": 1338,
+    "name": "SEQ-RF-47-02 - Publicar nueva versión",
+    "group": "secuencias",
+    "file": "secuencias/RF-47-02-sequence.png"
+  },
+  {
+    "diagram": 1339,
+    "name": "SEQ-RF-47-03 - Aceptar nuevos términos al ingresar",
+    "group": "secuencias",
+    "file": "secuencias/RF-47-03-sequence.png"
+  },
+  {
+    "diagram": 1340,
+    "name": "ACT-RF-48 - Pantalla de inicio",
+    "group": "actividades",
+    "file": "actividades/RF-48-activity.png"
+  },
+  {
+    "diagram": 1341,
+    "name": "SEQ-RF-48-01 - Cargar inicio",
+    "group": "secuencias",
+    "file": "secuencias/RF-48-01-sequence.png"
+  },
+  {
+    "diagram": 1342,
+    "name": "ACT-RF-49 - Navegación, ayudas y mensajes de la interfaz",
+    "group": "actividades",
+    "file": "actividades/RF-49-activity.png"
+  },
+  {
+    "diagram": 1343,
+    "name": "SEQ-RF-49-01 - Abrir formulario o menú",
+    "group": "secuencias",
+    "file": "secuencias/RF-49-01-sequence.png"
+  },
+  {
+    "diagram": 1344,
+    "name": "SEQ-RF-49-02 - Presentar resultado de acción",
+    "group": "secuencias",
+    "file": "secuencias/RF-49-02-sequence.png"
+  },
+  {
+    "diagram": 1345,
+    "name": "ACT-RF-50 - Validación automática contra la base institucional",
+    "group": "actividades",
+    "file": "actividades/RF-50-activity.png"
+  },
+  {
+    "diagram": 1346,
+    "name": "SEQ-RF-50-01 - Validar contra fuente institucional",
+    "group": "secuencias",
+    "file": "secuencias/RF-50-01-sequence.png"
+  },
+  {
+    "diagram": 1347,
+    "name": "ACT-RF-51 - Campañas de premios",
+    "group": "actividades",
+    "file": "actividades/RF-51-activity.png"
+  },
+  {
+    "diagram": 1348,
+    "name": "SEQ-RF-51-01 - Configurar duración de campaña de premios",
+    "group": "secuencias",
+    "file": "secuencias/RF-51-01-sequence.png"
+  },
+  {
+    "diagram": 1349,
+    "name": "SEQ-RF-51-02 - Abrir o cerrar campaña de premios",
+    "group": "secuencias",
+    "file": "secuencias/RF-51-02-sequence.png"
+  },
+  {
+    "diagram": 1350,
+    "name": "SEQ-RF-51-03 - Avisar vencimiento de puntos",
+    "group": "secuencias",
+    "file": "secuencias/RF-51-03-sequence.png"
+  },
+  {
+    "diagram": 1351,
+    "name": "SEQ-RF-51-04 - Consultar campañas anteriores",
+    "group": "secuencias",
+    "file": "secuencias/RF-51-04-sequence.png"
+  },
+  {
+    "diagram": 1352,
+    "name": "ACT-RF-52 - Productos y solicitud de contacto",
+    "group": "actividades",
+    "file": "actividades/RF-52-activity.png"
+  },
+  {
+    "diagram": 1353,
+    "name": "SEQ-RF-52-01 - Consultar productos y atención preferente",
+    "group": "secuencias",
+    "file": "secuencias/RF-52-01-sequence.png"
+  },
+  {
+    "diagram": 1354,
+    "name": "SEQ-RF-52-02 - Solicitar contacto comercial",
+    "group": "secuencias",
+    "file": "secuencias/RF-52-02-sequence.png"
+  },
+  {
+    "diagram": 1355,
+    "name": "ACT-RF-53 - Bandeja del asesor comercial",
+    "group": "actividades",
+    "file": "actividades/RF-53-activity.png"
+  },
+  {
+    "diagram": 1356,
+    "name": "SEQ-RF-53-01 - Consultar bandeja de oportunidades",
+    "group": "secuencias",
+    "file": "secuencias/RF-53-01-sequence.png"
+  },
+  {
+    "diagram": 1357,
+    "name": "SEQ-RF-53-02 - Actualizar seguimiento comercial",
+    "group": "secuencias",
+    "file": "secuencias/RF-53-02-sequence.png"
+  },
+  {
+    "diagram": 1358,
+    "name": "SEQ-RF-53-03 - Consultar totales de solicitudes",
+    "group": "secuencias",
+    "file": "secuencias/RF-53-03-sequence.png"
+  },
+  {
+    "diagram": 1359,
+    "name": "ACT-RF-54 - Marcas aliadas en la portada",
+    "group": "actividades",
+    "file": "actividades/RF-54-activity.png"
+  },
+  {
+    "diagram": 1360,
+    "name": "SEQ-RF-54-01 - Consultar marcas en la portada",
+    "group": "secuencias",
+    "file": "secuencias/RF-54-01-sequence.png"
+  },
+  {
+    "diagram": 1361,
+    "name": "SEQ-RF-54-02 - Inactivar marca",
+    "group": "secuencias",
+    "file": "secuencias/RF-54-02-sequence.png"
+  },
+  {
+    "diagram": 1362,
+    "name": "ACT-RF-55 - Juegos interactivos",
+    "group": "actividades",
+    "file": "actividades/RF-55-activity.png"
+  },
+  {
+    "diagram": 1363,
+    "name": "SEQ-RF-55-01 - Elegir y jugar juego interactivo",
+    "group": "secuencias",
+    "file": "secuencias/RF-55-01-sequence.png"
+  },
+  {
+    "diagram": 1364,
+    "name": "SEQ-RF-55-02 - Corregir y acreditar partida",
+    "group": "secuencias",
+    "file": "secuencias/RF-55-02-sequence.png"
+  },
+  {
+    "diagram": 1365,
+    "name": "ACT-RF-56 - Gestión de juegos interactivos",
+    "group": "actividades",
+    "file": "actividades/RF-56-activity.png"
+  },
+  {
+    "diagram": 1366,
+    "name": "SEQ-RF-56-01 - Crear o editar juego",
+    "group": "secuencias",
+    "file": "secuencias/RF-56-01-sequence.png"
+  },
+  {
+    "diagram": 1367,
+    "name": "SEQ-RF-56-02 - Probar juego",
+    "group": "secuencias",
+    "file": "secuencias/RF-56-02-sequence.png"
+  },
+  {
+    "diagram": 1368,
+    "name": "SEQ-RF-56-03 - Publicar juego",
+    "group": "secuencias",
+    "file": "secuencias/RF-56-03-sequence.png"
+  },
+  {
+    "diagram": 1369,
+    "name": "SEQ-RF-56-04 - Desactivar juego",
+    "group": "secuencias",
+    "file": "secuencias/RF-56-04-sequence.png"
+  },
+  {
+    "diagram": 1370,
+    "name": "ACT-RF-57 - Borradores generados con IA",
+    "group": "actividades",
+    "file": "actividades/RF-57-activity.png"
+  },
+  {
+    "diagram": 1371,
+    "name": "SEQ-RF-57-01 - Cargar temario",
+    "group": "secuencias",
+    "file": "secuencias/RF-57-01-sequence.png"
+  },
+  {
+    "diagram": 1372,
+    "name": "SEQ-RF-57-02 - Generar borrador con respaldo de modelos",
+    "group": "secuencias",
+    "file": "secuencias/RF-57-02-sequence.png"
+  },
+  {
+    "diagram": 1373,
+    "name": "SEQ-RF-57-03 - Consultar disponibilidad del asistente",
+    "group": "secuencias",
+    "file": "secuencias/RF-57-03-sequence.png"
+  },
+  {
+    "diagram": 1374,
+    "name": "SEQ-RF-57-04 - Revisar y publicar contenido de IA",
+    "group": "secuencias",
+    "file": "secuencias/RF-57-04-sequence.png"
+  },
+  {
+    "diagram": 1375,
+    "name": "ACT-RF-58 - Cupones de convenios",
+    "group": "actividades",
+    "file": "actividades/RF-58-activity.png"
+  },
+  {
+    "diagram": 1376,
+    "name": "SEQ-RF-58-01 - Emitir cupón personal",
+    "group": "secuencias",
+    "file": "secuencias/RF-58-01-sequence.png"
+  },
+  {
+    "diagram": 1377,
+    "name": "SEQ-RF-58-02 - Usar cupón frente al cajero",
+    "group": "secuencias",
+    "file": "secuencias/RF-58-02-sequence.png"
+  },
+  {
+    "diagram": 1378,
+    "name": "ACT-RF-59 - Beneficios financieros con puntos",
+    "group": "actividades",
+    "file": "actividades/RF-59-activity.png"
+  },
+  {
+    "diagram": 1379,
+    "name": "SEQ-RF-59-01 - Solicitar beneficio financiero",
+    "group": "secuencias",
+    "file": "secuencias/RF-59-01-sequence.png"
+  },
+  {
+    "diagram": 1380,
+    "name": "SEQ-RF-59-02 - Aplicar o rechazar beneficio",
+    "group": "secuencias",
+    "file": "secuencias/RF-59-02-sequence.png"
+  },
+  {
+    "diagram": 1381,
+    "name": "ACT-RF-60 - Agencias cercanas",
+    "group": "actividades",
+    "file": "actividades/RF-60-activity.png"
+  },
+  {
+    "diagram": 1382,
+    "name": "SEQ-RF-60-01 - Consultar y buscar agencias",
+    "group": "secuencias",
+    "file": "secuencias/RF-60-01-sequence.png"
+  },
+  {
+    "diagram": 1383,
+    "name": "SEQ-RF-60-02 - Ordenar agencias por cercanía",
+    "group": "secuencias",
+    "file": "secuencias/RF-60-02-sequence.png"
+  },
+  {
+    "diagram": 1384,
+    "name": "SEQ-RF-60-03 - Abrir ruta o llamar",
+    "group": "secuencias",
+    "file": "secuencias/RF-60-03-sequence.png"
+  }
+]

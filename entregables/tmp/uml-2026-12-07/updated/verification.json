@@ -1,0 +1,949 @@
+{
+  "estado": "VERIFICADO",
+  "snapshot": "C:\\Users\\dbast\\OneDrive\\Desktop\\Uni\\Cuarto\\PRG-Cooperativa\\entregables\\tmp\\uml-2026-12-07\\updated\\snapshot.json",
+  "rf": 60,
+  "subrequisitos": 222,
+  "modulos": 20,
+  "actividades": 60,
+  "secuencias": 143,
+  "mensajes": 1464,
+  "comprobaciones": 38347,
+  "tipos_comprobados": {
+    "Identidades únicas": 4,
+    "Paquete de objeto válido": 4229,
+    "Padre de objeto válido": 4229,
+    "Padre de paquete válido": 185,
+    "Paquete de diagrama válido": 358,
+    "Comportamiento de diagrama válido": 358,
+    "Extremos de conector válidos": 4990,
+    "Diagrama de conector válido": 4990,
+    "Elemento de diagrama válido": 3494,
+    "Rectángulo de diagrama válido": 3494,
+    "Enlace de diagrama válido": 3955,
+    "Propietario de atributo válido": 309,
+    "Propietario de operación válido": 211,
+    "Cantidad de RF principales": 1,
+    "Cantidad de subrequisitos": 1,
+    "Cobertura exacta de matriz RF": 1,
+    "Identificadores RF sin faltantes ni extras": 1,
+    "Identidad RF esperada": 282,
+    "Objeto RF existente": 282,
+    "Identificador RF único": 282,
+    "Alias RF exacto": 282,
+    "Nombre RF exacto": 282,
+    "Descripción RF exacta en notas": 282,
+    "Continuación RF exacta en notas": 180,
+    "Requisito fuente sincronizado": 282,
+    "RF principal sin padre": 60,
+    "RF principal compuesto": 60,
+    "Diagrama hijo de RF existente": 60,
+    "Navegación compuesta DefaultDiagram": 60,
+    "Diagrama hijo vinculado a RF": 60,
+    "Subrequisitos visibles en hijo RF": 60,
+    "RF visible en módulo": 60,
+    "Módulo coincide con matriz": 60,
+    "SubRF con padre correcto": 222,
+    "Cantidad de módulos fuente": 1,
+    "Un general por módulo": 1,
+    "RF principal visible una vez en generales": 60,
+    "Una actividad por RF principal": 1,
+    "Diagrama de actividad válido": 60,
+    "Trazabilidad completa de actividad": 60,
+    "Inicio único de actividad": 60,
+    "Final de actividad existente": 60,
+    "Flujo dentro de actividad": 1278,
+    "Todos los nodos de actividad alcanzables": 60,
+    "Finales de actividad alcanzables": 60,
+    "Diagrama de secuencia único": 143,
+    "Diagrama de secuencia válido": 143,
+    "Interacción de secuencia válida": 143,
+    "Diagrama vinculado a interacción": 143,
+    "Referencias de secuencia válidas": 143,
+    "Trazabilidad de secuencia completa": 143,
+    "Secuencia con mensajes": 143,
+    "Numeración de mensajes única y positiva": 143,
+    "Orden temporal de secuencia": 143,
+    "Participantes de mensaje visibles": 1464,
+    "Todos los RF con secuencia": 1,
+    "Cobertura de subRF en secuencias": 60,
+    "Clase esperada existente": 84,
+    "Nombre de clase exacto": 84
+  },
+  "errores": [],
+  "actividades_alcanzables": {
+    "RF-01": {
+      "nodes": 15,
+      "reached": 15,
+      "finals": 2
+    },
+    "RF-02": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-03": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-04": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-05": {
+      "nodes": 31,
+      "reached": 31,
+      "finals": 8
+    },
+    "RF-06": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-07": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-08": {
+      "nodes": 24,
+      "reached": 24,
+      "finals": 6
+    },
+    "RF-09": {
+      "nodes": 17,
+      "reached": 17,
+      "finals": 4
+    },
+    "RF-10": {
+      "nodes": 15,
+      "reached": 15,
+      "finals": 2
+    },
+    "RF-11": {
+      "nodes": 46,
+      "reached": 46,
+      "finals": 10
+    },
+    "RF-12": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 4
+    },
+    "RF-13": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-14": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-15": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-16": {
+      "nodes": 24,
+      "reached": 24,
+      "finals": 6
+    },
+    "RF-17": {
+      "nodes": 30,
+      "reached": 30,
+      "finals": 8
+    },
+    "RF-18": {
+      "nodes": 27,
+      "reached": 27,
+      "finals": 4
+    },
+    "RF-19": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-20": {
+      "nodes": 12,
+      "reached": 12,
+      "finals": 2
+    },
+    "RF-21": {
+      "nodes": 30,
+      "reached": 30,
+      "finals": 8
+    },
+    "RF-22": {
+      "nodes": 35,
+      "reached": 35,
+      "finals": 6
+    },
+    "RF-23": {
+      "nodes": 36,
+      "reached": 36,
+      "finals": 8
+    },
+    "RF-24": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-25": {
+      "nodes": 12,
+      "reached": 12,
+      "finals": 2
+    },
+    "RF-26": {
+      "nodes": 27,
+      "reached": 27,
+      "finals": 6
+    },
+    "RF-27": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-28": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-29": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-30": {
+      "nodes": 34,
+      "reached": 34,
+      "finals": 6
+    },
+    "RF-31": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-32": {
+      "nodes": 30,
+      "reached": 30,
+      "finals": 8
+    },
+    "RF-33": {
+      "nodes": 31,
+      "reached": 31,
+      "finals": 8
+    },
+    "RF-34": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-35": {
+      "nodes": 20,
+      "reached": 20,
+      "finals": 4
+    },
+    "RF-36": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-37": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-38": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-39": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-40": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-41": {
+      "nodes": 23,
+      "reached": 23,
+      "finals": 6
+    },
+    "RF-42": {
+      "nodes": 16,
+      "reached": 16,
+      "finals": 4
+    },
+    "RF-43": {
+      "nodes": 9,
+      "reached": 9,
+      "finals": 2
+    },
+    "RF-44": {
+      "nodes": 8,
+      "reached": 8,
+      "finals": 2
+    },
+    "RF-45": {
+      "nodes": 18,
+      "reached": 18,
+      "finals": 4
+    },
+    "RF-46": {
+      "nodes": 17,
+      "reached": 17,
+      "finals": 4
+    },
+    "RF-47": {
+      "nodes": 25,
+      "reached": 25,
+      "finals": 6
+    },
+    "RF-48": {
+      "nodes": 14,
+      "reached": 14,
+      "finals": 2
+    },
+    "RF-49": {
+      "nodes": 21,
+      "reached": 21,
+      "finals": 4
+    },
+    "RF-50": {
+      "nodes": 13,
+      "reached": 13,
+      "finals": 2
+    },
+    "RF-51": {
+      "nodes": 34,
+      "reached": 34,
+      "finals": 8
+    },
+    "RF-52": {
+      "nodes": 21,
+      "reached": 21,
+      "finals": 4
+    },
+    "RF-53": {
+      "nodes": 24,
+      "reached": 24,
+      "finals": 6
+    },
+    "RF-54": {
+      "nodes": 21,
+      "reached": 21,
+      "finals": 4
+    },
+    "RF-55": {
+      "nodes": 28,
+      "reached": 28,
+      "finals": 4
+    },
+    "RF-56": {
+      "nodes": 42,
+      "reached": 42,
+      "finals": 8
+    },
+    "RF-57": {
+      "nodes": 43,
+      "reached": 43,
+      "finals": 8
+    },
+    "RF-58": {
+      "nodes": 17,
+      "reached": 17,
+      "finals": 4
+    },
+    "RF-59": {
+      "nodes": 22,
+      "reached": 22,
+      "finals": 4
+    },
+    "RF-60": {
+      "nodes": 35,
+      "reached": 35,
+      "finals": 6
+    }
+  },
+  "orden_secuencias": {
+    "1183": {
+      "messages": 16,
+      "ordered": true
+    },
+    "1185": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1186": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1188": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1189": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1190": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1192": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1193": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1194": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1196": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1197": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1198": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1199": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1201": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1203": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1204": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1206": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1207": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1208": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1210": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1211": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1213": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1215": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1216": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1217": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1218": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1219": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1221": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1222": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1224": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1225": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1226": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1228": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1230": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1232": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1233": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1234": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1236": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1237": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1238": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1239": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1241": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1242": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1244": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1245": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1246": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1248": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1250": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1251": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1252": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1253": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1255": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1256": {
+      "messages": 14,
+      "ordered": true
+    },
+    "1257": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1259": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1260": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1261": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1262": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1264": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1265": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1267": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1269": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1270": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1271": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1273": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1274": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1275": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1277": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1279": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1280": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1282": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1283": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1284": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1286": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1287": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1288": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1290": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1291": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1292": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1293": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1295": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1296": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1297": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1298": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1300": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1301": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1302": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1304": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1305": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1307": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1309": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1310": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1311": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1313": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1315": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1317": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1318": {
+      "messages": 7,
+      "ordered": true
+    },
+    "1320": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1321": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1322": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1324": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1325": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1327": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1329": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1331": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1332": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1334": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1335": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1337": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1338": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1339": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1341": {
+      "messages": 20,
+      "ordered": true
+    },
+    "1343": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1344": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1346": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1348": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1349": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1350": {
+      "messages": 8,
+      "ordered": true
+    },
+    "1351": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1353": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1354": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1356": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1357": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1358": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1360": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1361": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1363": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1364": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1366": {
+      "messages": 16,
+      "ordered": true
+    },
+    "1367": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1368": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1369": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1371": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1372": {
+      "messages": 15,
+      "ordered": true
+    },
+    "1373": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1374": {
+      "messages": 10,
+      "ordered": true
+    },
+    "1376": {
+      "messages": 9,
+      "ordered": true
+    },
+    "1377": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1379": {
+      "messages": 12,
+      "ordered": true
+    },
+    "1380": {
+      "messages": 13,
+      "ordered": true
+    },
+    "1382": {
+      "messages": 15,
+      "ordered": true
+    },
+    "1383": {
+      "messages": 11,
+      "ordered": true
+    },
+    "1384": {
+      "messages": 14,
+      "ordered": true
+    }
+  }
+}

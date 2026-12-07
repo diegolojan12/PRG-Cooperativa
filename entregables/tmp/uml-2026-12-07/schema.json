@@ -1,0 +1,1501 @@
+{
+    "t_package":  [
+                      {
+                          "name":  "Package_ID",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Name",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "Parent_ID",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "CreatedDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "ModifiedDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "Notes",
+                          "type":  203,
+                          "size":  536870910
+                      },
+                      {
+                          "name":  "ea_guid",
+                          "type":  202,
+                          "size":  40
+                      },
+                      {
+                          "name":  "XMLPath",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "IsControlled",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "LastLoadDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "LastSaveDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "Version",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "Protected",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "PkgOwner",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "UMLVersion",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "UseDTD",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "LogXML",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "CodePath",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "Namespace",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "TPos",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "PackageFlags",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "BatchSave",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "BatchLoad",
+                          "type":  3,
+                          "size":  4
+                      }
+                  ],
+    "t_object":  [
+                     {
+                         "name":  "Object_ID",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Object_Type",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Diagram_ID",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Name",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Alias",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Author",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Version",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Note",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "Package_ID",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Stereotype",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "NType",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Complexity",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Effort",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Style",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Backcolor",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "BorderStyle",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "BorderWidth",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Fontcolor",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "Bordercolor",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "CreatedDate",
+                         "type":  7,
+                         "size":  8
+                     },
+                     {
+                         "name":  "ModifiedDate",
+                         "type":  7,
+                         "size":  8
+                     },
+                     {
+                         "name":  "Status",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Abstract",
+                         "type":  202,
+                         "size":  1
+                     },
+                     {
+                         "name":  "Tagged",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "PDATA1",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "PDATA2",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "PDATA3",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "PDATA4",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "PDATA5",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Concurrency",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Visibility",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Persistence",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Cardinality",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "GenType",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "GenFile",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Header1",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "Header2",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "Phase",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "Scope",
+                         "type":  202,
+                         "size":  25
+                     },
+                     {
+                         "name":  "GenOption",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "GenLinks",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "Classifier",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "ea_guid",
+                         "type":  202,
+                         "size":  40
+                     },
+                     {
+                         "name":  "ParentID",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "RunState",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "Classifier_guid",
+                         "type":  202,
+                         "size":  40
+                     },
+                     {
+                         "name":  "TPos",
+                         "type":  3,
+                         "size":  4
+                     },
+                     {
+                         "name":  "IsRoot",
+                         "type":  11,
+                         "size":  2
+                     },
+                     {
+                         "name":  "IsLeaf",
+                         "type":  11,
+                         "size":  2
+                     },
+                     {
+                         "name":  "IsSpec",
+                         "type":  11,
+                         "size":  2
+                     },
+                     {
+                         "name":  "IsActive",
+                         "type":  11,
+                         "size":  2
+                     },
+                     {
+                         "name":  "StateFlags",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "PackageFlags",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "Multiplicity",
+                         "type":  202,
+                         "size":  50
+                     },
+                     {
+                         "name":  "StyleEx",
+                         "type":  203,
+                         "size":  536870910
+                     },
+                     {
+                         "name":  "ActionFlags",
+                         "type":  202,
+                         "size":  255
+                     },
+                     {
+                         "name":  "EventFlags",
+                         "type":  202,
+                         "size":  255
+                     }
+                 ],
+    "t_diagram":  [
+                      {
+                          "name":  "Diagram_ID",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Package_ID",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "ParentID",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Diagram_Type",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "Name",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "Version",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "Author",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "ShowDetails",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Notes",
+                          "type":  203,
+                          "size":  536870910
+                      },
+                      {
+                          "name":  "Stereotype",
+                          "type":  202,
+                          "size":  50
+                      },
+                      {
+                          "name":  "AttPub",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "AttPri",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "AttPro",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "Orientation",
+                          "type":  202,
+                          "size":  1
+                      },
+                      {
+                          "name":  "cx",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "cy",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Scale",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "CreatedDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "ModifiedDate",
+                          "type":  7,
+                          "size":  8
+                      },
+                      {
+                          "name":  "HTMLPath",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "ShowForeign",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "ShowBorder",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "ShowPackageContents",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "PDATA",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "Locked",
+                          "type":  11,
+                          "size":  2
+                      },
+                      {
+                          "name":  "ea_guid",
+                          "type":  202,
+                          "size":  40
+                      },
+                      {
+                          "name":  "TPos",
+                          "type":  3,
+                          "size":  4
+                      },
+                      {
+                          "name":  "Swimlanes",
+                          "type":  202,
+                          "size":  255
+                      },
+                      {
+                          "name":  "StyleEx",
+                          "type":  203,
+                          "size":  536870910
+                      }
+                  ],
+    "t_connector":  [
+                        {
+                            "name":  "Connector_ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Name",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Direction",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Notes",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Connector_Type",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SubType",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceCard",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceAccess",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceElement",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestCard",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestAccess",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestElement",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceRole",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "SourceRoleType",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceRoleNote",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "SourceContainment",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "SourceIsAggregate",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "SourceIsOrdered",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "SourceQualifier",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestRole",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "DestRoleType",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestRoleNote",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "DestContainment",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "DestIsAggregate",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "DestIsOrdered",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "DestQualifier",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Start_Object_ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "End_Object_ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Top_Start_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Top_Mid_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Top_End_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Btm_Start_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Btm_Mid_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Btm_End_Label",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Start_Edge",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "End_Edge",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "PtStartX",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "PtStartY",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "PtEndX",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "PtEndY",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "SeqNo",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "HeadStyle",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "LineStyle",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "RouteStyle",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "IsBold",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "LineColor",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Stereotype",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "VirtualInheritance",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "LinkAccess",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "PDATA1",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "PDATA2",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "PDATA3",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "PDATA4",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "PDATA5",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "DiagramID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "ea_guid",
+                            "type":  202,
+                            "size":  40
+                        },
+                        {
+                            "name":  "SourceConstraint",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "DestConstraint",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "SourceIsNavigable",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "DestIsNavigable",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsRoot",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsLeaf",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsSpec",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "SourceChangeable",
+                            "type":  202,
+                            "size":  12
+                        },
+                        {
+                            "name":  "DestChangeable",
+                            "type":  202,
+                            "size":  12
+                        },
+                        {
+                            "name":  "SourceTS",
+                            "type":  202,
+                            "size":  12
+                        },
+                        {
+                            "name":  "DestTS",
+                            "type":  202,
+                            "size":  12
+                        },
+                        {
+                            "name":  "StateFlags",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "ActionFlags",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "IsSignal",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsStimulus",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "DispatchAction",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Target2",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "StyleEx",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "SourceStereotype",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "DestStereotype",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "SourceStyle",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "DestStyle",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "EventFlags",
+                            "type":  202,
+                            "size":  255
+                        }
+                    ],
+    "t_diagramobjects":  [
+                             {
+                                 "name":  "Diagram_ID",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "Object_ID",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "RectTop",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "RectLeft",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "RectRight",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "RectBottom",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "Sequence",
+                                 "type":  3,
+                                 "size":  4
+                             },
+                             {
+                                 "name":  "ObjectStyle",
+                                 "type":  202,
+                                 "size":  255
+                             },
+                             {
+                                 "name":  "Instance_ID",
+                                 "type":  3,
+                                 "size":  4
+                             }
+                         ],
+    "t_diagramlinks":  [
+                           {
+                               "name":  "DiagramID",
+                               "type":  3,
+                               "size":  4
+                           },
+                           {
+                               "name":  "ConnectorID",
+                               "type":  3,
+                               "size":  4
+                           },
+                           {
+                               "name":  "Geometry",
+                               "type":  203,
+                               "size":  536870910
+                           },
+                           {
+                               "name":  "Style",
+                               "type":  202,
+                               "size":  255
+                           },
+                           {
+                               "name":  "Hidden",
+                               "type":  11,
+                               "size":  2
+                           },
+                           {
+                               "name":  "Path",
+                               "type":  202,
+                               "size":  255
+                           },
+                           {
+                               "name":  "Instance_ID",
+                               "type":  3,
+                               "size":  4
+                           }
+                       ],
+    "t_xref":  [
+                   {
+                       "name":  "XrefID",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Name",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Type",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Visibility",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Namespace",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Requirement",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Constraint",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Behavior",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Partition",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Description",
+                       "type":  203,
+                       "size":  536870910
+                   },
+                   {
+                       "name":  "Client",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Supplier",
+                       "type":  202,
+                       "size":  255
+                   },
+                   {
+                       "name":  "Link",
+                       "type":  202,
+                       "size":  255
+                   }
+               ],
+    "t_attribute":  [
+                        {
+                            "name":  "Object_ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Name",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Scope",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Stereotype",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Containment",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "IsStatic",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "IsCollection",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "IsOrdered",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "AllowDuplicates",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "LowerBound",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "UpperBound",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Container",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Notes",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Derived",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Pos",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "GenOption",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Length",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Precision",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Scale",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Const",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Style",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Classifier",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Default",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Type",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "ea_guid",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "StyleEx",
+                            "type":  203,
+                            "size":  536870910
+                        }
+                    ],
+    "t_operation":  [
+                        {
+                            "name":  "OperationID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Object_ID",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Name",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Scope",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Type",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "ReturnArray",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "Stereotype",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "IsStatic",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "Concurrency",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Notes",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Behaviour",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Abstract",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "GenOption",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "Synchronized",
+                            "type":  202,
+                            "size":  1
+                        },
+                        {
+                            "name":  "Pos",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Const",
+                            "type":  3,
+                            "size":  4
+                        },
+                        {
+                            "name":  "Style",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Pure",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "Throws",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "Classifier",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "Code",
+                            "type":  203,
+                            "size":  536870910
+                        },
+                        {
+                            "name":  "IsRoot",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsLeaf",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "IsQuery",
+                            "type":  11,
+                            "size":  2
+                        },
+                        {
+                            "name":  "StateFlags",
+                            "type":  202,
+                            "size":  255
+                        },
+                        {
+                            "name":  "ea_guid",
+                            "type":  202,
+                            "size":  50
+                        },
+                        {
+                            "name":  "StyleEx",
+                            "type":  203,
+                            "size":  536870910
+                        }
+                    ],
+    "t_operationparams":  [
+                              {
+                                  "name":  "OperationID",
+                                  "type":  3,
+                                  "size":  4
+                              },
+                              {
+                                  "name":  "Name",
+                                  "type":  202,
+                                  "size":  255
+                              },
+                              {
+                                  "name":  "Type",
+                                  "type":  202,
+                                  "size":  255
+                              },
+                              {
+                                  "name":  "Default",
+                                  "type":  202,
+                                  "size":  255
+                              },
+                              {
+                                  "name":  "Notes",
+                                  "type":  203,
+                                  "size":  536870910
+                              },
+                              {
+                                  "name":  "Pos",
+                                  "type":  3,
+                                  "size":  4
+                              },
+                              {
+                                  "name":  "Const",
+                                  "type":  11,
+                                  "size":  2
+                              },
+                              {
+                                  "name":  "Style",
+                                  "type":  202,
+                                  "size":  255
+                              },
+                              {
+                                  "name":  "Kind",
+                                  "type":  202,
+                                  "size":  12
+                              },
+                              {
+                                  "name":  "Classifier",
+                                  "type":  202,
+                                  "size":  50
+                              },
+                              {
+                                  "name":  "ea_guid",
+                                  "type":  202,
+                                  "size":  50
+                              },
+                              {
+                                  "name":  "StyleEx",
+                                  "type":  203,
+                                  "size":  536870910
+                              }
+                          ],
+    "t_objectproperties":  [
+                               {
+                                   "name":  "PropertyID",
+                                   "type":  3,
+                                   "size":  4
+                               },
+                               {
+                                   "name":  "Object_ID",
+                                   "type":  3,
+                                   "size":  4
+                               },
+                               {
+                                   "name":  "Property",
+                                   "type":  202,
+                                   "size":  255
+                               },
+                               {
+                                   "name":  "Value",
+                                   "type":  202,
+                                   "size":  255
+                               },
+                               {
+                                   "name":  "Notes",
+                                   "type":  203,
+                                   "size":  536870910
+                               },
+                               {
+                                   "name":  "ea_guid",
+                                   "type":  202,
+                                   "size":  40
+                               }
+                           ],
+    "t_connectortag":  [
+                           {
+                               "name":  "PropertyID",
+                               "type":  3,
+                               "size":  4
+                           },
+                           {
+                               "name":  "ElementID",
+                               "type":  3,
+                               "size":  4
+                           },
+                           {
+                               "name":  "Property",
+                               "type":  202,
+                               "size":  255
+                           },
+                           {
+                               "name":  "VALUE",
+                               "type":  202,
+                               "size":  255
+                           },
+                           {
+                               "name":  "NOTES",
+                               "type":  203,
+                               "size":  536870910
+                           },
+                           {
+                               "name":  "ea_guid",
+                               "type":  202,
+                               "size":  40
+                           }
+                       ]
+}

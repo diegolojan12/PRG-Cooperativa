@@ -1,0 +1,49 @@
+{
+  "source": "C:\\Users\\dbast\\OneDrive\\Desktop\\Uni\\Cuarto\\PRG-Cooperativa\\entregables\\SUMA-Diagramas_Actualizados_2026-12-07.eapx",
+  "sha256": "E57151B41D6372480A60E48516B7B8138596E8134E3400444F95F0E01F204A05",
+  "mode": "Read",
+  "tables": {
+    "t_package": 185,
+    "t_object": 4229,
+    "t_diagram": 358,
+    "t_connector": 4990,
+    "t_diagramobjects": 3494,
+    "t_diagramlinks": 3955,
+    "t_xref": 939,
+    "t_attribute": 309,
+    "t_operation": 211,
+    "t_operationparams": 0,
+    "t_objectproperties": 1544,
+    "t_connectortag": 10
+  },
+  "maxIds": {
+    "Object_ID": 16339.0,
+    "Package_ID": 1300.0,
+    "Diagram_ID": 1384.0,
+    "Connector_ID": 18551.0,
+    "Attribute_ID": 514.0,
+    "OperationID": 100772.0
+  },
+  "diagramTypes": [
+    {
+      "type": "Activity",
+      "count": 60
+    },
+    {
+      "type": "Analysis",
+      "count": 1
+    },
+    {
+      "type": "Logical",
+      "count": 15
+    },
+    {
+      "type": "Sequence",
+      "count": 143
+    },
+    {
+      "type": "Use Case",
+      "count": 139
+    }
+  ]
+}

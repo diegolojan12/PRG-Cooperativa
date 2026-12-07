@@ -1,0 +1,3315 @@
+{
+  "rf": {
+    "RF-01-1": {
+      "id": 1244,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01-2": {
+      "id": 1245,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01-3": {
+      "id": 1246,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01-4": {
+      "id": 1247,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01-5": {
+      "id": 1248,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01-6": {
+      "id": 1249,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-01": {
+      "id": 1243,
+      "diagram": 147,
+      "moduleDiagram": 197
+    },
+    "RF-02-1": {
+      "id": 1251,
+      "diagram": 148,
+      "moduleDiagram": 197
+    },
+    "RF-02-2": {
+      "id": 1252,
+      "diagram": 148,
+      "moduleDiagram": 197
+    },
+    "RF-02-3": {
+      "id": 1253,
+      "diagram": 148,
+      "moduleDiagram": 197
+    },
+    "RF-02": {
+      "id": 1250,
+      "diagram": 148,
+      "moduleDiagram": 197
+    },
+    "RF-03-1": {
+      "id": 1255,
+      "diagram": 149,
+      "moduleDiagram": 197
+    },
+    "RF-03-2": {
+      "id": 1256,
+      "diagram": 149,
+      "moduleDiagram": 197
+    },
+    "RF-03-3": {
+      "id": 1257,
+      "diagram": 149,
+      "moduleDiagram": 197
+    },
+    "RF-03": {
+      "id": 1254,
+      "diagram": 149,
+      "moduleDiagram": 197
+    },
+    "RF-04-1": {
+      "id": 1259,
+      "diagram": 150,
+      "moduleDiagram": 198
+    },
+    "RF-04-2": {
+      "id": 1260,
+      "diagram": 150,
+      "moduleDiagram": 198
+    },
+    "RF-04-3": {
+      "id": 1261,
+      "diagram": 150,
+      "moduleDiagram": 198
+    },
+    "RF-04-4": {
+      "id": 1262,
+      "diagram": 150,
+      "moduleDiagram": 198
+    },
+    "RF-04": {
+      "id": 1258,
+      "diagram": 150,
+      "moduleDiagram": 198
+    },
+    "RF-05-1": {
+      "id": 1264,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05-2": {
+      "id": 1265,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05-3": {
+      "id": 1266,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05-4": {
+      "id": 1267,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05-5": {
+      "id": 1268,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05-6": {
+      "id": 1269,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-05": {
+      "id": 1263,
+      "diagram": 151,
+      "moduleDiagram": 197
+    },
+    "RF-06-1": {
+      "id": 1271,
+      "diagram": 152,
+      "moduleDiagram": 197
+    },
+    "RF-06-2": {
+      "id": 1272,
+      "diagram": 152,
+      "moduleDiagram": 197
+    },
+    "RF-06-3": {
+      "id": 1273,
+      "diagram": 152,
+      "moduleDiagram": 197
+    },
+    "RF-06": {
+      "id": 1270,
+      "diagram": 152,
+      "moduleDiagram": 197
+    },
+    "RF-07-1": {
+      "id": 1275,
+      "diagram": 153,
+      "moduleDiagram": 198
+    },
+    "RF-07-2": {
+      "id": 1276,
+      "diagram": 153,
+      "moduleDiagram": 198
+    },
+    "RF-07": {
+      "id": 1274,
+      "diagram": 153,
+      "moduleDiagram": 198
+    },
+    "RF-08-1": {
+      "id": 1278,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-08-2": {
+      "id": 1279,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-08-3": {
+      "id": 1280,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-08-4": {
+      "id": 1281,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-08-5": {
+      "id": 1282,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-08": {
+      "id": 1277,
+      "diagram": 154,
+      "moduleDiagram": 199
+    },
+    "RF-09-1": {
+      "id": 1284,
+      "diagram": 155,
+      "moduleDiagram": 200
+    },
+    "RF-09-2": {
+      "id": 1285,
+      "diagram": 155,
+      "moduleDiagram": 200
+    },
+    "RF-09-3": {
+      "id": 1286,
+      "diagram": 155,
+      "moduleDiagram": 200
+    },
+    "RF-09": {
+      "id": 1283,
+      "diagram": 155,
+      "moduleDiagram": 200
+    },
+    "RF-10-1": {
+      "id": 1288,
+      "diagram": 156,
+      "moduleDiagram": 200
+    },
+    "RF-10-2": {
+      "id": 1289,
+      "diagram": 156,
+      "moduleDiagram": 200
+    },
+    "RF-10-3": {
+      "id": 1290,
+      "diagram": 156,
+      "moduleDiagram": 200
+    },
+    "RF-10": {
+      "id": 1287,
+      "diagram": 156,
+      "moduleDiagram": 200
+    },
+    "RF-11-1": {
+      "id": 1292,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-2": {
+      "id": 1293,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-3": {
+      "id": 1294,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-4": {
+      "id": 1295,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-5": {
+      "id": 1296,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-6": {
+      "id": 1297,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11-7": {
+      "id": 1298,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-11": {
+      "id": 1291,
+      "diagram": 157,
+      "moduleDiagram": 200
+    },
+    "RF-12-1": {
+      "id": 1300,
+      "diagram": 158,
+      "moduleDiagram": 201
+    },
+    "RF-12-2": {
+      "id": 1301,
+      "diagram": 158,
+      "moduleDiagram": 201
+    },
+    "RF-12-3": {
+      "id": 1302,
+      "diagram": 158,
+      "moduleDiagram": 201
+    },
+    "RF-12-4": {
+      "id": 1303,
+      "diagram": 158,
+      "moduleDiagram": 201
+    },
+    "RF-12": {
+      "id": 1299,
+      "diagram": 158,
+      "moduleDiagram": 201
+    },
+    "RF-13-1": {
+      "id": 1305,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-2": {
+      "id": 1306,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-3": {
+      "id": 1307,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-4": {
+      "id": 1308,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-5": {
+      "id": 1309,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-6": {
+      "id": 1310,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-7": {
+      "id": 1311,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13-8": {
+      "id": 1312,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-13": {
+      "id": 1304,
+      "diagram": 159,
+      "moduleDiagram": 199
+    },
+    "RF-14-1": {
+      "id": 1314,
+      "diagram": 160,
+      "moduleDiagram": 199
+    },
+    "RF-14-2": {
+      "id": 1315,
+      "diagram": 160,
+      "moduleDiagram": 199
+    },
+    "RF-14-3": {
+      "id": 1316,
+      "diagram": 160,
+      "moduleDiagram": 199
+    },
+    "RF-14-4": {
+      "id": 1317,
+      "diagram": 160,
+      "moduleDiagram": 199
+    },
+    "RF-14": {
+      "id": 1313,
+      "diagram": 160,
+      "moduleDiagram": 199
+    },
+    "RF-15-1": {
+      "id": 1319,
+      "diagram": 161,
+      "moduleDiagram": 201
+    },
+    "RF-15-2": {
+      "id": 1320,
+      "diagram": 161,
+      "moduleDiagram": 201
+    },
+    "RF-15-3": {
+      "id": 1321,
+      "diagram": 161,
+      "moduleDiagram": 201
+    },
+    "RF-15": {
+      "id": 1318,
+      "diagram": 161,
+      "moduleDiagram": 201
+    },
+    "RF-16-1": {
+      "id": 1323,
+      "diagram": 162,
+      "moduleDiagram": 202
+    },
+    "RF-16-2": {
+      "id": 1324,
+      "diagram": 162,
+      "moduleDiagram": 202
+    },
+    "RF-16-3": {
+      "id": 1325,
+      "diagram": 162,
+      "moduleDiagram": 202
+    },
+    "RF-16-4": {
+      "id": 1326,
+      "diagram": 162,
+      "moduleDiagram": 202
+    },
+    "RF-16": {
+      "id": 1322,
+      "diagram": 162,
+      "moduleDiagram": 202
+    },
+    "RF-17-1": {
+      "id": 1328,
+      "diagram": 163,
+      "moduleDiagram": 202
+    },
+    "RF-17-2": {
+      "id": 1329,
+      "diagram": 163,
+      "moduleDiagram": 202
+    },
+    "RF-17-3": {
+      "id": 1330,
+      "diagram": 163,
+      "moduleDiagram": 202
+    },
+    "RF-17-4": {
+      "id": 1331,
+      "diagram": 163,
+      "moduleDiagram": 202
+    },
+    "RF-17": {
+      "id": 1327,
+      "diagram": 163,
+      "moduleDiagram": 202
+    },
+    "RF-18-1": {
+      "id": 1333,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-18-2": {
+      "id": 1334,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-18-3": {
+      "id": 1335,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-18-4": {
+      "id": 1336,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-18-5": {
+      "id": 1337,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-18": {
+      "id": 1332,
+      "diagram": 164,
+      "moduleDiagram": 202
+    },
+    "RF-19-1": {
+      "id": 1339,
+      "diagram": 165,
+      "moduleDiagram": 203
+    },
+    "RF-19-2": {
+      "id": 1340,
+      "diagram": 165,
+      "moduleDiagram": 203
+    },
+    "RF-19-3": {
+      "id": 1341,
+      "diagram": 165,
+      "moduleDiagram": 203
+    },
+    "RF-19-4": {
+      "id": 1342,
+      "diagram": 165,
+      "moduleDiagram": 203
+    },
+    "RF-19": {
+      "id": 1338,
+      "diagram": 165,
+      "moduleDiagram": 203
+    },
+    "RF-20-1": {
+      "id": 1344,
+      "diagram": 166,
+      "moduleDiagram": 203
+    },
+    "RF-20-2": {
+      "id": 1345,
+      "diagram": 166,
+      "moduleDiagram": 203
+    },
+    "RF-20-3": {
+      "id": 1346,
+      "diagram": 166,
+      "moduleDiagram": 203
+    },
+    "RF-20-4": {
+      "id": 1347,
+      "diagram": 166,
+      "moduleDiagram": 203
+    },
+    "RF-20": {
+      "id": 1343,
+      "diagram": 166,
+      "moduleDiagram": 203
+    },
+    "RF-21-1": {
+      "id": 1349,
+      "diagram": 167,
+      "moduleDiagram": 204
+    },
+    "RF-21-2": {
+      "id": 1350,
+      "diagram": 167,
+      "moduleDiagram": 204
+    },
+    "RF-21-3": {
+      "id": 1351,
+      "diagram": 167,
+      "moduleDiagram": 204
+    },
+    "RF-21-4": {
+      "id": 1352,
+      "diagram": 167,
+      "moduleDiagram": 204
+    },
+    "RF-21": {
+      "id": 1348,
+      "diagram": 167,
+      "moduleDiagram": 204
+    },
+    "RF-22-1": {
+      "id": 1354,
+      "diagram": 168,
+      "moduleDiagram": 204
+    },
+    "RF-22-2": {
+      "id": 1355,
+      "diagram": 168,
+      "moduleDiagram": 204
+    },
+    "RF-22-3": {
+      "id": 1356,
+      "diagram": 168,
+      "moduleDiagram": 204
+    },
+    "RF-22-4": {
+      "id": 1357,
+      "diagram": 168,
+      "moduleDiagram": 204
+    },
+    "RF-22": {
+      "id": 1353,
+      "diagram": 168,
+      "moduleDiagram": 204
+    },
+    "RF-23-1": {
+      "id": 1359,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-23-2": {
+      "id": 1360,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-23-3": {
+      "id": 1361,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-23-4": {
+      "id": 1362,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-23-5": {
+      "id": 12856,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-23": {
+      "id": 1358,
+      "diagram": 169,
+      "moduleDiagram": 205
+    },
+    "RF-24-1": {
+      "id": 1364,
+      "diagram": 170,
+      "moduleDiagram": 205
+    },
+    "RF-24-2": {
+      "id": 1365,
+      "diagram": 170,
+      "moduleDiagram": 205
+    },
+    "RF-24-3": {
+      "id": 1366,
+      "diagram": 170,
+      "moduleDiagram": 205
+    },
+    "RF-24": {
+      "id": 1363,
+      "diagram": 170,
+      "moduleDiagram": 205
+    },
+    "RF-25-1": {
+      "id": 1368,
+      "diagram": 171,
+      "moduleDiagram": 205
+    },
+    "RF-25-2": {
+      "id": 1369,
+      "diagram": 171,
+      "moduleDiagram": 205
+    },
+    "RF-25-3": {
+      "id": 1370,
+      "diagram": 171,
+      "moduleDiagram": 205
+    },
+    "RF-25": {
+      "id": 1367,
+      "diagram": 171,
+      "moduleDiagram": 205
+    },
+    "RF-26-1": {
+      "id": 1372,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-26-2": {
+      "id": 1373,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-26-3": {
+      "id": 1374,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-26-4": {
+      "id": 1375,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-26-5": {
+      "id": 1376,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-26": {
+      "id": 1371,
+      "diagram": 172,
+      "moduleDiagram": 206
+    },
+    "RF-27-1": {
+      "id": 1378,
+      "diagram": 173,
+      "moduleDiagram": 206
+    },
+    "RF-27-2": {
+      "id": 1379,
+      "diagram": 173,
+      "moduleDiagram": 206
+    },
+    "RF-27-3": {
+      "id": 1380,
+      "diagram": 173,
+      "moduleDiagram": 206
+    },
+    "RF-27": {
+      "id": 1377,
+      "diagram": 173,
+      "moduleDiagram": 206
+    },
+    "RF-28-1": {
+      "id": 1382,
+      "diagram": 174,
+      "moduleDiagram": 206
+    },
+    "RF-28-2": {
+      "id": 1383,
+      "diagram": 174,
+      "moduleDiagram": 206
+    },
+    "RF-28": {
+      "id": 1381,
+      "diagram": 174,
+      "moduleDiagram": 206
+    },
+    "RF-29-1": {
+      "id": 1385,
+      "diagram": 175,
+      "moduleDiagram": 206
+    },
+    "RF-29-2": {
+      "id": 1386,
+      "diagram": 175,
+      "moduleDiagram": 206
+    },
+    "RF-29": {
+      "id": 1384,
+      "diagram": 175,
+      "moduleDiagram": 206
+    },
+    "RF-30-1": {
+      "id": 1388,
+      "diagram": 176,
+      "moduleDiagram": 206
+    },
+    "RF-30-2": {
+      "id": 1389,
+      "diagram": 176,
+      "moduleDiagram": 206
+    },
+    "RF-30-3": {
+      "id": 1390,
+      "diagram": 176,
+      "moduleDiagram": 206
+    },
+    "RF-30": {
+      "id": 1387,
+      "diagram": 176,
+      "moduleDiagram": 206
+    },
+    "RF-31-1": {
+      "id": 1392,
+      "diagram": 177,
+      "moduleDiagram": 207
+    },
+    "RF-31-2": {
+      "id": 1393,
+      "diagram": 177,
+      "moduleDiagram": 207
+    },
+    "RF-31-3": {
+      "id": 1394,
+      "diagram": 177,
+      "moduleDiagram": 207
+    },
+    "RF-31": {
+      "id": 1391,
+      "diagram": 177,
+      "moduleDiagram": 207
+    },
+    "RF-32-1": {
+      "id": 1396,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-32-2": {
+      "id": 1397,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-32-3": {
+      "id": 1398,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-32-4": {
+      "id": 1399,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-32-5": {
+      "id": 1400,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-32": {
+      "id": 1395,
+      "diagram": 178,
+      "moduleDiagram": 201
+    },
+    "RF-33-1": {
+      "id": 1402,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-33-2": {
+      "id": 1403,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-33-3": {
+      "id": 1404,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-33-4": {
+      "id": 1405,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-33-5": {
+      "id": 1406,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-33": {
+      "id": 1401,
+      "diagram": 179,
+      "moduleDiagram": 201
+    },
+    "RF-34-1": {
+      "id": 1408,
+      "diagram": 180,
+      "moduleDiagram": 201
+    },
+    "RF-34-2": {
+      "id": 1409,
+      "diagram": 180,
+      "moduleDiagram": 201
+    },
+    "RF-34-3": {
+      "id": 1410,
+      "diagram": 180,
+      "moduleDiagram": 201
+    },
+    "RF-34": {
+      "id": 1407,
+      "diagram": 180,
+      "moduleDiagram": 201
+    },
+    "RF-35-1": {
+      "id": 1412,
+      "diagram": 181,
+      "moduleDiagram": 201
+    },
+    "RF-35-2": {
+      "id": 1413,
+      "diagram": 181,
+      "moduleDiagram": 201
+    },
+    "RF-35-3": {
+      "id": 1414,
+      "diagram": 181,
+      "moduleDiagram": 201
+    },
+    "RF-35": {
+      "id": 1411,
+      "diagram": 181,
+      "moduleDiagram": 201
+    },
+    "RF-36-1": {
+      "id": 1416,
+      "diagram": 182,
+      "moduleDiagram": 208
+    },
+    "RF-36-2": {
+      "id": 1417,
+      "diagram": 182,
+      "moduleDiagram": 208
+    },
+    "RF-36": {
+      "id": 1415,
+      "diagram": 182,
+      "moduleDiagram": 208
+    },
+    "RF-37-1": {
+      "id": 1419,
+      "diagram": 183,
+      "moduleDiagram": 209
+    },
+    "RF-37-2": {
+      "id": 1420,
+      "diagram": 183,
+      "moduleDiagram": 209
+    },
+    "RF-37-3": {
+      "id": 1421,
+      "diagram": 183,
+      "moduleDiagram": 209
+    },
+    "RF-37": {
+      "id": 1418,
+      "diagram": 183,
+      "moduleDiagram": 209
+    },
+    "RF-38-1": {
+      "id": 1423,
+      "diagram": 184,
+      "moduleDiagram": 209
+    },
+    "RF-38-2": {
+      "id": 1424,
+      "diagram": 184,
+      "moduleDiagram": 209
+    },
+    "RF-38": {
+      "id": 1422,
+      "diagram": 184,
+      "moduleDiagram": 209
+    },
+    "RF-39-1": {
+      "id": 1426,
+      "diagram": 185,
+      "moduleDiagram": 209
+    },
+    "RF-39-2": {
+      "id": 1427,
+      "diagram": 185,
+      "moduleDiagram": 209
+    },
+    "RF-39": {
+      "id": 1425,
+      "diagram": 185,
+      "moduleDiagram": 209
+    },
+    "RF-40-1": {
+      "id": 1429,
+      "diagram": 186,
+      "moduleDiagram": 209
+    },
+    "RF-40-2": {
+      "id": 1430,
+      "diagram": 186,
+      "moduleDiagram": 209
+    },
+    "RF-40": {
+      "id": 1428,
+      "diagram": 186,
+      "moduleDiagram": 209
+    },
+    "RF-41-1": {
+      "id": 1432,
+      "diagram": 187,
+      "moduleDiagram": 199
+    },
+    "RF-41-2": {
+      "id": 1433,
+      "diagram": 187,
+      "moduleDiagram": 199
+    },
+    "RF-41-3": {
+      "id": 1434,
+      "diagram": 187,
+      "moduleDiagram": 199
+    },
+    "RF-41-4": {
+      "id": 1435,
+      "diagram": 187,
+      "moduleDiagram": 199
+    },
+    "RF-41": {
+      "id": 1431,
+      "diagram": 187,
+      "moduleDiagram": 199
+    },
+    "RF-42-1": {
+      "id": 1437,
+      "diagram": 188,
+      "moduleDiagram": 199
+    },
+    "RF-42-2": {
+      "id": 1438,
+      "diagram": 188,
+      "moduleDiagram": 199
+    },
+    "RF-42": {
+      "id": 1436,
+      "diagram": 188,
+      "moduleDiagram": 199
+    },
+    "RF-43-1": {
+      "id": 1440,
+      "diagram": 189,
+      "moduleDiagram": 210
+    },
+    "RF-43-2": {
+      "id": 1441,
+      "diagram": 189,
+      "moduleDiagram": 210
+    },
+    "RF-43-3": {
+      "id": 1442,
+      "diagram": 189,
+      "moduleDiagram": 210
+    },
+    "RF-43": {
+      "id": 1439,
+      "diagram": 189,
+      "moduleDiagram": 210
+    },
+    "RF-44-1": {
+      "id": 1444,
+      "diagram": 190,
+      "moduleDiagram": 211
+    },
+    "RF-44-2": {
+      "id": 1445,
+      "diagram": 190,
+      "moduleDiagram": 211
+    },
+    "RF-44": {
+      "id": 1443,
+      "diagram": 190,
+      "moduleDiagram": 211
+    },
+    "RF-45-1": {
+      "id": 1447,
+      "diagram": 191,
+      "moduleDiagram": 210
+    },
+    "RF-45-2": {
+      "id": 1448,
+      "diagram": 191,
+      "moduleDiagram": 210
+    },
+    "RF-45-3": {
+      "id": 1449,
+      "diagram": 191,
+      "moduleDiagram": 210
+    },
+    "RF-45-4": {
+      "id": 1450,
+      "diagram": 191,
+      "moduleDiagram": 210
+    },
+    "RF-45": {
+      "id": 1446,
+      "diagram": 191,
+      "moduleDiagram": 210
+    },
+    "RF-46-1": {
+      "id": 1452,
+      "diagram": 192,
+      "moduleDiagram": 212
+    },
+    "RF-46-2": {
+      "id": 1453,
+      "diagram": 192,
+      "moduleDiagram": 212
+    },
+    "RF-46-3": {
+      "id": 1454,
+      "diagram": 192,
+      "moduleDiagram": 212
+    },
+    "RF-46": {
+      "id": 1451,
+      "diagram": 192,
+      "moduleDiagram": 212
+    },
+    "RF-47-1": {
+      "id": 1456,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-47-2": {
+      "id": 1457,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-47-3": {
+      "id": 1458,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-47-4": {
+      "id": 1459,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-47-5": {
+      "id": 12857,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-47": {
+      "id": 1455,
+      "diagram": 193,
+      "moduleDiagram": 197
+    },
+    "RF-48-1": {
+      "id": 1461,
+      "diagram": 194,
+      "moduleDiagram": 212
+    },
+    "RF-48-2": {
+      "id": 1462,
+      "diagram": 194,
+      "moduleDiagram": 212
+    },
+    "RF-48-3": {
+      "id": 1463,
+      "diagram": 194,
+      "moduleDiagram": 212
+    },
+    "RF-48": {
+      "id": 1460,
+      "diagram": 194,
+      "moduleDiagram": 212
+    },
+    "RF-49-1": {
+      "id": 1465,
+      "diagram": 195,
+      "moduleDiagram": 212
+    },
+    "RF-49-2": {
+      "id": 1466,
+      "diagram": 195,
+      "moduleDiagram": 212
+    },
+    "RF-49-3": {
+      "id": 1467,
+      "diagram": 195,
+      "moduleDiagram": 212
+    },
+    "RF-49-4": {
+      "id": 1468,
+      "diagram": 195,
+      "moduleDiagram": 212
+    },
+    "RF-49": {
+      "id": 1464,
+      "diagram": 195,
+      "moduleDiagram": 212
+    },
+    "RF-50-1": {
+      "id": 1470,
+      "diagram": 196,
+      "moduleDiagram": 197
+    },
+    "RF-50-2": {
+      "id": 1471,
+      "diagram": 196,
+      "moduleDiagram": 197
+    },
+    "RF-50": {
+      "id": 1469,
+      "diagram": 196,
+      "moduleDiagram": 197
+    },
+    "RF-51-1": {
+      "id": 12859,
+      "diagram": 1164,
+      "moduleDiagram": 201
+    },
+    "RF-51-2": {
+      "id": 12860,
+      "diagram": 1164,
+      "moduleDiagram": 201
+    },
+    "RF-51-3": {
+      "id": 12861,
+      "diagram": 1164,
+      "moduleDiagram": 201
+    },
+    "RF-51-4": {
+      "id": 12862,
+      "diagram": 1164,
+      "moduleDiagram": 201
+    },
+    "RF-51": {
+      "id": 12858,
+      "diagram": 1164,
+      "moduleDiagram": 201
+    },
+    "RF-52-1": {
+      "id": 12864,
+      "diagram": 1165,
+      "moduleDiagram": 1160
+    },
+    "RF-52-2": {
+      "id": 12865,
+      "diagram": 1165,
+      "moduleDiagram": 1160
+    },
+    "RF-52-3": {
+      "id": 12866,
+      "diagram": 1165,
+      "moduleDiagram": 1160
+    },
+    "RF-52-4": {
+      "id": 12867,
+      "diagram": 1165,
+      "moduleDiagram": 1160
+    },
+    "RF-52": {
+      "id": 12863,
+      "diagram": 1165,
+      "moduleDiagram": 1160
+    },
+    "RF-53-1": {
+      "id": 12869,
+      "diagram": 1166,
+      "moduleDiagram": 1160
+    },
+    "RF-53-2": {
+      "id": 12870,
+      "diagram": 1166,
+      "moduleDiagram": 1160
+    },
+    "RF-53-3": {
+      "id": 12871,
+      "diagram": 1166,
+      "moduleDiagram": 1160
+    },
+    "RF-53": {
+      "id": 12868,
+      "diagram": 1166,
+      "moduleDiagram": 1160
+    },
+    "RF-54-1": {
+      "id": 12873,
+      "diagram": 1167,
+      "moduleDiagram": 1161
+    },
+    "RF-54-2": {
+      "id": 12874,
+      "diagram": 1167,
+      "moduleDiagram": 1161
+    },
+    "RF-54-3": {
+      "id": 12875,
+      "diagram": 1167,
+      "moduleDiagram": 1161
+    },
+    "RF-54-4": {
+      "id": 12876,
+      "diagram": 1167,
+      "moduleDiagram": 1161
+    },
+    "RF-54": {
+      "id": 12872,
+      "diagram": 1167,
+      "moduleDiagram": 1161
+    },
+    "RF-55-1": {
+      "id": 12878,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-55-2": {
+      "id": 12879,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-55-3": {
+      "id": 12880,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-55-4": {
+      "id": 12881,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-55-5": {
+      "id": 12882,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-55": {
+      "id": 12877,
+      "diagram": 1168,
+      "moduleDiagram": 203
+    },
+    "RF-56-1": {
+      "id": 12884,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-56-2": {
+      "id": 12885,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-56-3": {
+      "id": 12886,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-56-4": {
+      "id": 12887,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-56-5": {
+      "id": 12888,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-56": {
+      "id": 12883,
+      "diagram": 1169,
+      "moduleDiagram": 203
+    },
+    "RF-57-1": {
+      "id": 12890,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-57-2": {
+      "id": 12891,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-57-3": {
+      "id": 12892,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-57-4": {
+      "id": 12893,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-57-5": {
+      "id": 12894,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-57": {
+      "id": 12889,
+      "diagram": 1170,
+      "moduleDiagram": 1162
+    },
+    "RF-58-1": {
+      "id": 12896,
+      "diagram": 1171,
+      "moduleDiagram": 1161
+    },
+    "RF-58-2": {
+      "id": 12897,
+      "diagram": 1171,
+      "moduleDiagram": 1161
+    },
+    "RF-58-3": {
+      "id": 12898,
+      "diagram": 1171,
+      "moduleDiagram": 1161
+    },
+    "RF-58": {
+      "id": 12895,
+      "diagram": 1171,
+      "moduleDiagram": 1161
+    },
+    "RF-59-1": {
+      "id": 12900,
+      "diagram": 1172,
+      "moduleDiagram": 1160
+    },
+    "RF-59-2": {
+      "id": 12901,
+      "diagram": 1172,
+      "moduleDiagram": 1160
+    },
+    "RF-59-3": {
+      "id": 12902,
+      "diagram": 1172,
+      "moduleDiagram": 1160
+    },
+    "RF-59": {
+      "id": 12899,
+      "diagram": 1172,
+      "moduleDiagram": 1160
+    },
+    "RF-60-1": {
+      "id": 12904,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    },
+    "RF-60-2": {
+      "id": 12905,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    },
+    "RF-60-3": {
+      "id": 12906,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    },
+    "RF-60-4": {
+      "id": 12907,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    },
+    "RF-60-5": {
+      "id": 12908,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    },
+    "RF-60": {
+      "id": 12903,
+      "diagram": 1173,
+      "moduleDiagram": 1163
+    }
+  },
+  "activities": {
+    "RF-01": {
+      "diagram": 1182,
+      "root": 13196
+    },
+    "RF-02": {
+      "diagram": 1184,
+      "root": 13226
+    },
+    "RF-03": {
+      "diagram": 1187,
+      "root": 13271
+    },
+    "RF-04": {
+      "diagram": 1191,
+      "root": 13332
+    },
+    "RF-05": {
+      "diagram": 1195,
+      "root": 13391
+    },
+    "RF-06": {
+      "diagram": 1200,
+      "root": 13469
+    },
+    "RF-07": {
+      "diagram": 1202,
+      "root": 13492
+    },
+    "RF-08": {
+      "diagram": 1205,
+      "root": 13539
+    },
+    "RF-09": {
+      "diagram": 1209,
+      "root": 13601
+    },
+    "RF-10": {
+      "diagram": 1212,
+      "root": 13643
+    },
+    "RF-11": {
+      "diagram": 1214,
+      "root": 13676
+    },
+    "RF-12": {
+      "diagram": 1220,
+      "root": 13784
+    },
+    "RF-13": {
+      "diagram": 1223,
+      "root": 13833
+    },
+    "RF-14": {
+      "diagram": 1227,
+      "root": 13892
+    },
+    "RF-15": {
+      "diagram": 1229,
+      "root": 13915
+    },
+    "RF-16": {
+      "diagram": 1231,
+      "root": 13940
+    },
+    "RF-17": {
+      "diagram": 1235,
+      "root": 14000
+    },
+    "RF-18": {
+      "diagram": 1240,
+      "root": 14077
+    },
+    "RF-19": {
+      "diagram": 1243,
+      "root": 14134
+    },
+    "RF-20": {
+      "diagram": 1247,
+      "root": 14193
+    },
+    "RF-21": {
+      "diagram": 1249,
+      "root": 14222
+    },
+    "RF-22": {
+      "diagram": 1254,
+      "root": 14299
+    },
+    "RF-23": {
+      "diagram": 1258,
+      "root": 14375
+    },
+    "RF-24": {
+      "diagram": 1263,
+      "root": 14459
+    },
+    "RF-25": {
+      "diagram": 1266,
+      "root": 14500
+    },
+    "RF-26": {
+      "diagram": 1268,
+      "root": 14529
+    },
+    "RF-27": {
+      "diagram": 1272,
+      "root": 14593
+    },
+    "RF-28": {
+      "diagram": 1276,
+      "root": 14652
+    },
+    "RF-29": {
+      "diagram": 1278,
+      "root": 14675
+    },
+    "RF-30": {
+      "diagram": 1281,
+      "root": 14716
+    },
+    "RF-31": {
+      "diagram": 1285,
+      "root": 14791
+    },
+    "RF-32": {
+      "diagram": 1289,
+      "root": 14850
+    },
+    "RF-33": {
+      "diagram": 1294,
+      "root": 14927
+    },
+    "RF-34": {
+      "diagram": 1299,
+      "root": 15005
+    },
+    "RF-35": {
+      "diagram": 1303,
+      "root": 15064
+    },
+    "RF-36": {
+      "diagram": 1306,
+      "root": 15112
+    },
+    "RF-37": {
+      "diagram": 1308,
+      "root": 15137
+    },
+    "RF-38": {
+      "diagram": 1312,
+      "root": 15196
+    },
+    "RF-39": {
+      "diagram": 1314,
+      "root": 15219
+    },
+    "RF-40": {
+      "diagram": 1316,
+      "root": 15242
+    },
+    "RF-41": {
+      "diagram": 1319,
+      "root": 15283
+    },
+    "RF-42": {
+      "diagram": 1323,
+      "root": 15342
+    },
+    "RF-43": {
+      "diagram": 1326,
+      "root": 15385
+    },
+    "RF-44": {
+      "diagram": 1328,
+      "root": 15410
+    },
+    "RF-45": {
+      "diagram": 1330,
+      "root": 15432
+    },
+    "RF-46": {
+      "diagram": 1333,
+      "root": 15477
+    },
+    "RF-47": {
+      "diagram": 1336,
+      "root": 15519
+    },
+    "RF-48": {
+      "diagram": 1340,
+      "root": 15580
+    },
+    "RF-49": {
+      "diagram": 1342,
+      "root": 15609
+    },
+    "RF-50": {
+      "diagram": 1345,
+      "root": 15656
+    },
+    "RF-51": {
+      "diagram": 1347,
+      "root": 15686
+    },
+    "RF-52": {
+      "diagram": 1352,
+      "root": 15770
+    },
+    "RF-53": {
+      "diagram": 1355,
+      "root": 15817
+    },
+    "RF-54": {
+      "diagram": 1359,
+      "root": 15879
+    },
+    "RF-55": {
+      "diagram": 1362,
+      "root": 15926
+    },
+    "RF-56": {
+      "diagram": 1365,
+      "root": 15982
+    },
+    "RF-57": {
+      "diagram": 1370,
+      "root": 16076
+    },
+    "RF-58": {
+      "diagram": 1375,
+      "root": 16172
+    },
+    "RF-59": {
+      "diagram": 1378,
+      "root": 16214
+    },
+    "RF-60": {
+      "diagram": 1381,
+      "root": 16264
+    }
+  },
+  "sequences": [
+    {
+      "code": "RF-01",
+      "diagram": 1183,
+      "interaction": 13214,
+      "refs": [
+        "RF-01",
+        "RF-01-1",
+        "RF-01-2",
+        "RF-01-3",
+        "RF-01-5",
+        "RF-01-4",
+        "RF-01-6"
+      ],
+      "name": "Registrar cuenta"
+    },
+    {
+      "code": "RF-02",
+      "diagram": 1185,
+      "interaction": 13247,
+      "refs": [
+        "RF-02",
+        "RF-02-1",
+        "RF-02-2"
+      ],
+      "name": "Emitir o reenviar código"
+    },
+    {
+      "code": "RF-02",
+      "diagram": 1186,
+      "interaction": 13258,
+      "refs": [
+        "RF-02",
+        "RF-02-3"
+      ],
+      "name": "Confirmar correo"
+    },
+    {
+      "code": "RF-03",
+      "diagram": 1188,
+      "interaction": 13301,
+      "refs": [
+        "RF-03",
+        "RF-03-1"
+      ],
+      "name": "Consultar perfil"
+    },
+    {
+      "code": "RF-03",
+      "diagram": 1189,
+      "interaction": 13310,
+      "refs": [
+        "RF-03",
+        "RF-03-2"
+      ],
+      "name": "Actualizar perfil"
+    },
+    {
+      "code": "RF-03",
+      "diagram": 1190,
+      "interaction": 13319,
+      "refs": [
+        "RF-03",
+        "RF-03-3"
+      ],
+      "name": "Dar de baja perfil"
+    },
+    {
+      "code": "RF-04",
+      "diagram": 1192,
+      "interaction": 13362,
+      "refs": [
+        "RF-04",
+        "RF-04-1",
+        "RF-04-2"
+      ],
+      "name": "Iniciar sesión"
+    },
+    {
+      "code": "RF-04",
+      "diagram": 1193,
+      "interaction": 13371,
+      "refs": [
+        "RF-04",
+        "RF-04-3"
+      ],
+      "name": "Expirar sesión"
+    },
+    {
+      "code": "RF-04",
+      "diagram": 1194,
+      "interaction": 13380,
+      "refs": [
+        "RF-04",
+        "RF-04-4"
+      ],
+      "name": "Cerrar sesión"
+    },
+    {
+      "code": "RF-05",
+      "diagram": 1196,
+      "interaction": 13431,
+      "refs": [
+        "RF-05",
+        "RF-05-1",
+        "RF-05-2",
+        "RF-05-4"
+      ],
+      "name": "Solicitar vinculación"
+    },
+    {
+      "code": "RF-05",
+      "diagram": 1197,
+      "interaction": 13440,
+      "refs": [
+        "RF-05",
+        "RF-05-3"
+      ],
+      "name": "Consultar seguimiento"
+    },
+    {
+      "code": "RF-05",
+      "diagram": 1198,
+      "interaction": 13449,
+      "refs": [
+        "RF-05",
+        "RF-05-5"
+      ],
+      "name": "Consultar cuenta"
+    },
+    {
+      "code": "RF-05",
+      "diagram": 1199,
+      "interaction": 13458,
+      "refs": [
+        "RF-05",
+        "RF-05-6"
+      ],
+      "name": "Corregir cuenta rechazada"
+    },
+    {
+      "code": "RF-06",
+      "diagram": 1201,
+      "interaction": 13481,
+      "refs": [
+        "RF-06",
+        "RF-06-1",
+        "RF-06-2",
+        "RF-06-3"
+      ],
+      "name": "Solicitar función"
+    },
+    {
+      "code": "RF-07",
+      "diagram": 1203,
+      "interaction": 13513,
+      "refs": [
+        "RF-07",
+        "RF-07-1"
+      ],
+      "name": "Solicitar recuperación"
+    },
+    {
+      "code": "RF-07",
+      "diagram": 1204,
+      "interaction": 13524,
+      "refs": [
+        "RF-07",
+        "RF-07-2"
+      ],
+      "name": "Restablecer contraseña"
+    },
+    {
+      "code": "RF-08",
+      "diagram": 1206,
+      "interaction": 13570,
+      "refs": [
+        "RF-08",
+        "RF-08-1",
+        "RF-08-5"
+      ],
+      "name": "Gestionar roles"
+    },
+    {
+      "code": "RF-08",
+      "diagram": 1207,
+      "interaction": 13579,
+      "refs": [
+        "RF-08",
+        "RF-08-2"
+      ],
+      "name": "Asignar rol inicial"
+    },
+    {
+      "code": "RF-08",
+      "diagram": 1208,
+      "interaction": 13588,
+      "refs": [
+        "RF-08",
+        "RF-08-3",
+        "RF-08-4"
+      ],
+      "name": "Acceder a función"
+    },
+    {
+      "code": "RF-09",
+      "diagram": 1210,
+      "interaction": 13623,
+      "refs": [
+        "RF-09",
+        "RF-09-1",
+        "RF-09-2"
+      ],
+      "name": "Generar identidad de referido"
+    },
+    {
+      "code": "RF-09",
+      "diagram": 1211,
+      "interaction": 13632,
+      "refs": [
+        "RF-09",
+        "RF-09-3"
+      ],
+      "name": "Descargar QR"
+    },
+    {
+      "code": "RF-10",
+      "diagram": 1213,
+      "interaction": 13661,
+      "refs": [
+        "RF-10",
+        "RF-10-1",
+        "RF-10-2",
+        "RF-10-3"
+      ],
+      "name": "Compartir enlace"
+    },
+    {
+      "code": "RF-11",
+      "diagram": 1215,
+      "interaction": 13733,
+      "refs": [
+        "RF-11",
+        "RF-11-1",
+        "RF-11-4"
+      ],
+      "name": "Registrar o reevaluar relación"
+    },
+    {
+      "code": "RF-11",
+      "diagram": 1216,
+      "interaction": 13742,
+      "refs": [
+        "RF-11",
+        "RF-11-2"
+      ],
+      "name": "Consultar referidos"
+    },
+    {
+      "code": "RF-11",
+      "diagram": 1217,
+      "interaction": 13751,
+      "refs": [
+        "RF-11",
+        "RF-11-3",
+        "RF-11-7"
+      ],
+      "name": "Consultar y exportar global"
+    },
+    {
+      "code": "RF-11",
+      "diagram": 1218,
+      "interaction": 13761,
+      "refs": [
+        "RF-11",
+        "RF-11-5"
+      ],
+      "name": "Asociar usuario sin código"
+    },
+    {
+      "code": "RF-11",
+      "diagram": 1219,
+      "interaction": 13771,
+      "refs": [
+        "RF-11",
+        "RF-11-6"
+      ],
+      "name": "Ocultar referido"
+    },
+    {
+      "code": "RF-12",
+      "diagram": 1221,
+      "interaction": 13812,
+      "refs": [
+        "RF-12",
+        "RF-12-1",
+        "RF-51",
+        "RF-12-2",
+        "RF-16",
+        "RF-17"
+      ],
+      "name": "Acreditar actividad o referido"
+    },
+    {
+      "code": "RF-12",
+      "diagram": 1222,
+      "interaction": 13822,
+      "refs": [
+        "RF-12",
+        "RF-12-4",
+        "RF-51",
+        "RF-12-3"
+      ],
+      "name": "Consultar puntos"
+    },
+    {
+      "code": "RF-13",
+      "diagram": 1224,
+      "interaction": 13863,
+      "refs": [
+        "RF-13",
+        "RF-13-1",
+        "RF-13-2",
+        "RF-13-3",
+        "RF-13-4",
+        "RF-13-7"
+      ],
+      "name": "Crear o editar campaña"
+    },
+    {
+      "code": "RF-13",
+      "diagram": 1225,
+      "interaction": 13872,
+      "refs": [
+        "RF-13",
+        "RF-13-5",
+        "RF-13-6"
+      ],
+      "name": "Cambiar estado o cerrar"
+    },
+    {
+      "code": "RF-13",
+      "diagram": 1226,
+      "interaction": 13881,
+      "refs": [
+        "RF-13",
+        "RF-13-8"
+      ],
+      "name": "Consultar campañas vigentes"
+    },
+    {
+      "code": "RF-14",
+      "diagram": 1228,
+      "interaction": 13904,
+      "refs": [
+        "RF-14",
+        "RF-14-1",
+        "RF-14-3",
+        "RF-14-4",
+        "RF-14-2"
+      ],
+      "name": "Actualizar parámetro"
+    },
+    {
+      "code": "RF-15",
+      "diagram": 1230,
+      "interaction": 13927,
+      "refs": [
+        "RF-15",
+        "RF-15-1",
+        "RF-15-3",
+        "RF-15-2"
+      ],
+      "name": "Ajustar saldo"
+    },
+    {
+      "code": "RF-16",
+      "diagram": 1232,
+      "interaction": 13971,
+      "refs": [
+        "RF-16",
+        "RF-16-1"
+      ],
+      "name": "Recalcular nivel"
+    },
+    {
+      "code": "RF-16",
+      "diagram": 1233,
+      "interaction": 13980,
+      "refs": [
+        "RF-16",
+        "RF-16-2",
+        "RF-16-3"
+      ],
+      "name": "Consultar avance y ranking"
+    },
+    {
+      "code": "RF-16",
+      "diagram": 1234,
+      "interaction": 13989,
+      "refs": [
+        "RF-16",
+        "RF-16-4"
+      ],
+      "name": "Configurar niveles"
+    },
+    {
+      "code": "RF-17",
+      "diagram": 1236,
+      "interaction": 14039,
+      "refs": [
+        "RF-17",
+        "RF-17-1"
+      ],
+      "name": "Crear insignia"
+    },
+    {
+      "code": "RF-17",
+      "diagram": 1237,
+      "interaction": 14048,
+      "refs": [
+        "RF-17",
+        "RF-17-4"
+      ],
+      "name": "Inactivar insignia"
+    },
+    {
+      "code": "RF-17",
+      "diagram": 1238,
+      "interaction": 14057,
+      "refs": [
+        "RF-17",
+        "RF-17-2"
+      ],
+      "name": "Otorgar insignia"
+    },
+    {
+      "code": "RF-17",
+      "diagram": 1239,
+      "interaction": 14066,
+      "refs": [
+        "RF-17",
+        "RF-17-3"
+      ],
+      "name": "Consultar insignias"
+    },
+    {
+      "code": "RF-18",
+      "diagram": 1241,
+      "interaction": 14109,
+      "refs": [
+        "RF-18",
+        "RF-18-1",
+        "RF-18-2",
+        "RF-18-5"
+      ],
+      "name": "Crear o finalizar reto"
+    },
+    {
+      "code": "RF-18",
+      "diagram": 1242,
+      "interaction": 14120,
+      "refs": [
+        "RF-18",
+        "RF-18-3",
+        "RF-18-4"
+      ],
+      "name": "Actualizar avance"
+    },
+    {
+      "code": "RF-19",
+      "diagram": 1244,
+      "interaction": 14164,
+      "refs": [
+        "RF-19",
+        "RF-19-1",
+        "RF-19-2"
+      ],
+      "name": "Crear pregunta"
+    },
+    {
+      "code": "RF-19",
+      "diagram": 1245,
+      "interaction": 14173,
+      "refs": [
+        "RF-19",
+        "RF-19-3"
+      ],
+      "name": "Filtrar preguntas"
+    },
+    {
+      "code": "RF-19",
+      "diagram": 1246,
+      "interaction": 14182,
+      "refs": [
+        "RF-19",
+        "RF-19-4"
+      ],
+      "name": "Desactivar pregunta"
+    },
+    {
+      "code": "RF-20",
+      "diagram": 1248,
+      "interaction": 14208,
+      "refs": [
+        "RF-20",
+        "RF-20-1",
+        "RF-20-2",
+        "RF-20-3",
+        "RF-20-4"
+      ],
+      "name": "Jugar partida"
+    },
+    {
+      "code": "RF-21",
+      "diagram": 1250,
+      "interaction": 14261,
+      "refs": [
+        "RF-21",
+        "RF-21-1"
+      ],
+      "name": "Preparar material y módulos"
+    },
+    {
+      "code": "RF-21",
+      "diagram": 1251,
+      "interaction": 14270,
+      "refs": [
+        "RF-21",
+        "RF-21-2",
+        "RF-57-3"
+      ],
+      "name": "Publicar capacitación"
+    },
+    {
+      "code": "RF-21",
+      "diagram": 1252,
+      "interaction": 14279,
+      "refs": [
+        "RF-21",
+        "RF-21-3"
+      ],
+      "name": "Consultar catálogo"
+    },
+    {
+      "code": "RF-21",
+      "diagram": 1253,
+      "interaction": 14288,
+      "refs": [
+        "RF-21",
+        "RF-21-4"
+      ],
+      "name": "Desactivar capacitación"
+    },
+    {
+      "code": "RF-22",
+      "diagram": 1255,
+      "interaction": 14341,
+      "refs": [
+        "RF-22",
+        "RF-22-4"
+      ],
+      "name": "Rendir evaluación de módulo"
+    },
+    {
+      "code": "RF-22",
+      "diagram": 1256,
+      "interaction": 14351,
+      "refs": [
+        "RF-22",
+        "RF-22-4",
+        "RF-22-1",
+        "RF-22-3",
+        "RF-12"
+      ],
+      "name": "Rendir prueba final"
+    },
+    {
+      "code": "RF-22",
+      "diagram": 1257,
+      "interaction": 14362,
+      "refs": [
+        "RF-22",
+        "RF-22-2"
+      ],
+      "name": "Descargar certificado"
+    },
+    {
+      "code": "RF-23",
+      "diagram": 1259,
+      "interaction": 14420,
+      "refs": [
+        "RF-23",
+        "RF-23-1",
+        "RF-23-3"
+      ],
+      "name": "Crear o editar taller"
+    },
+    {
+      "code": "RF-23",
+      "diagram": 1260,
+      "interaction": 14430,
+      "refs": [
+        "RF-23",
+        "RF-23-2"
+      ],
+      "name": "Consultar calendario"
+    },
+    {
+      "code": "RF-23",
+      "diagram": 1261,
+      "interaction": 14439,
+      "refs": [
+        "RF-23",
+        "RF-23-4"
+      ],
+      "name": "Cancelar taller"
+    },
+    {
+      "code": "RF-23",
+      "diagram": 1262,
+      "interaction": 14448,
+      "refs": [
+        "RF-23",
+        "RF-23-5",
+        "RF-57",
+        "RF-57-3"
+      ],
+      "name": "Generar borrador de taller"
+    },
+    {
+      "code": "RF-24",
+      "diagram": 1264,
+      "interaction": 14480,
+      "refs": [
+        "RF-24",
+        "RF-24-1",
+        "RF-24-2"
+      ],
+      "name": "Inscribirse"
+    },
+    {
+      "code": "RF-24",
+      "diagram": 1265,
+      "interaction": 14489,
+      "refs": [
+        "RF-24",
+        "RF-24-3"
+      ],
+      "name": "Anular inscripción"
+    },
+    {
+      "code": "RF-25",
+      "diagram": 1267,
+      "interaction": 14515,
+      "refs": [
+        "RF-25",
+        "RF-25-1",
+        "RF-25-3",
+        "RF-25-2"
+      ],
+      "name": "Marcar asistencia"
+    },
+    {
+      "code": "RF-26",
+      "diagram": 1269,
+      "interaction": 14563,
+      "refs": [
+        "RF-26",
+        "RF-26-1",
+        "RF-26-2",
+        "RF-26-5",
+        "RF-26-4"
+      ],
+      "name": "Publicar o editar"
+    },
+    {
+      "code": "RF-26",
+      "diagram": 1270,
+      "interaction": 14573,
+      "refs": [
+        "RF-26",
+        "RF-26-3"
+      ],
+      "name": "Consultar muro"
+    },
+    {
+      "code": "RF-26",
+      "diagram": 1271,
+      "interaction": 14582,
+      "refs": [
+        "RF-26",
+        "RF-26-5"
+      ],
+      "name": "Eliminar publicación propia"
+    },
+    {
+      "code": "RF-27",
+      "diagram": 1273,
+      "interaction": 14623,
+      "refs": [
+        "RF-27",
+        "RF-27-1"
+      ],
+      "name": "Comentar"
+    },
+    {
+      "code": "RF-27",
+      "diagram": 1274,
+      "interaction": 14632,
+      "refs": [
+        "RF-27",
+        "RF-27-2"
+      ],
+      "name": "Consultar comentarios"
+    },
+    {
+      "code": "RF-27",
+      "diagram": 1275,
+      "interaction": 14641,
+      "refs": [
+        "RF-27",
+        "RF-27-3"
+      ],
+      "name": "Eliminar comentario propio"
+    },
+    {
+      "code": "RF-28",
+      "diagram": 1277,
+      "interaction": 14664,
+      "refs": [
+        "RF-28",
+        "RF-28-1",
+        "RF-28-2"
+      ],
+      "name": "Reaccionar o retirar reacción"
+    },
+    {
+      "code": "RF-29",
+      "diagram": 1279,
+      "interaction": 14696,
+      "refs": [
+        "RF-29",
+        "RF-29-1",
+        "RF-29-2"
+      ],
+      "name": "Fijar publicación oficial"
+    },
+    {
+      "code": "RF-29",
+      "diagram": 1280,
+      "interaction": 14705,
+      "refs": [
+        "RF-29",
+        "RF-29-2"
+      ],
+      "name": "Retirar fijación vencida"
+    },
+    {
+      "code": "RF-30",
+      "diagram": 1282,
+      "interaction": 14757,
+      "refs": [
+        "RF-30",
+        "RF-30-1"
+      ],
+      "name": "Reportar contenido"
+    },
+    {
+      "code": "RF-30",
+      "diagram": 1283,
+      "interaction": 14767,
+      "refs": [
+        "RF-30",
+        "RF-30-2",
+        "RF-30-3"
+      ],
+      "name": "Resolver moderación"
+    },
+    {
+      "code": "RF-30",
+      "diagram": 1284,
+      "interaction": 14778,
+      "refs": [
+        "RF-30",
+        "RF-26-1",
+        "RF-27-1"
+      ],
+      "name": "Validar contenido antes de publicarlo"
+    },
+    {
+      "code": "RF-31",
+      "diagram": 1286,
+      "interaction": 14821,
+      "refs": [
+        "RF-31",
+        "RF-31-1"
+      ],
+      "name": "Publicar contenido de salud"
+    },
+    {
+      "code": "RF-31",
+      "diagram": 1287,
+      "interaction": 14830,
+      "refs": [
+        "RF-31",
+        "RF-31-2"
+      ],
+      "name": "Consultar salud"
+    },
+    {
+      "code": "RF-31",
+      "diagram": 1288,
+      "interaction": 14839,
+      "refs": [
+        "RF-31",
+        "RF-31-3"
+      ],
+      "name": "Despublicar"
+    },
+    {
+      "code": "RF-32",
+      "diagram": 1290,
+      "interaction": 14889,
+      "refs": [
+        "RF-32",
+        "RF-32-1",
+        "RF-32-2"
+      ],
+      "name": "Crear premio"
+    },
+    {
+      "code": "RF-32",
+      "diagram": 1291,
+      "interaction": 14898,
+      "refs": [
+        "RF-32",
+        "RF-32-3"
+      ],
+      "name": "Consultar catálogo"
+    },
+    {
+      "code": "RF-32",
+      "diagram": 1292,
+      "interaction": 14907,
+      "refs": [
+        "RF-32",
+        "RF-32-4"
+      ],
+      "name": "Descontar inventario"
+    },
+    {
+      "code": "RF-32",
+      "diagram": 1293,
+      "interaction": 14916,
+      "refs": [
+        "RF-32",
+        "RF-32-5"
+      ],
+      "name": "Inactivar premio"
+    },
+    {
+      "code": "RF-33",
+      "diagram": 1295,
+      "interaction": 14967,
+      "refs": [
+        "RF-33",
+        "RF-33-1",
+        "RF-33-2"
+      ],
+      "name": "Canjear premio"
+    },
+    {
+      "code": "RF-33",
+      "diagram": 1296,
+      "interaction": 14976,
+      "refs": [
+        "RF-33",
+        "RF-33-3"
+      ],
+      "name": "Consultar mis canjes"
+    },
+    {
+      "code": "RF-33",
+      "diagram": 1297,
+      "interaction": 14985,
+      "refs": [
+        "RF-33",
+        "RF-33-4"
+      ],
+      "name": "Actualizar entrega"
+    },
+    {
+      "code": "RF-33",
+      "diagram": 1298,
+      "interaction": 14994,
+      "refs": [
+        "RF-33",
+        "RF-33-5"
+      ],
+      "name": "Consultar historial global"
+    },
+    {
+      "code": "RF-34",
+      "diagram": 1300,
+      "interaction": 15035,
+      "refs": [
+        "RF-34",
+        "RF-34-1",
+        "RF-34-2"
+      ],
+      "name": "Guardar favorito"
+    },
+    {
+      "code": "RF-34",
+      "diagram": 1301,
+      "interaction": 15044,
+      "refs": [
+        "RF-34"
+      ],
+      "name": "Quitar favorito"
+    },
+    {
+      "code": "RF-34",
+      "diagram": 1302,
+      "interaction": 15053,
+      "refs": [
+        "RF-34",
+        "RF-34-3"
+      ],
+      "name": "Consultar favoritos"
+    },
+    {
+      "code": "RF-35",
+      "diagram": 1304,
+      "interaction": 15089,
+      "refs": [
+        "RF-35",
+        "RF-35-1"
+      ],
+      "name": "Elegir meta"
+    },
+    {
+      "code": "RF-35",
+      "diagram": 1305,
+      "interaction": 15098,
+      "refs": [
+        "RF-35",
+        "RF-35-2",
+        "RF-35-3"
+      ],
+      "name": "Actualizar progreso de meta"
+    },
+    {
+      "code": "RF-36",
+      "diagram": 1307,
+      "interaction": 15124,
+      "refs": [
+        "RF-36",
+        "RF-36-1",
+        "RF-36-2"
+      ],
+      "name": "Buscar"
+    },
+    {
+      "code": "RF-37",
+      "diagram": 1309,
+      "interaction": 15167,
+      "refs": [
+        "RF-37",
+        "RF-37-1"
+      ],
+      "name": "Notificar campaña"
+    },
+    {
+      "code": "RF-37",
+      "diagram": 1310,
+      "interaction": 15176,
+      "refs": [
+        "RF-37",
+        "RF-37-2"
+      ],
+      "name": "Leer bandeja"
+    },
+    {
+      "code": "RF-37",
+      "diagram": 1311,
+      "interaction": 15185,
+      "refs": [
+        "RF-37",
+        "RF-37-3"
+      ],
+      "name": "Purgar informativas"
+    },
+    {
+      "code": "RF-38",
+      "diagram": 1313,
+      "interaction": 15208,
+      "refs": [
+        "RF-38",
+        "RF-38-1",
+        "RF-38-2"
+      ],
+      "name": "Notificar recompensa"
+    },
+    {
+      "code": "RF-39",
+      "diagram": 1315,
+      "interaction": 15231,
+      "refs": [
+        "RF-39",
+        "RF-39-1",
+        "RF-39-2"
+      ],
+      "name": "Notificar resultado automático"
+    },
+    {
+      "code": "RF-40",
+      "diagram": 1317,
+      "interaction": 15263,
+      "refs": [
+        "RF-40",
+        "RF-40-1"
+      ],
+      "name": "Recordar taller"
+    },
+    {
+      "code": "RF-40",
+      "diagram": 1318,
+      "interaction": 15272,
+      "refs": [
+        "RF-40",
+        "RF-40-2"
+      ],
+      "name": "Recordar reto"
+    },
+    {
+      "code": "RF-41",
+      "diagram": 1320,
+      "interaction": 15313,
+      "refs": [
+        "RF-41",
+        "RF-41-1"
+      ],
+      "name": "Crear solicitud"
+    },
+    {
+      "code": "RF-41",
+      "diagram": 1321,
+      "interaction": 15322,
+      "refs": [
+        "RF-41",
+        "RF-41-2",
+        "RF-41-3"
+      ],
+      "name": "Atender y cerrar"
+    },
+    {
+      "code": "RF-41",
+      "diagram": 1322,
+      "interaction": 15331,
+      "refs": [
+        "RF-41",
+        "RF-41-4"
+      ],
+      "name": "Consultar mis solicitudes"
+    },
+    {
+      "code": "RF-42",
+      "diagram": 1324,
+      "interaction": 15363,
+      "refs": [
+        "RF-42",
+        "RF-42-1"
+      ],
+      "name": "Registrar auditoría"
+    },
+    {
+      "code": "RF-42",
+      "diagram": 1325,
+      "interaction": 15372,
+      "refs": [
+        "RF-42",
+        "RF-42-2"
+      ],
+      "name": "Consultar bitácora"
+    },
+    {
+      "code": "RF-43",
+      "diagram": 1327,
+      "interaction": 15397,
+      "refs": [
+        "RF-43",
+        "RF-43-1",
+        "RF-43-3",
+        "RF-43-2"
+      ],
+      "name": "Generar reporte de referidos"
+    },
+    {
+      "code": "RF-44",
+      "diagram": 1329,
+      "interaction": 15421,
+      "refs": [
+        "RF-44",
+        "RF-44-1",
+        "RF-44-2"
+      ],
+      "name": "Responder encuesta"
+    },
+    {
+      "code": "RF-45",
+      "diagram": 1331,
+      "interaction": 15455,
+      "refs": [
+        "RF-45",
+        "RF-45-1",
+        "RF-45-2",
+        "RF-45-3"
+      ],
+      "name": "Consultar indicadores"
+    },
+    {
+      "code": "RF-45",
+      "diagram": 1332,
+      "interaction": 15464,
+      "refs": [
+        "RF-45",
+        "RF-45-4"
+      ],
+      "name": "Exportar indicadores"
+    },
+    {
+      "code": "RF-46",
+      "diagram": 1334,
+      "interaction": 15499,
+      "refs": [
+        "RF-46",
+        "RF-46-1"
+      ],
+      "name": "Cambiar privacidad"
+    },
+    {
+      "code": "RF-46",
+      "diagram": 1335,
+      "interaction": 15508,
+      "refs": [
+        "RF-46",
+        "RF-46-2",
+        "RF-46-3"
+      ],
+      "name": "Consultar perfil ajeno"
+    },
+    {
+      "code": "RF-47",
+      "diagram": 1337,
+      "interaction": 15551,
+      "refs": [
+        "RF-47",
+        "RF-47-1",
+        "RF-47-2",
+        "RF-47-3"
+      ],
+      "name": "Aceptar aviso al registrarse"
+    },
+    {
+      "code": "RF-47",
+      "diagram": 1338,
+      "interaction": 15560,
+      "refs": [
+        "RF-47",
+        "RF-47-4"
+      ],
+      "name": "Publicar nueva versión"
+    },
+    {
+      "code": "RF-47",
+      "diagram": 1339,
+      "interaction": 15569,
+      "refs": [
+        "RF-47",
+        "RF-47-5",
+        "RF-47-2",
+        "RF-47-3"
+      ],
+      "name": "Aceptar nuevos términos al ingresar"
+    },
+    {
+      "code": "RF-48",
+      "diagram": 1341,
+      "interaction": 15597,
+      "refs": [
+        "RF-48",
+        "RF-48-1",
+        "RF-48-2",
+        "RF-48-3"
+      ],
+      "name": "Cargar inicio"
+    },
+    {
+      "code": "RF-49",
+      "diagram": 1343,
+      "interaction": 15635,
+      "refs": [
+        "RF-49",
+        "RF-49-1",
+        "RF-49-4"
+      ],
+      "name": "Abrir formulario o menú"
+    },
+    {
+      "code": "RF-49",
+      "diagram": 1344,
+      "interaction": 15644,
+      "refs": [
+        "RF-49",
+        "RF-49-2",
+        "RF-49-3"
+      ],
+      "name": "Presentar resultado de acción"
+    },
+    {
+      "code": "RF-50",
+      "diagram": 1346,
+      "interaction": 15672,
+      "refs": [
+        "RF-50",
+        "RF-50-1",
+        "RF-50-2"
+      ],
+      "name": "Validar contra fuente institucional"
+    },
+    {
+      "code": "RF-51",
+      "diagram": 1348,
+      "interaction": 15729,
+      "refs": [
+        "RF-51",
+        "RF-51-1"
+      ],
+      "name": "Configurar duración de campaña de premios"
+    },
+    {
+      "code": "RF-51",
+      "diagram": 1349,
+      "interaction": 15738,
+      "refs": [
+        "RF-51",
+        "RF-51-2",
+        "RF-12-4"
+      ],
+      "name": "Abrir o cerrar campaña de premios"
+    },
+    {
+      "code": "RF-51",
+      "diagram": 1350,
+      "interaction": 15748,
+      "refs": [
+        "RF-51",
+        "RF-51-3"
+      ],
+      "name": "Avisar vencimiento de puntos"
+    },
+    {
+      "code": "RF-51",
+      "diagram": 1351,
+      "interaction": 15757,
+      "refs": [
+        "RF-51",
+        "RF-51-4"
+      ],
+      "name": "Consultar campañas anteriores"
+    },
+    {
+      "code": "RF-52",
+      "diagram": 1353,
+      "interaction": 15796,
+      "refs": [
+        "RF-52",
+        "RF-52-1",
+        "RF-52-4"
+      ],
+      "name": "Consultar productos y atención preferente"
+    },
+    {
+      "code": "RF-52",
+      "diagram": 1354,
+      "interaction": 15806,
+      "refs": [
+        "RF-52",
+        "RF-52-2",
+        "RF-52-3"
+      ],
+      "name": "Solicitar contacto comercial"
+    },
+    {
+      "code": "RF-53",
+      "diagram": 1356,
+      "interaction": 15848,
+      "refs": [
+        "RF-53",
+        "RF-53-1"
+      ],
+      "name": "Consultar bandeja de oportunidades"
+    },
+    {
+      "code": "RF-53",
+      "diagram": 1357,
+      "interaction": 15857,
+      "refs": [
+        "RF-53",
+        "RF-53-2"
+      ],
+      "name": "Actualizar seguimiento comercial"
+    },
+    {
+      "code": "RF-53",
+      "diagram": 1358,
+      "interaction": 15866,
+      "refs": [
+        "RF-53",
+        "RF-53-3"
+      ],
+      "name": "Consultar totales de solicitudes"
+    },
+    {
+      "code": "RF-54",
+      "diagram": 1360,
+      "interaction": 15905,
+      "refs": [
+        "RF-54",
+        "RF-54-1",
+        "RF-54-2",
+        "RF-54-4"
+      ],
+      "name": "Consultar marcas en la portada"
+    },
+    {
+      "code": "RF-54",
+      "diagram": 1361,
+      "interaction": 15915,
+      "refs": [
+        "RF-54",
+        "RF-54-3"
+      ],
+      "name": "Inactivar marca"
+    },
+    {
+      "code": "RF-55",
+      "diagram": 1363,
+      "interaction": 15959,
+      "refs": [
+        "RF-55",
+        "RF-55-1",
+        "RF-55-5",
+        "RF-55-4"
+      ],
+      "name": "Elegir y jugar juego interactivo"
+    },
+    {
+      "code": "RF-55",
+      "diagram": 1364,
+      "interaction": 15970,
+      "refs": [
+        "RF-55",
+        "RF-55-2",
+        "RF-55-3",
+        "RF-12",
+        "RF-17-1"
+      ],
+      "name": "Corregir y acreditar partida"
+    },
+    {
+      "code": "RF-56",
+      "diagram": 1366,
+      "interaction": 16033,
+      "refs": [
+        "RF-56",
+        "RF-56-1",
+        "RF-56-2",
+        "RF-56-3"
+      ],
+      "name": "Crear o editar juego"
+    },
+    {
+      "code": "RF-56",
+      "diagram": 1367,
+      "interaction": 16045,
+      "refs": [
+        "RF-56",
+        "RF-56-4"
+      ],
+      "name": "Probar juego"
+    },
+    {
+      "code": "RF-56",
+      "diagram": 1368,
+      "interaction": 16054,
+      "refs": [
+        "RF-56",
+        "RF-56-5",
+        "RF-57-3"
+      ],
+      "name": "Publicar juego"
+    },
+    {
+      "code": "RF-56",
+      "diagram": 1369,
+      "interaction": 16063,
+      "refs": [
+        "RF-56",
+        "RF-56-5"
+      ],
+      "name": "Desactivar juego"
+    },
+    {
+      "code": "RF-57",
+      "diagram": 1371,
+      "interaction": 16128,
+      "refs": [
+        "RF-57",
+        "RF-57-1"
+      ],
+      "name": "Cargar temario"
+    },
+    {
+      "code": "RF-57",
+      "diagram": 1372,
+      "interaction": 16137,
+      "refs": [
+        "RF-57",
+        "RF-57-4",
+        "RF-57-2",
+        "RF-57-3"
+      ],
+      "name": "Generar borrador con respaldo de modelos"
+    },
+    {
+      "code": "RF-57",
+      "diagram": 1373,
+      "interaction": 16151,
+      "refs": [
+        "RF-57",
+        "RF-57-5"
+      ],
+      "name": "Consultar disponibilidad del asistente"
+    },
+    {
+      "code": "RF-57",
+      "diagram": 1374,
+      "interaction": 16161,
+      "refs": [
+        "RF-57",
+        "RF-57-3"
+      ],
+      "name": "Revisar y publicar contenido de IA"
+    },
+    {
+      "code": "RF-58",
+      "diagram": 1376,
+      "interaction": 16194,
+      "refs": [
+        "RF-58",
+        "RF-58-1"
+      ],
+      "name": "Emitir cupón personal"
+    },
+    {
+      "code": "RF-58",
+      "diagram": 1377,
+      "interaction": 16203,
+      "refs": [
+        "RF-58",
+        "RF-58-2",
+        "RF-58-3"
+      ],
+      "name": "Usar cupón frente al cajero"
+    },
+    {
+      "code": "RF-59",
+      "diagram": 1379,
+      "interaction": 16241,
+      "refs": [
+        "RF-59",
+        "RF-59-3",
+        "RF-59-1"
+      ],
+      "name": "Solicitar beneficio financiero"
+    },
+    {
+      "code": "RF-59",
+      "diagram": 1380,
+      "interaction": 16250,
+      "refs": [
+        "RF-59",
+        "RF-59-2",
+        "RF-59-3"
+      ],
+      "name": "Aplicar o rechazar beneficio"
+    },
+    {
+      "code": "RF-60",
+      "diagram": 1382,
+      "interaction": 16306,
+      "refs": [
+        "RF-60",
+        "RF-60-1",
+        "RF-60-2",
+        "RF-60-3"
+      ],
+      "name": "Consultar y buscar agencias"
+    },
+    {
+      "code": "RF-60",
+      "diagram": 1383,
+      "interaction": 16316,
+      "refs": [
+        "RF-60",
+        "RF-60-4"
+      ],
+      "name": "Ordenar agencias por cercanía"
+    },
+    {
+      "code": "RF-60",
+      "diagram": 1384,
+      "interaction": 16327,
+      "refs": [
+        "RF-60",
+        "RF-60-5"
+      ],
+      "name": "Abrir ruta o llamar"
+    }
+  ],
+  "classes": {
+    "MovimientoPuntos": 115,
+    "AcreditacionPuntos": 116,
+    "PreguntaTrivia": 127,
+    "PartidaTrivia": 126,
+    "Capacitacion": 124,
+    "Taller": 122,
+    "Campania": 110,
+    "Insignia": 114,
+    "Reto": 120,
+    "ResultadoValidacion": 1182,
+    "FuenteInstitucional": 1173,
+    "SaldoPuntos": 13162,
+    "Evaluacion": 13163,
+    "Certificado": 13164,
+    "Valoracion": 13165,
+    "TemporadaPuntos": 13166,
+    "EscalaNiveles": 13167,
+    "AjustePuntos": 13168,
+    "Juego": 13169,
+    "FiltroContenido": 13170,
+    "SolicitudContacto": 13171,
+    "ReglaCuentaInstitucional": 13172,
+    "ReglaReferido": 13173,
+    "ValidacionAutomatica": 13174,
+    "ClienteIA": 13175,
+    "FuenteNoConfigurada": 13176,
+    "ReplicaInstitucional": 13177,
+    "ProductoCooperativa": 13178,
+    "Convenio": 13179,
+    "PartidaJuego": 13180,
+    "FuenteIA": 13181,
+    "ModuloCapacitacion": 13182,
+    "MaterialCapacitacion": 13183,
+    "InscripcionCapacitacion": 13184,
+    "Agencia": 13185,
+    "BuscadorAgencias": 13186,
+    "CuponConvenio": 13187,
+    "BeneficioFinanciero": 13188,
+    "SolicitudBeneficio": 13189,
+    "Usuario": 101,
+    "Rol": 102,
+    "CodigoVerificacion": 103,
+    "ConfirmacionCorreo": 104,
+    "CuentaCooperativa": 105,
+    "AceptacionTerminos": 106,
+    "AvisoPrivacidad": 107,
+    "CodigoReferido": 108,
+    "Referido": 109,
+    "Campanias": 111,
+    "Nivel": 112,
+    "Gamificacion": 113,
+    "Canje": 117,
+    "Premio": 118,
+    "ProgresoReto": 119,
+    "Inscripcion": 121,
+    "ResultadoCapacitacion": 123,
+    "PreguntaEvaluacion": 125,
+    "Reaccion": 128,
+    "Publicacion": 129,
+    "Comentario": 130,
+    "Reporte": 131,
+    "ContenidoComunidad": 132,
+    "ContenidoSalud": 133,
+    "Notificacion": 134,
+    "SolicitudSoporte": 135,
+    "RegistroAuditoria": 136,
+    "ParametroGlobal": 137,
+    "Modulo": 190,
+    "Sesion": 191,
+    "ProteccionDatos": 192,
+    "ValidadorCuenta": 1169,
+    "ValidadorReferido": 1170,
+    "SolicitudValidacion": 1171,
+    "IntentoValidacion": 1172,
+    "AdaptadorInstitucional": 1174,
+    "RegistroTitularidad": 1175,
+    "EventoNotificacion": 1176,
+    "Favorito": 1177,
+    "MetaCanje": 1178,
+    "Encuesta": 1179,
+    "RespuestaEncuesta": 1180,
+    "ReportePrograma": 1181,
+    "PerfilPublico": 1550,
+    "Database": 1551
+  },
+  "modules": {
+    "Gestión de usuarios": 197,
+    "Validación de usuarios": 198,
+    "Administración": 199,
+    "Referidos": 200,
+    "Puntos y recompensas": 201,
+    "Gamificación": 202,
+    "Juegos": 203,
+    "Capacitaciones": 204,
+    "Talleres": 205,
+    "Comunidad": 206,
+    "Salud y bienestar": 207,
+    "Búsquedas": 208,
+    "Notificaciones": 209,
+    "Reportes": 210,
+    "Encuestas": 211,
+    "Usuarios y perfiles": 212,
+    "Oportunidades comerciales": 1160,
+    "Convenios y marcas aliadas": 1161,
+    "Generación asistida con IA": 1162,
+    "Agencias de la Cooperativa": 1163
+  },
+  "sources": {
+    "DocumentacionResumenRequisitos (1) (1).xlsx": {
+      "sha256": "5f0e2c68a253c4e5d10aefb1d3c7428feacfbdc4f053285bef214806282953dd"
+    },
+    "Backlog_del_producto (3).xlsx": {
+      "sha256": "383f416a785ca1ff19e4f384ec600a6c1c5e8d6581d03ec30434f079223b2ebf"
+    }
+  },
+  "counts": {
+    "rf": 60,
+    "subrequirements": 222,
+    "modules": 20,
+    "activities": 60,
+    "sequences": 143,
+    "hu": 74,
+    "ur": 62,
+    "rnf": 29
+  }
+}

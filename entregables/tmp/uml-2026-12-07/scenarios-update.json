@@ -1,0 +1,1361 @@
+[
+  {
+    "class": "AcreditacionPuntos",
+    "code": "RF-12",
+    "scenarios": [
+      {
+        "name": "Acreditar actividad o referido",
+        "actor": "Evento del sistema",
+        "request": "Recibir una actividad bonificable confirmada",
+        "check": "Resolver campaña de premios vigente, regla de puntos y clave única por evento y destinatario",
+        "guard": "evento confirmado, elegible y no acreditado",
+        "fail": "Devolver el resultado previo sin duplicar movimientos ni puntos",
+        "steps": [
+          {
+            "refs": [
+              "RF-12-1",
+              "RF-51"
+            ],
+            "text": "Obtener la campaña de premios vigente y el entero de los parámetros o de la campaña activa de referidos"
+          },
+          {
+            "refs": [
+              "RF-12-2"
+            ],
+            "text": "Acreditar ambas partes en una transacción con claves únicas; sin campaña activa aplicar Puntos por referido",
+            "when": "evento = referido aprobado",
+            "otherwise": "Acreditar al participante el valor de la actividad confirmada"
+          },
+          {
+            "refs": [
+              "RF-12"
+            ],
+            "text": "Confirmar movimientos y saldo de la campaña atómicamente en máximo 2 s; conservar el acumulado histórico"
+          },
+          {
+            "refs": [
+              "RF-16",
+              "RF-17"
+            ],
+            "text": "Recalcular nivel y condiciones de logros con los datos confirmados"
+          }
+        ]
+      },
+      {
+        "name": "Consultar puntos",
+        "actor": "Socio / Cliente",
+        "request": "Abrir saldo e historial",
+        "check": "Verificar identidad y resolver la campaña de premios antes del saldo",
+        "guard": "usuario autenticado",
+        "fail": "Denegar la consulta de puntos",
+        "steps": [
+          {
+            "refs": [
+              "RF-12-4",
+              "RF-51"
+            ],
+            "text": "Mostrar por separado saldo canjeable de la campaña vigente y puntos acumulados históricos"
+          },
+          {
+            "refs": [
+              "RF-12-3"
+            ],
+            "text": "Mostrar movimientos recientes primero, 20 por página"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "EscalaNiveles",
+    "code": "RF-16",
+    "scenarios": [
+      {
+        "name": "Recalcular nivel",
+        "actor": "Evento del sistema",
+        "request": "Recibir acreditación o consulta tras cambio de campaña",
+        "check": "Leer puntos acumulados históricos y niveles configurados",
+        "guard": "niveles configurados y acumulado válido",
+        "fail": "Registrar incidencia de configuración sin simular un nivel calculado",
+        "steps": [
+          {
+            "refs": [
+              "RF-16-1"
+            ],
+            "text": "Calcular el nivel con el acumulado histórico en máximo 1 s; un canje o cierre de campaña no lo reduce"
+          }
+        ]
+      },
+      {
+        "name": "Consultar avance y ranking",
+        "actor": "Socio / Cliente",
+        "request": "Abrir nivel o ranking",
+        "check": "Verificar sesión y privacidad de los perfiles",
+        "guard": "consulta autorizada",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-16-2"
+            ],
+            "text": "Mostrar nivel actual y max(umbral siguiente menos acumulado histórico, 0), a máximo 2 pasos del inicio"
+          },
+          {
+            "refs": [
+              "RF-16-3"
+            ],
+            "text": "Mostrar solo los 10 primeros usuarios elegibles excluyendo perfiles Privados"
+          }
+        ]
+      },
+      {
+        "name": "Configurar niveles",
+        "actor": "Administrador",
+        "request": "Enviar nombres y umbrales de niveles",
+        "check": "Validar permiso, cantidad y orden de los umbrales",
+        "guard": "administrador autorizado; entre 2 y 10 umbrales enteros únicos y crecientes",
+        "fail": "Rechazar la configuración y conservar la escala anterior",
+        "steps": [
+          {
+            "refs": [
+              "RF-16-4"
+            ],
+            "text": "Guardar la escala válida de niveles"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Insignia",
+    "code": "RF-17",
+    "scenarios": [
+      {
+        "name": "Crear insignia",
+        "actor": "Administrador",
+        "request": "Enviar tipo de logro y meta",
+        "check": "Validar permiso, tipo y rango entero de meta",
+        "guard": "uno de los 6 tipos oficiales y meta entera entre 1 y 1000",
+        "fail": "Rechazar el tipo o la meta y no crear insignia",
+        "steps": [
+          {
+            "refs": [
+              "RF-17-1"
+            ],
+            "text": "Guardar tipo: referidos aprobados, capacitaciones aprobadas, retos cumplidos, partidas de trivia, juegos completados o talleres asistidos"
+          }
+        ]
+      },
+      {
+        "name": "Inactivar insignia",
+        "actor": "Administrador",
+        "request": "Seleccionar la insignia a inactivar",
+        "check": "Verificar permiso y existencia",
+        "guard": "administrador autorizado e insignia existente",
+        "fail": "Denegar la operación",
+        "steps": [
+          {
+            "refs": [
+              "RF-17-4"
+            ],
+            "text": "Inactivar sin retirar los otorgamientos existentes"
+          }
+        ]
+      },
+      {
+        "name": "Otorgar insignia",
+        "actor": "Evento del sistema",
+        "request": "Recibir un evento de logro, incluidos juegos completados",
+        "check": "Evaluar la meta y comprobar unicidad de usuario e insignia",
+        "guard": "meta cumplida e insignia aún no otorgada",
+        "fail": "Finalizar sin otorgamiento duplicado",
+        "steps": [
+          {
+            "refs": [
+              "RF-17-2"
+            ],
+            "text": "Registrar un solo otorgamiento por usuario en máximo 5 s"
+          }
+        ]
+      },
+      {
+        "name": "Consultar insignias",
+        "actor": "Socio / Cliente",
+        "request": "Abrir un perfil accesible",
+        "check": "Comprobar privacidad y acceso al perfil",
+        "guard": "perfil propio o perfil público autorizado",
+        "fail": "Ocultar los datos del perfil privado",
+        "steps": [
+          {
+            "refs": [
+              "RF-17-3"
+            ],
+            "text": "Mostrar insignias de la más reciente a la más antigua"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Capacitacion",
+    "code": "RF-21",
+    "scenarios": [
+      {
+        "name": "Preparar material y módulos",
+        "actor": "Gestor de contenidos",
+        "request": "Enviar materiales y contenido de la capacitación",
+        "check": "Verificar permiso y tamaño de cada archivo",
+        "guard": "gestor autorizado y ningún archivo supera 50 MB",
+        "fail": "Rechazar el archivo inválido y explicar el límite",
+        "steps": [
+          {
+            "refs": [
+              "RF-21-1"
+            ],
+            "text": "Guardar material, lecciones, evaluaciones de módulo y prueba final como contenido editable; no publicar automáticamente"
+          }
+        ]
+      },
+      {
+        "name": "Publicar capacitación",
+        "actor": "Gestor de contenidos",
+        "request": "Solicitar publicación de la capacitación",
+        "check": "Validar módulos, preguntas calificables y revisión humana cuando el origen es IA",
+        "guard": "al menos 1 módulo; cada módulo con 1 lección y 1 pregunta calificable; prueba final con mínimo 5 preguntas calificables; IA revisada si corresponde",
+        "fail": "Mantener borrador e indicar módulos, preguntas o revisión faltantes",
+        "steps": [
+          {
+            "refs": [
+              "RF-21-2",
+              "RF-57-3"
+            ],
+            "text": "Publicar la capacitación válida en máximo 3 s; no contar preguntas abiertas como calificables"
+          }
+        ]
+      },
+      {
+        "name": "Consultar catálogo",
+        "actor": "Socio / Cliente",
+        "request": "Abrir Capacitaciones",
+        "check": "Verificar acceso y filtrar el estado de publicación",
+        "guard": "consulta autorizada",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-21-3"
+            ],
+            "text": "Mostrar capacitaciones activas, 10 por página"
+          }
+        ]
+      },
+      {
+        "name": "Desactivar capacitación",
+        "actor": "Gestor de contenidos",
+        "request": "Seleccionar una capacitación para desactivar",
+        "check": "Comprobar permiso y existencia",
+        "guard": "gestor autorizado y capacitación existente",
+        "fail": "Denegar la desactivación",
+        "steps": [
+          {
+            "refs": [
+              "RF-21-4"
+            ],
+            "text": "Cambiar a Inactiva sin borrar intentos, inscripciones ni certificados"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "ResultadoCapacitacion",
+    "code": "RF-22",
+    "scenarios": [
+      {
+        "name": "Rendir evaluación de módulo",
+        "actor": "Socio / Cliente",
+        "request": "Enviar respuestas de un módulo",
+        "check": "Verificar inscripción, orden y acceso al módulo; no imponer límite diario de intentos",
+        "guard": "módulo habilitado en orden para el usuario inscrito",
+        "fail": "Indicar el módulo pendiente que debe aprobarse primero",
+        "steps": [
+          {
+            "refs": [
+              "RF-22-4"
+            ],
+            "text": "Registrar y calificar el intento de módulo en máximo 3 s; permitir repetir sin límite"
+          },
+          {
+            "refs": [
+              "RF-22-4"
+            ],
+            "text": "Marcar el módulo aprobado, mostrar respuestas correctas y habilitar el siguiente",
+            "when": "evaluación del módulo aprobada",
+            "otherwise": "Conservar el módulo pendiente y permitir otro intento sin mostrar respuestas correctas"
+          }
+        ]
+      },
+      {
+        "name": "Rendir prueba final",
+        "actor": "Socio / Cliente",
+        "request": "Enviar respuestas de la prueba final",
+        "check": "Comprobar inscripción y aprobación de todos los módulos",
+        "guard": "todos los módulos aprobados; intento permitido sin límite diario",
+        "fail": "Bloquear la prueba final e indicar módulos pendientes",
+        "steps": [
+          {
+            "refs": [
+              "RF-22-4"
+            ],
+            "text": "Registrar un nuevo intento y calificar en máximo 3 s"
+          },
+          {
+            "refs": [
+              "RF-22-1",
+              "RF-22-4"
+            ],
+            "text": "Marcar capacitación Completada y mostrar respuestas correctas",
+            "when": "al menos 70 % de respuestas correctas",
+            "otherwise": "Mostrar puntaje y temas a revisar sin respuestas correctas; permitir reintento ilimitado"
+          },
+          {
+            "refs": [
+              "RF-22-3",
+              "RF-12"
+            ],
+            "text": "Acreditar puntos una sola vez mediante el motor de puntos",
+            "when": "capacitación aprobada por primera vez",
+            "otherwise": "Conservar el movimiento previo sin nueva acreditación"
+          }
+        ]
+      },
+      {
+        "name": "Descargar certificado",
+        "actor": "Socio / Cliente",
+        "request": "Solicitar el certificado de una capacitación aprobada",
+        "check": "Verificar propiedad del resultado y aprobación",
+        "guard": "capacitación Completada por el solicitante",
+        "fail": "Informar que debe aprobar antes de descargar",
+        "steps": [
+          {
+            "refs": [
+              "RF-22-2"
+            ],
+            "text": "Generar o recuperar el PDF con código único de validación en máximo 10 s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Taller",
+    "code": "RF-23",
+    "scenarios": [
+      {
+        "name": "Crear o editar taller",
+        "actor": "Gestor de contenidos",
+        "request": "Enviar fecha, lugar, modalidad, agenda y cupos",
+        "check": "Validar permiso, fecha futura, lugar y cupos; al editar comparar con inscritos",
+        "guard": "gestor autorizado; fecha futura; lugar informado; cupos mayores que 0 y no inferiores a inscritos",
+        "fail": "Rechazar los campos inválidos sin perder inscripciones",
+        "steps": [
+          {
+            "refs": [
+              "RF-23-1"
+            ],
+            "text": "Guardar el taller con fecha futura y lugar en máximo 3 s"
+          },
+          {
+            "refs": [
+              "RF-23-3"
+            ],
+            "text": "Actualizar cupos manteniendo el nuevo valor mayor o igual al número de inscritos",
+            "when": "operación = editar cupos"
+          }
+        ]
+      },
+      {
+        "name": "Consultar calendario",
+        "actor": "Socio / Cliente",
+        "request": "Abrir calendario de talleres",
+        "check": "Filtrar talleres activos y verificar acceso",
+        "guard": "consulta autorizada",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-23-2"
+            ],
+            "text": "Mostrar talleres activos agrupados por mes en máximo 3 s"
+          }
+        ]
+      },
+      {
+        "name": "Cancelar taller",
+        "actor": "Gestor de contenidos",
+        "request": "Confirmar cancelación del taller",
+        "check": "Verificar permiso y existencia del taller",
+        "guard": "gestor autorizado y taller existente",
+        "fail": "Denegar la cancelación",
+        "steps": [
+          {
+            "refs": [
+              "RF-23-4"
+            ],
+            "text": "Cambiar a Cancelado y liberar el 100 % de sus inscripciones"
+          },
+          {
+            "refs": [
+              "RF-23"
+            ],
+            "text": "Notificar la cancelación a los inscritos"
+          }
+        ]
+      },
+      {
+        "name": "Generar borrador de taller",
+        "actor": "Gestor de contenidos",
+        "request": "Escribir el título y solicitar Redactar",
+        "check": "Validar título, permiso y disponibilidad del asistente",
+        "guard": "título informado y asistente configurado",
+        "fail": "Informar el motivo y mantener la creación manual",
+        "steps": [
+          {
+            "refs": [
+              "RF-23-5",
+              "RF-57"
+            ],
+            "text": "Generar descripción y agenda como borrador editable desde el título"
+          },
+          {
+            "refs": [
+              "RF-23-5",
+              "RF-57-3"
+            ],
+            "text": "Presentar el borrador para revisión y edición; aplicar revisión humana antes de publicar"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Publicacion",
+    "code": "RF-26",
+    "scenarios": [
+      {
+        "name": "Publicar o editar",
+        "actor": "Usuario de la plataforma",
+        "request": "Enviar texto e imagen opcional para publicar o editar",
+        "check": "Validar longitud, imagen, autoría y moderación previa del texto según la spec vigente",
+        "guard": "texto máximo 500; imagen JPG o PNG máximo 2 MB; edición por autor; texto permitido",
+        "fail": "Rechazar y conservar el texto para corregir; si es moderación mostrar un mensaje general y auditar motivo sin guardar el texto",
+        "steps": [
+          {
+            "refs": [
+              "RF-26-1",
+              "RF-26-2",
+              "RF-26-5"
+            ],
+            "text": "Guardar solo el contenido validado y autorizado"
+          },
+          {
+            "refs": [
+              "RF-26-4"
+            ],
+            "text": "Etiquetar la publicación como Oficial",
+            "when": "autor = Gestor de contenidos"
+          }
+        ]
+      },
+      {
+        "name": "Consultar muro",
+        "actor": "Socio / Cliente",
+        "request": "Abrir el muro",
+        "check": "Filtrar publicaciones activas y visibles",
+        "guard": "consulta autorizada",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-26-3"
+            ],
+            "text": "Mostrar publicaciones activas, 10 por página"
+          }
+        ]
+      },
+      {
+        "name": "Eliminar publicación propia",
+        "actor": "Socio / Cliente",
+        "request": "Confirmar eliminación de la publicación",
+        "check": "Verificar autoría",
+        "guard": "solicitante es autor",
+        "fail": "Denegar la eliminación",
+        "steps": [
+          {
+            "refs": [
+              "RF-26-5"
+            ],
+            "text": "Eliminar la publicación propia preservando la evidencia requerida"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Comentario",
+    "code": "RF-27",
+    "scenarios": [
+      {
+        "name": "Comentar",
+        "actor": "Socio / Cliente",
+        "request": "Enviar un comentario a una publicación",
+        "check": "Validar publicación accesible, longitud y moderación previa",
+        "guard": "texto máximo 250 y permitido por moderación; publicación accesible",
+        "fail": "Rechazar y conservar texto para corregir; ante moderación mostrar mensaje general y auditar motivo sin guardar el texto",
+        "steps": [
+          {
+            "refs": [
+              "RF-27-1"
+            ],
+            "text": "Registrar el comentario validado en máximo 3 s"
+          }
+        ]
+      },
+      {
+        "name": "Consultar comentarios",
+        "actor": "Socio / Cliente",
+        "request": "Abrir comentarios de una publicación",
+        "check": "Comprobar visibilidad de la publicación",
+        "guard": "publicación accesible",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-27-2"
+            ],
+            "text": "Mostrar comentarios en orden cronológico debajo de la publicación"
+          }
+        ]
+      },
+      {
+        "name": "Eliminar comentario propio",
+        "actor": "Socio / Cliente",
+        "request": "Solicitar borrar un comentario",
+        "check": "Comprobar autoría y estado del comentario",
+        "guard": "comentario propio no borrado",
+        "fail": "Denegar el borrado o devolver el estado ya borrado",
+        "steps": [
+          {
+            "refs": [
+              "RF-27-3"
+            ],
+            "text": "Aplicar un único borrado lógico al comentario"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Reporte",
+    "code": "RF-30",
+    "scenarios": [
+      {
+        "name": "Reportar contenido",
+        "actor": "Socio / Cliente",
+        "request": "Elegir contenido y motivo",
+        "check": "Validar motivo y ausencia de reporte propio previo",
+        "guard": "motivo Ofensivo, Spam, Falso u Otro; reporte único por usuario y contenido",
+        "fail": "Rechazar reporte duplicado o motivo inválido",
+        "steps": [
+          {
+            "refs": [
+              "RF-30-1"
+            ],
+            "text": "Registrar reporte y contar usuarios distintos"
+          },
+          {
+            "refs": [
+              "RF-30"
+            ],
+            "text": "Ocultar el contenido en máximo 5 s",
+            "when": "al menos 3 reportes de usuarios distintos",
+            "otherwise": "Mantener el contenido visible mientras no concurra otra causa de ocultamiento"
+          }
+        ]
+      },
+      {
+        "name": "Resolver moderación",
+        "actor": "Administrador",
+        "request": "Elegir eliminar, restaurar u ocultar contenido",
+        "check": "Verificar permiso administrativo y existencia",
+        "guard": "administrador autorizado y contenido existente",
+        "fail": "Denegar la resolución",
+        "steps": [
+          {
+            "refs": [
+              "RF-30-2"
+            ],
+            "text": "Aplicar eliminación o restauración en máximo 2 s",
+            "when": "acción = eliminar o restaurar"
+          },
+          {
+            "refs": [
+              "RF-30-3"
+            ],
+            "text": "Ocultar directamente sin exigir reportes",
+            "when": "acción = ocultar"
+          }
+        ]
+      },
+      {
+        "name": "Validar contenido antes de publicarlo",
+        "actor": "Evento del sistema",
+        "request": "Recibir texto de una publicación o comentario",
+        "check": "Aplicar filtro vigente de contenido ofensivo, datos de contacto, enlaces y spam según la especificación de moderación previa",
+        "guard": "texto permitido por el filtro vigente",
+        "fail": "No publicar; informar que no cumple las normas sin revelar términos detectados; registrar autor, tipo y motivo sin guardar el texto",
+        "steps": [
+          {
+            "refs": [
+              "RF-30",
+              "RF-26-1",
+              "RF-27-1"
+            ],
+            "text": "Autorizar que el flujo de publicación o comentario continúe; este control se traza a requisitos existentes y no crea RF-30-4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "AceptacionTerminos",
+    "code": "RF-47",
+    "scenarios": [
+      {
+        "name": "Aceptar aviso al registrarse",
+        "actor": "Prospecto",
+        "request": "Marcar aceptación al crear la cuenta",
+        "check": "Verificar aceptación expresa y versión vigente",
+        "guard": "casilla marcada y versión vigente",
+        "fail": "Bloquear la creación de la cuenta",
+        "steps": [
+          {
+            "refs": [
+              "RF-47-1",
+              "RF-47-2"
+            ],
+            "text": "Registrar fecha, hora y versión aceptada en máximo 2 s"
+          },
+          {
+            "refs": [
+              "RF-47-3"
+            ],
+            "text": "Conservar evidencia durante al menos 5 años"
+          }
+        ]
+      },
+      {
+        "name": "Publicar nueva versión",
+        "actor": "Administrador",
+        "request": "Enviar versión numerada del aviso y términos",
+        "check": "Comprobar permiso y versión nueva",
+        "guard": "administrador autorizado y versión nueva",
+        "fail": "Rechazar la publicación de la versión",
+        "steps": [
+          {
+            "refs": [
+              "RF-47-4"
+            ],
+            "text": "Publicar manteniendo exactamente una versión vigente para nuevos registros"
+          }
+        ]
+      },
+      {
+        "name": "Aceptar nuevos términos al ingresar",
+        "actor": "Usuario de la plataforma",
+        "request": "Ingresar con una cuenta que aceptó una versión anterior",
+        "check": "Comparar versión aceptada con términos vigentes y comprobar aceptación expresa",
+        "guard": "nueva versión aceptada expresamente",
+        "fail": "Bloquear participación hasta aceptar la nueva versión",
+        "steps": [
+          {
+            "refs": [
+              "RF-47-5"
+            ],
+            "text": "Presentar reglas de puntos por campaña, cupones, responsabilidad de comercios, retiro de premios físicos en agencia y contacto comercial"
+          },
+          {
+            "refs": [
+              "RF-47-2",
+              "RF-47-3",
+              "RF-47-5"
+            ],
+            "text": "Registrar fecha, hora y versión de la nueva aceptación y conservar evidencia; habilitar la participación"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "TemporadaPuntos",
+    "code": "RF-51",
+    "scenarios": [
+      {
+        "name": "Configurar duración de campaña de premios",
+        "actor": "Administrador",
+        "request": "Enviar duración en meses",
+        "check": "Verificar permiso y valor entero",
+        "guard": "administrador autorizado y duración entera entre 1 y 12 meses",
+        "fail": "Rechazar duración inválida y conservar configuración",
+        "steps": [
+          {
+            "refs": [
+              "RF-51-1"
+            ],
+            "text": "Guardar duración, 3 meses por defecto, para la siguiente campaña sin modificar la vigente"
+          }
+        ]
+      },
+      {
+        "name": "Abrir o cerrar campaña de premios",
+        "actor": "Evento del sistema",
+        "request": "Calcular un saldo o ejecutar verificación de campañas",
+        "check": "Leer campaña actual, fecha y configuración con control de concurrencia",
+        "guard": "fecha y configuración disponibles",
+        "fail": "Registrar incidencia sin calcular un saldo sobre una campaña indeterminada",
+        "steps": [
+          {
+            "refs": [
+              "RF-51-2"
+            ],
+            "text": "Cerrar y auditar la campaña vencida; abrir la siguiente manteniendo exactamente una Abierta",
+            "when": "campaña vencida",
+            "otherwise": "Conservar la campaña Abierta; abrir la inicial si todavía no existe"
+          },
+          {
+            "refs": [
+              "RF-51",
+              "RF-12-4"
+            ],
+            "text": "Calcular el saldo canjeable solo con movimientos de la campaña vigente; después del cierre comienza en 0 y el acumulado histórico permanece intacto"
+          }
+        ]
+      },
+      {
+        "name": "Avisar vencimiento de puntos",
+        "actor": "Evento del sistema",
+        "request": "Ejecutar verificación de vencimiento",
+        "check": "Comprobar días restantes, saldo y notificación anterior",
+        "guard": "faltan 7 días o menos; saldo mayor que 0; aviso aún no enviado",
+        "fail": "Finalizar sin crear aviso repetido o innecesario",
+        "steps": [
+          {
+            "refs": [
+              "RF-51-3"
+            ],
+            "text": "Guardar y enviar una única notificación Tus puntos vencen el … por usuario y campaña"
+          }
+        ]
+      },
+      {
+        "name": "Consultar campañas anteriores",
+        "actor": "Administrador",
+        "request": "Abrir historial de campañas de premios",
+        "check": "Verificar permiso de administración",
+        "guard": "administrador autorizado",
+        "fail": "Denegar la consulta",
+        "steps": [
+          {
+            "refs": [
+              "RF-51-4"
+            ],
+            "text": "Mostrar campañas anteriores con estado y fechas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "SolicitudContacto",
+    "code": "RF-52",
+    "scenarios": [
+      {
+        "name": "Consultar productos y atención preferente",
+        "actor": "Socio / Cliente",
+        "request": "Abrir Productos para ti",
+        "check": "Verificar acceso y leer catálogo y umbral",
+        "guard": "usuario autorizado y umbral configurado entre 0 y 100000 puntos",
+        "fail": "Denegar acceso o informar configuración inválida",
+        "steps": [
+          {
+            "refs": [
+              "RF-52-1"
+            ],
+            "text": "Mostrar los 6 productos oficiales con condiciones y la leyenda sujeto a evaluación de la Cooperativa"
+          },
+          {
+            "refs": [
+              "RF-52-4"
+            ],
+            "text": "Mostrar Tienes atención preferente y acceso a productos",
+            "when": "puntos del socio alcanzan el umbral configurado, 300 por defecto"
+          }
+        ]
+      },
+      {
+        "name": "Solicitar contacto comercial",
+        "actor": "Socio / Cliente",
+        "request": "Elegir producto, canal, horario y aceptar contacto",
+        "check": "Validar producto, 1 de 4 canales, 1 de 3 horarios, aceptación y ausencia de solicitud abierta",
+        "guard": "datos válidos; consentimiento expreso; no existe solicitud abierta del mismo usuario y producto",
+        "fail": "Explicar datos faltantes o mostrar la solicitud abierta sin duplicarla",
+        "steps": [
+          {
+            "refs": [
+              "RF-52-2"
+            ],
+            "text": "Registrar canal correo, llamada, celular o WhatsApp; horario mañana, tarde o cualquiera; fecha y versión de términos del consentimiento"
+          },
+          {
+            "refs": [
+              "RF-52-3",
+              "RF-52"
+            ],
+            "text": "Crear una sola solicitud abierta por usuario y producto en máximo 3 s; la evaluación del producto corresponde al asesor"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "SolicitudContacto",
+    "code": "RF-53",
+    "scenarios": [
+      {
+        "name": "Consultar bandeja de oportunidades",
+        "actor": "Asesor comercial",
+        "request": "Abrir bandeja con filtros de estado y producto",
+        "check": "Comprobar permiso del módulo oportunidades",
+        "guard": "rol con permiso de oportunidades",
+        "fail": "Denegar acceso sin entregar contactos",
+        "steps": [
+          {
+            "refs": [
+              "RF-53-1"
+            ],
+            "text": "Mostrar solicitudes filtrables por estado y producto con datos de contacto autorizados"
+          }
+        ]
+      },
+      {
+        "name": "Actualizar seguimiento comercial",
+        "actor": "Asesor comercial",
+        "request": "Enviar nuevo estado y nota de seguimiento",
+        "check": "Validar permiso, transición, longitud y nota al cerrar",
+        "guard": "solicitud abierta; estado Contactada, En trámite, Cerrada o No interesado; nota máximo 500 y obligatoria en los dos últimos",
+        "fail": "Rechazar cambio inválido y conservar seguimiento anterior",
+        "steps": [
+          {
+            "refs": [
+              "RF-53-2"
+            ],
+            "text": "Guardar estado, nota, fecha y asesor responsable"
+          },
+          {
+            "refs": [
+              "RF-53"
+            ],
+            "text": "Avisar al socio y completar la actualización en máximo 3 s"
+          }
+        ]
+      },
+      {
+        "name": "Consultar totales de solicitudes",
+        "actor": "Administrador",
+        "request": "Abrir indicadores de oportunidades",
+        "check": "Verificar permiso de administración",
+        "guard": "administrador autorizado",
+        "fail": "Denegar consulta de totales",
+        "steps": [
+          {
+            "refs": [
+              "RF-53-3"
+            ],
+            "text": "Mostrar número de solicitudes por estado"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "MarcaAliada",
+    "code": "RF-54",
+    "scenarios": [
+      {
+        "name": "Consultar marcas en la portada",
+        "actor": "Visitante",
+        "request": "Abrir la sección pública de marcas",
+        "check": "Consultar marcas activas y preferencia de movimiento",
+        "guard": "sección disponible",
+        "fail": "Informar indisponibilidad sin presentar marcas inactivas",
+        "steps": [
+          {
+            "refs": [
+              "RF-54-1"
+            ],
+            "text": "Mostrar logo con texto alternativo, beneficio, categoría y ciudad en máximo 3 s"
+          },
+          {
+            "refs": [
+              "RF-54-2"
+            ],
+            "text": "Ordenar primero convenios vigentes y etiquetar Ejemplo a las marcas sin convenio vigente"
+          },
+          {
+            "refs": [
+              "RF-54-4"
+            ],
+            "text": "Desactivar desplazamiento automático",
+            "when": "usuario prefiere movimiento reducido"
+          }
+        ]
+      },
+      {
+        "name": "Inactivar marca",
+        "actor": "Administrador",
+        "request": "Seleccionar una marca para retirarla",
+        "check": "Verificar permiso y existencia",
+        "guard": "administrador autorizado y marca existente",
+        "fail": "Denegar la modificación",
+        "steps": [
+          {
+            "refs": [
+              "RF-54-3"
+            ],
+            "text": "Guardar Inactiva y excluirla completamente de la portada"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Juego",
+    "code": "RF-55",
+    "scenarios": [
+      {
+        "name": "Elegir y jugar juego interactivo",
+        "actor": "Socio / Cliente",
+        "request": "Abrir un juego publicado",
+        "check": "Comprobar acceso, estado Publicado y tipo de juego",
+        "guard": "usuario autorizado y juego publicado",
+        "fail": "Denegar juego no publicado",
+        "steps": [
+          {
+            "refs": [
+              "RF-55-1"
+            ],
+            "text": "Presentar Clasifica, Parejas o Simulador del mes según el juego elegido"
+          },
+          {
+            "refs": [
+              "RF-55-5"
+            ],
+            "text": "Permitir completar el juego solo con teclado, con alternativa a arrastrar y soltar"
+          },
+          {
+            "refs": [
+              "RF-55-4"
+            ],
+            "text": "Aplicar cada decisión mostrando cambios reales: cubrir ahorro negativo con dinero y pasar dinero negativo a deuda",
+            "when": "tipo = Simulador del mes",
+            "loop": "por cada decisión de la partida"
+          }
+        ]
+      },
+      {
+        "name": "Corregir y acreditar partida",
+        "actor": "Socio / Cliente",
+        "request": "Enviar respuestas de la partida completada",
+        "check": "Verificar juego publicado, estructura de respuestas y acreditación anterior",
+        "guard": "partida válida para el usuario y juego; puntaje calculable en servidor",
+        "fail": "Rechazar respuestas inválidas y no aceptar puntajes del cliente",
+        "steps": [
+          {
+            "refs": [
+              "RF-55-2"
+            ],
+            "text": "Corregir todas las respuestas en el servidor y guardar aciertos y total"
+          },
+          {
+            "refs": [
+              "RF-55-3",
+              "RF-12"
+            ],
+            "text": "Acreditar puntos configurados proporcionales a los aciertos con clave única de usuario y juego",
+            "when": "el juego aún no otorgó puntos al usuario",
+            "otherwise": "Informar que ya ganó puntos y conservar la acreditación previa"
+          },
+          {
+            "refs": [
+              "RF-55",
+              "RF-17-1"
+            ],
+            "text": "Devolver resultado en máximo 3 s y actualizar condiciones de insignias y retos de juegos completados"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Juego",
+    "code": "RF-56",
+    "scenarios": [
+      {
+        "name": "Crear o editar juego",
+        "actor": "Gestor de contenidos",
+        "request": "Enviar contenido y tipo de juego",
+        "check": "Verificar permiso, texto sin código y validaciones del tipo elegido",
+        "guard": "Clasifica: 2 a 3 canastas y 4 a 16 tarjetas con 1 por canasta; Parejas: 3 a 8 parejas sin conceptos repetidos; Simulador: 3 a 6 situaciones con exactamente 1 opción recomendada por situación",
+        "fail": "Rechazar contenido inválido e indicar campo, canasta, concepto o situación",
+        "steps": [
+          {
+            "refs": [
+              "RF-56-1"
+            ],
+            "text": "Validar estructura de canastas y tarjetas",
+            "when": "tipo = Clasifica"
+          },
+          {
+            "refs": [
+              "RF-56-2"
+            ],
+            "text": "Validar parejas y conceptos únicos",
+            "when": "tipo = Parejas"
+          },
+          {
+            "refs": [
+              "RF-56-3"
+            ],
+            "text": "Validar situaciones y opción recomendada única",
+            "when": "tipo = Simulador"
+          },
+          {
+            "refs": [
+              "RF-56"
+            ],
+            "text": "Guardar juego editable en máximo 3 s sin publicar automáticamente"
+          }
+        ]
+      },
+      {
+        "name": "Probar juego",
+        "actor": "Gestor de contenidos",
+        "request": "Seleccionar Probar en el editor",
+        "check": "Verificar permiso y contenido válido",
+        "guard": "gestor autorizado y contenido válido",
+        "fail": "Mostrar errores para corregir",
+        "steps": [
+          {
+            "refs": [
+              "RF-56-4"
+            ],
+            "text": "Ejecutar vista previa sin acreditar puntos ni crear partidas bonificadas"
+          }
+        ]
+      },
+      {
+        "name": "Publicar juego",
+        "actor": "Gestor de contenidos",
+        "request": "Solicitar publicación",
+        "check": "Validar contenido, permiso y revisión si fue generado con IA",
+        "guard": "juego válido; gestor autorizado; origen manual o revisión IA confirmada",
+        "fail": "Mantener borrador y explicar contenido o revisión faltantes",
+        "steps": [
+          {
+            "refs": [
+              "RF-56-5",
+              "RF-57-3"
+            ],
+            "text": "Cambiar a Publicado y permitir acceso de los socios en máximo 3 s"
+          }
+        ]
+      },
+      {
+        "name": "Desactivar juego",
+        "actor": "Gestor de contenidos",
+        "request": "Solicitar desactivación",
+        "check": "Comprobar permiso y existencia",
+        "guard": "gestor autorizado y juego existente",
+        "fail": "Denegar la desactivación",
+        "steps": [
+          {
+            "refs": [
+              "RF-56-5"
+            ],
+            "text": "Cambiar a Inactivo y retirar del catálogo del socio sin borrar partidas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "ClienteIA",
+    "code": "RF-57",
+    "scenarios": [
+      {
+        "name": "Cargar temario",
+        "actor": "Gestor de contenidos",
+        "request": "Subir archivo educativo para el asistente",
+        "check": "Validar permiso, formato y tamaño",
+        "guard": "PDF, Word o texto de máximo 10 MB y gestor autorizado",
+        "fail": "Rechazar archivo inválido o demasiado grande",
+        "steps": [
+          {
+            "refs": [
+              "RF-57-1"
+            ],
+            "text": "Extraer y conservar fuente educativa usando hasta 24000 caracteres; excluir datos personales de socios del envío al proveedor"
+          }
+        ]
+      },
+      {
+        "name": "Generar borrador con respaldo de modelos",
+        "actor": "Gestor de contenidos",
+        "request": "Pedir capacitación, trivia, juego o taller",
+        "check": "Verificar proveedores y fuente apropiada para el tipo",
+        "guard": "proveedores configurados; capacitación con temario; trivia o juego con temario o capacitación; taller con título",
+        "fail": "Informar falta de configuración o fuente; mantener creación manual y no guardar un borrador fallido",
+        "steps": [
+          {
+            "refs": [
+              "RF-57-4"
+            ],
+            "text": "Consultar proveedores y modelos en orden con tiempo de espera por modelo, 90 s por defecto; reintentar una vez el mismo modelo ante respuesta inválida y pasar al siguiente ante falla",
+            "loop": "hasta obtener respuesta válida o agotar los proveedores y modelos"
+          },
+          {
+            "refs": [
+              "RF-57-2"
+            ],
+            "text": "Preparar borrador: capacitación con módulos, lecciones, preguntas y prueba final de 10 preguntas solo desde temario; o trivia, juego o descripción y agenda de taller",
+            "when": "respuesta del modelo válida",
+            "otherwise": "Informar falla final sin guardar contenido; mantener creación manual"
+          },
+          {
+            "refs": [
+              "RF-57-2",
+              "RF-57-3"
+            ],
+            "text": "Presentar contenido editable marcado IA por revisar sin publicación automática",
+            "when": "borrador generado correctamente"
+          }
+        ]
+      },
+      {
+        "name": "Consultar disponibilidad del asistente",
+        "actor": "Gestor de contenidos",
+        "request": "Abrir el asistente de contenido",
+        "check": "Verificar permiso y leer si existen proveedores configurados",
+        "guard": "gestor autorizado",
+        "fail": "Denegar acceso al asistente",
+        "steps": [
+          {
+            "refs": ["RF-57-5"],
+            "text": "Informar que el asistente no está configurado y mantener la creación manual",
+            "when": "no hay proveedores configurados",
+            "otherwise": "Mostrar los tipos de borrador disponibles y mantener la creación manual"
+          }
+        ]
+      },
+      {
+        "name": "Revisar y publicar contenido de IA",
+        "actor": "Gestor de contenidos",
+        "request": "Editar borrador y solicitar publicación",
+        "check": "Validar contenido y confirmación expresa de revisión humana",
+        "guard": "contenido válido y gestor confirma que lo revisó",
+        "fail": "Bloquear publicación y conservar borrador IA por revisar",
+        "steps": [
+          {
+            "refs": [
+              "RF-57-3"
+            ],
+            "text": "Guardar revisión confirmada y continuar el flujo de publicación del contenido"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "CuponConvenio",
+    "code": "RF-58",
+    "scenarios": [
+      {
+        "name": "Emitir cupón personal",
+        "actor": "Socio / Cliente",
+        "request": "Solicitar un cupón de un convenio y campaña",
+        "check": "Comprobar identidad, convenio, campaña, vigencia y cupón anterior",
+        "guard": "socio autorizado y convenio vigente; no existe cupón distinto para la misma combinación",
+        "fail": "Rechazar solicitud inválida o devolver el cupón existente sin duplicarlo",
+        "steps": [
+          {
+            "refs": [
+              "RF-58-1"
+            ],
+            "text": "Emitir un único cupón personal e intransferible por socio, convenio y campaña"
+          }
+        ]
+      },
+      {
+        "name": "Usar cupón frente al cajero",
+        "actor": "Socio / Cliente",
+        "request": "Deslizar para usar el cupón",
+        "check": "Verificar propiedad, vigencia y estado no usado con control concurrente",
+        "guard": "cupón propio, vigente y todavía no usado",
+        "fail": "Bloquear uso repetido o vencido sin alterar estado",
+        "steps": [
+          {
+            "refs": [
+              "RF-58-2"
+            ],
+            "text": "Marcar Usado una sola vez en máximo 2 s; el comercio no necesita operar SUMA"
+          },
+          {
+            "refs": [
+              "RF-58-3"
+            ],
+            "text": "Mostrar marca, beneficio, reloj en vivo, vigencia y estado Usado durante 15 minutos"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "SolicitudBeneficio",
+    "code": "RF-59",
+    "scenarios": [
+      {
+        "name": "Solicitar beneficio financiero",
+        "actor": "Socio / Cliente",
+        "request": "Elegir beneficio en ahorro o inversión",
+        "check": "Verificar acceso, vigencia y saldo canjeable suficiente",
+        "guard": "saldo canjeable alcanza el costo del beneficio",
+        "fail": "Rechazar la solicitud por saldo insuficiente",
+        "steps": [
+          {
+            "refs": [
+              "RF-59-3"
+            ],
+            "text": "Mostrar que el beneficio está sujeto a evaluación de la Cooperativa"
+          },
+          {
+            "refs": [
+              "RF-59-1",
+              "RF-59"
+            ],
+            "text": "Registrar solicitud en máximo 3 s sin descontar puntos todavía"
+          }
+        ]
+      },
+      {
+        "name": "Aplicar o rechazar beneficio",
+        "actor": "Asesor comercial",
+        "request": "Resolver solicitud tras evaluación de la Cooperativa",
+        "check": "Comprobar permiso, estado pendiente y saldo vigente si se aplica",
+        "guard": "asesor autorizado; solicitud pendiente; si aplica, saldo suficiente",
+        "fail": "Rechazar operación inválida sin descontar puntos",
+        "steps": [
+          {
+            "refs": [
+              "RF-59-2"
+            ],
+            "text": "Confirmar aplicación y descontar puntos una sola vez de forma atómica",
+            "when": "asesor aplica el beneficio",
+            "otherwise": "Registrar rechazo sin descontar puntos"
+          },
+          {
+            "refs": [
+              "RF-59-3"
+            ],
+            "text": "Conservar constancia de evaluación y resultado sin prometer aprobación automática"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "class": "Agencia",
+    "code": "RF-60",
+    "scenarios": [
+      {
+        "name": "Consultar y buscar agencias",
+        "actor": "Socio / Cliente / Prospecto",
+        "request": "Abrir agencias y opcionalmente escribir una búsqueda",
+        "check": "Leer lista oficial y provincia del perfil si existe",
+        "guard": "lista oficial disponible",
+        "fail": "Informar indisponibilidad de la lista",
+        "steps": [
+          {
+            "refs": [
+              "RF-60-1"
+            ],
+            "text": "Mostrar las 14 agencias con dirección, ciudad, provincia, teléfono cuando exista y horarios de días laborables y fin de semana"
+          },
+          {
+            "refs": [
+              "RF-60-2"
+            ],
+            "text": "Ordenar primero las agencias de la provincia del perfil, mostrar 4 y ofrecer ver todas"
+          },
+          {
+            "refs": [
+              "RF-60-3"
+            ],
+            "text": "Buscar por nombre, ciudad o provincia sin distinguir tildes ni mayúsculas y anunciar cantidad de resultados en máximo 1 s",
+            "when": "consulta tiene al menos 2 caracteres",
+            "otherwise": "Mostrar orientación para escribir 2 caracteres o conservar la lista sin filtrar"
+          }
+        ]
+      },
+      {
+        "name": "Ordenar agencias por cercanía",
+        "actor": "Socio / Cliente / Prospecto",
+        "request": "Seleccionar Ordenar por cercanía",
+        "check": "Solicitar permiso de ubicación y esperar máximo 10 s",
+        "guard": "permiso concedido y ubicación obtenida dentro de 10 s",
+        "fail": "Informar permiso denegado o espera agotada y conservar orden por provincia",
+        "steps": [
+          {
+            "refs": [
+              "RF-60-4"
+            ],
+            "text": "Calcular distancias y ordenar localmente en el navegador; no enviar ni guardar la ubicación"
+          }
+        ]
+      },
+      {
+        "name": "Abrir ruta o llamar",
+        "actor": "Socio / Cliente / Prospecto",
+        "request": "Seleccionar Cómo llegar o Llamar",
+        "check": "Verificar agencia y dato de destino; para llamar comprobar teléfono",
+        "guard": "agencia válida y destino disponible",
+        "fail": "Informar que no existe el dato solicitado",
+        "steps": [
+          {
+            "refs": [
+              "RF-60-5"
+            ],
+            "text": "Abrir ruta en la aplicación de mapas con un toque",
+            "when": "acción = Cómo llegar"
+          },
+          {
+            "refs": [
+              "RF-60-5"
+            ],
+            "text": "Abrir llamada a la agencia con un toque",
+            "when": "acción = Llamar y existe teléfono"
+          }
+        ]
+      }
+    ]
+  }
+]
