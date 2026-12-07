@@ -49,8 +49,6 @@
     </nav>
   </div>
 
-  <app-instalar-ayuda />
-
   <main id="contenido">
     <!-- ===================== PORTADA ===================== -->
     <section class="ld-hero" id="inicio" data-tema="oscuro" aria-labelledby="ld-titulo">
@@ -64,7 +62,6 @@
       </div>
 
       <div class="ld-hero__texto">
-        <app-instalar-app data-intro />
         <p class="ld-eyebrow" data-intro>Cooperativa Padre Julián Lorente</p>
         <h1 class="ld-hero__titulo" id="ld-titulo">
           <span class="ld-hero__linea" data-hero-linea>Recomienda.</span>
@@ -79,9 +76,7 @@
           <a routerLink="/registro" class="ld-btn ld-btn--amarillo" data-magnetico>
             <span>Empieza a referir</span><app-icon name="arrow" />
           </a>
-          <a href="#como-funciona" class="ld-btn ld-btn--borde" data-magnetico>
-            <span>Cómo funciona</span>
-          </a>
+          <app-instalar-app />
         </div>
       </div>
 

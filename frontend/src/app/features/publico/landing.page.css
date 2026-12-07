@@ -156,6 +156,12 @@ html.lenis body {
   background: #fff;
 }
 .ld-btn--borde {
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
   border-color: rgb(255 255 255 / 55%);
   color: #fff;
 }
@@ -1690,101 +1696,17 @@ html.lenis body {
   }
 }
 
-/* ---------- Instalar la app (PWA), al inicio de la portada ---------- */
+/* ---------- Instalar la app (PWA): botón junto a «Empieza a referir» ---------- */
 .ld-instalar-host {
-  display: block;
-}
-.ld-instalar {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  max-width: 560px;
-  margin-bottom: 28px;
-  padding: 12px 12px 12px 14px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 22px;
-  background: rgb(255 255 255 / 8%);
-  backdrop-filter: blur(8px);
-}
-.ld-instalar__icono {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: #fff;
-}
-.ld-instalar__texto {
-  display: grid;
-  gap: 2px;
-  line-height: 1.3;
-}
-.ld-instalar__texto strong {
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-}
-.ld-instalar__texto span {
-  color: var(--suave-claro);
-  font-size: 14px;
-}
-.ld-instalar__boton app-icon {
-  width: 18px;
-  height: 18px;
-}
-.ld .ld-instalar__boton:is(:hover, :focus-visible) app-icon {
-  transform: translateY(2px);
-}
-.ld-instalar__estado:empty {
-  display: none;
+  display: contents;
 }
 .ld-instalar__estado {
-  margin: -16px 0 24px;
+  flex-basis: 100%;
+  margin: 4px 0 0;
   color: var(--amarillo);
   font-size: 14px;
   font-weight: 600;
 }
-/* Diálogo de pasos: va dentro de .ld, por eso se fija el color oscuro sobre el fondo blanco. */
-.ld .s-modal:has(.ld-instalar-ayuda__titulo) {
-  color: var(--marino);
-}
-.ld .ld-instalar-ayuda__titulo {
-  margin: 0 40px 16px 0;
-  font-size: 22px;
-  font-weight: 700;
-  font-stretch: 100%;
-  letter-spacing: 0;
-  line-height: 1.25;
-  text-transform: none;
-}
-.ld-instalar-ayuda__pasos {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding-left: 22px;
-  line-height: 1.45;
-}
-.ld-instalar-ayuda__pasos app-icon {
-  width: 18px;
-  height: 18px;
-  vertical-align: -3px;
-}
-.ld-instalar-ayuda__nota {
-  margin: 16px 0 0;
-  color: #4a5568;
-  font-size: 14px;
-}
-.ld-instalar-ayuda__acciones {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-@media (max-width: 640px) {
-  .ld-instalar {
-    grid-template-columns: auto minmax(0, 1fr);
-    margin-bottom: 22px;
-  }
-  .ld-instalar__boton {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
+.ld-instalar__estado:empty {
+  display: none;
 }

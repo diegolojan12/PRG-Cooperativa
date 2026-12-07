@@ -6,31 +6,35 @@ interface EventoInstalacion extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export type FormaInstalar = 'directa' | 'ios' | 'manual' | 'ninguna';
+/**
+ * - directa: el navegador ya entregó su diálogo de instalación; un toque instala.
+ * - preparando: navegador que instala apps (Chrome, Edge, Samsung) pero aún no entrega el diálogo.
+ *   Chrome lo entrega cuando la persona tocó la página y la vio unos 30 segundos.
+ * - ios: iPhone o iPad. Apple no permite instalar desde la página; se abre la hoja «Compartir»,
+ *   donde está «Agregar a inicio».
+ * - ninguna: ya está instalada o el navegador no instala apps (por ejemplo, Firefox de escritorio).
+ */
+export type FormaInstalar = 'directa' | 'preparando' | 'ios' | 'ninguna';
+
+export type ResultadoInstalar = 'instalada' | 'cancelada' | 'compartir' | 'no-lista';
 
 /**
- * Instalación de SUMA como app (PWA). El navegador avisa una sola vez y muy pronto con
+ * Instalación de SUMA como app (PWA). El navegador avisa una sola vez con
  * «beforeinstallprompt», por eso el servicio se crea al arrancar la aplicación (app.config).
- * - directa: el navegador permite instalar con un toque.
- * - ios: Safari no tiene botón de instalar; se explica «Compartir → Agregar a inicio».
- * - manual: celular cuyo navegador no avisa; se explica cómo hacerlo desde su menú.
- * - ninguna: ya está instalada o es una computadora sin soporte.
  */
 @Injectable({ providedIn: 'root' })
 export class InstalarAppService {
   private evento = signal<EventoInstalacion | null>(null);
   private instalada = signal(InstalarAppService.enModoApp());
-  /** Diálogo con los pasos manuales (iPhone u otros celulares). */
-  readonly ayuda = signal(false);
 
   readonly forma = computed<FormaInstalar>(() => {
     if (this.instalada()) return 'ninguna';
     if (this.evento()) return 'directa';
-    const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+    if (typeof window === 'undefined') return 'ninguna';
+    const ua = navigator.userAgent;
     // iPadOS se presenta como Mac; se distingue por la pantalla táctil.
-    const esIos = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    if (esIos) return 'ios';
-    if (/android|mobile/i.test(ua)) return 'manual';
+    if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if ('onbeforeinstallprompt' in window) return 'preparando';
     return 'ninguna';
   });
 
@@ -47,16 +51,26 @@ export class InstalarAppService {
     matchMedia('(display-mode: standalone)').addEventListener('change', (e) => this.instalada.set(e.matches));
   }
 
-  /** Abre el diálogo del navegador. Devuelve true si la persona aceptó. */
-  async instalar(): Promise<boolean> {
+  /** Debe llamarse desde el toque de la persona: el navegador solo abre su diálogo así. */
+  async instalar(): Promise<ResultadoInstalar> {
     const e = this.evento();
-    if (!e) return false;
-    await e.prompt();
-    const { outcome } = await e.userChoice;
-    // El evento solo sirve una vez; el navegador vuelve a avisar si se puede reintentar.
-    this.evento.set(null);
-    if (outcome === 'accepted') this.instalada.set(true);
-    return outcome === 'accepted';
+    if (e) {
+      await e.prompt();
+      const { outcome } = await e.userChoice;
+      // El evento sirve una sola vez; si se cancela, el navegador vuelve a entregarlo más tarde.
+      this.evento.set(null);
+      if (outcome === 'accepted') this.instalada.set(true);
+      return outcome === 'accepted' ? 'instalada' : 'cancelada';
+    }
+    if (this.forma() === 'ios' && navigator.share) {
+      try {
+        await navigator.share({ title: 'SUMA', url: location.origin + '/' });
+      } catch {
+        // La persona cerró la hoja de compartir.
+      }
+      return 'compartir';
+    }
+    return 'no-lista';
   }
 
   private static enModoApp(): boolean {
