@@ -1,0 +1,42 @@
+SUMA — DIAGRAMAS ACTUALIZADOS
+Corte: 7 de diciembre de 2026
+
+ARCHIVO PRINCIPAL
+SUMA-Diagramas_Actualizados_2026-12-07.eapx
+Abrir con Enterprise Architect. Se creó desde SUMA-Diagramas_Vistas_Final.eapx sin sobrescribir los modelos anteriores.
+
+NAVEGACIÓN EN ENTERPRISE ARCHITECT
+SUMA > Vista de Escenarios > 00 General RF y subrequisitos > 00 Generales por módulo.
+Cada RF principal es compuesto: doble clic abre el diagrama con sus subrequisitos.
+SUMA > Vista de Procesos > Diagramas de actividades / Diagramas de secuencia.
+SUMA > Vista Lógica > Diagrama Clases > 00 Clases general del sistema y ocho vistas por grupo.
+SUMA > Vista de Escenarios > 01 Trazabilidad documental vigente: las 74 HU, 62 UR y 29 RNF con filas de origen y dependencias.
+
+COBERTURA DEL CORTE
+20 módulos oficiales; 60 RF principales y 222 subrequisitos exactos de Excel.
+60 actividades y 143 secuencias por operación. Se conserva la separación entre interfaz, coordinación, persistencia y servicios externos; las firmas/mensajes de análisis no afirman implementación de clases.
+84 clases/interfaces/entidades en el general: 56 identidades anteriores conservadas y 28 elementos añadidos. Se actualizaron atributos, operaciones, estados y fuentes de 11 clases anteriores.
+293 exportaciones vigentes: 20 generales, 60 detalles RF, 60 actividades, 143 secuencias, 9 clases y 1 contexto.
+El modelo conserva además 65 vistas complementarias anteriores, identificadas como complementarias; el alcance de este corte se consulta por RF.
+
+CAMBIOS PRINCIPALES
+RF-51..60: campañas de premios; productos y contacto comercial; bandeja del asesor; marcas aliadas; juegos interactivos; gestión de juegos; borradores con IA; cupones; beneficios financieros; agencias.
+RF-17: seis tipos de logro. RF-21: módulos y prueba final. RF-22: intentos ilimitados y puntos una sola vez. RF-23-5: borrador de taller con IA revisado antes de publicar. RF-47-5: términos de puntos, canjes y contacto.
+Separación saldo canjeable por campaña/acumulado histórico; moderación previa sin inventar RF-30-4; validación institucional automática e idempotente; ubicación de agencias solo local con permiso.
+
+CRITERIO DE FUENTES Y DIFERENCIAS DOCUMENTALES
+Los nombres, responsables, dependencias y descripciones RF se copiaron de DocumentacionResumenRequisitos (1) (1).xlsx; se incluyen todas las líneas de continuación y su fila. Las HU y sprints proceden del backlog actualizado. Las reglas se contrastaron con specs y las clases con el código disponible.
+RF-22-1 fija aprobación en 70 %, mientras una especificación permite parametrizar el porcentaje: el modelo conserva 70 % de la matriz oficial y deja registrada aquí esa diferencia, sin modificar la especificación.
+La especificación de talleres contiene dos CA-10: se cubren tanto generación con IA como puntos por asistencia; se conserva el archivo fuente del usuario.
+Los conteos antiguos y referencias a aprobación manual de documentación histórica no definen este corte. La validación sigue automática; la integración con la fuente institucional real conserva pendiente el contrato de la Cooperativa.
+Los elementos del Sprint 5 expresan diseño/planificación. Dibujarlos no acredita aceptación del PO ni cierre integral de esos sprints. HU-074 conserva el sprint que indica el backlog aunque existe código del buscador.
+
+VALIDACIÓN
+Enterprise Architect abrió la nueva copia y exportó sus 293 diagramas vigentes.
+Verificación estructural: 38347 comprobaciones; sin errores. Se contrastaron nombres/notas con Excel, identidades, jerarquías, enlaces compuestos, trazabilidad, nodos alcanzables y orden de mensajes.
+Se revisaron visualmente muestras de generales, detalles RF, clases, contexto, actividades y secuencias; se verificó la integridad de todas las imágenes PNG.
+El archivo original y los dos Excel permanecen intactos respecto al inicio de este trabajo.
+
+CONSULTA SIN ENTERPRISE ARCHITECT
+diagramas/Actualizados-2026-12-07/index.html
+Cobertura, cambios y fuentes de clases se entregan como CSV junto al índice.

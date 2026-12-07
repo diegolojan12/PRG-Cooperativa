@@ -52,7 +52,7 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-038 | EPI-11 | 4 | UR-24, UR-29 | RF-20, RF-20-1 a RF-20-4 | CU-09, CU-09.1, CU-09.2 | [sprint-4/05-trivia](sprint-4/05-trivia/especificacion.md) |
 | HU-039 | EPI-12 | 4 | UR-30 | RF-21, RF-21-1 a RF-21-4 | CU-25 | [sprint-4/06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
 | HU-040 | EPI-12 | 4 | UR-24, UR-31 | RF-22, RF-22-1 a RF-22-4 | CU-10, CU-10.1, CU-10.2 | [sprint-4/06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
-| HU-041 | EPI-12 | 4 | UR-32 | RF-23, RF-23-1 a RF-23-4 | CU-26 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-041 | EPI-12 | 4 | UR-32 | RF-23, RF-23-1 a RF-23-5, RF-57 | CU-26 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-042 | EPI-12 | 4 | UR-33, UR-44 | RF-24, RF-24-1 a RF-24-3, RF-40-1 | CU-11, CU-11.1, CU-11.2 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-043 | EPI-12 | 4 | UR-24, UR-34 | RF-25, RF-25-1 a RF-25-3 | CU-27 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-044 | EPI-13 | 5 | UR-39 | RF-32 | CU-32 | [Backlog](backlog.md) |

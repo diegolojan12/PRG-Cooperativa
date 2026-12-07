@@ -31,3 +31,12 @@ Revisión 29 de noviembre de 2026 · backlog reorganizado e implementación de l
 - Actualizados: specs y sus dos copias, TRAZABILIDAD.md, matriz DocumentacionResumenRequisitos (Sprint, código y estado), SUMA-Trazabilidad-rutas-Sprint2.xlsx (rutas revisadas y hoja Sprint 3), guía HTML y PDF, guiones de defensa y los dos ZIP.
 - El modelo UML vigente es SUMA-Diagramas_Vistas_Final.eapx, organizado por RF y sin historias ni sprints: la reorganización del backlog no lo modifica.
 - Pendiente manual: Jira y los cambios de requisitos recomendados (apertura automática de la cuenta de ahorros, identificador del titular en RF-50-1, autoasociación en RF-11-5 y puntos en campaña Pausada en RF-13-5). La defensa de los Sprints 1 y 2 en PDF se conserva como documento histórico.
+
+Revisión 7 de diciembre de 2026 · IA en talleres y Jira
+
+- Matriz de requisitos: nuevo RF-23-5 (borrador de la descripción y la agenda del taller con IA); RF-23 depende además de RF-57.
+- Backlog (BKL-G1): HU-041 incluye ese criterio.
+- Specs y sus dos copias: TRAZABILIDAD.md, sprint-4/README.md y sprint-4/07-talleres (CA-11, T09). CA-11 no tiene prueba automatizada (T10 pendiente).
+- Jira G2 organizado según el backlog: 74 historias en su épica y sprint, con EPI-21 y HU-064 a HU-074. Sprint 4 iniciado, con sus 23 historias en Listo. Sustituye el «Pendiente manual: Jira» anterior.
+- Paquete nuevo con el estado actual: SUMA-especificaciones-2026-12-07.zip. Los ZIP anteriores se conservan como entregas históricas.
+- Guía de trazabilidad (HTML y PDF): catálogos regenerados (74 historias, 62 UR, 60 RF con 222 subrequisitos, 29 RNF y módulos). Sus secciones de análisis, código y UML quedan marcadas como históricas.

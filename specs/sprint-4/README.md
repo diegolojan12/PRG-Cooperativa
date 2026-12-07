@@ -43,7 +43,7 @@
 | HU-038 Partidas de trivia | EPI-11 | UR-24, UR-29 | RF-20-1 a RF-20-4 · RNF-15 | CU-09 | `HU-038 / RF-20-1 a RF-20-4…` |
 | HU-039 Publicar capacitaciones | EPI-12 | UR-30 | RF-21-1 a RF-21-4 | CU-25 | `HU-039 / RF-21-1 a RF-21-4…` · `HU-039: el contenido de partida…` |
 | HU-040 Evaluación y certificado | EPI-12 | UR-24, UR-31 | RF-22-1 a RF-22-4 · RNF-15 | CU-10 | `HU-040 / RF-22-1 a RF-22-4…` |
-| HU-041 Gestionar talleres | EPI-12 | UR-32 | RF-23-1 a RF-23-4 | CU-26 | `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` |
+| HU-041 Gestionar talleres | EPI-12 | UR-32 | RF-23-1 a RF-23-5 · RF-57 | CU-26 | `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` |
 | HU-042 Inscripción y recordatorio | EPI-12 | UR-33, UR-44 | RF-24-1 a RF-24-3, RF-40-1 | CU-11 | `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` |
 | HU-043 Asistencia | EPI-12 | UR-24, UR-34 | RF-25-1 a RF-25-3 · RNF-20 | CU-27 | `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` |
 | HU-060 Ajuste de puntos | EPI-10 | UR-47 | RF-15-1 a RF-15-3, RF-42 · RNF-20 | CU-37 | `HU-060 / RF-15-1 a RF-15-3…` |

@@ -12,12 +12,15 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 - [x] T06 — Asistencia con puntos (CA-09, CA-10)
 - [x] T07 — Pantallas de talleres (CA-02, CA-05)
 - [x] T08 — Actualizar la matriz del sprint y pasar la spec a *Implementada*
+- [x] T09 — Borrador de la descripción y la agenda con IA (CA-11, RF-23-5)
+- [ ] T10 — Prueba automatizada de CA-11
 
 ## Verificación (2026-12-07)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
 | CA-01 a CA-10 | `backend/test/sprint4.test.mjs` · `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` | Sí |
+| CA-11 | — | Programado; sin prueba automatizada |
 | Pantallas | Revisión manual con teclado a 390 px y 1280 px (orden de tabulación, foco visible, contraste 4.5:1) | Sí |
 | Aceptación del PO | Demostración con la Cooperativa | Pendiente |
 

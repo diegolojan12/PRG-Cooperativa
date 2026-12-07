@@ -49,6 +49,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | Criterio | Tipo de prueba | Archivo |
 | -------- | -------------- | ------- |
 | CA-01 a CA-10 | Integración API | `backend/test/sprint4.test.mjs` |
+| CA-11 | Sin prueba automatizada (pendiente); botón «Redactar descripción y agenda con IA» | `features/sprint4/aprende-gestion.page.ts` |
 
 ## 8. Decisiones y riesgos
 

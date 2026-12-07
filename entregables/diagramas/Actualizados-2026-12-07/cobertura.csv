@@ -1,0 +1,283 @@
+﻿Código,Módulo,Nombre exacto,Hoja fuente,Fila,Object_ID,Diagrama detalle,Diagrama general,Imagen detalle,Imagen actividad
+RF-01,Gestión de usuarios,Registro de cuenta en 3 pasos,Req. Funcionales,3,1243,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-1,Gestión de usuarios,Crear (Paso 1: datos),Req. Funcionales,7,1244,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-2,Gestión de usuarios,Validar (Unicidad),Req. Funcionales,8,1245,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-3,Gestión de usuarios,Crear (Paso 2: cuenta),Req. Funcionales,9,1246,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-4,Gestión de usuarios,Crear (Paso 3: contraseña),Req. Funcionales,10,1247,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-5,Gestión de usuarios,Crear (Código de referido),Req. Funcionales,11,1248,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-01-6,Gestión de usuarios,Leer (Progreso),Req. Funcionales,12,1249,147,197,requisitos/RF-01.png,actividades/RF-01-activity.png
+RF-02,Gestión de usuarios,Confirmación de correo,Req. Funcionales,13,1250,148,197,requisitos/RF-02.png,actividades/RF-02-activity.png
+RF-02-1,Gestión de usuarios,Crear (Código),Req. Funcionales,17,1251,148,197,requisitos/RF-02.png,actividades/RF-02-activity.png
+RF-02-2,Gestión de usuarios,Validar (Reenvío),Req. Funcionales,18,1252,148,197,requisitos/RF-02.png,actividades/RF-02-activity.png
+RF-02-3,Gestión de usuarios,Validar (Activación),Req. Funcionales,19,1253,148,197,requisitos/RF-02.png,actividades/RF-02-activity.png
+RF-03,Gestión de usuarios,"Consulta, actualización y baja del perfil",Req. Funcionales,20,1254,149,197,requisitos/RF-03.png,actividades/RF-03-activity.png
+RF-03-1,Gestión de usuarios,Leer (Consulta),Req. Funcionales,24,1255,149,197,requisitos/RF-03.png,actividades/RF-03-activity.png
+RF-03-2,Gestión de usuarios,Actualizar (Modificación),Req. Funcionales,25,1256,149,197,requisitos/RF-03.png,actividades/RF-03-activity.png
+RF-03-3,Gestión de usuarios,Eliminar (Baja lógica),Req. Funcionales,26,1257,149,197,requisitos/RF-03.png,actividades/RF-03-activity.png
+RF-04,Validación de usuarios,Autenticación y cierre de sesión,Req. Funcionales,27,1258,150,198,requisitos/RF-04.png,actividades/RF-04-activity.png
+RF-04-1,Validación de usuarios,Crear (Sesión),Req. Funcionales,31,1259,150,198,requisitos/RF-04.png,actividades/RF-04-activity.png
+RF-04-2,Validación de usuarios,Validar (Bloqueo de intentos),Req. Funcionales,32,1260,150,198,requisitos/RF-04.png,actividades/RF-04-activity.png
+RF-04-3,Validación de usuarios,Eliminar (Expiración),Req. Funcionales,33,1261,150,198,requisitos/RF-04.png,actividades/RF-04-activity.png
+RF-04-4,Validación de usuarios,Eliminar (Cierre manual),Req. Funcionales,34,1262,150,198,requisitos/RF-04.png,actividades/RF-04-activity.png
+RF-05,Gestión de usuarios,Vinculación y validación automática de cuenta,Req. Funcionales,35,1263,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-1,Gestión de usuarios,Crear (Datos de la cuenta),Req. Funcionales,39,1264,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-2,Gestión de usuarios,Validar (Unicidad),Req. Funcionales,40,1265,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-3,Gestión de usuarios,Leer (Seguimiento de validaciones),Req. Funcionales,41,1266,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-4,Gestión de usuarios,Actualizar (Resultado automático),Req. Funcionales,42,1267,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-5,Gestión de usuarios,Leer (Enmascarado),Req. Funcionales,43,1268,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-05-6,Gestión de usuarios,Actualizar (Nuevo intento),Req. Funcionales,44,1269,151,197,requisitos/RF-05.png,actividades/RF-05-activity.png
+RF-06,Gestión de usuarios,Acceso según la verificación de la cuenta,Req. Funcionales,45,1270,152,197,requisitos/RF-06.png,actividades/RF-06-activity.png
+RF-06-1,Gestión de usuarios,Validar (Bloqueo),Req. Funcionales,49,1271,152,197,requisitos/RF-06.png,actividades/RF-06-activity.png
+RF-06-2,Gestión de usuarios,Leer (Aviso),Req. Funcionales,50,1272,152,197,requisitos/RF-06.png,actividades/RF-06-activity.png
+RF-06-3,Gestión de usuarios,Leer (Funciones abiertas),Req. Funcionales,51,1273,152,197,requisitos/RF-06.png,actividades/RF-06-activity.png
+RF-07,Validación de usuarios,Recuperación de acceso,Req. Funcionales,52,1274,153,198,requisitos/RF-07.png,actividades/RF-07-activity.png
+RF-07-1,Validación de usuarios,Crear (Enlace),Req. Funcionales,56,1275,153,198,requisitos/RF-07.png,actividades/RF-07-activity.png
+RF-07-2,Validación de usuarios,Actualizar (Contraseña),Req. Funcionales,57,1276,153,198,requisitos/RF-07.png,actividades/RF-07-activity.png
+RF-08,Administración,Roles y permisos,Req. Funcionales,58,1277,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-08-1,Administración,Actualizar (Rol),Req. Funcionales,62,1278,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-08-2,Administración,Crear (Rol por defecto),Req. Funcionales,63,1279,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-08-3,Administración,Leer (Menú por rol),Req. Funcionales,64,1280,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-08-4,Administración,Validar (Acceso),Req. Funcionales,65,1281,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-08-5,Administración,Leer (Auditoría de roles),Req. Funcionales,66,1282,154,199,requisitos/RF-08.png,actividades/RF-08-activity.png
+RF-09,Referidos,Enlace de referido y código QR,Req. Funcionales,67,1283,155,200,requisitos/RF-09.png,actividades/RF-09-activity.png
+RF-09-1,Referidos,Crear (Código y enlace),Req. Funcionales,71,1284,155,200,requisitos/RF-09.png,actividades/RF-09-activity.png
+RF-09-2,Referidos,Crear (QR),Req. Funcionales,72,1285,155,200,requisitos/RF-09.png,actividades/RF-09-activity.png
+RF-09-3,Referidos,Leer (Descargar QR),Req. Funcionales,73,1286,155,200,requisitos/RF-09.png,actividades/RF-09-activity.png
+RF-10,Referidos,Compartir el enlace de referido,Req. Funcionales,74,1287,156,200,requisitos/RF-10.png,actividades/RF-10-activity.png
+RF-10-1,Referidos,Leer (Copiar),Req. Funcionales,78,1288,156,200,requisitos/RF-10.png,actividades/RF-10-activity.png
+RF-10-2,Referidos,Crear (WhatsApp),Req. Funcionales,79,1289,156,200,requisitos/RF-10.png,actividades/RF-10-activity.png
+RF-10-3,Referidos,Crear (Redes sociales),Req. Funcionales,80,1290,156,200,requisitos/RF-10.png,actividades/RF-10-activity.png
+RF-11,Referidos,Registro y gestión de referidos,Req. Funcionales,81,1291,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-1,Referidos,Validar (Código),Req. Funcionales,85,1292,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-2,Referidos,Leer (Consulta propia),Req. Funcionales,86,1293,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-3,Referidos,Leer (Listado global),Req. Funcionales,87,1294,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-4,Referidos,Actualizar (Validación automática),Req. Funcionales,88,1295,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-5,Referidos,Crear (Asociación manual),Req. Funcionales,89,1296,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-6,Referidos,Eliminar (Baja lógica),Req. Funcionales,90,1297,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-11-7,Referidos,Crear (Exportación),Req. Funcionales,91,1298,157,200,requisitos/RF-11.png,actividades/RF-11-activity.png
+RF-12,Puntos y recompensas,Asignación automática de puntos,Req. Funcionales,92,1299,158,201,requisitos/RF-12.png,actividades/RF-12-activity.png
+RF-12-1,Puntos y recompensas,Crear (Movimiento),Req. Funcionales,96,1300,158,201,requisitos/RF-12.png,actividades/RF-12-activity.png
+RF-12-2,Puntos y recompensas,Crear (Premio por referido),Req. Funcionales,97,1301,158,201,requisitos/RF-12.png,actividades/RF-12-activity.png
+RF-12-3,Puntos y recompensas,Leer (Historial),Req. Funcionales,98,1302,158,201,requisitos/RF-12.png,actividades/RF-12-activity.png
+RF-12-4,Puntos y recompensas,Leer (Saldo),Req. Funcionales,99,1303,158,201,requisitos/RF-12.png,actividades/RF-12-activity.png
+RF-13,Administración,Campañas de referidos,Req. Funcionales,100,1304,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-1,Administración,Crear (Campaña),Req. Funcionales,104,1305,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-2,Administración,Validar (Título),Req. Funcionales,105,1306,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-3,Administración,Crear (Premios),Req. Funcionales,106,1307,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-4,Administración,Crear (Provincias),Req. Funcionales,107,1308,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-5,Administración,Actualizar (Estado),Req. Funcionales,108,1309,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-6,Administración,Eliminar (Cierre),Req. Funcionales,109,1310,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-7,Administración,Validar (Superposición),Req. Funcionales,110,1311,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-13-8,Administración,Leer (Campañas vigentes),Req. Funcionales,111,1312,159,199,requisitos/RF-13.png,actividades/RF-13-activity.png
+RF-14,Administración,Parámetros globales,Req. Funcionales,112,1313,160,199,requisitos/RF-14.png,actividades/RF-14-activity.png
+RF-14-1,Administración,Validar (Tipo),Req. Funcionales,116,1314,160,199,requisitos/RF-14.png,actividades/RF-14-activity.png
+RF-14-2,Administración,Leer (Auditoría),Req. Funcionales,117,1315,160,199,requisitos/RF-14.png,actividades/RF-14-activity.png
+RF-14-3,Administración,Actualizar (Puntos por acción),Req. Funcionales,118,1316,160,199,requisitos/RF-14.png,actividades/RF-14-activity.png
+RF-14-4,Administración,Actualizar (Valor del punto),Req. Funcionales,119,1317,160,199,requisitos/RF-14.png,actividades/RF-14-activity.png
+RF-15,Puntos y recompensas,Ajuste manual de puntos,Req. Funcionales,120,1318,161,201,requisitos/RF-15.png,actividades/RF-15-activity.png
+RF-15-1,Puntos y recompensas,Validar (Saldo),Req. Funcionales,124,1319,161,201,requisitos/RF-15.png,actividades/RF-15-activity.png
+RF-15-2,Puntos y recompensas,Crear (Traza),Req. Funcionales,125,1320,161,201,requisitos/RF-15.png,actividades/RF-15-activity.png
+RF-15-3,Puntos y recompensas,Validar (Motivo),Req. Funcionales,126,1321,161,201,requisitos/RF-15.png,actividades/RF-15-activity.png
+RF-16,Gamificación,Niveles y ranking,Req. Funcionales,127,1322,162,202,requisitos/RF-16.png,actividades/RF-16-activity.png
+RF-16-1,Gamificación,Actualizar (Nivel),Req. Funcionales,131,1323,162,202,requisitos/RF-16.png,actividades/RF-16-activity.png
+RF-16-2,Gamificación,Leer (Avance),Req. Funcionales,132,1324,162,202,requisitos/RF-16.png,actividades/RF-16-activity.png
+RF-16-3,Gamificación,Leer (Ranking),Req. Funcionales,133,1325,162,202,requisitos/RF-16.png,actividades/RF-16-activity.png
+RF-16-4,Gamificación,Crear (Niveles),Req. Funcionales,134,1326,162,202,requisitos/RF-16.png,actividades/RF-16-activity.png
+RF-17,Gamificación,Insignias,Req. Funcionales,135,1327,163,202,requisitos/RF-17.png,actividades/RF-17-activity.png
+RF-17-1,Gamificación,Crear (Insignia),Req. Funcionales,139,1328,163,202,requisitos/RF-17.png,actividades/RF-17-activity.png
+RF-17-2,Gamificación,Crear (Otorgamiento),Req. Funcionales,140,1329,163,202,requisitos/RF-17.png,actividades/RF-17-activity.png
+RF-17-3,Gamificación,Leer (Perfil),Req. Funcionales,141,1330,163,202,requisitos/RF-17.png,actividades/RF-17-activity.png
+RF-17-4,Gamificación,Eliminar (Inactivar),Req. Funcionales,142,1331,163,202,requisitos/RF-17.png,actividades/RF-17-activity.png
+RF-18,Gamificación,Retos,Req. Funcionales,143,1332,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-18-1,Gamificación,Crear (Reto),Req. Funcionales,147,1333,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-18-2,Gamificación,Validar (Meta),Req. Funcionales,148,1334,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-18-3,Gamificación,Leer (Progreso),Req. Funcionales,149,1335,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-18-4,Gamificación,Actualizar (Cumplimiento),Req. Funcionales,150,1336,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-18-5,Gamificación,Eliminar (Finalizar),Req. Funcionales,151,1337,164,202,requisitos/RF-18.png,actividades/RF-18-activity.png
+RF-19,Juegos,Banco de preguntas de educación financiera,Req. Funcionales,152,1338,165,203,requisitos/RF-19.png,actividades/RF-19-activity.png
+RF-19-1,Juegos,Crear (Pregunta),Req. Funcionales,156,1339,165,203,requisitos/RF-19.png,actividades/RF-19-activity.png
+RF-19-2,Juegos,Validar (Tema),Req. Funcionales,157,1340,165,203,requisitos/RF-19.png,actividades/RF-19-activity.png
+RF-19-3,Juegos,Leer (Dificultad),Req. Funcionales,158,1341,165,203,requisitos/RF-19.png,actividades/RF-19-activity.png
+RF-19-4,Juegos,Eliminar (Desactivar),Req. Funcionales,159,1342,165,203,requisitos/RF-19.png,actividades/RF-19-activity.png
+RF-20,Juegos,Partida de trivia,Req. Funcionales,160,1343,166,203,requisitos/RF-20.png,actividades/RF-20-activity.png
+RF-20-1,Juegos,Validar (Límite diario),Req. Funcionales,164,1344,166,203,requisitos/RF-20.png,actividades/RF-20-activity.png
+RF-20-2,Juegos,Leer (Preguntas),Req. Funcionales,165,1345,166,203,requisitos/RF-20.png,actividades/RF-20-activity.png
+RF-20-3,Juegos,Validar (Tiempo),Req. Funcionales,166,1346,166,203,requisitos/RF-20.png,actividades/RF-20-activity.png
+RF-20-4,Juegos,Actualizar (Puntos),Req. Funcionales,167,1347,166,203,requisitos/RF-20.png,actividades/RF-20-activity.png
+RF-21,Capacitaciones,Gestión de capacitaciones,Req. Funcionales,168,1348,167,204,requisitos/RF-21.png,actividades/RF-21-activity.png
+RF-21-1,Capacitaciones,Crear (Material),Req. Funcionales,172,1349,167,204,requisitos/RF-21.png,actividades/RF-21-activity.png
+RF-21-2,Capacitaciones,Crear (Publicación),Req. Funcionales,173,1350,167,204,requisitos/RF-21.png,actividades/RF-21-activity.png
+RF-21-3,Capacitaciones,Leer (Catálogo),Req. Funcionales,174,1351,167,204,requisitos/RF-21.png,actividades/RF-21-activity.png
+RF-21-4,Capacitaciones,Eliminar (Desactivar),Req. Funcionales,175,1352,167,204,requisitos/RF-21.png,actividades/RF-21-activity.png
+RF-22,Capacitaciones,Evaluación y certificado,Req. Funcionales,176,1353,168,204,requisitos/RF-22.png,actividades/RF-22-activity.png
+RF-22-1,Capacitaciones,Leer (Calificación),Req. Funcionales,180,1354,168,204,requisitos/RF-22.png,actividades/RF-22-activity.png
+RF-22-2,Capacitaciones,Crear (Certificado),Req. Funcionales,181,1355,168,204,requisitos/RF-22.png,actividades/RF-22-activity.png
+RF-22-3,Capacitaciones,Actualizar (Puntos),Req. Funcionales,182,1356,168,204,requisitos/RF-22.png,actividades/RF-22-activity.png
+RF-22-4,Capacitaciones,Validar (Intentos),Req. Funcionales,183,1357,168,204,requisitos/RF-22.png,actividades/RF-22-activity.png
+RF-23,Talleres,Gestión de talleres,Req. Funcionales,184,1358,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-23-1,Talleres,Crear (Taller),Req. Funcionales,188,1359,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-23-2,Talleres,Leer (Calendario),Req. Funcionales,189,1360,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-23-3,Talleres,Actualizar (Cupos),Req. Funcionales,190,1361,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-23-4,Talleres,Eliminar (Cancelación),Req. Funcionales,191,1362,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-23-5,Talleres,Crear (Borrador con IA),Req. Funcionales,192,12856,169,205,requisitos/RF-23.png,actividades/RF-23-activity.png
+RF-24,Talleres,Inscripción a talleres,Req. Funcionales,193,1363,170,205,requisitos/RF-24.png,actividades/RF-24-activity.png
+RF-24-1,Talleres,Crear (Inscripción),Req. Funcionales,197,1364,170,205,requisitos/RF-24.png,actividades/RF-24-activity.png
+RF-24-2,Talleres,Validar (Duplicidad),Req. Funcionales,198,1365,170,205,requisitos/RF-24.png,actividades/RF-24-activity.png
+RF-24-3,Talleres,Eliminar (Anulación),Req. Funcionales,199,1366,170,205,requisitos/RF-24.png,actividades/RF-24-activity.png
+RF-25,Talleres,Registro de asistencia,Req. Funcionales,200,1367,171,205,requisitos/RF-25.png,actividades/RF-25-activity.png
+RF-25-1,Talleres,Actualizar (Asistencia),Req. Funcionales,204,1368,171,205,requisitos/RF-25.png,actividades/RF-25-activity.png
+RF-25-2,Talleres,Crear (Puntos),Req. Funcionales,205,1369,171,205,requisitos/RF-25.png,actividades/RF-25-activity.png
+RF-25-3,Talleres,Validar (Fecha),Req. Funcionales,206,1370,171,205,requisitos/RF-25.png,actividades/RF-25-activity.png
+RF-26,Comunidad,Publicaciones en el muro,Req. Funcionales,207,1371,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-26-1,Comunidad,Validar (Texto),Req. Funcionales,211,1372,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-26-2,Comunidad,Validar (Imagen),Req. Funcionales,212,1373,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-26-3,Comunidad,Leer (Muro),Req. Funcionales,213,1374,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-26-4,Comunidad,Crear (Oficial),Req. Funcionales,214,1375,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-26-5,Comunidad,Actualizar (Autoría),Req. Funcionales,215,1376,172,206,requisitos/RF-26.png,actividades/RF-26-activity.png
+RF-27,Comunidad,Comentarios,Req. Funcionales,216,1377,173,206,requisitos/RF-27.png,actividades/RF-27-activity.png
+RF-27-1,Comunidad,Validar (Texto),Req. Funcionales,220,1378,173,206,requisitos/RF-27.png,actividades/RF-27-activity.png
+RF-27-2,Comunidad,Leer (Listado),Req. Funcionales,221,1379,173,206,requisitos/RF-27.png,actividades/RF-27-activity.png
+RF-27-3,Comunidad,Eliminar (Borrado propio),Req. Funcionales,222,1380,173,206,requisitos/RF-27.png,actividades/RF-27-activity.png
+RF-28,Comunidad,Reacciones,Req. Funcionales,223,1381,174,206,requisitos/RF-28.png,actividades/RF-28-activity.png
+RF-28-1,Comunidad,Validar (Reacción única),Req. Funcionales,227,1382,174,206,requisitos/RF-28.png,actividades/RF-28-activity.png
+RF-28-2,Comunidad,Actualizar (Contador),Req. Funcionales,228,1383,174,206,requisitos/RF-28.png,actividades/RF-28-activity.png
+RF-29,Comunidad,Publicaciones fijadas,Req. Funcionales,229,1384,175,206,requisitos/RF-29.png,actividades/RF-29-activity.png
+RF-29-1,Comunidad,Validar (Límite),Req. Funcionales,233,1385,175,206,requisitos/RF-29.png,actividades/RF-29-activity.png
+RF-29-2,Comunidad,Validar (Duración),Req. Funcionales,234,1386,175,206,requisitos/RF-29.png,actividades/RF-29-activity.png
+RF-30,Comunidad,Moderación de contenidos,Req. Funcionales,235,1387,176,206,requisitos/RF-30.png,actividades/RF-30-activity.png
+RF-30-1,Comunidad,Crear (Reporte),Req. Funcionales,239,1388,176,206,requisitos/RF-30.png,actividades/RF-30-activity.png
+RF-30-2,Comunidad,Actualizar (Resolución),Req. Funcionales,240,1389,176,206,requisitos/RF-30.png,actividades/RF-30-activity.png
+RF-30-3,Comunidad,Eliminar (Ocultamiento directo),Req. Funcionales,241,1390,176,206,requisitos/RF-30.png,actividades/RF-30-activity.png
+RF-31,Salud y bienestar,Contenidos y servicios de salud,Req. Funcionales,242,1391,177,207,requisitos/RF-31.png,actividades/RF-31-activity.png
+RF-31-1,Salud y bienestar,Validar (Categoría),Req. Funcionales,246,1392,177,207,requisitos/RF-31.png,actividades/RF-31-activity.png
+RF-31-2,Salud y bienestar,Leer (Catálogo),Req. Funcionales,247,1393,177,207,requisitos/RF-31.png,actividades/RF-31-activity.png
+RF-31-3,Salud y bienestar,Eliminar (Despublicar),Req. Funcionales,248,1394,177,207,requisitos/RF-31.png,actividades/RF-31-activity.png
+RF-32,Puntos y recompensas,Catálogo de premios,Req. Funcionales,249,1395,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-32-1,Puntos y recompensas,Crear (Premio),Req. Funcionales,253,1396,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-32-2,Puntos y recompensas,Validar (Foto),Req. Funcionales,254,1397,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-32-3,Puntos y recompensas,Leer (Catálogo),Req. Funcionales,255,1398,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-32-4,Puntos y recompensas,Actualizar (Inventario),Req. Funcionales,256,1399,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-32-5,Puntos y recompensas,Eliminar (Inactivar),Req. Funcionales,257,1400,178,201,requisitos/RF-32.png,actividades/RF-32-activity.png
+RF-33,Puntos y recompensas,Canje de premios,Req. Funcionales,258,1401,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-33-1,Puntos y recompensas,Validar (Saldo y stock),Req. Funcionales,262,1402,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-33-2,Puntos y recompensas,Crear (Pasos),Req. Funcionales,263,1403,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-33-3,Puntos y recompensas,Leer (Mis canjes),Req. Funcionales,264,1404,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-33-4,Puntos y recompensas,Actualizar (Entrega),Req. Funcionales,265,1405,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-33-5,Puntos y recompensas,Leer (Historial global),Req. Funcionales,266,1406,179,201,requisitos/RF-33.png,actividades/RF-33-activity.png
+RF-34,Puntos y recompensas,Favoritos,Req. Funcionales,267,1407,180,201,requisitos/RF-34.png,actividades/RF-34-activity.png
+RF-34-1,Puntos y recompensas,Validar (Duplicado),Req. Funcionales,271,1408,180,201,requisitos/RF-34.png,actividades/RF-34-activity.png
+RF-34-2,Puntos y recompensas,Validar (Límite),Req. Funcionales,272,1409,180,201,requisitos/RF-34.png,actividades/RF-34-activity.png
+RF-34-3,Puntos y recompensas,Leer (Consulta),Req. Funcionales,273,1410,180,201,requisitos/RF-34.png,actividades/RF-34-activity.png
+RF-35,Puntos y recompensas,Meta de canje,Req. Funcionales,274,1411,181,201,requisitos/RF-35.png,actividades/RF-35-activity.png
+RF-35-1,Puntos y recompensas,Crear (Meta),Req. Funcionales,278,1412,181,201,requisitos/RF-35.png,actividades/RF-35-activity.png
+RF-35-2,Puntos y recompensas,Leer (Faltantes),Req. Funcionales,279,1413,181,201,requisitos/RF-35.png,actividades/RF-35-activity.png
+RF-35-3,Puntos y recompensas,Crear (Aviso),Req. Funcionales,280,1414,181,201,requisitos/RF-35.png,actividades/RF-35-activity.png
+RF-36,Búsquedas,Búsqueda global,Req. Funcionales,281,1415,182,208,requisitos/RF-36.png,actividades/RF-36-activity.png
+RF-36-1,Búsquedas,Validar (Longitud),Req. Funcionales,285,1416,182,208,requisitos/RF-36.png,actividades/RF-36-activity.png
+RF-36-2,Búsquedas,Leer (Paginación),Req. Funcionales,286,1417,182,208,requisitos/RF-36.png,actividades/RF-36-activity.png
+RF-37,Notificaciones,Bandeja y alertas de campañas,Req. Funcionales,287,1418,183,209,requisitos/RF-37.png,actividades/RF-37-activity.png
+RF-37-1,Notificaciones,Crear (Entrega),Req. Funcionales,291,1419,183,209,requisitos/RF-37.png,actividades/RF-37-activity.png
+RF-37-2,Notificaciones,Leer (Bandeja),Req. Funcionales,292,1420,183,209,requisitos/RF-37.png,actividades/RF-37-activity.png
+RF-37-3,Notificaciones,Eliminar (Purga),Req. Funcionales,293,1421,183,209,requisitos/RF-37.png,actividades/RF-37-activity.png
+RF-38,Notificaciones,"Alertas de puntos, nivel, insignias y canjes",Req. Funcionales,294,1422,184,209,requisitos/RF-38.png,actividades/RF-38-activity.png
+RF-38-1,Notificaciones,Crear (Mensaje),Req. Funcionales,298,1423,184,209,requisitos/RF-38.png,actividades/RF-38-activity.png
+RF-38-2,Notificaciones,Eliminar (Retención),Req. Funcionales,299,1424,184,209,requisitos/RF-38.png,actividades/RF-38-activity.png
+RF-39,Notificaciones,Alertas de referidos y de cuenta vinculada,Req. Funcionales,300,1425,185,209,requisitos/RF-39.png,actividades/RF-39-activity.png
+RF-39-1,Notificaciones,Crear (Privacidad),Req. Funcionales,304,1426,185,209,requisitos/RF-39.png,actividades/RF-39-activity.png
+RF-39-2,Notificaciones,Validar (Duplicidad),Req. Funcionales,305,1427,185,209,requisitos/RF-39.png,actividades/RF-39-activity.png
+RF-40,Notificaciones,Recordatorios automáticos,Req. Funcionales,306,1428,186,209,requisitos/RF-40.png,actividades/RF-40-activity.png
+RF-40-1,Notificaciones,Crear (Taller),Req. Funcionales,310,1429,186,209,requisitos/RF-40.png,actividades/RF-40-activity.png
+RF-40-2,Notificaciones,Crear (Reto),Req. Funcionales,311,1430,186,209,requisitos/RF-40.png,actividades/RF-40-activity.png
+RF-41,Administración,Solicitudes de soporte,Req. Funcionales,312,1431,187,199,requisitos/RF-41.png,actividades/RF-41-activity.png
+RF-41-1,Administración,Crear (Solicitud),Req. Funcionales,316,1432,187,199,requisitos/RF-41.png,actividades/RF-41-activity.png
+RF-41-2,Administración,Actualizar (Estado),Req. Funcionales,317,1433,187,199,requisitos/RF-41.png,actividades/RF-41-activity.png
+RF-41-3,Administración,Crear (Respuesta única),Req. Funcionales,318,1434,187,199,requisitos/RF-41.png,actividades/RF-41-activity.png
+RF-41-4,Administración,Leer (Mis solicitudes),Req. Funcionales,319,1435,187,199,requisitos/RF-41.png,actividades/RF-41-activity.png
+RF-42,Administración,Bitácora de auditoría,Req. Funcionales,320,1436,188,199,requisitos/RF-42.png,actividades/RF-42-activity.png
+RF-42-1,Administración,Crear (Registro),Req. Funcionales,324,1437,188,199,requisitos/RF-42.png,actividades/RF-42-activity.png
+RF-42-2,Administración,Leer (Filtros),Req. Funcionales,325,1438,188,199,requisitos/RF-42.png,actividades/RF-42-activity.png
+RF-43,Reportes,Reporte de referidos,Req. Funcionales,326,1439,189,210,requisitos/RF-43.png,actividades/RF-43-activity.png
+RF-43-1,Reportes,Validar (Rango),Req. Funcionales,330,1440,189,210,requisitos/RF-43.png,actividades/RF-43-activity.png
+RF-43-2,Reportes,Crear (Conversión),Req. Funcionales,331,1441,189,210,requisitos/RF-43.png,actividades/RF-43-activity.png
+RF-43-3,Reportes,Crear (Detalle),Req. Funcionales,332,1442,189,210,requisitos/RF-43.png,actividades/RF-43-activity.png
+RF-44,Encuestas,Encuestas de satisfacción,Req. Funcionales,333,1443,190,211,requisitos/RF-44.png,actividades/RF-44-activity.png
+RF-44-1,Encuestas,Validar (Respuesta única),Req. Funcionales,337,1444,190,211,requisitos/RF-44.png,actividades/RF-44-activity.png
+RF-44-2,Encuestas,Validar (Escala),Req. Funcionales,338,1445,190,211,requisitos/RF-44.png,actividades/RF-44-activity.png
+RF-45,Reportes,Tablero de indicadores,Req. Funcionales,339,1446,191,210,requisitos/RF-45.png,actividades/RF-45-activity.png
+RF-45-1,Reportes,Leer (Indicadores),Req. Funcionales,343,1447,191,210,requisitos/RF-45.png,actividades/RF-45-activity.png
+RF-45-2,Reportes,Leer (Costo por captación),Req. Funcionales,344,1448,191,210,requisitos/RF-45.png,actividades/RF-45-activity.png
+RF-45-3,Reportes,Leer (Participación),Req. Funcionales,345,1449,191,210,requisitos/RF-45.png,actividades/RF-45-activity.png
+RF-45-4,Reportes,Crear (Exportación),Req. Funcionales,346,1450,191,210,requisitos/RF-45.png,actividades/RF-45-activity.png
+RF-46,Usuarios y perfiles,Privacidad del perfil,Req. Funcionales,347,1451,192,212,requisitos/RF-46.png,actividades/RF-46-activity.png
+RF-46-1,Usuarios y perfiles,Actualizar (Valor),Req. Funcionales,351,1452,192,212,requisitos/RF-46.png,actividades/RF-46-activity.png
+RF-46-2,Usuarios y perfiles,Leer (Datos protegidos),Req. Funcionales,352,1453,192,212,requisitos/RF-46.png,actividades/RF-46-activity.png
+RF-46-3,Usuarios y perfiles,Leer (Perfil público),Req. Funcionales,353,1454,192,212,requisitos/RF-46.png,actividades/RF-46-activity.png
+RF-47,Gestión de usuarios,Autorización de tratamiento de datos,Req. Funcionales,354,1455,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-47-1,Gestión de usuarios,Validar (Aceptación),Req. Funcionales,358,1456,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-47-2,Gestión de usuarios,Crear (Evidencia),Req. Funcionales,359,1457,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-47-3,Gestión de usuarios,Leer (Conservación),Req. Funcionales,360,1458,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-47-4,Gestión de usuarios,Crear (Versión del aviso),Req. Funcionales,361,1459,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-47-5,Gestión de usuarios,Actualizar (Nueva versión de términos),Req. Funcionales,362,12857,193,197,requisitos/RF-47.png,actividades/RF-47-activity.png
+RF-48,Usuarios y perfiles,Pantalla de inicio,Req. Funcionales,363,1460,194,212,requisitos/RF-48.png,actividades/RF-48-activity.png
+RF-48-1,Usuarios y perfiles,Leer (Resumen),Req. Funcionales,367,1461,194,212,requisitos/RF-48.png,actividades/RF-48-activity.png
+RF-48-2,Usuarios y perfiles,Leer (Compartir),Req. Funcionales,368,1462,194,212,requisitos/RF-48.png,actividades/RF-48-activity.png
+RF-48-3,Usuarios y perfiles,Leer (Accesos directos),Req. Funcionales,369,1463,194,212,requisitos/RF-48.png,actividades/RF-48-activity.png
+RF-49,Usuarios y perfiles,"Navegación, ayudas y mensajes de la interfaz",Req. Funcionales,370,1464,195,212,requisitos/RF-49.png,actividades/RF-49-activity.png
+RF-49-1,Usuarios y perfiles,Leer (Ayuda en campos),Req. Funcionales,374,1465,195,212,requisitos/RF-49.png,actividades/RF-49-activity.png
+RF-49-2,Usuarios y perfiles,Leer (Campos con error),Req. Funcionales,375,1466,195,212,requisitos/RF-49.png,actividades/RF-49-activity.png
+RF-49-3,Usuarios y perfiles,Leer (Mensajes),Req. Funcionales,376,1467,195,212,requisitos/RF-49.png,actividades/RF-49-activity.png
+RF-49-4,Usuarios y perfiles,Leer (Menú),Req. Funcionales,377,1468,195,212,requisitos/RF-49.png,actividades/RF-49-activity.png
+RF-50,Gestión de usuarios,Validación automática contra la base institucional,Req. Funcionales,378,1469,196,197,requisitos/RF-50.png,actividades/RF-50-activity.png
+RF-50-1,Gestión de usuarios,Leer (Consulta),Req. Funcionales,382,1470,196,197,requisitos/RF-50.png,actividades/RF-50-activity.png
+RF-50-2,Gestión de usuarios,Actualizar (Resultado y reintento automático),Req. Funcionales,383,1471,196,197,requisitos/RF-50.png,actividades/RF-50-activity.png
+RF-51,Puntos y recompensas,Campañas de premios,Req. Funcionales,384,12858,1164,201,requisitos/RF-51.png,actividades/RF-51-activity.png
+RF-51-1,Puntos y recompensas,Validar (Duración),Req. Funcionales,388,12859,1164,201,requisitos/RF-51.png,actividades/RF-51-activity.png
+RF-51-2,Puntos y recompensas,Actualizar (Cierre),Req. Funcionales,389,12860,1164,201,requisitos/RF-51.png,actividades/RF-51-activity.png
+RF-51-3,Puntos y recompensas,Crear (Aviso de vencimiento),Req. Funcionales,390,12861,1164,201,requisitos/RF-51.png,actividades/RF-51-activity.png
+RF-51-4,Puntos y recompensas,Leer (Campañas anteriores),Req. Funcionales,391,12862,1164,201,requisitos/RF-51.png,actividades/RF-51-activity.png
+RF-52,Oportunidades comerciales,Productos y solicitud de contacto,Req. Funcionales,392,12863,1165,1160,requisitos/RF-52.png,actividades/RF-52-activity.png
+RF-52-1,Oportunidades comerciales,Leer (Productos),Req. Funcionales,396,12864,1165,1160,requisitos/RF-52.png,actividades/RF-52-activity.png
+RF-52-2,Oportunidades comerciales,Validar (Canal y consentimiento),Req. Funcionales,397,12865,1165,1160,requisitos/RF-52.png,actividades/RF-52-activity.png
+RF-52-3,Oportunidades comerciales,Validar (Duplicidad),Req. Funcionales,398,12866,1165,1160,requisitos/RF-52.png,actividades/RF-52-activity.png
+RF-52-4,Oportunidades comerciales,Leer (Atención preferente),Req. Funcionales,399,12867,1165,1160,requisitos/RF-52.png,actividades/RF-52-activity.png
+RF-53,Oportunidades comerciales,Bandeja del asesor comercial,Req. Funcionales,400,12868,1166,1160,requisitos/RF-53.png,actividades/RF-53-activity.png
+RF-53-1,Oportunidades comerciales,Leer (Bandeja),Req. Funcionales,404,12869,1166,1160,requisitos/RF-53.png,actividades/RF-53-activity.png
+RF-53-2,Oportunidades comerciales,Actualizar (Estado),Req. Funcionales,405,12870,1166,1160,requisitos/RF-53.png,actividades/RF-53-activity.png
+RF-53-3,Oportunidades comerciales,Leer (Totales),Req. Funcionales,406,12871,1166,1160,requisitos/RF-53.png,actividades/RF-53-activity.png
+RF-54,Convenios y marcas aliadas,Marcas aliadas en la portada,Req. Funcionales,407,12872,1167,1161,requisitos/RF-54.png,actividades/RF-54-activity.png
+RF-54-1,Convenios y marcas aliadas,Leer (Marca),Req. Funcionales,411,12873,1167,1161,requisitos/RF-54.png,actividades/RF-54-activity.png
+RF-54-2,Convenios y marcas aliadas,Leer (Ejemplo),Req. Funcionales,412,12874,1167,1161,requisitos/RF-54.png,actividades/RF-54-activity.png
+RF-54-3,Convenios y marcas aliadas,Eliminar (Inactivar),Req. Funcionales,413,12875,1167,1161,requisitos/RF-54.png,actividades/RF-54-activity.png
+RF-54-4,Convenios y marcas aliadas,Leer (Movimiento reducido),Req. Funcionales,414,12876,1167,1161,requisitos/RF-54.png,actividades/RF-54-activity.png
+RF-55,Juegos,Juegos interactivos,Req. Funcionales,415,12877,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-55-1,Juegos,Leer (Tipos),Req. Funcionales,419,12878,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-55-2,Juegos,Validar (Corrección),Req. Funcionales,420,12879,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-55-3,Juegos,Actualizar (Puntos),Req. Funcionales,421,12880,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-55-4,Juegos,Leer (Simulador),Req. Funcionales,422,12881,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-55-5,Juegos,Leer (Teclado),Req. Funcionales,423,12882,1168,203,requisitos/RF-55.png,actividades/RF-55-activity.png
+RF-56,Juegos,Gestión de juegos interactivos,Req. Funcionales,424,12883,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-56-1,Juegos,Validar (Clasifica),Req. Funcionales,428,12884,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-56-2,Juegos,Validar (Parejas),Req. Funcionales,429,12885,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-56-3,Juegos,Validar (Simulador),Req. Funcionales,430,12886,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-56-4,Juegos,Leer (Prueba),Req. Funcionales,431,12887,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-56-5,Juegos,Eliminar (Desactivar),Req. Funcionales,432,12888,1169,203,requisitos/RF-56.png,actividades/RF-56-activity.png
+RF-57,Generación asistida con IA,Borradores generados con IA,Req. Funcionales,433,12889,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-57-1,Generación asistida con IA,Crear (Temario),Req. Funcionales,437,12890,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-57-2,Generación asistida con IA,Crear (Borradores),Req. Funcionales,438,12891,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-57-3,Generación asistida con IA,Validar (Revisión),Req. Funcionales,439,12892,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-57-4,Generación asistida con IA,Actualizar (Respaldo entre modelos),Req. Funcionales,440,12893,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-57-5,Generación asistida con IA,Leer (Sin proveedor),Req. Funcionales,441,12894,1170,1162,requisitos/RF-57.png,actividades/RF-57-activity.png
+RF-58,Convenios y marcas aliadas,Cupones de convenios,Req. Funcionales,442,12895,1171,1161,requisitos/RF-58.png,actividades/RF-58-activity.png
+RF-58-1,Convenios y marcas aliadas,Validar (Unicidad),Req. Funcionales,446,12896,1171,1161,requisitos/RF-58.png,actividades/RF-58-activity.png
+RF-58-2,Convenios y marcas aliadas,Actualizar (Uso),Req. Funcionales,447,12897,1171,1161,requisitos/RF-58.png,actividades/RF-58-activity.png
+RF-58-3,Convenios y marcas aliadas,Leer (Comprobante),Req. Funcionales,448,12898,1171,1161,requisitos/RF-58.png,actividades/RF-58-activity.png
+RF-59,Oportunidades comerciales,Beneficios financieros con puntos,Req. Funcionales,449,12899,1172,1160,requisitos/RF-59.png,actividades/RF-59-activity.png
+RF-59-1,Oportunidades comerciales,Validar (Saldo),Req. Funcionales,453,12900,1172,1160,requisitos/RF-59.png,actividades/RF-59-activity.png
+RF-59-2,Oportunidades comerciales,Actualizar (Aplicación),Req. Funcionales,454,12901,1172,1160,requisitos/RF-59.png,actividades/RF-59-activity.png
+RF-59-3,Oportunidades comerciales,Leer (Leyenda),Req. Funcionales,455,12902,1172,1160,requisitos/RF-59.png,actividades/RF-59-activity.png
+RF-60,Agencias de la Cooperativa,Agencias cercanas,Req. Funcionales,456,12903,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png
+RF-60-1,Agencias de la Cooperativa,Leer (Lista oficial),Req. Funcionales,460,12904,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png
+RF-60-2,Agencias de la Cooperativa,Leer (Provincia primero),Req. Funcionales,461,12905,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png
+RF-60-3,Agencias de la Cooperativa,Leer (Búsqueda),Req. Funcionales,462,12906,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png
+RF-60-4,Agencias de la Cooperativa,Leer (Cercanía),Req. Funcionales,463,12907,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png
+RF-60-5,Agencias de la Cooperativa,Leer (Cómo llegar),Req. Funcionales,464,12908,1173,1163,requisitos/RF-60.png,actividades/RF-60-activity.png

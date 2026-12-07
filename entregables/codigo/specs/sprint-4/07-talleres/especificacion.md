@@ -6,7 +6,7 @@
 | Historias | HU-041 · HU-042 · HU-043 |
 | Épicas | EPI-12 |
 | Casos de uso | CU-26 · CU-11 · CU-27 |
-| Requisitos | UR-32, UR-33, UR-34 · RF-23, RF-23-1 a RF-23-4 · RF-24, RF-24-1 a RF-24-3 · RF-25, RF-25-1 a RF-25-3 · RF-40-1 |
+| Requisitos | UR-32, UR-33, UR-34 · RF-23, RF-23-1 a RF-23-5 · RF-57 · RF-24, RF-24-1 a RF-24-3 · RF-25, RF-25-1 a RF-25-3 · RF-40-1 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |
 | Aprobada por (PO) / fecha | Equipo, 2026-12-05; aceptación del PO en la demostración con la Cooperativa |
@@ -42,6 +42,7 @@ Los talleres presenciales (por ejemplo, «Criterios de economía circular» o «
 | CA-08 | RF-40-1 | faltan entre 24 y 25 h | corre la verificación horaria | cada inscrito recibe 1 recordatorio |
 | CA-09 | RF-25-1 · RF-25-3 | el gestor marca asistencia | está entre la hora de inicio y 48 h después | solo acepta Asistió o No asistió |
 | CA-10 | RF-25-2 | un inscrito queda como Asistió | se guarda | recibe los puntos de asistencia una sola vez |
+| CA-11 | RF-23-5 | el gestor escribe el título de un taller | pulsa «Redactar» | recibe un borrador con IA de la descripción y la agenda, que puede editar antes de publicar |
 
 ## 5. Reglas de negocio
 
@@ -67,6 +68,7 @@ Ninguna.
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
+| 2026-12-07 | Se anota RF-23-5 (borrador del taller con IA) y CA-11, ya construido con HU-070 | Equipo SUMA |
 
 ## Referencias vigentes
 
