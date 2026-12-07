@@ -69,6 +69,7 @@ Ninguna.
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
 | 2026-12-07 | Se anota RF-23-5 (borrador del taller con IA) y CA-11, ya construido con HU-070 | Equipo SUMA |
+| 2026-12-07 | Corrección de CA-02: el socio ve los talleres agrupados por mes (hora de Ecuador) | Equipo SUMA |
 
 ## Referencias vigentes
 

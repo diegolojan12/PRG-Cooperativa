@@ -157,6 +157,7 @@ export class ValidacionAutomatica {
    * @param deps.notificar     (usuarioId, titulo, mensaje, client, clave) => Promise
    * @param deps.auditar       (accion, detalle, client, extra) => Promise  — origen Sistema
    * @param deps.acreditacion  AcreditacionPuntos
+   * @param deps.conLogros     (usuarios, client, trabajo) => Promise  — niveles, insignias y retos
    * @param deps.generarCodigo (usuario, client) => Promise<string>
    * @param deps.participa     (rol, client) => Promise<boolean>
    * @param deps.claveCorreo   (correo) => string
@@ -434,10 +435,14 @@ export class ValidacionAutomatica {
           importes.set(persona.id, campania.puntosReferido);
           for (const [id, texto] of detalles) detalles.set(id, texto + ' · ' + campania.titulo);
         }
-        await this.acreditacion.registrar('REFERIDO', ref.id, [socio.id, persona.id], fecha, client, importes, {
-          detalles,
-          campaniaId: campania?.id ?? null,
-        });
+        // RF-16, RF-17 y RF-18: estos puntos también suben de nivel y cumplen insignias y retos.
+        const conLogros = this.conLogros ?? ((_usuarios, _client, trabajo) => trabajo());
+        await conLogros([socio.id, persona.id], client, () =>
+          this.acreditacion.registrar('REFERIDO', ref.id, [socio.id, persona.id], fecha, client, importes, {
+            detalles,
+            campaniaId: campania?.id ?? null,
+          }),
+        );
       }
       // En revisión y fallas técnicas se vuelven a consultar; Inicial sin cuenta espera el registro.
       const espera = resultado.reintentar ? intervalo : resultado.estado === ESTADOS_REFERIDO.EN_REVISION ? intervaloRevision : null;

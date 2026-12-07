@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
@@ -6,7 +6,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 import { ValoracionComponent } from './valoracion.component';
 import { Capacitacion, Sprint4Api, Taller } from './sprint4.api';
-import { devolverFoco, duracion, fechaLarga, recordarOrigen } from './sprint4.util';
+import { devolverFoco, duracion, fechaLarga, porMes, recordarOrigen } from './sprint4.util';
 
 type Pestana = 'cursos' | 'talleres';
 
@@ -92,8 +92,11 @@ type Pestana = 'cursos' | 'talleres';
       </section>
     } @else {
       <section id="panelTalleres" role="tabpanel" aria-labelledby="tabTalleres" [attr.aria-busy]="cargando()">
-        <div class="a-catalogo">
-          @for (t of talleres(); track t.id) {
+        <!-- HU-042 / RF-23-2: los talleres se muestran agrupados por mes. -->
+        @for (mes of talleresPorMes(); track mes.nombre) {
+          <h2 class="a-mes">{{ mes.nombre }}</h2>
+          <div class="a-catalogo">
+            @for (t of mes.talleres; track t.id) {
             <article class="a-tarjeta">
               <div class="a-tarjeta__portada">
                 @if (t.portada) {
@@ -103,7 +106,7 @@ type Pestana = 'cursos' | 'talleres';
               </div>
               <div class="a-tarjeta__cuerpo">
                 <p class="a-tarjeta__eyebrow">{{ fechaLarga(t.fecha) }}</p>
-                <h2><a [id]="'taller-' + t.id" [routerLink]="['/panel/aprende/taller', t.id]" (click)="recordarOrigen('taller-' + t.id)">{{ t.titulo }}</a></h2>
+                <h3><a [id]="'taller-' + t.id" [routerLink]="['/panel/aprende/taller', t.id]" (click)="recordarOrigen('taller-' + t.id)">{{ t.titulo }}</a></h3>
                 <p>{{ t.descripcion }}</p>
                 <app-valoracion [valoracion]="t.valoracion ?? { promedio: 0, total: 0 }" />
                 <p class="g-meta">
@@ -128,16 +131,19 @@ type Pestana = 'cursos' | 'talleres';
                 }
               </div>
             </article>
-          } @empty {
-            @if (!cargando()) {
+            }
+          </div>
+        } @empty {
+          @if (!cargando()) {
+            <div class="a-catalogo">
               <div class="s-empty">
                 <app-icon name="lucide-agencia" />
                 <h3>No hay talleres programados</h3>
                 <p>Te avisaremos cuando se publique uno nuevo.</p>
               </div>
-            }
+            </div>
           }
-        </div>
+        }
       </section>
     }
 
@@ -154,6 +160,7 @@ export class AprendePage implements OnInit {
   readonly pestana = signal<Pestana>('cursos');
   readonly cursos = signal<Capacitacion[]>([]);
   readonly talleres = signal<Taller[]>([]);
+  readonly talleresPorMes = computed(() => porMes(this.talleres()));
   readonly puntos = signal(0);
   readonly total = signal(0);
   readonly pagina = signal(1);

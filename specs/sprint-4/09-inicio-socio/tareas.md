@@ -8,12 +8,14 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 - [x] T02 — Pruebas de componente (CA-01 a CA-04)
 - [x] T03 — Resumen y accesos en el inicio (CA-01 a CA-04)
 - [x] T04 — Actualizar la matriz del sprint y pasar la spec a *Implementada*
+- [x] T05 — Tarjeta «Compartir mi enlace» en el inicio (CA-02)
 
 ## Verificación (2026-12-07)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
 | CA-01 a CA-04 | `backend/test/sprint4.test.mjs` · `HU-032 / RF-48-1 a RF-48-3: inicio del socio` | Sí |
+| CA-02 (botón en la pantalla) | Revisión en el navegador con la cuenta de prueba del socio (sin prueba automatizada) | Sí |
 | Pantallas | Revisión manual con teclado a 390 px y 1280 px (orden de tabulación, foco visible, contraste 4.5:1) | Sí |
 | Aceptación del PO | Demostración con la Cooperativa | Pendiente |
 

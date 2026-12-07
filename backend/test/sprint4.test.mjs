@@ -413,6 +413,61 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
   }
 });
 
+void test('Sprint 4: los logros por referidos y ajustes llegan sin que el socio entre', async () => {
+  Object.assign(process.env, { SEED_DEMO: 'true', NODE_ENV: 'test', ENABLE_DEV_RESET_LINK: 'true' });
+  const aislada = await baseAislada();
+  const db = new Database(aislada.url, { esquema: aislada.esquema });
+  const clientes = new BaseClientesMemoria({});
+  const api = await createApi(db, { fuente: new ReplicaInstitucional(db), baseClientes: clientes, programar: false });
+  const app = express();
+  app.set('trust proxy', true);
+  app.use('/api', api.router);
+  try {
+    const admin = request.agent(app);
+    const paso = await desdeOtraIp(admin.post('/api/auth/login')).send({ correo: 'admin@suma.ec', clave: 'Suma2026!' });
+    await admin.post('/api/auth/2fa').send({ desafioId: paso.body.desafioId, codigo: paso.body.devCodigo });
+    const socio = request.agent(app);
+    await desdeOtraIp(socio.post('/api/auth/login')).send({ correo: 'socio@suma.ec', clave: 'Suma2026!' });
+    const [yo] = await db.query('SELECT id FROM "Usuario" WHERE nombre=$1', ['Daniela Medina']);
+    await db.query('DELETE FROM "InsigniaUsuario" WHERE "usuarioId"=$1', [yo.id]);
+    await db.query('DELETE FROM "MovimientoPuntos" WHERE "usuarioId"=$1', [yo.id]);
+    const niveles = await admin.put('/api/niveles').send({
+      niveles: [{ nombre: 'Semilla', umbral: 0 }, { nombre: 'Brote', umbral: 10 }, { nombre: 'Raíz', umbral: 5000 }],
+    });
+    assert.equal(niveles.status, 200);
+    const reto = await admin.post('/api/retos').send({ titulo: 'Trae a alguien', actividad: 'REFERIDO', meta: 1, puntos: 10, inicio: hoy(), fin: '2099-12-31' });
+    assert.equal(reto.status, 201);
+
+    const codigo = (await socio.post('/api/referidos/mi-codigo').send({})).body.codigo;
+    const alta = await desdeOtraIp(request(app).post('/api/auth/register')).send({
+      nombre: 'Amiga Invitada', correo: 'amiga@ejemplo.ec', celular: '0977112233', provincia: 'Loja',
+      clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1', codigoReferido: codigo,
+    });
+    assert.equal(alta.status, 201, JSON.stringify(alta.body));
+    await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo });
+    await api.procesar();
+    const [ref] = await db.query('SELECT r.id, r."usuarioId" FROM "Referido" r JOIN "Usuario" u ON u.id=r."usuarioId" WHERE u.nombre=$1', ['Amiga Invitada']);
+    clientes.abrir('amiga@ejemplo.ec');
+    await api.validacion.reevaluarReferido(ref.id);
+
+    const insignias = (id) => db.query(`SELECT i."tipoLogro" FROM "InsigniaUsuario" x JOIN "Insignia" i ON i.id=x."insigniaId" WHERE x."usuarioId"=$1 AND i."tipoLogro"='REFERIDO'`, [id]);
+    const cumplidos = (id) => db.query('SELECT 1 FROM "RetoCumplido" WHERE "usuarioId"=$1', [id]);
+    const avisos = async () => (await socio.get('/api/notificaciones')).body.filter((n) => n.titulo.startsWith('¡Subiste')).length;
+    assert.ok((await insignias(yo.id)).length, '03 CA-02: insignia al validarse el referido');
+    assert.equal((await cumplidos(yo.id)).length, 1, '04 CA-04: reto acreditado al validarse el referido');
+    assert.equal(await avisos(), 1, '01 CA-05: aviso de subida de nivel por referido');
+    assert.equal((await insignias(ref.usuarioId)).length, 0, 'la persona invitada no gana insignia de referidos');
+    assert.equal((await cumplidos(ref.usuarioId)).length, 0, 'ni cumple el reto de referidos');
+
+    const ajuste = await admin.post(`/api/usuarios/${yo.id}/ajuste-puntos`).send({ cantidad: 5000, motivo: 'Compensación por error de carga' });
+    assert.equal(ajuste.status, 200);
+    assert.equal(await avisos(), 2, '01 CA-05: aviso de subida de nivel por ajuste manual');
+  } finally {
+    await db.close();
+    await aislada.limpiar();
+  }
+});
+
 void test('HU-039: el contenido de partida de las capacitaciones cumple las mismas reglas que el gestor', () => {
   for (const c of [CAPACITACION_PRESUPUESTO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_CREDITO]) {
     const minutos = c.modulos.flatMap((m) => m.lecciones).reduce((total, l) => total + l.minutos, 0);

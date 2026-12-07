@@ -61,6 +61,7 @@ Ninguna.
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
+| 2026-12-07 | Corrección de CA-04: los retos de referidos se acreditan al validarse el referido; solo cuentan para quien invita (también en el recordatorio de 72 h) | Equipo SUMA |
 
 ## Referencias vigentes
 

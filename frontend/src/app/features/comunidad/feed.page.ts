@@ -17,6 +17,7 @@ import {
   TipoPublicacion,
 } from './contenido-ejemplo';
 import { MiInvitacionEstadoComponent } from '../referidos/mi-invitacion-estado.component';
+import { InvitacionComponent } from '../referidos/invitacion.component';
 
 interface Publicacion extends PublicacionEjemplo {
   meGusta: boolean;
@@ -31,7 +32,7 @@ interface Publicacion extends PublicacionEjemplo {
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [RouterLink, NgTemplateOutlet, IconComponent, DatePipe, DecimalPipe, ContarDirective, MiInvitacionEstadoComponent, GuayacanArbolComponent],
+  imports: [RouterLink, NgTemplateOutlet, IconComponent, DatePipe, DecimalPipe, ContarDirective, MiInvitacionEstadoComponent, GuayacanArbolComponent, InvitacionComponent],
   templateUrl: './feed.page.html',
 })
 export class FeedPage implements OnInit {
@@ -44,6 +45,9 @@ export class FeedPage implements OnInit {
   private destroyRef = inject(DestroyRef);
   private alCambiarAncho = (e: MediaQueryListEvent) => this.compacto.set(e.matches);
 
+  readonly puedeReferir = computed(
+    () => this.session.puede('referidos') && !!this.session.usuario()?.cuentaVerificada,
+  );
   readonly nombre = computed(() => this.session.usuario()?.nombre.split(' ')[0] ?? '');
   readonly iniciales = computed(
     () =>

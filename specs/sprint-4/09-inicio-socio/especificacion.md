@@ -58,6 +58,7 @@ Que el socio vea lo importante sin buscarlo: saldo, nivel, lo que le falta, avis
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
+| 2026-12-07 | Corrección de CA-02: se agrega «Compartir mi enlace» en el inicio para cuentas verificadas | Equipo SUMA |
 
 ## Referencias vigentes
 

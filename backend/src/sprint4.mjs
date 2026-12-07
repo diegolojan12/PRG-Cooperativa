@@ -140,8 +140,11 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
   /** Cuántas veces hizo el usuario cada actividad (desde y hasta, opcionales). */
   async function conteo(usuarioId, actividad, desde, hasta, client) {
     const [fila] = await db.query(
-      `SELECT COUNT(*) AS n FROM "MovimientoPuntos" WHERE "usuarioId"=$1 AND actividad=$2
-       AND ($3::text IS NULL OR fecha >= $3) AND ($4::text IS NULL OR fecha <= $4)`,
+      // Un «referido exitoso» cuenta solo para quien invitó: la persona invitada recibe
+      // puntos de bienvenida, pero no trajo a nadie.
+      `SELECT COUNT(*) AS n FROM "MovimientoPuntos" m WHERE "usuarioId"=$1 AND actividad=$2
+       AND ($3::text IS NULL OR fecha >= $3) AND ($4::text IS NULL OR fecha <= $4)
+       AND (actividad <> 'REFERIDO' OR EXISTS (SELECT 1 FROM "Referido" r WHERE r.id=m."referidoId" AND r."socioId"=m."usuarioId"))`,
       [usuarioId, actividad, desde ?? null, hasta ?? null],
       client,
     );
@@ -195,6 +198,10 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
       importe === undefined ? new Map() : new Map([[usuarioId, importe]]),
       { detalles: detalle ? new Map([[usuarioId, detalle]]) : new Map() },
     );
+    await recalcular(usuarioId, antes, client, evaluar);
+  }
+  /** Tras sumar puntos: otorga insignias y retos y avisa si subió de nivel (`antes` = nivel previo). */
+  async function recalcular(usuarioId, antes, client, evaluar = true) {
     await evaluarInsignias(usuarioId, client);
     if (evaluar) {
       await evaluarRetos(usuarioId, client);
@@ -203,6 +210,14 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
     const despues = (await saldo(usuarioId, client)).nivel.actual;
     if (despues && antes && despues.umbral > antes.umbral)
       await notify(usuarioId, '¡Subiste a ' + despues.nombre + '!', 'Tu participación te llevó a un nuevo nivel.', client, 'nivel:' + despues.id + ':' + usuarioId);
+  }
+
+  /** Para créditos que registra otro módulo (referidos exitosos): mismos logros que una actividad. */
+  async function conLogros(usuarios, client, trabajo) {
+    const antes = new Map();
+    for (const id of usuarios) antes.set(id, (await saldo(id, client)).nivel.actual);
+    await trabajo();
+    for (const id of usuarios) await recalcular(id, antes.get(id), client);
   }
 
   /* ---------- Contenido de partida (idempotente) ---------- */
@@ -280,6 +295,7 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
       if (faltan > 72 * HORA_MS && faltan <= 73 * HORA_MS) {
         const activos = await db.query(
           `SELECT "usuarioId", COUNT(*) AS n FROM "MovimientoPuntos" m WHERE actividad=$1 AND fecha>=$2 AND fecha<=$3
+           AND (actividad <> 'REFERIDO' OR EXISTS (SELECT 1 FROM "Referido" rf WHERE rf.id=m."referidoId" AND rf."socioId"=m."usuarioId"))
            AND NOT EXISTS (SELECT 1 FROM "RetoCumplido" c WHERE c."retoId"=$4 AND c."usuarioId"=m."usuarioId") GROUP BY "usuarioId"`,
           [r.actividad, inicioDia(r.inicio), finDia(r.fin), r.id],
         );
@@ -382,7 +398,7 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
         datos: { cantidad: ajuste.cantidad, motivo: ajuste.motivo, anterior: actual.disponible, nuevo: actual.disponible + ajuste.cantidad },
       });
       await notify(id, 'Ajuste de puntos', (ajuste.cantidad > 0 ? 'Se sumaron ' : 'Se restaron ') + Math.abs(ajuste.cantidad) + ' puntos: ' + ajuste.motivo, client);
-      if (ajuste.cantidad > 0) await evaluarInsignias(id, client);
+      if (ajuste.cantidad > 0) await recalcular(id, actual.nivel.actual, client, false);
       return { anterior: actual.disponible, nuevo: actual.disponible + ajuste.cantidad };
     });
     res.json(resultado);
@@ -1392,5 +1408,5 @@ export function crearSprint4({ db, route, current, admin, log, auditar, notify, 
     res.json(await db.query('SELECT marca AS nombre,logo,fondo,categoria,beneficio,ciudad,vigente FROM "Convenio" WHERE activo ORDER BY vigente DESC, orden'));
   });
 
-  return { sembrar, procesarHorario, temporadas, saldo, acreditar, gestor, participante, cargarCapacitacion, ajustes, TemporadaPuntos };
+  return { sembrar, procesarHorario, temporadas, saldo, acreditar, conLogros, gestor, participante, cargarCapacitacion, ajustes, TemporadaPuntos };
 }

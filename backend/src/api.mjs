@@ -226,6 +226,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
     notificar: notify,
     auditar,
     acreditacion,
+    // sprint4 se crea más abajo, antes de que se atienda cualquier validación.
+    conLogros: (usuarios, client, trabajo) => sprint4.conLogros(usuarios, client, trabajo),
     generarCodigo: (usuario, client) => generarCodigo(usuario, client),
     participa: (rol, client) => participa(rol, client),
   });

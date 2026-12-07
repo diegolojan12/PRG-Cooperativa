@@ -61,6 +61,7 @@ Ninguna.
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
+| 2026-12-07 | Corrección de CA-05: el aviso de subida de nivel también llega por referido exitoso y por ajuste manual | Equipo SUMA |
 
 ## Referencias vigentes
 

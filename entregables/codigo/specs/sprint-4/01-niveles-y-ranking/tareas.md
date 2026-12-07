@@ -10,12 +10,14 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 - [x] T04 — Mis puntos: nivel, avance y ranking (CA-03, CA-04)
 - [x] T05 — Configuración: editor de niveles accesible (CA-01)
 - [x] T06 — Actualizar la matriz del sprint y pasar la spec a *Implementada*
+- [x] T07 — Aviso de nivel al acreditar por referido o ajuste manual (CA-05)
 
 ## Verificación (2026-12-07)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
 | CA-01 a CA-05 | `backend/test/sprint4.test.mjs` · `HU-030 / RF-16-4…` · `HU-031 / RF-16-1 a RF-16-3…` | Sí |
+| CA-05 (referido y ajuste manual) | `backend/test/sprint4.test.mjs` · `Sprint 4: los logros por referidos y ajustes…` | Sí |
 | Pantallas | Revisión manual con teclado a 390 px y 1280 px (orden de tabulación, foco visible, contraste 4.5:1) | Sí |
 | Aceptación del PO | Demostración con la Cooperativa | Pendiente |
 

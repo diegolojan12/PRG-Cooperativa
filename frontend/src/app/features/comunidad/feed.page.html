@@ -16,6 +16,16 @@
     <!-- Seguimiento de la invitación: solo aparece si la cuenta llegó por un referido. -->
     <app-mi-invitacion-estado />
 
+    <!-- HU-032 / RF-48-2: con la cuenta verificada, compartir el enlace está a un toque. -->
+    @if (puedeReferir()) {
+      <section class="cm-card cm-invite-status" aria-labelledby="compartirTitulo">
+        <header>
+          <h2 id="compartirTitulo">Compartir mi enlace</h2>
+        </header>
+        <app-invitacion [compacta]="true" />
+      </section>
+    }
+
     <!-- En celular y tableta la columna derecha quedaría al final de las publicaciones:
          su resumen va aquí arriba, en desplegables, y sigue el orden visual con el teclado. -->
     @if (compacto()) {

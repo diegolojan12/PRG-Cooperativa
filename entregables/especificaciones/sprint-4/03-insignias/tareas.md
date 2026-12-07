@@ -10,12 +10,14 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 - [x] T04 — Gestión de insignias (CA-01, CA-05)
 - [x] T05 — Perfil con insignias (CA-04)
 - [x] T06 — Actualizar la matriz del sprint y pasar la spec a *Implementada*
+- [x] T07 — Otorgar al validarse el referido, solo a quien invita (CA-02)
 
 ## Verificación (2026-12-07)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
 | CA-01 a CA-05 | `backend/test/sprint4.test.mjs` · `HU-033 / HU-034 / RF-17-1 a RF-17-4: insignias` | Sí |
+| CA-02 (referidos) | `backend/test/sprint4.test.mjs` · `Sprint 4: los logros por referidos y ajustes…` | Sí |
 | Pantallas | Revisión manual con teclado a 390 px y 1280 px (orden de tabulación, foco visible, contraste 4.5:1) | Sí |
 | Aceptación del PO | Demostración con la Cooperativa | Pendiente |
 
