@@ -7,7 +7,7 @@
 | Épicas | EPI-11 |
 | Casos de uso | CU-22 · CU-23 |
 | Requisitos | UR-27 · RF-18, RF-18-1 a RF-18-5 · RF-40, RF-40-2 |
-| Estado | En construcción |
+| Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |
 | Aprobada por (PO) / fecha | Equipo, 2026-12-05; aceptación del PO en la demostración con la Cooperativa |
 
@@ -40,7 +40,7 @@ Ofrecer metas con fecha límite (por ejemplo «completa 3 partidas de trivia est
 
 ## 5. Reglas de negocio
 
-1. Cada reto mide una actividad: partidas de trivia, capacitaciones aprobadas, talleres asistidos o referidos aprobados.
+1. Cada reto mide una actividad: partidas de trivia, juegos completados, capacitaciones aprobadas, talleres asistidos o referidos aprobados. Puntos del reto de 1 a 10 000.
 2. Solo cuenta la actividad hecha entre el inicio y el fin del reto.
 
 ## 6. Fuera de alcance
@@ -60,7 +60,8 @@ Ninguna.
 | Fecha | Cambio | Autor |
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
+| 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
 
 ## Referencias vigentes
 
-Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05 (campañas de premios, convenios, asesor comercial); sus UR y RF se asignan al actualizar la matriz de requisitos.
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05; sus requisitos se asignaron el 2026-12-07 (UR-55 a UR-62, RF-51 a RF-60, RF-47-5 y RNF-27 a RNF-29) en `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`.

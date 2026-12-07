@@ -8,7 +8,7 @@ HU-055 se conserva como duplicada de HU-023; el perfil se planifica en Sprint 3 
 
 Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y en la revisión de trazabilidad. Para historias posteriores sin spec propia, la relación procede de la matriz UR del Excel y expresa contribución al RF padre, sin acreditar cada subrequisito ni su implementación. Los CU reproducen las etiquetas guardadas en EA; las historias transversales de interfaz no requieren un CU independiente.
 
-## Las 61 historias del backlog
+## Las historias del backlog (HU-001 a HU-074)
 
 | Historia | Épica | Sprint | UR | RF asociados | CU etiquetados en EA | Especificación o planificación |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,20 +41,20 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-027 | EPI-09 | 3 | UR-21 | RF-13 | Véase relación por caso padre | [Spec](sprint-3/05-campanias/especificacion.md) |
 | HU-028 | EPI-10 | 3 | UR-24 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48 | CU-08, CU-08.1 | [Spec](sprint-3/06-puntos/especificacion.md) |
 | HU-029 | EPI-10 | 3 | UR-46 | RF-14 | CU-19.1 | [Spec](sprint-3/06-puntos/especificacion.md) |
-| HU-030 | EPI-10 | 4 | UR-25 | RF-16, RF-48 | Véase relación por caso padre | [Backlog](backlog.md) |
-| HU-031 | EPI-10 | 4 | UR-25 | RF-16, RF-48 | CU-08, CU-08.2 | [Backlog](backlog.md) |
-| HU-032 | EPI-10 | 4 | UR-24 | RF-12, RF-20, RF-22, RF-25, RF-38, RF-48 | Véase relación por caso padre | [Backlog](backlog.md) |
-| HU-033 | EPI-10 | 4 | UR-26 | RF-17 | CU-08 | [Backlog](backlog.md) |
-| HU-034 | EPI-10 | 4 | UR-26 | RF-17 | Véase relación por caso padre | [Backlog](backlog.md) |
-| HU-035 | EPI-11 | 4 | UR-27 | RF-18, RF-40 | CU-22 | [Backlog](backlog.md) |
-| HU-036 | EPI-11 | 4 | UR-27 | RF-18, RF-40 | CU-23 | [Backlog](backlog.md) |
-| HU-037 | EPI-11 | 4 | UR-28 | RF-19 | CU-24 | [Backlog](backlog.md) |
-| HU-038 | EPI-11 | 4 | UR-29 | RF-20 | CU-09, CU-09.1, CU-09.2 | [Backlog](backlog.md) |
-| HU-039 | EPI-12 | 4 | UR-30 | RF-21 | CU-25 | [Backlog](backlog.md) |
-| HU-040 | EPI-12 | 4 | UR-31 | RF-22 | CU-10, CU-10.1, CU-10.2 | [Backlog](backlog.md) |
-| HU-041 | EPI-12 | 4 | UR-32 | RF-23 | CU-26 | [Backlog](backlog.md) |
-| HU-042 | EPI-12 | 4 | UR-33 | RF-24, RF-40 | CU-11, CU-11.1, CU-11.2 | [Backlog](backlog.md) |
-| HU-043 | EPI-12 | 4 | UR-34 | RF-25 | CU-27 | [Backlog](backlog.md) |
+| HU-030 | EPI-10 | 4 | UR-25 | RF-16, RF-16-4 | Véase relación por caso padre | [sprint-4/01-niveles-y-ranking](sprint-4/01-niveles-y-ranking/especificacion.md) |
+| HU-031 | EPI-10 | 4 | UR-25 | RF-16, RF-16-1 a RF-16-3, RF-48 | CU-08, CU-08.2 | [sprint-4/01-niveles-y-ranking](sprint-4/01-niveles-y-ranking/especificacion.md) |
+| HU-032 | EPI-10 | 4 | UR-24, UR-25 | RF-48, RF-48-1 a RF-48-3 | Véase relación por caso padre | [sprint-4/09-inicio-socio](sprint-4/09-inicio-socio/especificacion.md) |
+| HU-033 | EPI-10 | 4 | UR-26 | RF-17, RF-17-2, RF-17-3 | CU-08 | [sprint-4/03-insignias](sprint-4/03-insignias/especificacion.md) |
+| HU-034 | EPI-10 | 4 | UR-26 | RF-17-1, RF-17-4 | Véase relación por caso padre | [sprint-4/03-insignias](sprint-4/03-insignias/especificacion.md) |
+| HU-035 | EPI-11 | 4 | UR-27 | RF-18-1, RF-18-2, RF-18-5 | CU-22 | [sprint-4/04-retos](sprint-4/04-retos/especificacion.md) |
+| HU-036 | EPI-11 | 4 | UR-27, UR-44 | RF-18-3, RF-18-4, RF-40-2 | CU-23 | [sprint-4/04-retos](sprint-4/04-retos/especificacion.md) |
+| HU-037 | EPI-11 | 4 | UR-28 | RF-19, RF-19-1 a RF-19-4 | CU-24 | [sprint-4/05-trivia](sprint-4/05-trivia/especificacion.md) |
+| HU-038 | EPI-11 | 4 | UR-24, UR-29 | RF-20, RF-20-1 a RF-20-4 | CU-09, CU-09.1, CU-09.2 | [sprint-4/05-trivia](sprint-4/05-trivia/especificacion.md) |
+| HU-039 | EPI-12 | 4 | UR-30 | RF-21, RF-21-1 a RF-21-4 | CU-25 | [sprint-4/06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
+| HU-040 | EPI-12 | 4 | UR-24, UR-31 | RF-22, RF-22-1 a RF-22-4 | CU-10, CU-10.1, CU-10.2 | [sprint-4/06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
+| HU-041 | EPI-12 | 4 | UR-32 | RF-23, RF-23-1 a RF-23-4 | CU-26 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-042 | EPI-12 | 4 | UR-33, UR-44 | RF-24, RF-24-1 a RF-24-3, RF-40-1 | CU-11, CU-11.1, CU-11.2 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-043 | EPI-12 | 4 | UR-24, UR-34 | RF-25, RF-25-1 a RF-25-3 | CU-27 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-044 | EPI-13 | 5 | UR-39 | RF-32 | CU-32 | [Backlog](backlog.md) |
 | HU-045 | EPI-13 | 5 | UR-40 | RF-33 | CU-12, CU-12.1, CU-12.2, CU-12.3 | [Backlog](backlog.md) |
 | HU-046 | EPI-13 | 5 | UR-41 | RF-33 | CU-33 | [Backlog](backlog.md) |
@@ -71,10 +71,21 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-058 | EPI-13 | 5 | UR-42 | RF-34, RF-35 | CU-34 | [Backlog](backlog.md) |
 | HU-059 | EPI-15 | 5 | UR-43 | RF-36 | CU-35 | [Backlog](backlog.md) |
-| HU-060 | EPI-10 | 4 | UR-47 | RF-15 | CU-37 | [Backlog](backlog.md) |
-| HU-061 | EPI-12 | 4 | UR-50 | RF-44 | CU-38 | [Backlog](backlog.md) |
+| HU-060 | EPI-10 | 4 | UR-47 | RF-15, RF-15-1 a RF-15-3 | CU-37 | [sprint-4/02-ajuste-de-puntos](sprint-4/02-ajuste-de-puntos/especificacion.md) |
+| HU-061 | EPI-12 | 4 | UR-50 | RF-44, RF-44-1, RF-44-2 | CU-38 | [sprint-4/08-encuestas](sprint-4/08-encuestas/especificacion.md) |
 | HU-062 | EPI-08 | 5 | UR-07, UR-08, UR-16 | RF-50, RF-50-1 | CU-18, CU-06.2 | [Backlog](backlog.md) · bloqueada hasta recibir la estructura de la base de la Cooperativa |
 | HU-063 | EPI-03 | 5 | — | RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 | — | [Backlog](backlog.md) |
+| HU-064 | EPI-10 | 4 | UR-24, UR-55 | RF-51, RF-51-1 a RF-51-4, RF-16-1 | CU-07, CU-08.1 | [sprint-4/00-temporadas-y-puntos](sprint-4/00-temporadas-y-puntos/especificacion.md) |
+| HU-065 | EPI-21 | 4 | UR-56 | RF-52, RF-52-1 a RF-52-4 | Por asignar | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
+| HU-066 | EPI-21 | 4 | UR-56 | RF-53, RF-53-1 a RF-53-3 | Por asignar | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
+| HU-067 | EPI-13 | 4 | UR-57 | RF-54, RF-54-1 a RF-54-4 | Por asignar | [sprint-4/11-marcas-aliadas](sprint-4/11-marcas-aliadas/especificacion.md) |
+| HU-068 | EPI-13 | 5 | UR-60 | RF-58, RF-58-1 a RF-58-3 | Por asignar | [Backlog](backlog.md) |
+| HU-069 | EPI-21 | 5 | UR-61 | RF-59, RF-59-1 a RF-59-3 | Por asignar | [Backlog](backlog.md) |
+| HU-070 | EPI-12 | 4 | UR-58 | RF-57, RF-57-1 a RF-57-5 · RNF-27, RNF-28 | Por asignar | [sprint-4/13-generacion-asistida-ia](sprint-4/13-generacion-asistida-ia/especificacion.md) |
+| HU-071 | EPI-20 | 5 | UR-52 | RF-47-5 | CU-19.2 | [Backlog](backlog.md) |
+| HU-072 | EPI-11 | 4 | UR-24, UR-29 | RF-55, RF-55-1 a RF-55-5, RF-17-1 | CU-09 | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
+| HU-073 | EPI-11 | 4 | UR-59 | RF-56, RF-56-1 a RF-56-5 | Por asignar | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
+| HU-074 | EPI-06 | 5 (construida en 3) | UR-62 | RF-60, RF-60-1 a RF-60-5 · RNF-29 | Por asignar | [Backlog](backlog.md) · código en `frontend/src/app/shared/agencias/` |
 
 ## Uso del modelo UML
 

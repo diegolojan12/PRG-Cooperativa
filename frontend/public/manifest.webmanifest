@@ -1,6 +1,11 @@
 {
   "name": "SUMA · Cooperativa Padre Julián Lorente",
   "short_name": "SUMA",
+  "id": "./",
+  "description": "Refiere, aprende y gana puntos con la Cooperativa Padre Julián Lorente.",
+  "lang": "es-EC",
+  "theme_color": "#12315f",
+  "background_color": "#ffffff",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

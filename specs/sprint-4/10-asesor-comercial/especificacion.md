@@ -6,8 +6,8 @@
 | Historias | HU-065 · HU-066 |
 | Épicas | EPI-21 |
 | Casos de uso | Por asignar |
-| Requisitos | Ampliación de la reunión con la Cooperativa (2026-12-05) · UR y RF por asignar en la matriz |
-| Estado | En construcción |
+| Requisitos | UR-56 · RF-52, RF-52-1 a RF-52-4 · RF-53, RF-53-1 a RF-53-3 · RNF-05, RNF-12 |
+| Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |
 | Aprobada por (PO) / fecha | Equipo, 2026-12-05; aceptación del PO en la demostración con la Cooperativa |
 
@@ -37,7 +37,7 @@ La Cooperativa quiere saber quién se interesa por un crédito u otro producto y
 | CA-03 | HU-065 | el socio ya tiene una solicitud abierta del mismo producto | pide otra | se rechaza y ve el estado de la que tiene |
 | CA-04 | HU-065 | el socio acumuló los puntos del umbral de atención preferente | abre el inicio | ve «Tienes atención preferente» con acceso a los productos |
 | CA-05 | HU-066 | hay solicitudes | el asesor abre su bandeja | las ve filtrables por estado y producto, con nombre, canal, horario y contacto |
-| CA-06 | HU-066 | el asesor cambia el estado | guarda | queda Contactada, En trámite, Cerrada o No interesado, con nota y fecha, y el socio recibe un aviso |
+| CA-06 | HU-066 | el asesor cambia el estado | guarda | queda Contactada, En trámite, Cerrada o No interesado, con nota y fecha (obligatoria al cerrar o marcar No interesado), y el socio recibe un aviso |
 | CA-07 | HU-066 | un rol sin el módulo `oportunidades` llama a la bandeja | pide los datos | recibe 403 |
 
 ## 5. Reglas de negocio
@@ -65,7 +65,8 @@ Ninguna.
 | Fecha | Cambio | Autor |
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
+| 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
 
 ## Referencias vigentes
 
-Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05 (campañas de premios, convenios, asesor comercial); sus UR y RF se asignan al actualizar la matriz de requisitos.
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05; sus requisitos se asignaron el 2026-12-07 (UR-55 a UR-62, RF-51 a RF-60, RF-47-5 y RNF-27 a RNF-29) en `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`.

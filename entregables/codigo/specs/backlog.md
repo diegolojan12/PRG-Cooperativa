@@ -12,8 +12,8 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | 1 | HU-001 a HU-003 | [`sprint-1/`](sprint-1/README.md) |
 | 2 | HU-004 a HU-016 | [`sprint-2/`](sprint-2/README.md) |
 | 3 | HU-017 a HU-029, HU-052, HU-056 y HU-057 | [`sprint-3/`](sprint-3/README.md) (construidas; HU-052, HU-056 y HU-057 en [privacidad y acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md)) |
-| 4 | HU-030 a HU-043, HU-060 y HU-061 | Abajo |
-| 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062 y HU-063 | Abajo |
+| 4 | HU-030 a HU-043, HU-060, HU-061, HU-064 a HU-067, HU-070, HU-072 y HU-073 | [`sprint-4/`](sprint-4/README.md) (implementadas y verificadas el 2026-12-07) |
+| 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063, HU-068, HU-069, HU-071 y HU-074 | Abajo |
 
 Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya construidas; lo pendiente pasó a los Sprints 4 y 5 (HU-052, HU-056 y HU-057 al Sprint 3; HU-058 a HU-063 a los Sprints 4 y 5).
 
@@ -29,26 +29,33 @@ Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya co
 | HU-028 | Saldo e historial | [06-puntos](sprint-3/06-puntos/especificacion.md) |
 | HU-029 | Reglas de puntos | [06-puntos](sprint-3/06-puntos/especificacion.md) |
 
-## Sprint 4 · Niveles, insignias, participación y aprendizaje
+## Sprint 4 · Niveles, insignias, participación y aprendizaje (implementadas el 2026-12-07)
 
 | HU | Título | Agrupación sugerida |
 | -- | ------ | ------------------- |
-| HU-030 | Niveles | 01-niveles |
-| HU-031 | Nivel y ranking | 01-niveles |
-| HU-032 | Inicio del socio | 02-inicio-socio |
-| HU-033 | Obtener insignias | 03-insignias |
-| HU-034 | Gestionar insignias | 03-insignias |
-| HU-035 | Crear y finalizar retos | 04-retos |
-| HU-036 | Participación y avance | 04-retos |
-| HU-037 | Banco de preguntas | 05-trivia |
-| HU-038 | Partida de trivia | 05-trivia |
-| HU-039 | Publicar capacitaciones | 06-capacitaciones |
-| HU-040 | Evaluación y certificado | 06-capacitaciones |
-| HU-041 | Gestionar talleres | 07-talleres |
-| HU-042 | Inscripción | 07-talleres |
-| HU-043 | Asistencia | 07-talleres |
-| HU-060 | Ajuste manual de puntos | UR-47 · RF-15 · CU-37 |
-| HU-061 | Encuestas de satisfacción | UR-50 · RF-44 · CU-38 |
+| HU-030 | Niveles | [01-niveles-y-ranking](sprint-4/01-niveles-y-ranking/especificacion.md) |
+| HU-031 | Nivel y ranking | [01-niveles-y-ranking](sprint-4/01-niveles-y-ranking/especificacion.md) |
+| HU-032 | Inicio del socio | [09-inicio-socio](sprint-4/09-inicio-socio/especificacion.md) |
+| HU-033 | Obtener insignias | [03-insignias](sprint-4/03-insignias/especificacion.md) |
+| HU-034 | Gestionar insignias | [03-insignias](sprint-4/03-insignias/especificacion.md) |
+| HU-035 | Crear y finalizar retos | [04-retos](sprint-4/04-retos/especificacion.md) |
+| HU-036 | Participación y avance | [04-retos](sprint-4/04-retos/especificacion.md) |
+| HU-037 | Banco de preguntas | [05-trivia](sprint-4/05-trivia/especificacion.md) |
+| HU-038 | Partida de trivia | [05-trivia](sprint-4/05-trivia/especificacion.md) |
+| HU-039 | Publicar capacitaciones | [06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
+| HU-040 | Evaluación y certificado | [06-capacitaciones](sprint-4/06-capacitaciones/especificacion.md) |
+| HU-041 | Gestionar talleres | [07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-042 | Inscripción | [07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-043 | Asistencia | [07-talleres](sprint-4/07-talleres/especificacion.md) |
+| HU-060 | Ajuste manual de puntos | [02-ajuste-de-puntos](sprint-4/02-ajuste-de-puntos/especificacion.md) · UR-47 · RF-15 · CU-37 |
+| HU-061 | Encuestas de satisfacción | [08-encuestas](sprint-4/08-encuestas/especificacion.md) · UR-50 · RF-44 · CU-38 |
+| HU-064 | Campañas de premios y reinicio de puntos | [00-temporadas-y-puntos](sprint-4/00-temporadas-y-puntos/especificacion.md) · nueva (2026-12-05) |
+| HU-065 | Productos para ti y pedir contacto | [10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) · nueva (2026-12-05) · EPI-21 |
+| HU-066 | Bandeja del asesor comercial | [10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) · nueva (2026-12-05) · EPI-21 |
+| HU-067 | Marcas aliadas en la portada | [11-marcas-aliadas](sprint-4/11-marcas-aliadas/especificacion.md) · nueva (2026-12-05) · UR-57 · RF-54 |
+| HU-070 | Generación asistida con IA (adelantada del Sprint 5) | [13-generacion-asistida-ia](sprint-4/13-generacion-asistida-ia/especificacion.md) · UR-58 · RF-57 · RNF-27, RNF-28 |
+| HU-072 | Juegos interactivos | [12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) · UR-29 · RF-55 |
+| HU-073 | Gestión de juegos | [12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) · UR-59 · RF-56 |
 
 ## Sprint 5 · Recompensas, comunidad y reportes
 
@@ -68,10 +75,22 @@ Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya co
 | HU-059 | Búsqueda global | 07-busqueda · UR-43 · RF-36 · CU-35 |
 | HU-062 | Conectar la validación con la base institucional real | 08-integracion-institucional · RF-50, RF-50-1 · RNF-03, RNF-24 · depende de que la Cooperativa entregue la estructura de sus tablas |
 | HU-063 | Verificaciones de rendimiento, accesibilidad y respaldo | 09-verificacion · RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 |
+| HU-068 | Cupones de convenios «desliza para usar» | 01-recompensas · nueva (2026-12-05) · UR-60 · RF-58 · un uso, vigencia, frente al cajero sin que el comercio use SUMA |
+| HU-069 | Beneficios en ahorro e inversión | 10-beneficios-financieros · nueva (2026-12-05) · EPI-21 · UR-61 · RF-59 · los aplica un asesor, sujeto a evaluación |
+| HU-071 | Términos de puntos, canjes y contacto comercial | 12-terminos · nueva (2026-12-05) · UR-52 · RF-47-5 · nueva versión de HU-057 |
+| HU-074 | Agencias cercanas | 13-agencias · EPI-06 · UR-62 · RF-60 · RNF-29 · construida en el Sprint 3 (commits «Seguimiento del referido y agencias cercanas» y «Buscador agencias agregado»); en el Sprint 5 se documenta y se acepta |
 
 HU-052, HU-056 y HU-057 pasaron al Sprint 3 porque ya están construidas y probadas; los textos oficiales de términos y privacidad siguen a cargo de la Cooperativa.
 
 HU-055 se conserva como duplicada de HU-023, sin contar una entrega adicional.
+
+## Ampliación de la reunión con la Cooperativa (2026-12-05)
+
+HU-064 a HU-071 nacen de la reunión: premios por campañas de 3 meses con reinicio de puntos, convenios con marcas, asesor comercial y capacitaciones dentro de la plataforma. Se reparten entre el Sprint 4 y el Sprint 5; HU-070 se adelantó al Sprint 4. EPI-21 (*Productos de la Cooperativa*) es una épica nueva. Sus requisitos se asignaron el 2026-12-07: UR-55 a UR-61, RF-51 a RF-59, RF-47-5 y RNF-27, RNF-28.
+
+## Agencias cercanas (2026-12-07)
+
+La búsqueda de agencias se construyó en el Sprint 3 sin historia ni requisito propio. Se registra como HU-074 en el Sprint 5 (UR-62, RF-60, RNF-29) para especificarla, probarla y someterla a aceptación. La lista de 14 agencias sale del sitio oficial de la Cooperativa (consultado el 2026-12-04).
 
 ## HU que antes estaban por planificar
 

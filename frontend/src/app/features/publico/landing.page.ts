@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { Sprint4Api } from '../sprint4/sprint4.api';
+import { InstalarAppComponent, InstalarAyudaComponent } from './instalar-app.component';
 
 /** La precarga se muestra una sola vez por sesión. */
 interface Marca {
@@ -48,7 +49,7 @@ function debeMostrarPrecarga(): boolean {
  */
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, InstalarAppComponent, InstalarAyudaComponent],
   templateUrl: './landing.page.html',
   styleUrl: './landing.page.css',
   // Sin encapsulación: SplitText crea elementos que deben recibir estos estilos.

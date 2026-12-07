@@ -7,7 +7,7 @@
 | Épicas | EPI-12 |
 | Casos de uso | CU-26 · CU-11 · CU-27 |
 | Requisitos | UR-32, UR-33, UR-34 · RF-23, RF-23-1 a RF-23-4 · RF-24, RF-24-1 a RF-24-3 · RF-25, RF-25-1 a RF-25-3 · RF-40-1 |
-| Estado | En construcción |
+| Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |
 | Aprobada por (PO) / fecha | Equipo, 2026-12-05; aceptación del PO en la demostración con la Cooperativa |
 
@@ -45,8 +45,9 @@ Los talleres presenciales (por ejemplo, «Criterios de economía circular» o «
 
 ## 5. Reglas de negocio
 
-1. Lugar: una agencia de la lista oficial o «En línea» con enlace.
-2. Puntos por asistencia: `Configuracion.puntosTaller`.
+1. Modalidad presencial (agencia de la lista oficial) o en línea con enlace; el enlace solo lo ven los inscritos. El taller lleva agenda y facilitador.
+2. La descripción y la agenda pueden proponerse con IA y el gestor las edita antes de guardar ([13](../13-generacion-asistida-ia/especificacion.md)).
+3. Puntos por asistencia: `Configuracion.puntosTaller`.
 
 ## 6. Fuera de alcance
 
@@ -65,7 +66,8 @@ Ninguna.
 | Fecha | Cambio | Autor |
 | ----- | ------ | ----- |
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
+| 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
 
 ## Referencias vigentes
 
-Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05 (campañas de premios, convenios, asesor comercial); sus UR y RF se asignan al actualizar la matriz de requisitos.
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05; sus requisitos se asignaron el 2026-12-07 (UR-55 a UR-62, RF-51 a RF-60, RF-47-5 y RNF-27 a RNF-29) en `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`.
