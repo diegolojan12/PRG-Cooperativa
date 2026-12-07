@@ -1,0 +1,55 @@
+# Plan técnico · Marcas aliadas en la página de inicio
+
+Especificación: [`especificacion.md`](especificacion.md) · Estado: En construcción
+
+## 1. Chequeo contra la constitución
+
+| Principio | ¿Se cumple? | Nota |
+| --------- | ----------- | ---- |
+| II. Nada quemado | Sí | Parámetros en `Configuracion`; módulos en `Modulo` |
+| III. Seguridad | Sí | Permisos validados en el servidor por módulo |
+| IV. Trazabilidad | Sí | No aplica en esta HU. |
+| V. Prueba por criterio | Sí | Cada CA tiene prueba que cita su RF o HU |
+| VI. Accesibilidad | Sí | WCAG 2.2 AA, teclado y 360 a 1920 px |
+| VII. Arquitectura | Sí | Reglas en `dominio/`, migración `sprint4-gamificacion.sql`, sin dependencias nuevas |
+
+## 2. Modelo de datos · `backend/migraciones/sprint4-gamificacion.sql`
+
+| Cambio | Para qué |
+| ------ | -------- |
+| `Convenio` (id, marca, logo, categoria, beneficio, ciudad, provincia, vigente, activo, orden) | CA-01 a CA-03 |
+
+## 3. API
+
+| Método | Ruta | Acceso | Respuesta |
+| ------ | ---- | ------ | --------- |
+| GET | `/api/convenios` | público | marcas activas |
+
+## 4. Dominio
+
+Lectura simple, sin reglas adicionales.
+
+## 5. Frontend
+
+| Pantalla | Ruta | Archivos |
+| -------- | ---- | -------- |
+| Portada: sección de marcas aliadas | `/` | `features/publico/landing.page.*` |
+
+## 6. Bitácora
+
+No aplica en esta HU.
+
+## 7. Estrategia de pruebas
+
+| Criterio | Tipo de prueba | Archivo |
+| -------- | -------------- | ------- |
+| CA-01 a CA-03 | Integración API | `backend/test/sprint4.test.mjs` |
+| CA-04, CA-05 | Revisión manual WCAG | Navegador |
+
+## 8. Decisiones y riesgos
+
+Sin decisiones adicionales.
+
+## Referencias vigentes
+
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05 (campañas de premios, convenios, asesor comercial); sus UR y RF se asignan al actualizar la matriz de requisitos.

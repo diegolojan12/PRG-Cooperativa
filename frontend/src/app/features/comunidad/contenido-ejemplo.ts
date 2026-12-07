@@ -26,6 +26,10 @@ export interface PublicacionEjemplo {
   icono?: string;
   tono?: Tono;
   puntos?: number;
+  /** Portada de la actividad y a dónde lleva (capacitación, taller, reto o juego). */
+  imagen?: string;
+  enlace?: string;
+  accion?: string;
   likes: number;
   comentarios: ComentarioEjemplo[];
 }
@@ -45,6 +49,9 @@ export const PUBLICACIONES_EJEMPLO: readonly PublicacionEjemplo[] = [
     icono: 'referidos',
     tono: 'amarillo',
     puntos: 100,
+    imagen: '/portadas/referidos.svg',
+    enlace: '/panel/referidos',
+    accion: 'Invitar a alguien',
     likes: 48,
     comentarios: [{ autor: 'Carlos T.', texto: '¡Excelente! Ya envié mi primera invitación.' }],
   },
@@ -55,13 +62,16 @@ export const PUBLICACIONES_EJEMPLO: readonly PublicacionEjemplo[] = [
     tipo: 'programa',
     etiqueta: 'Programa',
     tiempo: 'Hace 3 h',
-    titulo: 'Taller: arma tu presupuesto en 4 pasos',
+    titulo: 'Capacitación: arma tu primer presupuesto',
     texto:
-      'Aprende a ordenar tus ingresos y gastos, y a fijar una meta de ahorro realista para este trimestre.',
+      'Aprende a ordenar tus ingresos y gastos, aplica la regla 50-30-20 y arma tu fondo de emergencia. Al aprobarla recibes tu certificado.',
     destacado: 'Presupuesto familiar',
     icono: 'book',
     tono: 'azul',
-    puntos: 40,
+    puntos: 100,
+    imagen: '/portadas/presupuesto.svg',
+    enlace: '/panel/aprende/1',
+    accion: 'Ir a la capacitación',
     likes: 31,
     comentarios: [],
   },
@@ -79,6 +89,9 @@ export const PUBLICACIONES_EJEMPLO: readonly PublicacionEjemplo[] = [
     icono: 'gift',
     tono: 'marino',
     puntos: 70,
+    imagen: '/portadas/reto-ahorro.svg',
+    enlace: '/panel/retos',
+    accion: 'Ir a los retos',
     likes: 64,
     comentarios: [
       { autor: 'María L.', texto: 'Voy en el día 3, ¡ánimo!' },
@@ -87,18 +100,42 @@ export const PUBLICACIONES_EJEMPLO: readonly PublicacionEjemplo[] = [
   },
   {
     id: 4,
-    autor: 'Equipo de Bienestar',
-    rol: 'Salud y bienestar',
+    autor: 'Equipo de Educación Financiera',
+    rol: 'Capacitación',
     tipo: 'programa',
     etiqueta: 'Programa',
     tiempo: 'Hace 2 días',
-    titulo: 'Pausas activas para tu jornada',
+    titulo: 'Nueva capacitación: criterios de economía circular',
     texto:
-      'Cinco minutos de estiramientos cada dos horas mejoran tu energía. Mira la guía rápida y compártela con tu equipo.',
-    destacado: 'Cuida tu bienestar',
-    icono: 'heart',
+      'Conoce qué dice la Ley Orgánica de Economía Circular Inclusiva y cómo separar, reparar y reutilizar para ahorrar en casa.',
+    destacado: 'Economía circular',
+    icono: 'book',
     tono: 'azul',
+    puntos: 100,
+    imagen: '/portadas/criterios-economia-circular.svg',
+    enlace: '/panel/aprende/2',
+    accion: 'Ir a la capacitación',
     likes: 22,
+    comentarios: [],
+  },
+  {
+    id: 6,
+    autor: 'Equipo de Educación Financiera',
+    rol: 'Capacitación',
+    tipo: 'programa',
+    etiqueta: 'Programa',
+    tiempo: 'Hace 3 días',
+    titulo: 'Nueva capacitación: crédito responsable y tus derechos',
+    texto:
+      'Calcula cuánto puedes pagar, compara la tasa efectiva, lee tu tabla de amortización y conoce cómo reclamar si no respetan tus derechos.',
+    destacado: 'Crédito',
+    icono: 'book',
+    tono: 'azul',
+    puntos: 100,
+    imagen: '/portadas/credito-responsable.svg',
+    enlace: '/panel/aprende/3',
+    accion: 'Ir a la capacitación',
+    likes: 17,
     comentarios: [],
   },
   {
@@ -110,11 +147,14 @@ export const PUBLICACIONES_EJEMPLO: readonly PublicacionEjemplo[] = [
     tiempo: 'Hace 4 días',
     titulo: 'Juega y aprende: trivia financiera',
     texto:
-      'Pronto podrás jugar partidas cortas de trivia para reforzar tus conocimientos y sumar puntos.',
+      'Juega partidas cortas de trivia para reforzar tus conocimientos y sumar puntos.',
     destacado: 'Trivia financiera',
     icono: 'game',
     tono: 'marino',
     puntos: 25,
+    imagen: '/portadas/trivia.svg',
+    enlace: '/panel/juegos/trivia',
+    accion: 'Jugar ahora',
     likes: 39,
     comentarios: [],
   },

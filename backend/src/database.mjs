@@ -5,6 +5,7 @@ import { ProteccionDatos } from './dominio/proteccion-datos.mjs';
 import { MODULOS_INICIALES, ROLES_INICIALES } from './dominio/catalogo-inicial.mjs';
 import { Referido } from './dominio/referidos.mjs';
 import { PUNTOS_POR_ACCION } from './dominio/administracion.mjs';
+import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO, TALLERES_INICIALES } from './dominio/contenido-inicial.mjs';
 
 export function hashPassword(value) {
   const salt = randomBytes(16).toString('hex');
@@ -24,7 +25,7 @@ export function verifyPassword(value, stored) {
 export const STATES = Referido.estados;
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia'];
 
 export class Database {
   /**
@@ -92,6 +93,14 @@ export class Database {
       contacto: 'soporte@suma.ec',
       puntosReferido: '100',
       ...Object.fromEntries(Object.keys(PUNTOS_POR_ACCION).map((clave) => [clave, '0'])),
+      // Sprint 4: puntos de partida por actividad (el administrador los cambia en Configuración).
+      puntosCapacitacion: '100',
+      puntosTrivia: '50',
+      puntosJuego: '30',
+      puntosTaller: '80',
+      // HU-064: duración de la campaña de premios y umbral de atención preferente (HU-065).
+      temporadaMeses: '3',
+      puntosAtencionPreferente: '300',
       valorPunto: '0.00',
       // RF-50-2 / RNF-24: reintento automático y vigencia máxima de la réplica institucional.
       reintentoValidacionMinutos: '5',
@@ -119,6 +128,9 @@ export class Database {
         ['demoInicializado'],
       );
       if (!done) await this.seed();
+      await this.sembrarDemoSprint4();
+      await this.sembrarAprendeModulos();
+      await this.sembrarCapacitacionesNuevas();
     }
   }
   /**
@@ -192,6 +204,7 @@ export class Database {
       ['admin@suma.ec', 'Andrea Molina', 'ADMIN', '0991234501'],
       ['gestor@suma.ec', 'Gabriel Ortiz', 'GESTOR', '0991234502'],
       ['socio@suma.ec', 'Daniela Medina', 'SOCIO', '0991234503'],
+      ['asesor@suma.ec', 'Patricio Jaramillo', 'ASESOR', '0991234504'],
     ]) {
       const rows = await this.query(
         'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","cuentaEstado","celularIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id',
@@ -232,6 +245,152 @@ export class Database {
       'INSERT INTO "Configuracion" (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING',
       ['demoInicializado', 'true'],
     );
+  }
+  /** Datos de demostración del Sprint 4 (una sola vez): asesor, capacitación publicada, taller y reto. */
+  async sembrarDemoSprint4() {
+    const [hecho] = await this.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['demoSprint4']);
+    if (hecho) return;
+    const ahora = new Date().toISOString();
+    const correo = 'asesor@suma.ec';
+    await this.query(
+      'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","celularIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING',
+      [this.datos.cifrar('correo', correo), 'Patricio Jaramillo', 'ASESOR', hashPassword('Suma2026!'), this.datos.cifrar('celular', '0991234504'), this.datos.correoIndice(correo), this.datos.huella('celular:0991234504') ?? null, 'Loja'],
+    );
+    await this.query('UPDATE "Usuario" SET activo=TRUE,"correoVerificado"=TRUE WHERE COALESCE("correoIndice",correo)=$1', [this.datos.correoIndice(correo) ?? correo]);
+    const [c] = await this.query(
+      `INSERT INTO "Capacitacion" (titulo,descripcion,tema,"duracionMin",estado,"puntajeMinimo","creadoEn","actualizadoEn","publicadaEn")
+       VALUES ($1,$2,'Presupuesto',20,'PUBLICADA',70,$3,$3,$3) RETURNING id`,
+      ['Arma tu primer presupuesto', 'Aprende a ordenar tus ingresos y gastos con la regla 50-30-20 y detecta los gastos hormiga.', ahora],
+    );
+    await this.query(
+      `INSERT INTO "MaterialCapacitacion" ("capacitacionId",tipo,titulo,contenido,orden) VALUES ($1,'TEXTO',$2,$3,1)`,
+      [c.id, 'Lectura: la regla 50-30-20', 'Un presupuesto es un plan de lo que entra y lo que sale cada mes. La regla 50-30-20 propone destinar el 50 % del ingreso a necesidades (arriendo, comida, servicios), el 30 % a gustos y el 20 % al ahorro o a pagar deudas.\n\nLos gastos hormiga son pequeños consumos diarios —un café, un snack, una recarga— que parecen poco pero al mes suman bastante. Anótalos una semana y decide cuáles recortar.\n\nRevisa tu presupuesto cada mes y ajusta: si los gastos superan a los ingresos, recorta primero los gustos antes de endeudarte.'],
+    );
+    await this.query(
+      `INSERT INTO "MaterialCapacitacion" ("capacitacionId",tipo,titulo,url,orden) VALUES ($1,'ENLACE',$2,$3,2)`,
+      [c.id, 'Productos de ahorro de la Cooperativa', 'https://www.lorente.fin.ec/'],
+    );
+    let orden = 0;
+    for (const [tipo, enunciado, opciones, correctas, tema] of [
+      ['UNICA', 'En la regla 50-30-20, ¿qué porcentaje va al ahorro?', ['50 %', '30 %', '20 %'], [2], 'Regla 50-30-20'],
+      ['VF', 'Un presupuesto solo sirve para personas con ingresos altos.', [], [1], 'Qué es un presupuesto'],
+      ['MULTIPLE', '¿Cuáles son necesidades básicas?', ['Arriendo', 'Comida', 'Entradas al cine', 'Servicios básicos'], [0, 1, 3], 'Necesidades y gustos'],
+      ['UNICA', '¿Qué son los gastos hormiga?', ['Pequeños gastos diarios que suman mucho', 'Gastos de mascotas', 'Pagos de luz y agua'], [0], 'Gastos hormiga'],
+      ['UNICA', 'Si tus gastos superan tus ingresos, ¿qué haces primero?', ['Pido otro crédito', 'Recorto gastos', 'No hago nada'], [1], 'Ajustar el presupuesto'],
+      ['ABIERTA', '¿Qué gasto hormiga vas a recortar este mes?', [], [], 'Gastos hormiga'],
+    ])
+      await this.query(
+        'INSERT INTO "PreguntaCapacitacion" ("capacitacionId",tipo,enunciado,opciones,correctas,tema,orden) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+        [c.id, tipo, enunciado, JSON.stringify(tipo === 'VF' ? ['Verdadero', 'Falso'] : opciones), JSON.stringify(correctas), tema, ++orden],
+      );
+    const enDias = (dias, hora) => {
+      const d = new Date(Date.now() + dias * 86400000);
+      return new Date(d.toISOString().slice(0, 10) + 'T' + hora + ':00-05:00').toISOString();
+    };
+    await this.query(
+      `INSERT INTO "Taller" (titulo,descripcion,fecha,"duracionMin",lugar,cupos,"creadoEn","actualizadoEn") VALUES ($1,$2,$3,90,$4,25,$5,$5)`,
+      ['Economía circular: ahorra reutilizando', 'Ideas prácticas para reducir gastos del hogar reparando, reutilizando y reciclando. Incluye un ejercicio de presupuesto.', enDias(6, '17:00'), 'Agencia Matriz, Loja', ahora],
+    );
+    const hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+    const fin = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    await this.query(
+      `INSERT INTO "Reto" (titulo,descripcion,actividad,meta,puntos,inicio,fin,"creadoEn") VALUES ($1,$2,'TRIVIA',3,60,$3,$4,$5)`,
+      ['Semana de la trivia', 'Juega 3 partidas de trivia de educación financiera antes del cierre.', hoy, fin, ahora],
+    );
+    await this.query('INSERT INTO "Configuracion" (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING', ['demoSprint4', 'true']);
+  }
+  /**
+   * Demo: la capacitación «Arma tu primer presupuesto» pasa al formato por módulos (una sola vez).
+   * Reinicia el avance de esa capacitación para recorrerla desde el inicio y completa los talleres.
+   */
+  async sembrarAprendeModulos() {
+    const [hecho] = await this.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['demoAprendeModulosV2']);
+    if (hecho) return;
+    const ahora = new Date().toISOString();
+    await this.transaction(async (client) => {
+      await this.recrearCapacitacionDemo(CAPACITACION_PRESUPUESTO, ahora, client);
+      const enDias = (dias, hora) => {
+        const d = new Date(Date.now() + dias * 86400000);
+        return new Date(d.toISOString().slice(0, 10) + 'T' + hora + ':00-05:00').toISOString();
+      };
+      for (const t of TALLERES_INICIALES) {
+        const datos = [t.descripcion, t.modalidad, t.lugar, t.enlace, t.duracionMin, t.cupos, t.facilitador, t.portada, JSON.stringify(t.agenda), ahora];
+        const [previo] = await this.query('SELECT id FROM "Taller" WHERE titulo=$1', [t.titulo], client);
+        if (previo)
+          await this.query(
+            `UPDATE "Taller" SET descripcion=$2,modalidad=$3,lugar=$4,enlace=$5,"duracionMin"=$6,cupos=$7,facilitador=$8,portada=$9,agenda=$10,"actualizadoEn"=$11 WHERE id=$1`,
+            [previo.id, ...datos],
+            client,
+          );
+        else
+          await this.query(
+            `INSERT INTO "Taller" (descripcion,modalidad,lugar,enlace,"duracionMin",cupos,facilitador,portada,agenda,"creadoEn","actualizadoEn",titulo,fecha)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$11,$12)`,
+            [...datos, t.titulo, enDias(t.dias, t.hora)],
+            client,
+          );
+      }
+      await this.query('INSERT INTO "Configuracion" (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING', ['demoAprendeModulosV2', 'true'], client);
+    });
+  }
+  /** Demo: crea (o rehace desde cero) una capacitación por módulos con su contenido de partida. */
+  async recrearCapacitacionDemo(c, ahora, client) {
+    let [fila] = await this.query('SELECT id FROM "Capacitacion" WHERE titulo=$1', [c.titulo], client);
+    if (!fila)
+      [fila] = await this.query(
+        `INSERT INTO "Capacitacion" (titulo,tema,estado,"creadoEn","actualizadoEn","publicadaEn") VALUES ($1,$2,'PUBLICADA',$3,$3,$3) RETURNING id`,
+        [c.titulo, c.tema, ahora],
+        client,
+      );
+    const id = fila.id;
+    for (const tabla of ['Certificado', 'IntentoCapacitacion', 'InscripcionCapacitacion', 'PreguntaCapacitacion', 'MaterialCapacitacion', 'ModuloCapacitacion'])
+      await this.query(`DELETE FROM "${tabla}" WHERE "capacitacionId"=$1`, [id], client);
+    await this.query(`DELETE FROM "Valoracion" WHERE actividad='CAPACITACION' AND "actividadId"=$1`, [id], client);
+    await this.query(
+      `UPDATE "Capacitacion" SET descripcion=$2,tema=$3,nivel=$4,"duracionMin"=$5,"puntajeMinimo"=$6,portada=$7,aprendizajes=$8,requisitos=$9,
+         "mostrarRespuestas"=TRUE,estado='PUBLICADA',"actualizadoEn"=$10,"publicadaEn"=COALESCE("publicadaEn",$10) WHERE id=$1`,
+      [id, c.descripcion, c.tema, c.nivel, c.duracionMin, c.puntajeMinimo, c.portada, JSON.stringify(c.aprendizajes), JSON.stringify(c.requisitos), ahora],
+      client,
+    );
+    let ordenLeccion = 0;
+    let ordenPregunta = 0;
+    const pregunta = (p, moduloId) =>
+      this.query(
+        'INSERT INTO "PreguntaCapacitacion" ("capacitacionId","moduloId",tipo,enunciado,opciones,correctas,tema,explicacion,orden) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [id, moduloId, p.tipo, p.enunciado, JSON.stringify(p.opciones), JSON.stringify(p.correctas), p.tema, p.explicacion ?? '', ++ordenPregunta],
+        client,
+      );
+    for (const [i, m] of c.modulos.entries()) {
+      const [modulo] = await this.query(
+        'INSERT INTO "ModuloCapacitacion" ("capacitacionId",titulo,descripcion,orden) VALUES ($1,$2,$3,$4) RETURNING id',
+        [id, m.titulo, m.descripcion, i + 1],
+        client,
+      );
+      for (const l of m.lecciones)
+        await this.query(
+          'INSERT INTO "MaterialCapacitacion" ("capacitacionId","moduloId",tipo,titulo,url,contenido,transcripcion,minutos,orden) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+          [id, modulo.id, l.tipo, l.titulo, l.url ?? null, l.contenido ?? null, l.transcripcion ?? '', l.minutos, ++ordenLeccion],
+          client,
+        );
+      for (const p of m.preguntas) await pregunta(p, modulo.id);
+    }
+    for (const p of c.final) await pregunta(p, null);
+  }
+  /** Demo: agrega las capacitaciones de partida que llegaron después, cada una una sola vez. */
+  async sembrarCapacitacionesNuevas() {
+    const pendientes = [
+      ['demoEconomiaCircular', CAPACITACION_ECONOMIA_CIRCULAR],
+      ['demoCreditoResponsableV2', CAPACITACION_CREDITO],
+    ];
+    for (const [clave, capacitacion] of pendientes) {
+      const [hecho] = await this.query('SELECT valor FROM "Configuracion" WHERE clave=$1', [clave]);
+      if (hecho) continue;
+      const ahora = new Date().toISOString();
+      await this.transaction(async (client) => {
+        await this.recrearCapacitacionDemo(capacitacion, ahora, client);
+        await this.query('INSERT INTO "Configuracion" (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING', [clave, 'true'], client);
+      });
+    }
   }
   async close() {
     await this.pool.end();

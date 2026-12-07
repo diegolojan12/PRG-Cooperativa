@@ -215,11 +215,16 @@ export interface Configuracion {
   mensajeBienvenida: string;
   puntosCapacitacion?: string;
   puntosTrivia?: string;
+  puntosJuego?: string;
   puntosTaller?: string;
   puntosReto?: string;
   valorPunto?: string;
   /** Términos propios que bloquea la moderación previa de la comunidad, separados por comas. */
   palabrasBloqueadas?: string;
+  /** HU-064: meses que dura cada campaña de premios (1 a 12). */
+  temporadaMeses?: string;
+  /** HU-065: puntos acumulados para tener atención preferente con un asesor. */
+  puntosAtencionPreferente?: string;
 }
 
 export interface Actividad {

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-hidden="true">
+  <defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#f)"/>
+  <circle cx="560" cy="60" r="120" fill="#ffd34d" opacity=".5"/>
+  <circle cx="70" cy="330" r="90" fill="#fff9e6" opacity=".8"/>
+  <g transform="translate(150 70)">
+    <rect x="0" y="0" width="220" height="230" rx="18" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <rect x="0" y="0" width="220" height="46" rx="18" fill="#12315f"/>
+    <rect x="0" y="28" width="220" height="18" fill="#12315f"/>
+    <rect x="24" y="16" width="90" height="12" rx="6" fill="#ffc400"/>
+    <g fill="#e9edf3"><rect x="24" y="72" width="172" height="14" rx="7"/><rect x="24" y="104" width="172" height="14" rx="7"/><rect x="24" y="136" width="172" height="14" rx="7"/></g>
+    <rect x="24" y="72" width="86" height="14" rx="7" fill="#2b6cb5"/>
+    <rect x="24" y="104" width="52" height="14" rx="7" fill="#ffc400"/>
+    <rect x="24" y="136" width="34" height="14" rx="7" fill="#1f8a5b"/>
+    <rect x="24" y="178" width="120" height="28" rx="14" fill="#fff4cc" stroke="#12315f" stroke-width="3"/>
+    <text x="84" y="198" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#12315f" text-anchor="middle">50 · 30 · 20</text>
+  </g>
+  <g transform="translate(430 150)">
+    <circle cx="60" cy="60" r="62" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <path d="M60 60 L60 -2 A62 62 0 0 1 119 79 Z" fill="#2b6cb5"/>
+    <path d="M60 60 L119 79 A62 62 0 0 1 24 110 Z" fill="#ffc400"/>
+    <path d="M60 60 L24 110 A62 62 0 0 1 9 25 Z" fill="#1f8a5b"/>
+    <circle cx="60" cy="60" r="24" fill="#ffffff"/>
+  </g>
+  <g transform="translate(470 40)" fill="#ffc400" stroke="#8a6500" stroke-width="3">
+    <ellipse cx="30" cy="62" rx="30" ry="10"/><ellipse cx="30" cy="50" rx="30" ry="10"/><ellipse cx="30" cy="38" rx="30" ry="10"/>
+  </g>
+</svg>

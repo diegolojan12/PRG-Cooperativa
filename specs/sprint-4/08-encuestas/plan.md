@@ -1,0 +1,55 @@
+# Plan técnico · Encuestas de satisfacción
+
+Especificación: [`especificacion.md`](especificacion.md) · Estado: En construcción
+
+## 1. Chequeo contra la constitución
+
+| Principio | ¿Se cumple? | Nota |
+| --------- | ----------- | ---- |
+| II. Nada quemado | Sí | Parámetros en `Configuracion`; módulos en `Modulo` |
+| III. Seguridad | Sí | Permisos validados en el servidor por módulo |
+| IV. Trazabilidad | Sí | No aplica (respuesta del socio). |
+| V. Prueba por criterio | Sí | Cada CA tiene prueba que cita su RF o HU |
+| VI. Accesibilidad | Sí | WCAG 2.2 AA, teclado y 360 a 1920 px |
+| VII. Arquitectura | Sí | Reglas en `dominio/`, migración `sprint4-gamificacion.sql`, sin dependencias nuevas |
+
+## 2. Modelo de datos · `backend/migraciones/sprint4-gamificacion.sql`
+
+| Cambio | Para qué |
+| ------ | -------- |
+| `Valoracion` (actividad, actividadId, usuarioId, respuestas JSON, comentario, fecha) PK compuesta | CA-01 |
+
+## 3. API
+
+| Método | Ruta | Acceso | Respuesta |
+| ------ | ---- | ------ | --------- |
+| POST | `/api/valoraciones` | sesión | `{actividad, actividadId, respuestas, comentario}` · 409 |
+| GET | `/api/valoraciones/resumen` | gestor | promedios por actividad |
+
+## 4. Dominio
+
+`Valoraciones.validar()` en `dominio/aprendizaje.mjs`.
+
+## 5. Frontend
+
+| Pantalla | Ruta | Archivos |
+| -------- | ---- | -------- |
+| Encuesta al terminar la capacitación o tras el taller | `/panel/aprende` | `features/aprende/encuesta.component.ts` |
+
+## 6. Bitácora
+
+No aplica (respuesta del socio).
+
+## 7. Estrategia de pruebas
+
+| Criterio | Tipo de prueba | Archivo |
+| -------- | -------------- | ------- |
+| CA-01 a CA-05 | Integración API | `backend/test/sprint4.test.mjs` |
+
+## 8. Decisiones y riesgos
+
+Sin decisiones adicionales.
+
+## Referencias vigentes
+
+Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de trazabilidad](../../TRAZABILIDAD.md) para identificadores, épicas, sprints y modelo UML. Las HU-064 a HU-071 nacen de la reunión con la Cooperativa del 2026-12-05 (campañas de premios, convenios, asesor comercial); sus UR y RF se asignan al actualizar la matriz de requisitos.

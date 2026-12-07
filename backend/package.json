@@ -22,7 +22,7 @@
     "db:respaldo": "node --env-file=.env scripts/respaldo.mjs",
     "db:replica": "node --env-file=.env scripts/cargar-replica.mjs",
     "start:local": "node --env-file=.env dist/main.js",
-    "test:sprint": "node --env-file-if-exists=.env --test test/sprint.test.mjs test/sprint3.test.mjs test/apertura.test.mjs",
+    "test:sprint": "node --env-file-if-exists=.env --test test/sprint.test.mjs test/sprint3.test.mjs test/sprint4.test.mjs test/sprint5.test.mjs test/apertura.test.mjs",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.mjs",
     "admin:email": "node --env-file-if-exists=.env scripts/admin-email.mjs",
     "mail:verify": "node --env-file-if-exists=.env scripts/verificar-correo.mjs",
@@ -35,11 +35,13 @@
     "@nestjs/platform-express": "^12.0.1",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
+    "mammoth": "^1.13.1",
     "nodemailer": "^10.3.1",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "unpdf": "^2.2.3"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",

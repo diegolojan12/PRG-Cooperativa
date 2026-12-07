@@ -16,6 +16,41 @@
     <!-- Seguimiento de la invitación: solo aparece si la cuenta llegó por un referido. -->
     <app-mi-invitacion-estado />
 
+    <!-- En celular y tableta la columna derecha quedaría al final de las publicaciones:
+         su resumen va aquí arriba, en desplegables, y sigue el orden visual con el teclado. -->
+    @if (compacto()) {
+      <div class="cm-plegables">
+        <details class="cm-card cm-plegable" open>
+          <summary>
+            <span class="cm-plegable-icono"><app-icon name="points" /></span>
+            <h2>Mi progreso</h2>
+            @if (inicio(); as i) {
+              <small>{{ i.saldo | number }} pts</small>
+            }
+            <app-icon class="cm-plegable-flecha" name="chevron" />
+          </summary>
+          <ng-container [ngTemplateOutlet]="progresoTpl" />
+        </details>
+        <details class="cm-card cm-plegable">
+          <summary>
+            <span class="cm-plegable-icono"><app-icon name="lucide-calendario" /></span>
+            <h2>Próximos talleres</h2>
+            <small>{{ talleres().length }}</small>
+            <app-icon class="cm-plegable-flecha" name="chevron" />
+          </summary>
+          <ng-container [ngTemplateOutlet]="talleresTpl" />
+        </details>
+        <details class="cm-card cm-plegable">
+          <summary>
+            <span class="cm-plegable-icono"><app-icon name="actividad" /></span>
+            <h2>Tendencias en SUMA</h2>
+            <app-icon class="cm-plegable-flecha" name="chevron" />
+          </summary>
+          <ng-container [ngTemplateOutlet]="tendenciasTpl" />
+        </details>
+      </div>
+    }
+
     <form class="cm-card cm-compose" (submit)="$event.preventDefault(); publicar()">
       <span class="cm-avatar">{{ iniciales() }}</span>
       <div class="cm-compose-body">
@@ -51,11 +86,6 @@
       }
     </div>
 
-    <p class="cm-demo-note" role="note">
-      <app-icon name="alert" />Vista previa: estas publicaciones son de ejemplo. El módulo Comunidad
-      las reemplazará con las reales.
-    </p>
-
     @for (p of visibles(); track p.id) {
       <article
         class="cm-card cm-post"
@@ -74,7 +104,17 @@
           <h2>{{ p.titulo }}</h2>
         }
         <p>{{ p.texto }}</p>
-        @if (p.destacado && p.icono) {
+        @if (p.imagen && p.enlace) {
+          <a class="cm-portada" [routerLink]="p.enlace" tabindex="-1" aria-hidden="true">
+            <img [src]="p.imagen" alt="" width="640" height="360" loading="lazy" />
+            @if (p.puntos) {
+              <span class="cm-pts">+{{ p.puntos }} pts</span>
+            }
+          </a>
+          <a class="cm-ir" [routerLink]="p.enlace">
+            {{ p.accion }}<span class="s-sr-only">: {{ p.titulo }}</span><app-icon name="arrow" />
+          </a>
+        } @else if (p.destacado && p.icono) {
           <div class="cm-media" [attr.data-tono]="p.tono" aria-hidden="true">
             <app-icon [name]="p.icono" />
             <strong>{{ p.destacado }}</strong>
@@ -141,42 +181,41 @@
   </div>
 
   <aside class="cm-aside" aria-label="Tu resumen">
-    <section class="cm-card cm-widget">
-      <h2>Mi progreso</h2>
-      @if (resumen(); as r) {
+    <!-- HU-032 / RF-48: saldo, nivel, campaña y accesos directos del socio. -->
+    @if (!compacto()) {
+      <section class="cm-card cm-widget" aria-labelledby="progresoTitulo">
+        <h2 id="progresoTitulo">Mi progreso</h2>
+        <ng-container [ngTemplateOutlet]="progresoTpl" />
+      </section>
+    }
+    <ng-template #progresoTpl>
+      @if (inicio(); as i) {
         <div class="cm-points">
-          <div class="cm-donut" [style.--p]="avance()">
-            <span [appContar]="r.puntos"></span>
-          </div>
-          <div>
-            <strong>Mis puntos</strong>
-            @if (session.usuario()?.cuentaVerificada) {
-              <p>{{ avance() }}% de tus referidos ya son exitosos.</p>
+          <app-guayacan-arbol [cerca]="true" [etapa]="etapa()" [etiqueta]="'Tu guayacán en la etapa ' + (i.nivel ?? 'semilla')" />
+          <div class="cm-points__datos">
+            <strong>{{ i.nivel ?? 'Mis puntos' }}</strong>
+            <span class="cm-points__saldo"><b [appContar]="i.saldo"></b> pts</span>
+            @if (i.siguiente) {
+              <p>Te faltan {{ i.faltan | number }} pts para {{ i.siguiente }}.</p>
             } @else {
-              <p>Sumas puntos al participar en SUMA.</p>
+              <p>¡Estás en el nivel más alto!</p>
             }
           </div>
         </div>
-        <!-- Solo quien puede referir (cuenta verificada) ve sus números de referidos. -->
-        @if (session.usuario()?.cuentaVerificada) {
-          <div class="cm-mini-stats">
-            <div>
-              <strong [appContar]="r.referidos"></strong
-              ><small>Referidos</small>
-            </div>
-            <div>
-              <strong [appContar]="r.estados.EXITOSO"></strong
-              ><small>Exitosos</small>
-            </div>
-          </div>
+        <div class="cm-points__barra" role="progressbar" aria-label="Avance al siguiente nivel" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="i.progreso">
+          <span [style.width.%]="i.progreso"></span>
+        </div>
+        <p class="cm-foot">
+          Tu saldo vence en {{ i.temporada.diasRestantes }} día(s), al cerrar la {{ i.temporada.nombre }}.
+        </p>
+        @if (i.atencionPreferente) {
+          <p class="cm-foot"><app-icon name="lucide-medalla" /> Tienes atención preferente con un asesor.</p>
         }
-        @if (session.puede('puntos')) {
-          <a class="cm-foot" routerLink="/panel/puntos">Ver mi saldo e historial</a>
-        }
+        <a class="cm-foot cm-ver-puntos" routerLink="/panel/puntos">Ver mis puntos y niveles<app-icon name="arrow" /></a>
       } @else {
         <div class="cm-skel" role="status" aria-label="Cargando tu resumen"><i></i><i></i><i></i></div>
       }
-    </section>
+    </ng-template>
     <!-- HU-027 / RF-13-8: campañas activas de la provincia, con los puntos para ambas partes. -->
     @if (campanias().length) {
       <section class="cm-card cm-widget" aria-labelledby="campaniasTitulo">
@@ -195,16 +234,17 @@
         }
       </section>
     }
-    <!-- HU-017 / HU-018 / RF-06-2: compartir en menos de 15 s; solo con la cuenta de la Cooperativa verificada. -->
-    @if (session.puede('referidos') && session.usuario()?.cuentaVerificada) {
-      <section class="cm-card cm-widget" aria-labelledby="invitaTitulo">
-        <h2 id="invitaTitulo">Invita y gana</h2>
-        <app-invitacion [compacta]="true" />
-        <a class="cm-foot" routerLink="/panel/mi-cuenta">Ver mi código QR</a>
+    @if (!compacto()) {
+      <section class="cm-card cm-widget" aria-labelledby="tendenciasTitulo">
+        <h2 id="tendenciasTitulo">Tendencias en SUMA</h2>
+        <ng-container [ngTemplateOutlet]="tendenciasTpl" />
+      </section>
+      <section class="cm-card cm-widget" aria-labelledby="proximasTitulo">
+        <h2 id="proximasTitulo">Próximos talleres</h2>
+        <ng-container [ngTemplateOutlet]="talleresTpl" />
       </section>
     }
-    <section class="cm-card cm-widget" aria-labelledby="tendenciasTitulo">
-      <h2 id="tendenciasTitulo">Tendencias en SUMA</h2>
+    <ng-template #tendenciasTpl>
       <ol class="cm-trends">
         @for (t of tendencias(); track t.id) {
           <li>
@@ -216,21 +256,22 @@
           </li>
         }
       </ol>
-    </section>
-    <section class="cm-card cm-widget">
-      <h2>Próximas actividades</h2>
-      @for (e of eventos; track e.titulo) {
+    </ng-template>
+    <ng-template #talleresTpl>
+      @for (t of talleres(); track t.id) {
         <div class="cm-event">
-          <span class="cm-date"
-            >{{ e.dia }}<small>{{ e.mes }}</small></span
-          >
+          <span class="cm-date">{{ t.fecha | date: 'dd' : '-0500' }}<small>{{ mes(t.fecha) }}</small></span>
           <div>
-            <strong>{{ e.titulo }}</strong>
-            <span>{{ e.detalle }}</span>
+            <strong>{{ t.titulo }}</strong>
+            <span>{{ t.enlace ? 'Virtual' : t.lugar }} · {{ t.miEstado === 'INSCRITO' ? 'Inscrito' : (t.libres ?? 0) + ' cupos' }}</span>
           </div>
         </div>
+      } @empty {
+        <p>No hay talleres programados por ahora.</p>
       }
-      <p class="cm-foot">Ejemplo de agenda. Se conectará al módulo de talleres.</p>
-    </section>
+      @if (session.puede('aprende')) {
+        <a class="cm-foot" routerLink="/panel/aprende" [queryParams]="{ ver: 'talleres' }">Ver todos los talleres</a>
+      }
+    </ng-template>
   </aside>
 </div>

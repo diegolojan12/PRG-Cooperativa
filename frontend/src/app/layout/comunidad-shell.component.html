@@ -54,6 +54,12 @@
         ><span class="logoIcon"><i></i><i></i><i></i></span>SUMA<em aria-hidden="true">.</em></a
       >
       <div class="cm-top-actions">
+        <!-- En celular el menú lateral no está: el botón de referir sube a la barra superior. -->
+        @if (puedeReferir()) {
+          <a class="cm-top-cta" routerLink="/panel/referidos" [queryParams]="{ nuevo: 1 }">
+            <app-icon name="plus" />Nuevo referido
+          </a>
+        }
         @if (session.puede('notificaciones')) {
           <a routerLink="/panel/notificaciones" class="cm-icon-btn" aria-label="Ver notificaciones"
             ><app-icon name="notificaciones" />

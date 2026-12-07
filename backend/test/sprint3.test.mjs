@@ -349,7 +349,8 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
 
     await t.test('HU-028 / RF-12-3 / RF-12-4: saldo disponible, acumulado e historial de 20 por página', async () => {
       await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosTrivia', '3']);
-      const servicio = new AcreditacionPuntos(db, () => null);
+      // Como en producción, cada movimiento queda en la campaña de premios vigente (HU-064).
+      const servicio = new AcreditacionPuntos(db, () => null, async (client) => (await api.sprint4.temporadas.vigente(client)).id);
       for (let i = 1; i <= 21; i++) {
         const fecha = new Date(Date.now() + i * 1000).toISOString();
         await db.transaction((client) => servicio.registrar('TRIVIA', 1000 + i, [socioDemo.id], fecha, client));

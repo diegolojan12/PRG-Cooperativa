@@ -1,14 +1,18 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import { CampaniaVigente, PaginaPuntos } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { GuayacanArbolComponent, etapaDeNivel } from '../sprint4/guayacan-arbol.component';
+import { NivelesGuayacanComponent } from '../sprint4/niveles-guayacan.component';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 import { ReferidosApi } from '../referidos/referidos.api';
+import { FilaRanking, Nivel, ResumenPuntos, Sprint4Api } from '../sprint4/sprint4.api';
 
 /**
  * Mis puntos (HU-028 · RF-12-3, RF-12-4): saldo disponible y acumulado por separado, e historial
@@ -17,7 +21,7 @@ import { ReferidosApi } from '../referidos/referidos.api';
  */
 @Component({
   selector: 'app-puntos-page',
-  imports: [DatePipe, DecimalPipe, RouterLink, IconComponent, PaginadorComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, IconComponent, ModalComponent, NivelesGuayacanComponent, GuayacanArbolComponent, PaginadorComponent],
   template: `
     <div class="s-page-heading">
       <div>
@@ -34,18 +38,110 @@ import { ReferidosApi } from '../referidos/referidos.api';
       </div>
     }
 
+    @if (resumen(); as r) {
+      <section class="g-temporada" [attr.data-urgente]="r.temporada.diasRestantes <= 7" aria-label="Campaña de premios">
+        <span class="s-feature-icon yellow"><app-icon name="lucide-objetivo" /></span>
+        <div>
+          <strong>{{ r.temporada.nombre }}</strong>
+          <p>
+            Tus puntos de esta campaña vencen el {{ r.temporada.ultimoDia + 'T12:00:00' | date: 'dd/MM/yyyy' }}.
+            Úsalos antes de que termine.
+          </p>
+        </div>
+        <span class="g-dias">
+          <app-icon name="lucide-reloj-arena" />
+          <span>
+            Quedan <strong>{{ r.temporada.diasRestantes }} {{ r.temporada.diasRestantes === 1 ? 'día' : 'días' }}</strong>
+          </span>
+        </span>
+      </section>
+
+      <div class="g-grid g-grid--nivel g-seccion">
+        <section class="g-card g-nivel" aria-labelledby="nivelTitulo">
+          <div class="g-nivel__cabeza">
+            <app-guayacan-arbol [cerca]="true" [etapa]="etapaActual()" [etiqueta]="'Tu guayacán en la etapa ' + (r.nivel.actual?.nombre ?? 'semilla')" />
+            <div>
+              <h2 id="nivelTitulo" class="g-nivel-titulo">Tu nivel</h2>
+              <div class="g-nivel-top">
+                <strong>{{ r.nivel.actual?.nombre ?? 'Sin nivel' }}</strong>
+                @if (r.nivel.siguiente; as sig) {
+                  <span>Siguiente: {{ sig.nombre }}</span>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="g-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="r.nivel.progreso" aria-label="Avance al siguiente nivel">
+            <span [style.width.%]="r.nivel.progreso"></span>
+          </div>
+          <p>
+            @if (r.nivel.siguiente) {
+              Te faltan <strong>{{ r.nivel.faltan | number }} pts</strong> acumulados para subir.
+            } @else {
+              ¡Llegaste al nivel más alto!
+            }
+          </p>
+          <button type="button" class="s-secondary g-nivel-ver" (click)="abrirNiveles()">
+            <app-icon name="lucide-brote" />Ver todos los niveles
+          </button>
+        </section>
+        <section class="g-card" aria-labelledby="rankTitulo">
+          <h2 id="rankTitulo">Ranking de la campaña</h2>
+          <ol class="g-ranking">
+            @for (f of ranking(); track f.posicion) {
+              <li [attr.data-yo]="f.yo">
+                <b>{{ f.posicion }}</b>
+                <span>{{ f.yo ? 'Tú' : f.nombre }}<small>{{ f.nivel }}</small></span>
+                <span>{{ f.puntos | number }} pts</span>
+              </li>
+            } @empty {
+              <li><span></span><span>Aún no hay puntos en esta campaña.</span></li>
+            }
+          </ol>
+          @if (!perfilPublico()) {
+            <small class="g-nota">No apareces en el ranking porque tu perfil es privado. Puedes cambiarlo en <a routerLink="/panel/perfil">Mi perfil</a>.</small>
+          }
+        </section>
+      </div>
+
+      <section class="g-card g-seccion" aria-labelledby="insTitulo">
+        <h2 id="insTitulo">Mis insignias</h2>
+        @if (r.insignias.length) {
+          <ul class="g-insignias">
+            @for (i of r.insignias; track i.id) {
+              <li>
+                <span><app-icon [name]="i.icono" /></span>
+                <strong>{{ i.nombre }}</strong>
+                <small>{{ i.descripcion }}</small>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>Participa en trivias, capacitaciones y talleres para ganar tu primera insignia.</p>
+        }
+      </section>
+    }
+
     @if (datos(); as d) {
-      <section class="s-points-summary" aria-label="Saldo de puntos">
-        <div>
-          <span>Saldo disponible</span>
-          <strong>{{ d.disponible | number }} pts</strong>
-          <small>Lo que puedes usar en canjes.</small>
-        </div>
-        <div>
-          <span>Puntos acumulados</span>
-          <strong>{{ d.acumulado | number }} pts</strong>
-          <small>Todo lo que has ganado desde que te uniste.</small>
-        </div>
+      <section class="g-saldos" aria-label="Saldo de puntos">
+        <article class="g-saldo g-saldo--disponible">
+          <div class="g-saldo__top">
+            <span class="g-saldo__icono"><app-icon name="lucide-monedas" /></span>
+            <span class="g-saldo__tag">Para canjear</span>
+          </div>
+          <p class="g-saldo__valor">{{ d.disponible | number }} <span>pts</span></p>
+          <h2>Saldo disponible</h2>
+          <p>Puntos de la campaña actual que puedes usar en canjes.</p>
+          <a class="g-saldo__link" routerLink="/panel/recompensas">Ver recompensas <app-icon name="arrow" /></a>
+        </article>
+        <article class="g-saldo g-saldo--acumulado">
+          <div class="g-saldo__top">
+            <span class="g-saldo__icono"><app-icon name="lucide-medalla" /></span>
+            <span class="g-saldo__tag">Desde que te uniste</span>
+          </div>
+          <p class="g-saldo__valor">{{ d.acumulado | number }} <span>pts</span></p>
+          <h2>Puntos acumulados</h2>
+          <p>Todo lo que has ganado. Con ellos subes de nivel y no vencen.</p>
+        </article>
       </section>
     }
 
@@ -125,6 +221,17 @@ import { ReferidosApi } from '../referidos/referidos.api';
         />
       }
     </section>
+
+    @if (verNiveles()) {
+      <app-modal idTitulo="nivelesTitulo" (cerrar)="verNiveles.set(false)">
+        <h2 id="nivelesTitulo" tabindex="-1">Así crece tu guayacán</h2>
+        <p class="g-arbol__intro">
+          El guayacán es el árbol que pinta de amarillo los bosques secos de Loja. Cada nivel de SUMA es una etapa de su
+          crecimiento: elige uno para verlo.
+        </p>
+        <app-niveles-guayacan [niveles]="niveles()" [acumulado]="datos()?.acumulado ?? resumen()?.acumulado ?? 0" />
+      </app-modal>
+    }
   `,
 })
 export class PuntosPage implements OnInit {
@@ -132,14 +239,47 @@ export class PuntosPage implements OnInit {
   private referidos = inject(ReferidosApi);
   protected session = inject(SessionStore);
 
+  private sprint4 = inject(Sprint4Api);
   readonly datos = signal<PaginaPuntos | null>(null);
+  readonly resumen = signal<ResumenPuntos | null>(null);
+  readonly ranking = signal<FilaRanking[]>([]);
+  readonly perfilPublico = signal(true);
   readonly campanias = signal<CampaniaVigente[]>([]);
   readonly pagina = signal(1);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly niveles = signal<Nivel[]>([]);
+  readonly verNiveles = signal(false);
+  /** Etapa del guayacán que corresponde al nivel actual del socio. */
+  readonly etapaActual = computed(() => {
+    const orden = [...this.niveles()].sort((a, b) => a.umbral - b.umbral);
+    const indice = orden.findIndex((n) => n.nombre === this.resumen()?.nivel.actual?.nombre);
+    return indice < 0 ? 0 : etapaDeNivel(indice, orden.length);
+  });
+
+  /** Abre el guayacán con todos los niveles y lleva el foco a su título. */
+  async abrirNiveles(): Promise<void> {
+    if (!this.niveles().length) await this.cargarNiveles();
+    this.verNiveles.set(true);
+    setTimeout(() => document.getElementById('nivelesTitulo')?.focus(), 30);
+  }
+
+  private async cargarNiveles(): Promise<void> {
+    this.niveles.set(await firstValueFrom(this.sprint4.niveles()).catch(() => []));
+  }
 
   ngOnInit(): void {
     void this.cargar(1);
+    void this.cargarNiveles();
+    firstValueFrom(this.sprint4.resumenPuntos())
+      .then((r) => this.resumen.set(r))
+      .catch(() => this.resumen.set(null));
+    firstValueFrom(this.sprint4.ranking())
+      .then((r) => {
+        this.ranking.set(r.items);
+        this.perfilPublico.set(r.perfilPublico);
+      })
+      .catch(() => this.ranking.set([]));
     if (this.session.puede('referidos'))
       firstValueFrom(this.referidos.campaniasVigentes())
         .then((r) => this.campanias.set(r.items))

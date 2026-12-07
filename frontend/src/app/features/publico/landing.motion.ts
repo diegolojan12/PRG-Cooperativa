@@ -335,7 +335,7 @@ export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): 
       onUpdate: (st) => avisos.alOcultarCabecera(st.direction === 1 && st.scroll() > innerHeight * 0.7),
     });
 
-    /* ---------- 12. Escritorio: scroll horizontal de los pasos e historias a la deriva ---------- */
+    /* ---------- 12. Escritorio: scroll horizontal de los pasos y marcas a la deriva ---------- */
     mm.add(ESCRITORIO, () => {
       const pista = uno('[data-pista]');
       const ventana = pista?.parentElement;
@@ -377,7 +377,7 @@ export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): 
           },
         );
 
-      const fila = uno('[data-historias]');
+      const fila = uno('[data-marcas]');
       if (fila)
         gsap.fromTo(
           fila,
@@ -386,8 +386,8 @@ export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): 
             x: () => -(fila.scrollWidth - innerWidth * 0.88),
             ease: 'none',
             scrollTrigger: {
-              trigger: '.ld-historias',
-              start: 'top bottom',
+              trigger: fila,
+              start: 'top 80%',
               end: 'bottom top',
               scrub: true,
               invalidateOnRefresh: true,

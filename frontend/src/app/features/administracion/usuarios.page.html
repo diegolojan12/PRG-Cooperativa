@@ -90,6 +90,9 @@
                 <button type="button" class="s-secondary" (click)="abrirGestion(u)">
                   <app-icon name="edit" />Gestionar
                 </button>
+                @if (!rolesAdmin().has(u.rol)) {
+                  <app-ajuste-puntos [usuarioId]="u.id" [nombre]="u.nombre" />
+                }
               </td>
             </tr>
           } @empty {

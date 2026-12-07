@@ -52,6 +52,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/publico/recuperar.page').then((m) => m.RecuperarPage),
   },
   {
+    // RF-22-2: verificación pública del certificado por su código.
+    path: 'verificar-certificado',
+    title: 'Verificar certificado · SUMA',
+    loadComponent: () =>
+      import('./features/publico/verificar-certificado.page').then((m) => m.VerificarCertificadoPage),
+  },
+  {
     path: 'internas/iniciar-sesion.html',
     redirectTo: legacyAuth('/iniciar-sesion'),
     pathMatch: 'full',
@@ -115,6 +122,43 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
       },
+      // Sprint 4: retos, trivia, capacitaciones y talleres, productos de la Cooperativa.
+      modulo('retos', 'Retos', () => import('./features/sprint4/retos.page').then((m) => m.RetosPage)),
+      modulo('juegos', 'Juegos', () => import('./features/sprint4/juegos.page').then((m) => m.JuegosPage)),
+      {
+        ...modulo('juegos', 'Trivia financiera', () => import('./features/sprint4/trivia.page').then((m) => m.TriviaPage)),
+        path: 'juegos/trivia',
+      },
+      {
+        ...modulo('juegos', 'Juego', () => import('./features/sprint4/juego.page').then((m) => m.JuegoPage)),
+        path: 'juegos/:id',
+      },
+      modulo('aprende', 'Capacitaciones y talleres', () =>
+        import('./features/sprint4/aprende.page').then((m) => m.AprendePage),
+      ),
+      {
+        ...modulo('aprende', 'Mis certificados', () =>
+          import('./features/sprint4/certificados.page').then((m) => m.CertificadosPage),
+        ),
+        path: 'aprende/certificados',
+      },
+      {
+        ...modulo('aprende', 'Taller', () => import('./features/sprint4/taller.page').then((m) => m.TallerPage)),
+        path: 'aprende/taller/:id',
+      },
+      {
+        ...modulo('aprende', 'Capacitación', () =>
+          import('./features/sprint4/capacitacion.page').then((m) => m.CapacitacionPage),
+        ),
+        path: 'aprende/:id',
+      },
+      {
+        ...modulo('aprende', 'Capacitación en curso', () => import('./features/sprint4/curso.page').then((m) => m.CursoPage)),
+        path: 'aprende/:id/curso',
+      },
+      modulo('productos', 'Productos para ti', () =>
+        import('./features/sprint4/productos.page').then((m) => m.ProductosPage),
+      ),
       {
         path: 'acceso-denegado',
         title: 'Acceso denegado · SUMA',
@@ -196,6 +240,29 @@ export const routes: Routes = [
         title: 'Mi perfil · SUMA',
         loadComponent: () => import('./features/perfil/perfil.page').then((m) => m.PerfilPage),
       },
+      // Sprint 4: gestión de retos, trivia, capacitaciones y talleres; bandeja del asesor.
+      modulo('retos', 'Retos', () => import('./features/sprint4/retos.page').then((m) => m.RetosPage)),
+      modulo('juegos', 'Juegos', () => import('./features/sprint4/juegos.page').then((m) => m.JuegosPage)),
+      {
+        ...modulo('juegos', 'Banco de trivia', () => import('./features/sprint4/trivia.page').then((m) => m.TriviaPage)),
+        path: 'juegos/trivia',
+      },
+      {
+        ...modulo('juegos', 'Editor de juego', () => import('./features/sprint4/juego-editor.page').then((m) => m.JuegoEditorPage)),
+        path: 'juegos/:id',
+      },
+      modulo('aprende', 'Capacitaciones y talleres', () =>
+        import('./features/sprint4/aprende-gestion.page').then((m) => m.AprendeGestionPage),
+      ),
+      {
+        ...modulo('aprende', 'Capacitación', () =>
+          import('./features/sprint4/capacitacion-gestion.page').then((m) => m.CapacitacionGestionPage),
+        ),
+        path: 'aprende/:id',
+      },
+      modulo('oportunidades', 'Solicitudes de contacto', () =>
+        import('./features/sprint4/oportunidades.page').then((m) => m.OportunidadesPage),
+      ),
       {
         path: 'acceso-denegado',
         data: { titulo: 'Acceso denegado' },

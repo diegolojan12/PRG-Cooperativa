@@ -128,6 +128,24 @@
           </app-campo>
         }
         <app-campo
+          para="temporadaMeses"
+          etiqueta="Duración de la campaña de premios (meses)"
+          ayuda="De 1 a 12. Al cerrar la campaña los puntos no usados vencen. Se aplica a la siguiente campaña."
+          [requerido]="true"
+          [error]="errorDe('temporadaMeses')"
+        >
+          <input id="temporadaMeses" type="number" min="1" max="12" step="1" formControlName="temporadaMeses" aria-describedby="temporadaMeses-ayuda temporadaMeses-error" [attr.aria-invalid]="!!errorDe('temporadaMeses')" />
+        </app-campo>
+        <app-campo
+          para="puntosAtencionPreferente"
+          etiqueta="Puntos para atención preferente"
+          ayuda="Puntos acumulados desde los que un asesor atiende primero al socio. Ej. 300."
+          [requerido]="true"
+          [error]="errorDe('puntosAtencionPreferente')"
+        >
+          <input id="puntosAtencionPreferente" type="number" min="0" max="100000" step="1" formControlName="puntosAtencionPreferente" aria-describedby="puntosAtencionPreferente-ayuda puntosAtencionPreferente-error" [attr.aria-invalid]="!!errorDe('puntosAtencionPreferente')" />
+        </app-campo>
+        <app-campo
           para="valorPunto"
           etiqueta="Valor de un punto (USD)"
           ayuda="Dólares con hasta dos decimales. Ej. 0.25."
@@ -169,5 +187,6 @@
       </div>
     </div>
   </form>
+  <app-gamificacion-admin />
   <app-aviso-privacidad-admin />
 }

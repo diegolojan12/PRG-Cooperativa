@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-hidden="true">
+  <defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#f)"/>
+  <circle cx="560" cy="60" r="120" fill="#ffd34d" opacity=".5"/>
+  <circle cx="70" cy="330" r="90" fill="#fff9e6" opacity=".8"/>
+  <!-- Lazos entre personas -->
+  <path d="M215 175 Q320 95 425 175" fill="none" stroke="#12315f" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>
+  <path d="M215 175 Q320 255 425 175" fill="none" stroke="#c99700" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>
+  <!-- Persona izquierda -->
+  <g transform="translate(180 120)">
+    <circle cx="35" cy="34" r="30" fill="#12315f"/>
+    <path d="M-12 140 C-12 96 10 76 35 76 C60 76 82 96 82 140 Z" fill="#12315f"/>
+    <circle cx="35" cy="34" r="20" fill="#ffd9a8"/>
+  </g>
+  <!-- Persona derecha -->
+  <g transform="translate(390 120)">
+    <circle cx="35" cy="34" r="30" fill="#2b6cb5"/>
+    <path d="M-12 140 C-12 96 10 76 35 76 C60 76 82 96 82 140 Z" fill="#2b6cb5"/>
+    <circle cx="35" cy="34" r="20" fill="#e8b886"/>
+  </g>
+  <!-- Persona central que se suma -->
+  <g transform="translate(285 150)">
+    <circle cx="35" cy="34" r="24" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <path d="M0 130 C0 92 16 74 35 74 C54 74 70 92 70 130 Z" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <circle cx="35" cy="34" r="12" fill="#ffc400"/>
+  </g>
+  <g transform="translate(470 60)">
+    <circle cx="30" cy="30" r="30" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <path d="M30 16 V44 M16 30 H44" stroke="#c99700" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

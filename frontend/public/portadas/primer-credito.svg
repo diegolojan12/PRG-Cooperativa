@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-hidden="true">
+  <defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#ffd9b3"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#f)"/>
+  <circle cx="580" cy="300" r="140" fill="#ffc98f" opacity=".5"/>
+  <g transform="translate(120 70)">
+    <rect width="250" height="220" rx="16" fill="#ffffff" stroke="#12315f" stroke-width="4"/>
+    <text x="22" y="40" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#12315f">Tabla de pagos</text>
+    <g font-family="Arial, sans-serif" font-size="13" fill="#3d4f66">
+      <text x="22" y="76">Cuota 1</text><text x="22" y="106">Cuota 2</text><text x="22" y="136">Cuota 3</text><text x="22" y="166">Cuota 4</text>
+    </g>
+    <g fill="#e9edf3"><rect x="100" y="64" width="126" height="14" rx="7"/><rect x="100" y="94" width="126" height="14" rx="7"/><rect x="100" y="124" width="126" height="14" rx="7"/><rect x="100" y="154" width="126" height="14" rx="7"/></g>
+    <g fill="#2b6cb5"><rect x="100" y="64" width="90" height="14" rx="7"/><rect x="100" y="94" width="76" height="14" rx="7"/><rect x="100" y="124" width="60" height="14" rx="7"/><rect x="100" y="154" width="44" height="14" rx="7"/></g>
+    <rect x="22" y="184" width="110" height="20" rx="10" fill="#ffc400"/>
+  </g>
+  <g transform="translate(420 110)">
+    <rect width="150" height="110" rx="14" fill="#12315f"/>
+    <rect x="18" y="22" width="34" height="26" rx="5" fill="#ffc400"/>
+    <g fill="#ffffff" opacity=".85"><rect x="18" y="68" width="114" height="10" rx="5"/><rect x="18" y="86" width="70" height="10" rx="5"/></g>
+  </g>
+  <g transform="translate(470 40)"><circle cx="30" cy="30" r="30" fill="#ffffff" stroke="#12315f" stroke-width="4"/><text x="30" y="40" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#12315f" text-anchor="middle">%</text></g>
+</svg>

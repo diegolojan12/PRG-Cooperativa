@@ -40,6 +40,8 @@ function localizar(el: Element | null, main: HTMLElement): string | undefined {
  * Reintenta hasta 2 s: el origen puede depender de datos que aún se están cargando.
  */
 function enfocar(main: HTMLElement, origen?: string, intentos = 40): void {
+  // Con un diálogo abierto (por ejemplo, uno que abre la propia ruta) el foco se queda dentro de él.
+  if (document.querySelector('.s-modal')) return;
   const enOrigen = origen ? main.querySelector<HTMLElement>(origen) : null;
   const destino = enOrigen ?? (origen && intentos > 0 ? null : main.querySelector<HTMLElement>('h1'));
   if (!destino && intentos > 0) {

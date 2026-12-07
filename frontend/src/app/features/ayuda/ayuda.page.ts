@@ -16,7 +16,7 @@ const REFERIDOS: Pregunta[] = [
   {
     pregunta: '¿Cómo registro un referido?',
     respuesta:
-      'Entra a Referidos y selecciona “Nuevo referido”. Completa su nombre, correo y celular. Confirma que tienes autorización para compartir los datos y guarda el formulario. También puedes compartir tu enlace de invitación.',
+      'Selecciona “Nuevo referido”: verás tu código QR, tu enlace y botones para compartirlo por WhatsApp, Facebook u otras apps. Si prefieres que la cooperativa contacte a esa persona, elige “Registrar sus datos”, completa su nombre, correo y celular, y confirma que tienes su autorización.',
   },
   {
     pregunta: '¿Qué significa cada estado?',

@@ -23,6 +23,7 @@ import {
   nombreCompleto,
   sinCodigo,
 } from '../../shared/validacion';
+import { AjustePuntosComponent } from '../sprint4/ajuste-puntos.component';
 import { AdministracionApi } from './administracion.api';
 
 @Component({
@@ -34,6 +35,7 @@ import { AdministracionApi } from './administracion.api';
     IconComponent,
     ModalComponent,
     PaginadorComponent,
+    AjustePuntosComponent,
   ],
   templateUrl: './usuarios.page.html',
 })

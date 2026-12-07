@@ -1256,81 +1256,130 @@ html.lenis body {
   font-size: 18px;
 }
 
-/* ---------- Historias ---------- */
-.ld-historias {
+/* ---------- Marcas aliadas ---------- */
+.ld-marcas {
   padding: clamp(80px, 12vh, 140px) 0;
   overflow: hidden;
   background: var(--papel);
   color: var(--marino);
 }
-.ld-historias__cabecera {
+.ld-marcas__cabecera {
   padding: 0 var(--gutter);
   margin-bottom: 48px;
 }
-.ld-historias__cabecera h2 {
+.ld-marcas__cabecera h2 {
   margin-top: 16px;
   font-size: clamp(48px, 7vw, 118px);
 }
-.ld-historias__cabecera em {
+.ld-marcas__cabecera em {
   color: var(--azul-texto);
 }
-.ld-historias__fila {
+.ld-marcas__intro {
+  max-width: 620px;
+  margin-top: 20px;
+  color: var(--suave-osc);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.5;
+}
+.ld-marcas__fila {
   list-style: none;
   display: flex;
   gap: 20px;
   width: max-content;
   padding: 0 var(--gutter);
 }
-.ld-historia {
-  flex: 0 0 clamp(290px, 34vw, 480px);
+.ld-marcas__fila:focus-visible {
+  outline: 3px solid var(--azul-texto);
+  outline-offset: 6px;
+  border-radius: var(--borde);
+}
+.ld-marca {
+  flex: 0 0 clamp(270px, 24vw, 340px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: clamp(26px, 3vw, 40px);
+  gap: 14px;
+  padding: 22px;
   border-radius: var(--borde);
   background: #fff;
   box-shadow: 0 20px 50px rgb(18 49 95 / 8%);
 }
-.ld-historia p {
-  flex: 1;
-  font-size: clamp(19px, 1.6vw, 24px);
-  line-height: 1.4;
-}
-.ld-historia__comillas {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 90px;
-  line-height: 0.6;
-  color: var(--azul);
-}
-.ld-historia__autor {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.ld-historia__autor small {
-  display: block;
-  color: var(--suave-osc);
-  font-size: 14px;
-}
-.ld-historia__av {
+.ld-marca__logo {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  height: 112px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  background: #f4f6fa;
+}
+.ld-marca__logo img {
+  max-width: 100%;
+  max-height: 72px;
+  object-fit: contain;
+}
+.ld-marca__nombre-logo {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 30px;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--marino);
+}
+.ld-marca__etiqueta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid #c3cad6;
+  border-radius: 999px;
+  color: var(--suave-osc);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ld-marca--vigente .ld-marca__etiqueta {
+  border-color: var(--amarillo);
   background: var(--amarillo);
   color: var(--marino);
-  font-weight: 800;
 }
-.ld-historia--tinta {
-  background: var(--tinta);
-  color: #fff;
+.ld-marca__etiqueta app-icon {
+  width: 14px;
+  height: 14px;
 }
-.ld-historia--tinta .ld-historia__comillas {
-  color: var(--amarillo);
+.ld-marca__beneficio {
+  flex: 1;
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.25;
 }
-.ld-historia--tinta small {
-  color: var(--suave-claro);
+.ld-marca__datos {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--suave-osc);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ld-marca__datos app-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.ld-marcas__nota {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 760px;
+  margin: 36px var(--gutter) 0;
+  color: var(--suave-osc);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ld-marcas__nota app-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--azul-texto);
 }
 
 /* ---------- Llamada a la acción ---------- */
@@ -1607,17 +1656,17 @@ html.lenis body {
   .ld-cifras__grid {
     grid-template-columns: 1fr;
   }
-  .ld-historias__fila,
+  .ld-marcas__fila,
   .ld-pasos__pista {
     width: auto;
   }
-  .ld-historias__fila {
+  .ld-marcas__fila {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
   }
-  .ld-historia {
-    flex-basis: 84vw;
+  .ld-marca {
+    flex-basis: 80vw;
     scroll-snap-align: center;
   }
   .ld-footer__top {

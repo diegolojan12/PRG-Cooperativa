@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
@@ -32,7 +33,7 @@ import {
 import { InvitacionComponent } from './invitacion.component';
 import { FiltroReferidos, ReferidosApi } from './referidos.api';
 
-type Modal = 'form' | 'baja' | 'asociar';
+type Modal = 'invitar' | 'form' | 'baja' | 'asociar';
 
 @Component({
   selector: 'app-referidos-page',
@@ -52,6 +53,8 @@ export class ReferidosPage implements OnInit, OnDestroy {
   private api = inject(ReferidosApi);
   private avisos = inject(AvisoService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   protected session = inject(SessionStore);
   private fb = inject(FormBuilder).nonNullable;
   private consulta = 0;
@@ -62,6 +65,18 @@ export class ReferidosPage implements OnInit, OnDestroy {
   readonly etiquetasCausa = ETIQUETAS_CAUSA;
   readonly enCurso = enCurso;
   readonly textoEtapa = { HECHA: 'completada', EN_CURSO: 'en curso', PENDIENTE: 'pendiente' } as const;
+  readonly iconoEstado: Record<EstadoReferido, string> = {
+    INICIAL: 'lucide-enviar',
+    EN_REVISION: 'lucide-reloj-arena',
+    EXITOSO: 'lucide-check-circulo',
+    RECHAZADO: 'lucide-x-circulo',
+  };
+  readonly ayudaEstado: Record<EstadoReferido, string> = {
+    INICIAL: 'Registrados, aún sin cuenta',
+    EN_REVISION: 'Están abriendo su cuenta',
+    EXITOSO: 'Ya son socios de la cooperativa',
+    RECHAZADO: 'No completaron el proceso',
+  };
   total(porEstado: Record<EstadoReferido, number>): number {
     return ESTADOS.reduce((suma, e) => suma + (porEstado[e] ?? 0), 0);
   }
@@ -125,8 +140,12 @@ export class ReferidosPage implements OnInit, OnDestroy {
       firstValueFrom(this.api.campaniasVigentes())
         .then((r) => this.campanias.set(r.items))
         .catch(() => this.campanias.set([]));
-    if (params.has('nuevo') && (this.session.esAdmin() || this.session.usuario()?.cuentaVerificada))
-      this.abrirFormulario();
+    // «Nuevo referido» del menú o de la barra superior: abre la invitación aunque ya estés en esta página.
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+      if (!q.has('nuevo') || !(this.session.esAdmin() || this.session.usuario()?.cuentaVerificada)) return;
+      this.nuevoReferido();
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { nuevo: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    });
   }
   ngOnDestroy(): void {
     clearTimeout(this.busquedaTimer);
@@ -218,6 +237,16 @@ export class ReferidosPage implements OnInit, OnDestroy {
   }
 
   /* ---------- Modales ---------- */
+  /** «Nuevo referido»: el socio comparte su enlace o QR; la administración registra los datos. */
+  nuevoReferido(): void {
+    if (this.session.esAdmin()) {
+      void this.abrirFormulario();
+      return;
+    }
+    this.reiniciarErrores();
+    this.modal.set('invitar');
+    setTimeout(() => document.getElementById('invitarTitulo')?.focus(), 30);
+  }
   async abrirFormulario(ref?: Referido): Promise<void> {
     this.reiniciarErrores();
     this.seleccionado.set(ref ?? null);

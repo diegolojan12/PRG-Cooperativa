@@ -16,9 +16,9 @@ export const MODULOS_INICIALES = [
   { clave: 'referidos', etiqueta: 'Referidos', grupo: 'Tu espacio', icono: 'referidos', ambito: 'COMUN', disponible: true },
   { clave: 'puntos', etiqueta: 'Mis puntos', grupo: 'Tu espacio', icono: 'points', ambito: 'COMUN', disponible: true },
   { clave: 'comunidad', etiqueta: 'Comunidad', grupo: 'Comunidad', icono: 'usuarios', ambito: 'COMUN', disponible: false },
-  { clave: 'aprende', etiqueta: 'Capacitaciones y talleres', grupo: 'Comunidad', icono: 'book', ambito: 'COMUN', disponible: false },
-  { clave: 'juegos', etiqueta: 'Juegos', grupo: 'Comunidad', icono: 'game', ambito: 'COMUN', disponible: false },
-  { clave: 'retos', etiqueta: 'Retos', grupo: 'Comunidad', icono: 'gift', ambito: 'COMUN', disponible: false },
+  { clave: 'aprende', etiqueta: 'Capacitaciones y talleres', grupo: 'Comunidad', icono: 'book', ambito: 'COMUN', disponible: true },
+  { clave: 'juegos', etiqueta: 'Juegos', grupo: 'Comunidad', icono: 'game', ambito: 'COMUN', disponible: true },
+  { clave: 'retos', etiqueta: 'Retos', grupo: 'Comunidad', icono: 'gift', ambito: 'COMUN', disponible: true },
   { clave: 'recompensas', etiqueta: 'Recompensas', grupo: 'Comunidad', icono: 'points', ambito: 'COMUN', disponible: false },
   { clave: 'bienestar', etiqueta: 'Salud y bienestar', grupo: 'Comunidad', icono: 'heart', ambito: 'COMUN', disponible: false },
   { clave: 'publicaciones', etiqueta: 'Publicaciones', grupo: 'Contenidos', icono: 'post', ambito: 'COMUN', disponible: false },
@@ -28,6 +28,8 @@ export const MODULOS_INICIALES = [
   { clave: 'configuracion', etiqueta: 'Configuración', grupo: 'Administración', icono: 'configuracion', ambito: 'ADMIN', disponible: true },
   { clave: 'actividad', etiqueta: 'Registro de actividad', grupo: 'Administración', icono: 'actividad', ambito: 'ADMIN', disponible: true },
   { clave: 'reportes', etiqueta: 'Reportes', grupo: 'Administración', icono: 'report', ambito: 'ADMIN', disponible: false },
+  { clave: 'productos', etiqueta: 'Productos para ti', grupo: 'Tu espacio', icono: 'lucide-monedas', ambito: 'COMUN', disponible: true },
+  { clave: 'oportunidades', etiqueta: 'Solicitudes de contacto', grupo: 'Asesoría', icono: 'mail', ambito: 'COMUN', disponible: true },
   { clave: 'notificaciones', etiqueta: 'Notificaciones', grupo: 'Comunidad', icono: 'notificaciones', ambito: 'COMUN', disponible: true },
   { clave: 'ayuda', etiqueta: 'Centro de ayuda', grupo: 'Comunidad', icono: 'ayuda', ambito: 'COMUN', disponible: true },
 ];
@@ -45,7 +47,7 @@ export const ROLES_INICIALES = [
     obligatorios: ['panel', 'ayuda', 'usuarios', 'roles'],
     modulos: [
       'panel', 'referidos', 'usuarios', 'roles', 'campanias', 'configuracion', 'actividad', 'notificaciones', 'ayuda',
-      'aprende', 'juegos', 'retos', 'publicaciones', 'reportes',
+      'aprende', 'juegos', 'retos', 'publicaciones', 'reportes', 'oportunidades',
     ],
   },
   {
@@ -57,7 +59,7 @@ export const ROLES_INICIALES = [
     interfaz: 'ADMINISTRACION',
     disponibles: ['panel', 'notificaciones', 'ayuda', 'aprende', 'juegos', 'retos', 'bienestar', 'publicaciones'],
     obligatorios: ['panel', 'ayuda'],
-    modulos: ['panel', 'notificaciones', 'ayuda', 'aprende', 'juegos', 'publicaciones'],
+    modulos: ['panel', 'notificaciones', 'ayuda', 'aprende', 'juegos', 'retos', 'publicaciones'],
   },
   {
     clave: 'SOCIO',
@@ -68,12 +70,23 @@ export const ROLES_INICIALES = [
     interfaz: 'COMUNIDAD',
     disponibles: [
       'panel', 'referidos', 'puntos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
-      'recompensas', 'bienestar',
+      'recompensas', 'bienestar', 'productos',
     ],
     obligatorios: ['panel', 'ayuda'],
     modulos: [
       'panel', 'referidos', 'puntos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos',
-      'recompensas',
+      'recompensas', 'productos',
     ],
+  },
+  {
+    clave: 'ASESOR',
+    nombre: 'Asesor comercial',
+    descripcion: 'Atiende a los socios que piden información de créditos, ahorro o inversión y registra el seguimiento.',
+    requiereSegundoFactor: false,
+    alcanceGlobal: false,
+    interfaz: 'ADMINISTRACION',
+    disponibles: ['panel', 'notificaciones', 'ayuda', 'oportunidades'],
+    obligatorios: ['panel', 'ayuda', 'oportunidades'],
+    modulos: ['panel', 'notificaciones', 'ayuda', 'oportunidades'],
   },
 ];

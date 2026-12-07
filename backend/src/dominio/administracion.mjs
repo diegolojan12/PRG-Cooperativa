@@ -3,6 +3,7 @@ import { errorDeDominio } from './acceso.mjs';
 export const PUNTOS_POR_ACCION = Object.freeze({
   puntosCapacitacion: 'Capacitación aprobada',
   puntosTrivia: 'Partida de trivia',
+  puntosJuego: 'Juego completado',
   puntosTaller: 'Asistencia a taller',
   puntosReto: 'Reto cumplido',
 });
@@ -77,6 +78,7 @@ export const ETIQUETAS_ACTIVIDAD = Object.freeze({
   REFERIDO: 'Referido aprobado',
   CAPACITACION: 'Capacitación aprobada',
   TRIVIA: 'Partida de trivia',
+  JUEGO: 'Juego completado',
   TALLER: 'Asistencia a taller',
   RETO: 'Reto cumplido',
   AJUSTE: 'Ajuste de puntos',
@@ -95,6 +97,7 @@ const PARAMETRO_ACTIVIDAD = {
   REFERIDO: 'puntosReferido',
   CAPACITACION: 'puntosCapacitacion',
   TRIVIA: 'puntosTrivia',
+  JUEGO: 'puntosJuego',
   TALLER: 'puntosTaller',
   RETO: 'puntosReto',
 };
@@ -117,9 +120,11 @@ export class MovimientoPuntos {
 
 /** Invocar desde una actividad confirmada, dentro de su propia transacción. */
 export class AcreditacionPuntos {
-  constructor(db, notificar) {
+  /** @param temporadaDe (client) → id de la campaña de premios vigente (HU-064). */
+  constructor(db, notificar, temporadaDe = null) {
     this.db = db;
     this.notificar = notificar;
+    this.temporadaDe = temporadaDe;
   }
 
   async registrar(
@@ -141,6 +146,7 @@ export class AcreditacionPuntos {
       [parametro],
       client,
     );
+    const temporadaId = this.temporadaDe ? await this.temporadaDe(client) : null;
     for (const usuarioId of new Set(usuarios)) {
       const m = new MovimientoPuntos(
         usuarioId,
@@ -150,7 +156,7 @@ export class AcreditacionPuntos {
         fecha,
       );
       const [creado] = await this.db.query(
-        'INSERT INTO "MovimientoPuntos" (clave,"usuarioId","referidoId",actividad,cantidad,fecha,detalle,"campaniaId") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (clave) DO NOTHING RETURNING clave',
+        'INSERT INTO "MovimientoPuntos" (clave,"usuarioId","referidoId",actividad,cantidad,fecha,detalle,"campaniaId","temporadaId") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (clave) DO NOTHING RETURNING clave',
         [
           m.clave,
           m.usuarioId,
@@ -160,11 +166,12 @@ export class AcreditacionPuntos {
           m.fecha,
           detalles.get(usuarioId) ?? ETIQUETAS_ACTIVIDAD[actividad],
           campaniaId,
+          temporadaId,
         ],
         client,
       );
       // RF-38-1 / RNF-20: un solo aviso por movimiento, también ante reintentos.
-      if (creado)
+      if (creado && m.cantidad > 0)
         await this.notificar(
           usuarioId,
           'Puntos acreditados',

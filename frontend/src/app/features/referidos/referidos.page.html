@@ -13,7 +13,7 @@
       </button>
     }
     @if (session.esAdmin() || session.usuario()?.cuentaVerificada) {
-      <button type="button" class="s-primary" (click)="abrirFormulario()">
+      <button type="button" class="s-primary" (click)="nuevoReferido()">
         <app-icon name="plus" />Nuevo referido
       </button>
     }
@@ -63,16 +63,33 @@
 }
 
 @if (datos(); as d) {
-  <section class="s-mini-stats" aria-label="Referidos por estado">
-    <div>
-      <span>Total de referidos</span
-      ><strong>{{ total(d.porEstado) }}</strong>
-    </div>
+  <!-- Cada tarjeta filtra la lista por su estado; la de total quita el filtro. -->
+  <section class="r-estados" aria-labelledby="estadosTitulo">
+    <h2 id="estadosTitulo" class="s-sr-only">Referidos por estado</h2>
+    <button
+      type="button"
+      class="r-estado r-estado--total"
+      [attr.aria-pressed]="!filtros().estado"
+      (click)="filtrar({ estado: '' })"
+    >
+      <span class="r-estado__icono"><app-icon name="lucide-usuarios" /></span>
+      <strong class="r-estado__valor">{{ total(d.porEstado) }}</strong>
+      <span class="r-estado__nombre">Total de referidos</span>
+      <small>{{ session.esAdmin() ? 'En toda la cooperativa' : 'Personas que invitaste' }}</small>
+    </button>
     @for (s of estados; track s) {
-      <div>
-        <span><i class="s-dot" [attr.data-state]="s"></i>{{ etiquetas[s] }}</span
-        ><strong>{{ d.porEstado[s] }}</strong>
-      </div>
+      <button
+        type="button"
+        class="r-estado"
+        [attr.data-state]="s"
+        [attr.aria-pressed]="filtros().estado === s"
+        (click)="filtrar({ estado: filtros().estado === s ? '' : s })"
+      >
+        <span class="r-estado__icono"><app-icon [name]="iconoEstado[s]" /></span>
+        <strong class="r-estado__valor">{{ d.porEstado[s] }}</strong>
+        <span class="r-estado__nombre">{{ etiquetas[s] }}</span>
+        <small>{{ ayudaEstado[s] }}</small>
+      </button>
     }
   </section>
 }
@@ -357,6 +374,24 @@
 </div>
 
 @switch (modal()) {
+  @case ('invitar') {
+    <app-modal idTitulo="invitarTitulo" (cerrar)="cerrarModal()">
+      <span class="s-feature-icon yellow"><app-icon name="lucide-invitar" /></span
+      ><span class="s-eyebrow muted">NUEVAS CONEXIONES</span>
+      <h2 id="invitarTitulo" tabindex="-1">Invita a alguien a sumar</h2>
+      <p>
+        Comparte tu enlace o tu código QR. Cuando esa persona cree su cuenta en SUMA y abra su cuenta de
+        ahorro en una agencia, los dos ganan puntos.
+      </p>
+      <app-invitacion />
+      <div class="r-invitar-alterno">
+        <p>¿Prefieres que la cooperativa la contacte?</p>
+        <button type="button" class="s-secondary" (click)="abrirFormulario()">
+          <app-icon name="edit" />Registrar sus datos
+        </button>
+      </div>
+    </app-modal>
+  }
   @case ('form') {
     <app-modal [ocupado]="ocupado()" (cerrar)="cerrarModal()">
       <span class="s-feature-icon yellow"><app-icon name="referidos" /></span

@@ -121,6 +121,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.equal(s.status, 200);
       assert.deepEqual(s.body.modulos, [
         'panel', 'referidos', 'puntos', 'notificaciones', 'ayuda', 'comunidad', 'aprende', 'juegos', 'retos', 'recompensas',
+        'productos', // Sprint 4 · HU-065
       ]);
       // HU-002: el menú y la experiencia salen del rol guardado en la base.
       assert.equal(s.body.interfaz, 'COMUNIDAD');
@@ -137,7 +138,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const roles = (await admin.get('/api/roles')).body;
       assert.deepEqual(
         roles.map((r) => r.rol),
-        ['ADMIN', 'GESTOR', 'SOCIO'],
+        ['ADMIN', 'GESTOR', 'SOCIO', 'ASESOR'], // ASESOR: rol del Sprint 4 (HU-066)
       );
       assert.ok(!roles.find((r) => r.rol === 'GESTOR').disponibles.includes('usuarios'));
       const me = (await admin.get('/api/auth/me')).body;
@@ -148,7 +149,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
     });
 
     await t.test('HU-001: roles y permisos se crean, editan y eliminan sin tocar el código', async () => {
-      const nuevo = { clave: 'ASESOR', nombre: 'Asesor comercial', descripcion: 'Atiende campañas', interfaz: 'COMUNIDAD' };
+      const nuevo = { clave: 'PROMOTOR', nombre: 'Asesor comercial', descripcion: 'Atiende campañas', interfaz: 'COMUNIDAD' };
       assert.equal((await socio.post('/api/roles').send(nuevo)).status, 403);
       assert.equal((await admin.post('/api/roles').send({ ...nuevo, clave: 'mal clave' })).status, 400);
       const creado = await admin.post('/api/roles').send({ ...nuevo, modulos: ['panel', 'ayuda', 'juegos'] });
@@ -156,13 +157,13 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.equal(creado.body.alcanceGlobal, false);
       assert.equal((await admin.post('/api/roles').send(nuevo)).status, 409);
       // Un rol nuevo no puede recibir módulos de administración.
-      assert.equal((await admin.put('/api/roles/ASESOR').send({ modulos: ['panel', 'ayuda', 'usuarios'] })).status, 400);
-      assert.equal((await admin.put('/api/roles/ASESOR').send({ modulos: ['panel', 'ayuda', 'juegos', 'retos'] })).status, 200);
+      assert.equal((await admin.put('/api/roles/PROMOTOR').send({ modulos: ['panel', 'ayuda', 'usuarios'] })).status, 400);
+      assert.equal((await admin.put('/api/roles/PROMOTOR').send({ modulos: ['panel', 'ayuda', 'juegos', 'retos'] })).status, 200);
       const roles = (await admin.get('/api/roles')).body;
-      assert.deepEqual(roles.find((r) => r.rol === 'ASESOR').modulos, ['panel', 'ayuda', 'juegos', 'retos']);
+      assert.deepEqual(roles.find((r) => r.rol === 'PROMOTOR').modulos, ['panel', 'ayuda', 'juegos', 'retos']);
       assert.ok((await admin.get('/api/modulos')).body.some((m) => m.id === 'reportes'));
       // Se asigna a una persona y su menú refleja el rol al entrar (HU-002).
-      const alta = await admin.post('/api/usuarios').send({ nombre: 'Rosa Asesora', correo: 'rosa@suma.ec', rol: 'ASESOR' });
+      const alta = await admin.post('/api/usuarios').send({ nombre: 'Rosa Asesora', correo: 'rosa@suma.ec', rol: 'PROMOTOR' });
       assert.equal(alta.status, 201, JSON.stringify(alta.body));
       const reset = await request(app)
         .post('/api/auth/reset')
@@ -175,12 +176,12 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.equal((await rosa.get('/api/usuarios')).status, 403);
       assert.equal((await rosa.get('/api/referidos')).status, 403);
       // En uso, no se elimina; los roles del sistema tampoco.
-      assert.equal((await admin.delete('/api/roles/ASESOR')).status, 409);
+      assert.equal((await admin.delete('/api/roles/PROMOTOR')).status, 409);
       assert.equal((await admin.delete('/api/roles/SOCIO')).status, 409);
       const rosaId = alta.body.id;
       assert.equal((await admin.patch('/api/usuarios/' + rosaId).send({ rol: 'GESTOR', activo: true })).status, 200);
-      assert.equal((await admin.delete('/api/roles/ASESOR')).status, 200);
-      assert.equal((await admin.patch('/api/usuarios/' + rosaId).send({ rol: 'ASESOR', activo: true })).status, 400);
+      assert.equal((await admin.delete('/api/roles/PROMOTOR')).status, 200);
+      assert.equal((await admin.patch('/api/usuarios/' + rosaId).send({ rol: 'PROMOTOR', activo: true })).status, 400);
     });
 
     await t.test('RF-08-2: solo el administrador crea cuentas de Gestor o Administrador', async () => {

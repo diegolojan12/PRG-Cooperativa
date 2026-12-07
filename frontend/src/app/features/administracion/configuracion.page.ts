@@ -8,6 +8,7 @@ import { CampoComponent } from '../../shared/campo/campo.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { MENSAJE_SIN_CODIGO, emailPattern, sinCodigo } from '../../shared/validacion';
 import { AdministracionApi } from './administracion.api';
+import { GamificacionAdminComponent } from '../sprint4/gamificacion-admin.component';
 import { AvisoPrivacidadAdminComponent } from './aviso-privacidad.component';
 
 /** RF-14-1: numéricos solo enteros; textos hasta 500 caracteres. */
@@ -18,6 +19,7 @@ export const PALABRAS_MAX = 2000;
 const BONIFICACIONES = [
   { campo: 'puntosCapacitacion', titulo: 'Capacitación aprobada' },
   { campo: 'puntosTrivia', titulo: 'Partida de trivia' },
+  { campo: 'puntosJuego', titulo: 'Juego completado' },
   { campo: 'puntosTaller', titulo: 'Asistencia a taller' },
   { campo: 'puntosReto', titulo: 'Reto cumplido' },
 ] as const;
@@ -30,7 +32,7 @@ const VALIDADOR_PUNTOS = [
 
 @Component({
   selector: 'app-configuracion-page',
-  imports: [ReactiveFormsModule, CampoComponent, IconComponent, AvisoPrivacidadAdminComponent],
+  imports: [ReactiveFormsModule, CampoComponent, IconComponent, AvisoPrivacidadAdminComponent, GamificacionAdminComponent],
   templateUrl: './configuracion.page.html',
 })
 export class ConfiguracionPage implements OnInit {
@@ -53,11 +55,14 @@ export class ConfiguracionPage implements OnInit {
     puntosReferido: [null as number | null, VALIDADOR_PUNTOS],
     puntosCapacitacion: [0, VALIDADOR_PUNTOS],
     puntosTrivia: [0, VALIDADOR_PUNTOS],
+    puntosJuego: [0, VALIDADOR_PUNTOS],
     puntosTaller: [0, VALIDADOR_PUNTOS],
     puntosReto: [0, VALIDADOR_PUNTOS],
     valorPunto: ['0.00', [Validators.required, Validators.pattern(/^\d{1,8}(?:\.\d{1,2})?$/)]],
     registroAbierto: ['true' as Configuracion['registroAbierto']],
     palabrasBloqueadas: ['', [Validators.maxLength(PALABRAS_MAX), sinCodigo]],
+    temporadaMeses: [3, [Validators.required, Validators.min(1), Validators.max(12), Validators.pattern(/^\d+$/)]],
+    puntosAtencionPreferente: [300, [Validators.required, Validators.min(0), Validators.max(100000), Validators.pattern(/^\d+$/)]],
   });
 
   ngOnInit(): void {
@@ -75,11 +80,14 @@ export class ConfiguracionPage implements OnInit {
         puntosReferido: Number(config.puntosReferido),
         puntosCapacitacion: Number(config.puntosCapacitacion ?? '0'),
         puntosTrivia: Number(config.puntosTrivia ?? '0'),
+        puntosJuego: Number(config.puntosJuego ?? '0'),
         puntosTaller: Number(config.puntosTaller ?? '0'),
         puntosReto: Number(config.puntosReto ?? '0'),
         valorPunto: config.valorPunto ?? '0.00',
         registroAbierto: config.registroAbierto,
         palabrasBloqueadas: config.palabrasBloqueadas ?? '',
+        temporadaMeses: Number(config.temporadaMeses ?? '3'),
+        puntosAtencionPreferente: Number(config.puntosAtencionPreferente ?? '300'),
       });
     } catch (error) {
       this.error.set(leerError(error).mensaje);
@@ -104,6 +112,10 @@ export class ConfiguracionPage implements OnInit {
       case 'palabrasBloqueadas':
         if (c.hasError('codigo')) return MENSAJE_SIN_CODIGO;
         return `Acorta la lista a ${PALABRAS_MAX} caracteres como máximo.`;
+      case 'temporadaMeses':
+        return 'Elige un número entero de 1 a 12 meses.';
+      case 'puntosAtencionPreferente':
+        return 'Usa un número entero de 0 a 100000.';
       case 'valorPunto':
         return 'Ingresa un valor en dólares con hasta dos decimales, por ejemplo 0.25.';
       default:
@@ -126,8 +138,11 @@ export class ConfiguracionPage implements OnInit {
           puntosReferido: String(datos.puntosReferido ?? ''),
           puntosCapacitacion: String(datos.puntosCapacitacion),
           puntosTrivia: String(datos.puntosTrivia),
+          puntosJuego: String(datos.puntosJuego),
           puntosTaller: String(datos.puntosTaller),
           puntosReto: String(datos.puntosReto),
+          temporadaMeses: String(datos.temporadaMeses),
+          puntosAtencionPreferente: String(datos.puntosAtencionPreferente),
         }),
       );
       this.enviado.set(false);

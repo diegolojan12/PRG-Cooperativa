@@ -10,9 +10,23 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { Sprint4Api } from '../sprint4/sprint4.api';
 
 /** La precarga se muestra una sola vez por sesión. */
+interface Marca {
+  nombre: string;
+  logo?: string;
+  /** Fondo del recuadro cuando el logo oficial es claro. */
+  fondo?: string;
+  categoria: string;
+  ciudad: string;
+  beneficio: string;
+  /** Convenio firmado por la Cooperativa; si no, se muestra como ejemplo. */
+  vigente: boolean;
+}
+
 const CLAVE_PRECARGA = 'suma:precarga-vista';
 
 const quiereMenosMovimiento = () =>
@@ -182,38 +196,41 @@ export class LandingPage implements OnDestroy {
     { valor: 12800, formato: '12.800', texto: 'retos completados' },
   ];
 
-  protected readonly historias = [
-    {
-      iniciales: 'AM',
-      autor: 'Andrea M.',
-      detalle: 'Socia desde 2019',
-      texto:
-        'SUMA me motivó a compartir algo en lo que ya confío. Ahora mi hermana también es socia y las dos sumamos beneficios.',
-    },
-    {
-      iniciales: 'DR',
-      autor: 'Diego R.',
-      detalle: 'Socio emprendedor',
-      texto:
-        'Los retos hicieron que ahorrar se sienta posible. Voy paso a paso y ver mi progreso me anima a continuar.',
-    },
-    {
-      iniciales: 'CS',
-      autor: 'Carolina S.',
-      detalle: 'Socia desde 2021',
-      texto:
-        'Me encanta aprender con juegos y encontrar actividades para hacer con mi familia. Se siente como una comunidad de verdad.',
-    },
-    {
-      iniciales: 'LP',
-      autor: 'Luis P.',
-      detalle: 'Socio desde 2023',
-      texto:
-        'Invité a dos compañeros de trabajo y ver cómo avanzaban sus registros fue muy fácil desde mi celular.',
-    },
+  /** Convenios vigentes (folleto «Descuentos para socios») y marcas de ejemplo para la demostración. */
+  /** Respaldo si /api/convenios no responde (mismos datos que la semilla del servidor). */
+  private static readonly MARCAS_RESPALDO: readonly Marca[] = [
+    { nombre: 'Tooth & Teeth', logo: 'marcas/tooth.png', fondo: '#1d5fa8', categoria: 'Salud dental', ciudad: 'Loja', vigente: true,
+      beneficio: 'Hasta 30 % en tratamientos y diagnóstico sin costo' },
+    { nombre: 'La Academia by PuRòs', categoria: 'Baile', ciudad: 'Loja', vigente: true,
+      beneficio: 'Clases de baile a $35 en lugar de $40' },
+    { nombre: 'Oderbiz', logo: 'marcas/oderbiz.png', categoria: 'Marketing para tu negocio', ciudad: 'Loja', vigente: true,
+      beneficio: 'Planes de marketing desde $50 + IVA' },
+    { nombre: 'KFC', logo: 'marcas/kfc.svg', categoria: 'Comida', ciudad: 'Loja', vigente: false, beneficio: '2x1 en combos los martes' },
+    { nombre: 'Mama Lola', logo: 'marcas/mamalola.svg', categoria: 'Comida típica', ciudad: 'Loja', vigente: false, beneficio: '10 % en tu cuenta' },
+    { nombre: 'Marathon Sports', logo: 'marcas/marathon.png', categoria: 'Deporte', ciudad: 'Loja', vigente: false,
+      beneficio: '15 % en calzado deportivo' },
+    { nombre: 'Sweet & Coffee', logo: 'marcas/sweet.png', fondo: '#4a2a1c', categoria: 'Cafetería', ciudad: 'Loja', vigente: false,
+      beneficio: 'Café americano gratis con tu postre' },
+    { nombre: 'Fybeca', logo: 'marcas/fybeca.png', categoria: 'Farmacia', ciudad: 'Loja', vigente: false,
+      beneficio: '10 % en cuidado personal' },
+    { nombre: 'Farmacias Cruz Azul', logo: 'marcas/cruzazul.png', categoria: 'Farmacia', ciudad: 'Loja', vigente: false,
+      beneficio: '8 % en medicamentos genéricos' },
+    { nombre: 'Tía', logo: 'marcas/tia.svg', categoria: 'Supermercado', ciudad: 'Loja', vigente: false,
+      beneficio: '$5 menos en compras desde $50' },
   ];
 
+  /** HU-067: marcas aliadas administradas en el servidor (tabla Convenio). */
+  protected readonly marcas = signal<readonly Marca[]>(LandingPage.MARCAS_RESPALDO);
+
   constructor() {
+    firstValueFrom(inject(Sprint4Api).convenios())
+      .then((lista) => {
+        if (lista.length)
+          this.marcas.set(
+            lista.map((c) => ({ ...c, logo: c.logo ?? undefined, fondo: c.fondo ?? undefined })),
+          );
+      })
+      .catch(() => null);
     afterNextRender(() => {
       if (!this.conMovimiento) return;
       // El módulo de animación (y GSAP) se descarga en un archivo aparte, solo para esta página.

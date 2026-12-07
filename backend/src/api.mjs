@@ -15,6 +15,9 @@ import { crearBaseClientes } from './infraestructura/base-clientes.mjs';
 import { AGENCIAS, PRODUCTOS, crearSimuladorApertura } from './infraestructura/apertura-cuentas.mjs';
 import QRCode from 'qrcode';
 import { Database, hashPassword, verifyPassword, STATES } from './database.mjs';
+import { crearSprint5 } from './sprint5.mjs';
+import { crearSprint4, Temporadas } from './sprint4.mjs';
+import { TemporadaPuntos } from './dominio/gamificacion.mjs';
 
 /* ---------- Constantes documentadas ---------- */
 const BLOQUEO_MS = 15 * 60_000; // RF-04-2
@@ -208,7 +211,10 @@ export async function createApi(database = undefined, { fuente = undefined, base
   };
 
   const confirmacionCorreo = new ConfirmacionCorreo(db);
-  const acreditacion = new AcreditacionPuntos(db, notify);
+  // HU-064: todo movimiento queda en la campaña de premios vigente.
+  const temporadas = new Temporadas(db, auditar);
+  const acreditacion = new AcreditacionPuntos(db, notify, async (client) => (await temporadas.vigente(client)).id);
+  let ultimaRevisionHoraria = 0;
   const fuenteInstitucional = fuente ?? crearFuenteInstitucional(db);
   const clientesCooperativa = baseClientes ?? crearBaseClientes();
   const apertura = simuladorApertura ?? crearSimuladorApertura();
@@ -242,6 +248,11 @@ export async function createApi(database = undefined, { fuente = undefined, base
       const resultado = await validacion.procesarPendientes(ahora);
       resultado.cuentasAprobadas = aprobadas;
       resultado.campaniasFinalizadas = await finalizarCampaniasVencidas(ahora);
+      // RF-40: recordatorios y cierre de campañas de premios, como máximo una vez por hora.
+      if (+ahora - ultimaRevisionHoraria >= 3_600_000 || +ahora < ultimaRevisionHoraria) {
+        ultimaRevisionHoraria = +ahora;
+        resultado.sprint4 = await sprint4.procesarHorario(ahora);
+      }
       return resultado;
     } finally {
       procesando = false;
@@ -1938,6 +1949,15 @@ export async function createApi(database = undefined, { fuente = undefined, base
       values.palabrasBloqueadas = FiltroContenido.terminosDe(
         text(req.body.palabrasBloqueadas, PALABRAS_BLOQUEADAS_MAX, 'palabrasBloqueadas'),
       ).join(', ');
+    // HU-064 / HU-065: duración de la campaña de premios y umbral de atención preferente.
+    if (Object.hasOwn(req.body, 'temporadaMeses'))
+      values.temporadaMeses = String(TemporadaPuntos.validarMeses(req.body.temporadaMeses));
+    if (Object.hasOwn(req.body, 'puntosAtencionPreferente')) {
+      const umbral = Number(req.body.puntosAtencionPreferente);
+      if (!Number.isInteger(umbral) || umbral < 0 || umbral > 100000)
+        fail('El umbral de atención preferente va de 0 a 100 000 puntos.', 400, { puntosAtencionPreferente: 'Usa un entero de 0 a 100 000.' });
+      values.puntosAtencionPreferente = String(umbral);
+    }
     for (const clave of [...Object.keys(PUNTOS_POR_ACCION), 'valorPunto']) {
       if (Object.hasOwn(req.body, clave))
         values[clave] = new ParametroGlobal(clave).actualizar(req.body[clave]);
@@ -2059,9 +2079,11 @@ export async function createApi(database = undefined, { fuente = undefined, base
   route('get', '/puntos', async (req, res) => {
     const user = await current(req, 'puntos');
     const actual = pagina(req.query.pagina);
+    // HU-064: el saldo canjeable es el de la campaña vigente; el acumulado es histórico.
+    const temporada = await temporadas.vigente();
     const [saldo] = await db.query(
-      'SELECT COALESCE(SUM(cantidad),0) AS disponible, COALESCE(SUM(cantidad) FILTER (WHERE cantidad>0),0) AS acumulado, COUNT(*) AS total FROM "MovimientoPuntos" WHERE "usuarioId"=$1',
-      [user.id],
+      'SELECT COALESCE(SUM(cantidad) FILTER (WHERE "temporadaId"=$2),0) AS disponible, COALESCE(SUM(cantidad) FILTER (WHERE cantidad>0),0) AS acumulado, COUNT(*) AS total FROM "MovimientoPuntos" WHERE "usuarioId"=$1',
+      [user.id, temporada.id],
     );
     const items = await db.query(
       `SELECT clave,actividad,cantidad,fecha,detalle FROM "MovimientoPuntos" WHERE "usuarioId"=$1
@@ -2146,11 +2168,18 @@ export async function createApi(database = undefined, { fuente = undefined, base
     await current(req, 'ayuda');
     res.json({ contacto: await setting('contacto') });
   });
+  /* ---------- Sprint 4: niveles, retos, aprendizaje, asesor comercial y marcas aliadas ---------- */
+  const sprint4 = crearSprint4({ db, route, current, admin, log, auditar, notify, acreditacion, text, fail, pagina, now, publicUser, temporadas });
+  await sprint4.sembrar();
+  /* ---------- Sprint 5: juegos interactivos y borradores con IA ---------- */
+  await crearSprint5({ db, route, log, fail, now, sprint4 }).sembrar();
+
   router.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
   router.use((error, _req, res, _next) => {
     const duplicate =
       error.code === '23505';
     const status = duplicate ? 409 : error.status || 500;
+    if (error.type === 'entity.too.large') error.message = 'El archivo supera 50 MB.';
     if (status >= 500) console.error('Error API:', error.message);
     res.status(status).json({
       message: duplicate
@@ -2173,5 +2202,5 @@ export async function createApi(database = undefined, { fuente = undefined, base
     if (temporizador) clearInterval(temporizador);
     temporizador = null;
   };
-  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sincronizarCuentasActivas };
+  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sincronizarCuentasActivas, sprint4 };
 }

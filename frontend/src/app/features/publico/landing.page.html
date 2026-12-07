@@ -287,26 +287,45 @@
       </ul>
     </section>
 
-    <!-- ===================== HISTORIAS (se desplazan en horizontal con el scroll) ===================== -->
-    <section class="ld-historias" data-tema="claro" aria-labelledby="ld-historias-t">
-      <div class="ld-historias__cabecera">
-        <p class="ld-kicker" data-aparecer><span>(05)</span> Historias</p>
-        <h2 id="ld-historias-t" data-lineas>Historias que nos <em>inspiran.</em></h2>
+    <!-- ===================== MARCAS ALIADAS (se desplazan en horizontal con el scroll) ===================== -->
+    <section class="ld-marcas" data-tema="claro" aria-labelledby="ld-marcas-t">
+      <div class="ld-marcas__cabecera">
+        <p class="ld-kicker" data-aparecer><span>(05)</span> Beneficios</p>
+        <h2 id="ld-marcas-t" data-lineas>Marcas con las que <em>te llevas más.</em></h2>
+        <p class="ld-marcas__intro" data-aparecer>
+          Por ser socio tienes descuentos en comercios de tu ciudad. Estos son los convenios vigentes de la Cooperativa y
+          algunas de las marcas que estamos sumando.
+        </p>
       </div>
-      <ul class="ld-historias__fila" data-historias>
-        @for (historia of historias; track historia.autor; let impar = $odd) {
-          <li class="ld-historia" [class.ld-historia--tinta]="impar">
-            <span class="ld-historia__comillas" aria-hidden="true">“</span>
-            <p>{{ historia.texto }}</p>
-            <div class="ld-historia__autor">
-              <span class="ld-historia__av" aria-hidden="true">{{ historia.iniciales }}</span>
-              <div>
-                <strong>{{ historia.autor }}</strong><small>{{ historia.detalle }} · Testimonio de ejemplo</small>
-              </div>
+      <ul class="ld-marcas__fila" data-marcas tabindex="0" aria-label="Marcas aliadas, desliza para ver más">
+        @for (marca of marcas(); track marca.nombre) {
+          <li class="ld-marca" [class.ld-marca--vigente]="marca.vigente">
+            <div class="ld-marca__logo" [style.background]="marca.fondo ?? null">
+              @if (marca.logo) {
+                <img [src]="marca.logo" [alt]="marca.nombre" loading="lazy" decoding="async" />
+              } @else {
+                <span class="ld-marca__nombre-logo">{{ marca.nombre }}</span>
+              }
             </div>
+            <span class="ld-marca__etiqueta">
+              @if (marca.vigente) {
+                <app-icon name="check" /> Convenio vigente
+              } @else {
+                Ejemplo
+              }
+            </span>
+            <p class="ld-marca__beneficio">{{ marca.beneficio }}</p>
+            <p class="ld-marca__datos">
+              <app-icon name="lucide-agencia" />
+              <span><strong>{{ marca.nombre }}</strong> · {{ marca.categoria }} · {{ marca.ciudad }}</span>
+            </p>
           </li>
         }
       </ul>
+      <p class="ld-marcas__nota" data-aparecer>
+        <app-icon name="gift" /> Los convenios vigentes vienen del folleto «Descuentos para socios» de la Cooperativa. Las
+        marcas marcadas como «Ejemplo» todavía no tienen convenio firmado.
+      </p>
     </section>
 
     <!-- ===================== LLAMADA A LA ACCIÓN (círculo que se expande) ===================== -->

@@ -1,21 +1,21 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { CampaniaVigente, Resumen } from '../../core/models/domain';
+import { GuayacanArbolComponent, etapaDeNivel } from '../sprint4/guayacan-arbol.component';
+import { Inicio, Nivel, Sprint4Api, Taller } from '../sprint4/sprint4.api';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { ContarDirective } from '../../shared/contador/contar.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 import {
-  EVENTOS,
   PUBLICACIONES_EJEMPLO,
   PublicacionEjemplo,
   TipoPublicacion,
 } from './contenido-ejemplo';
-import { InvitacionComponent } from '../referidos/invitacion.component';
 import { MiInvitacionEstadoComponent } from '../referidos/mi-invitacion-estado.component';
 
 interface Publicacion extends PublicacionEjemplo {
@@ -31,13 +31,18 @@ interface Publicacion extends PublicacionEjemplo {
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [RouterLink, IconComponent, DatePipe, DecimalPipe, ContarDirective, InvitacionComponent, MiInvitacionEstadoComponent],
+  imports: [RouterLink, NgTemplateOutlet, IconComponent, DatePipe, DecimalPipe, ContarDirective, MiInvitacionEstadoComponent, GuayacanArbolComponent],
   templateUrl: './feed.page.html',
 })
 export class FeedPage implements OnInit {
   private http = inject(HttpClient);
   private avisos = inject(AvisoService);
   protected session = inject(SessionStore);
+  /** Hasta 1100 px la columna derecha baja al final: su resumen se muestra arriba, plegable. */
+  private consultaCompacta = matchMedia('(max-width: 1100px)');
+  readonly compacto = signal(this.consultaCompacta.matches);
+  private destroyRef = inject(DestroyRef);
+  private alCambiarAncho = (e: MediaQueryListEvent) => this.compacto.set(e.matches);
 
   readonly nombre = computed(() => this.session.usuario()?.nombre.split(' ')[0] ?? '');
   readonly iniciales = computed(
@@ -80,18 +85,24 @@ export class FeedPage implements OnInit {
       el?.focus({ preventScroll: true });
     });
   }
-  readonly eventos = EVENTOS;
+  private sprint4 = inject(Sprint4Api);
+  readonly inicio = signal<Inicio | null>(null);
+  private readonly niveles = signal<Nivel[]>([]);
+  /** Etapa del guayacán según el nivel del socio (la misma ilustración de Mis puntos). */
+  readonly etapa = computed(() => {
+    const orden = [...this.niveles()].sort((a, b) => a.umbral - b.umbral);
+    const indice = orden.findIndex((n) => n.nombre === this.inicio()?.nivel);
+    return indice < 0 ? 0 : etapaDeNivel(indice, orden.length);
+  });
+  readonly talleres = signal<Taller[]>([]);
+  mes = (iso: string) =>
+    new Date(iso).toLocaleDateString('es-EC', { timeZone: 'America/Guayaquil', month: 'short' }).replace('.', '');
   readonly filtros = [
     { id: 'todo', etiqueta: 'Para ti' },
     { id: 'anuncio', etiqueta: 'Anuncios' },
     { id: 'programa', etiqueta: 'Programas' },
     { id: 'reto', etiqueta: 'Retos' },
   ] as const;
-  /** Porcentaje de referidos aprobados sobre el total (dato real del socio). */
-  readonly avance = computed(() => {
-    const r = this.resumen();
-    return r && r.referidos ? Math.round((r.estados.EXITOSO / r.referidos) * 100) : 0;
-  });
 
   /** HU-047: el socio escribe y comparte publicaciones. Por ahora solo en esta vista previa (no se guarda). */
   readonly borrador = signal('');
@@ -187,6 +198,8 @@ export class FeedPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.consultaCompacta.addEventListener('change', this.alCambiarAncho);
+    this.destroyRef.onDestroy(() => this.consultaCompacta.removeEventListener('change', this.alCambiarAncho));
     firstValueFrom(this.http.get<Resumen>('/api/overview'))
       .then((r) => this.resumen.set(r))
       .catch(() => null);
@@ -195,6 +208,16 @@ export class FeedPage implements OnInit {
         this.http.get<{ items: CampaniaVigente[] }>('/api/campanias/vigentes'),
       )
         .then((r) => this.campanias.set(r.items))
+        .catch(() => null);
+    firstValueFrom(this.sprint4.niveles())
+      .then((n) => this.niveles.set(n))
+      .catch(() => null);
+    firstValueFrom(this.sprint4.inicio())
+      .then((r) => this.inicio.set(r))
+      .catch(() => null);
+    if (this.session.puede('aprende'))
+      firstValueFrom(this.sprint4.talleres())
+        .then((r) => this.talleres.set(r.items.filter((t) => t.estado === 'PUBLICADO' && Date.parse(t.fecha) > Date.now()).slice(0, 3)))
         .catch(() => null);
   }
 
