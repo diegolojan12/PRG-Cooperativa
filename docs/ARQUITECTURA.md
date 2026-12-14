@@ -167,6 +167,8 @@ docs/                    guías, auditorías y esta documentación
 
 ## 7. Despliegue
 
+![Diagrama de despliegue de SUMA](arquitectura/despliegue-suma.png)
+
 | Nodo | Qué corre | Puerto |
 | ---- | --------- | ------ |
 | Equipo del usuario | Navegador o PWA instalada | — |
