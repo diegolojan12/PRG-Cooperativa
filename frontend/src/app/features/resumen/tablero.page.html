@@ -44,7 +44,7 @@
     <section class="s-card s-progress-card">
       <span class="s-eyebrow muted">REFERIDOS POR ESTADO</span>
       <h2>Embudo de captación</h2>
-      <p>{{ t.sociosActivos }} socios activos en la comunidad.</p>
+      <p>{{ t.sociosActivos }} cuentas activas en la comunidad (socios y referidos).</p>
       @for (s of estados; track s) {
         <div class="s-progress-row">
           <span><i [attr.data-state]="s"></i>{{ etiquetas[s] }}</span

@@ -77,7 +77,7 @@
               <td>
                 <span class="s-role-pill" [class.admin]="rolesAdmin().has(u.rol)"
                   ><app-icon [name]="rolesAdmin().has(u.rol) ? 'roles' : 'usuarios'" />{{
-                    etiquetas()[u.rol] ?? u.rol
+                    u.rolNombre || (etiquetas()[u.rol] ?? u.rol)
                   }}</span
                 >
               </td>

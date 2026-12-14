@@ -17,6 +17,7 @@
     "test": "npm run test:sprint && npm run test:correo",
     "db:crear": "node --env-file=.env scripts/crear-bd.mjs",
     "db:init": "node --env-file=.env scripts/database.mjs",
+    "db:completa": "node --env-file=.env scripts/base-completa.mjs",
     "db:seed": "node --env-file=.env scripts/seed.mjs",
     "db:demo-referidos": "node --env-file=.env scripts/demo-referidos.mjs",
     "db:respaldo": "node --env-file=.env scripts/respaldo.mjs",

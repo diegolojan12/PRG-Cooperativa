@@ -50,6 +50,7 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 | CA-13 | RF-06 · RF-09 | cuenta aprobada automáticamente | se confirma el resultado | se habilitan beneficios y código en máximo 3 s y se reevalúa el referido asociado |
 | CA-14 | RF-06-3 | un usuario sin cuenta verificada | usa capacitaciones, juegos, retos o comunidad | no se le bloquea por la cuenta |
 | CA-15 | — | un rol sin experiencia Comunidad (Gestor, Administrador) | intenta vincular una cuenta | se rechaza |
+| CA-16 | RF-06 | una persona sin cuenta Aprobada (recién registrada) | aparece en su sesión o en la lista de Usuarios | figura como «Referido», no como «Socio»; al reconocerse su cuenta pasa a «Socio» |
 
 ## 5. Reglas de negocio
 
@@ -79,6 +80,7 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 | 2026-11-10 | Primera implementación en la rama `sprint-2` | Equipo |
 | 2026-11-14 | Integrada en `main`; autorización por experiencia del rol en vez de `rol === 'SOCIO'`; prueba de la cola de revisión | Equipo |
 | 2026-11-16 | Carpeta renumerada a `06-cuenta-cooperativa`; casos de uso CU-18, CU-18.1 y CU-05.4 (antes faltaba el caso de uso del administrador que verifica la cuenta, UR-08) | Equipo |
+| 2026-12-07 | CA-16: la lista de Usuarios del administrador muestra «Referido» mientras la cuenta no se reconoce (la sesión de la persona ya lo hacía) | Equipo SUMA |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

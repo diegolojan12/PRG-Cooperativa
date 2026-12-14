@@ -43,6 +43,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); contrato de la 
 - [x] T11 — Aviso «Vincular mi cuenta» en inicio y Referidos (CA-12)
 - [x] T12 — Cola con resaltado de más de 2 días hábiles en Usuarios (CA-07)
 - [x] T13 — Estado de la cuenta refrescado por el sondeo de notificaciones (CA-09, CA-13)
+- [x] T14 — Mostrar «Referido» en la lista de Usuarios hasta reconocer la cuenta (CA-16)
 
 ## Verificación
 
@@ -58,6 +59,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); contrato de la 
 | CA-12, CA-14 | Revisión de pantallas | Implementado |
 | CA-13 | `RF-11: vinculación…` | Sí |
 | CA-15 | `HU-015 / HU-016 / RF-06` | Sí |
+| CA-16 | `backend/test/sprint4.test.mjs` · `los logros por referidos y ajustes…` y revisión en el navegador (2026-12-07) | Sí |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

@@ -383,6 +383,9 @@ export async function createApi(database = undefined, { fuente = undefined, base
     user.modulos = await permisosDe(user.rol, client);
     return user;
   }
+  // Quien aún no tiene su cuenta de ahorro reconocida es "Referido"; al reconocerla pasa a su rol.
+  const nombreVisible = (rolInfo, publico) =>
+    esParticipante(rolInfo) && !publico.cuentaVerificada ? 'Referido' : (rolInfo?.nombre ?? publico.rol);
   /** Respuesta de sesión: perfil + módulos permitidos + menú (HU-002: el menú sale del rol). */
   async function perfil(user) {
     const catalogo = await listarModulos();
@@ -393,8 +396,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
       menu: catalogo.filter((m) => user.modulos.includes(m.id)).map(({ ambito: _ambito, ...m }) => m),
       esAdmin: user.esAdmin,
       interfaz: user.rolInfo?.interfaz ?? 'COMUNIDAD',
-      // Quien aún no tiene su cuenta de ahorro reconocida es "Referido"; al reconocerla pasa a su rol.
-      rolNombre: esParticipante(user.rolInfo) && !publico.cuentaVerificada ? 'Referido' : (user.rolInfo?.nombre ?? user.rol),
+      rolNombre: nombreVisible(user.rolInfo, publico),
     };
   }
   async function current(req, module, renovar = true) {
@@ -1568,7 +1570,11 @@ export async function createApi(database = undefined, { fuente = undefined, base
       `SELECT * FROM "Usuario" ${where} ORDER BY id LIMIT ${porPagina} OFFSET ${(actual - 1) * porPagina}`,
       values,
     );
-    res.json({ items: rows.map(publicUser), total: Number(total), pagina: actual, porPagina });
+    // La lista muestra lo mismo que ve la persona: sin cuenta reconocida no figura como socio.
+    const roles = new Map();
+    for (const clave of new Set(rows.map((r) => r.rol))) roles.set(clave, await cargarRol(clave));
+    const items = rows.map(publicUser).map((u) => ({ ...u, rolNombre: nombreVisible(roles.get(u.rol), u) }));
+    res.json({ items, total: Number(total), pagina: actual, porPagina });
   });
   // RF-08-2: solo el administrador crea cuentas de Gestor de contenidos o Administrador.
   /**

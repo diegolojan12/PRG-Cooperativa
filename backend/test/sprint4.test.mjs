@@ -446,9 +446,12 @@ void test('Sprint 4: los logros por referidos y ajustes llegan sin que el socio 
     assert.equal(alta.status, 201, JSON.stringify(alta.body));
     await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo });
     await api.procesar();
+    const enLista = async () => (await admin.get('/api/usuarios?buscar=amiga invitada')).body.items[0].rolNombre;
+    assert.equal(await enLista(), 'Referido', 'sin cuenta reconocida no figura como socio');
     const [ref] = await db.query('SELECT r.id, r."usuarioId" FROM "Referido" r JOIN "Usuario" u ON u.id=r."usuarioId" WHERE u.nombre=$1', ['Amiga Invitada']);
     clientes.abrir('amiga@ejemplo.ec');
     await api.validacion.reevaluarReferido(ref.id);
+    assert.equal(await enLista(), 'Socio', 'al reconocerse su cuenta pasa a Socio');
 
     const insignias = (id) => db.query(`SELECT i."tipoLogro" FROM "InsigniaUsuario" x JOIN "Insignia" i ON i.id=x."insigniaId" WHERE x."usuarioId"=$1 AND i."tipoLogro"='REFERIDO'`, [id]);
     const cumplidos = (id) => db.query('SELECT 1 FROM "RetoCumplido" WHERE "usuarioId"=$1', [id]);
