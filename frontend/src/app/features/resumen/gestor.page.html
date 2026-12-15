@@ -17,10 +17,12 @@
     </div>
   </section>
 
-  <div class="aviso-preview" role="note">
-    <span class="preview-insignia">VISTA PREVIA</span>
-    <p>Así se verá tu espacio de trabajo. Los indicadores y contenidos son ejemplos.</p>
-  </div>
+  @if (error()) {
+    <div class="aviso-preview" role="alert">
+      <p>No pudimos cargar tus contenidos.</p>
+      <button type="button" class="s-secondary" (click)="cargar()">Volver a intentar</button>
+    </div>
+  }
 
   @if (accesos().length) {
     <section aria-labelledby="accesos-titulo" class="seccion-accesos">
@@ -39,15 +41,15 @@
     </section>
   }
 
+  @if (publica()) {
   <section aria-labelledby="resumen-titulo">
     <div class="encabezado">
       <h2 id="resumen-titulo">Tu contenido, de un vistazo</h2>
-      <span>Datos de ejemplo</span>
     </div>
     <div class="indicadores">
-      @for (item of indicadores; track item.titulo) {
+      @for (item of indicadores(); track item.titulo) {
         <article class="indicador" [class]="'indicador ' + item.tono">
-          <app-icon [name]="item.icono" /><strong class="numero">{{ item.valor }}</strong>
+          <app-icon [name]="item.icono" /><strong class="numero">{{ item.valor ?? '—' }}</strong>
           <h3>{{ item.titulo }}</h3>
           <p>{{ item.detalle }}</p>
         </article>
@@ -59,14 +61,13 @@
     <section class="tarjeta recientes" aria-labelledby="recientes-titulo">
       <div class="encabezado">
         <h2 id="recientes-titulo">Contenido reciente</h2>
-        <span>Ejemplo</span>
       </div>
       <p class="subtitulo">Un vistazo a las últimas novedades de tu espacio.</p>
       <div
         class="tabla-scroll"
         tabindex="0"
         role="region"
-        aria-label="Tabla de contenido reciente de ejemplo"
+        aria-label="Tabla de contenido reciente"
       >
         <table>
           <thead>
@@ -77,11 +78,11 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of contenidos; track item.titulo) {
+            @for (item of datos()?.recientes ?? []; track $index) {
               <tr>
                 <td>
                   <div class="contenido-nombre">
-                    <span class="miniatura"><app-icon [name]="item.icono" /></span>
+                    <span class="miniatura"><app-icon [name]="iconos[item.tipo]" /></span>
                     <div>
                       <strong>{{ item.titulo }}</strong
                       ><small>{{ item.tipo }}</small>
@@ -89,9 +90,13 @@
                   </div>
                 </td>
                 <td>
-                  <span [class]="'estado ' + item.clase">{{ item.estado }}</span>
+                  <span [class]="'estado ' + (estados[item.estado]?.clase ?? 'programado')">{{ estados[item.estado]?.texto ?? item.estado }}</span>
                 </td>
-                <td>{{ item.fecha }}</td>
+                <td>{{ item.fecha | date: 'dd/MM/yyyy' : '-0500' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">Aún no hay contenidos.</td>
               </tr>
             }
           </tbody>
@@ -101,9 +106,9 @@
 
     <section class="tarjeta rendimiento" aria-labelledby="rendimiento-titulo">
       <div class="encabezado"><h2 id="rendimiento-titulo">Participación en tus contenidos</h2></div>
-      <p class="subtitulo">Inscripciones, partidas y lecturas · últimos 7 días · ejemplo</p>
+      <p class="subtitulo">Inscripciones y partidas · últimos 7 días</p>
       <div class="dato-grafico">
-        <strong>1.240</strong><span>Participaciones en tus contenidos</span>
+        <strong>{{ totalSemana() | number }}</strong><span>Participaciones en tus contenidos</span>
       </div>
       <svg
         class="grafico"
@@ -111,72 +116,45 @@
         role="img"
         aria-labelledby="grafico-titulo grafico-desc"
       >
-        <title id="grafico-titulo">Participación diaria de ejemplo</title>
-        <desc id="grafico-desc">
-          Viernes 80, sábado 120, domingo 100, lunes 160, martes 220, miércoles 240 y jueves 320.
-          Total 1240.
-        </desc>
+        <title id="grafico-titulo">Participación diaria</title>
+        <desc id="grafico-desc">{{ grafico().texto }}</desc>
         <g stroke="#dce4ee"><path d="M10 20H410 M10 60H410 M10 100H410 M10 140H410" /></g>
-        <path d="M20 112 85 98 150 105 215 84 280 63 345 56 400 28V140H20Z" fill="#e2eefc" />
-        <path
-          d="M20 112 85 98 150 105 215 84 280 63 345 56 400 28"
-          fill="none"
-          stroke="#185da3"
-          stroke-width="3"
-        />
+        <path [attr.d]="grafico().area" fill="#e2eefc" />
+        <path [attr.d]="grafico().linea" fill="none" stroke="#185da3" stroke-width="3" />
         <g fill="#185da3">
-          <circle cx="20" cy="112" r="4" />
-          <circle cx="85" cy="98" r="4" />
-          <circle cx="150" cy="105" r="4" />
-          <circle cx="215" cy="84" r="4" />
-          <circle cx="280" cy="63" r="4" />
-          <circle cx="345" cy="56" r="4" />
-          <circle cx="400" cy="28" r="4" />
+          @for (p of grafico().puntos; track p.x) {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" />
+          }
         </g>
       </svg>
       <div class="dias" aria-hidden="true">
-        <span>Vie</span><span>Sáb</span><span>Dom</span><span>Lun</span><span>Mar</span
-        ><span>Mié</span><span>Jue</span>
+        @for (p of datos()?.participacion ?? []; track p.dia) {
+          <span>{{ diaCorto(p.dia) }}</span>
+        }
       </div>
     </section>
 
     <section class="tarjeta agenda" aria-labelledby="agenda-titulo">
       <div class="encabezado">
-        <h2 id="agenda-titulo"><app-icon name="clock" /> Próximas publicaciones</h2>
-        <span>Ejemplo</span>
+        <h2 id="agenda-titulo"><app-icon name="clock" /> Próximos talleres</h2>
       </div>
-      <p class="subtitulo">Ideas que pronto llegarán a la comunidad.</p>
-      <div class="agenda-fila">
-        <span class="fecha"><strong>20</strong>NOV</span>
-        <div>
-          <strong>Consejos para cuidar tu economía</strong
-          ><small>Publicación · Comunidad general</small>
+      @for (t of datos()?.proximos ?? []; track t.id) {
+        <div class="agenda-fila">
+          <span class="fecha"
+            ><strong>{{ t.fecha | date: 'dd' : '-0500' }}</strong
+            >{{ diaMes(t.fecha).split(' ').at(-1) }}</span
+          >
+          <div>
+            <strong>{{ t.titulo }}</strong
+            ><small>{{ t.modalidad === 'VIRTUAL' ? 'Virtual' : t.lugar }}</small>
+          </div>
+          <span class="hora">{{ t.fecha | date: 'HH:mm' : '-0500' }}</span>
         </div>
-        <span class="hora">10:00</span>
-      </div>
-      <div class="agenda-fila">
-        <span class="fecha"><strong>22</strong>NOV</span>
-        <div>
-          <strong>Aprendamos a ahorrar juntos</strong
-          ><small>Capacitación · Educación financiera</small>
-        </div>
-        <span class="hora">16:00</span>
-      </div>
+      } @empty {
+        <p class="subtitulo">No hay talleres programados.</p>
+      }
     </section>
 
-    <section class="tarjeta cronologia" aria-labelledby="actividad-titulo">
-      <div class="encabezado">
-        <h2 id="actividad-titulo"><app-icon name="actividad" /> Actividad reciente</h2>
-        <span>Ejemplo</span>
-      </div>
-      <p class="subtitulo">Cada pequeño paso suma.</p>
-      <ol>
-        <li><strong>Se actualizó una capacitación</strong><small>Hoy · 09:30</small></li>
-        <li>
-          <strong>Se guardó una nueva publicación como borrador</strong><small>Ayer · 15:45</small>
-        </li>
-        <li><strong>Se publicó una trivia para la comunidad</strong><small>Ayer · 11:00</small></li>
-      </ol>
-    </section>
   </div>
+  }
 </div>

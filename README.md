@@ -13,11 +13,13 @@ SUMA es la plataforma de referidos y fidelización de la Cooperativa de Ahorro y
 | Acceso | Registro con confirmación por correo, inicio de sesión, recuperación de contraseña, segundo factor para roles que lo requieren, sesión con vencimiento a los 15 minutos |
 | Referidos | Enlace e invitación (WhatsApp, Facebook, QR), vinculación y **validación automática** contra la réplica institucional con reintentos; hasta confirmarse, la persona aparece como «Referido» y no como socio |
 | Puntos y campañas | Saldo y movimientos, temporadas, campañas con reglas, vencimiento y avisos |
-| Gamificación (Sprint 4) | Niveles, insignias, retos, muro de la comunidad |
+| Gamificación (Sprint 4) | Niveles, insignias, retos |
+| Comunidad (Sprint 5) | Muro con imágenes, comentarios, reacciones, contenido oficial fijado y moderación por reportes |
+| Recompensas (Sprint 5) | Catálogo de premios, canje con código de retiro, entrega, favoritos y meta |
 | Aprendizaje (Sprint 4) | Capacitaciones con evaluación y certificado, talleres con inscripción y valoración, trivia |
 | Juegos e IA (Sprint 5, en curso) | Juegos interactivos y borradores asistidos por IA que el gestor revisa antes de publicar |
 | Comercial | Productos de la Cooperativa, solicitud de contacto, bandeja del asesor, convenios |
-| Administración | Usuarios, roles y permisos por módulo, configuración, bitácora inmutable, reportes |
+| Administración | Usuarios, roles y permisos por módulo, configuración, bitácora inmutable, indicadores con exportación CSV |
 
 ## Estado por sprint
 
@@ -27,7 +29,7 @@ SUMA es la plataforma de referidos y fidelización de la Cooperativa de Ahorro y
 | 2 | Registro, vinculación, invitaciones, perfil y cuenta cooperativa | Entregado |
 | 3 | Campañas, saldo e historial de puntos, reglas | Entregado |
 | 4 | Gamificación, aprendizaje, asesor comercial | Entregado (cierre 15 de dic.) |
-| 5 | Juegos, IA, cupones y beneficios | En curso (entrega 22 de dic.) |
+| 5 | Juegos, IA, recompensas, comunidad y reportes | En curso (entrega 22 de dic.). Faltan bienestar, soporte, búsqueda, cupones, beneficios financieros, términos de canje y mediciones |
 
 Después: pruebas de SonarQube, usabilidad y accesibilidad (5 de enero), documentación final (12 de enero) y presentación al usuario (19 de enero).
 
@@ -71,7 +73,7 @@ Las trece dimensiones del mapa de decisiones de la guía, con las mismas columna
 | **Organización** | RNF-25 | Capas · módulos sin capas | **Capas dentro del backend**: rutas (`api.mjs`) → dominio (`dominio/`) → infraestructura (`infraestructura/`, `database.mjs`) | El dominio no depende de la infraestructura (constitución VII.3); cada capa se prueba por separado | Más archivos y traducción entre capas | Ejecutada: pruebas de dominio y de API (`backend/test`) |
 | **Interacción** | RNF-14 · RF-39 | Todo síncrono · eventos y colas externas | **Petición/respuesta** para las operaciones del usuario y **tareas programadas** internas (cada minuto) para reintentos y avisos | Un fallo del correo o de la fuente institucional no debe bloquear la operación; sin broker externo que operar | La cola de correo está en memoria: los reintentos pendientes se pierden al reiniciar | Ejecutada: `correo.test.mjs` (reintentos y fallo del proveedor). Planificada: prueba de reinicio con cola persistida |
 | **Integración** | RNF-24 · RF-50 | Acceso directo a la base de la Cooperativa · réplica autorizada · API externa | **REST** con el navegador y **adaptadores** hacia fuera: API de la Cooperativa (simulada), réplica institucional, SMTP, proveedores de IA | Una interfaz única y documentada; solo se guardan huellas, nunca saldos (RNF-23) | El contrato definitivo de la fuente con la Cooperativa sigue pendiente | Ejecutada: `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica institucional y `cooperativa.test.mjs` contra la API simulada. Pendiente: contrato real |
-| **Partición** | RNF-17 · RNF-18 | Servidor renderiza vistas · cliente liviano · SPA | **SPA/PWA en Angular** con API REST (cliente y servidor desacoplados) | Una sola API sirve a computador y celular; la PWA permite instalar y usar sin tienda de aplicaciones | Dos proyectos que versionar; la autorización se repite (el servidor manda) | Ejecutada: 22 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
+| **Partición** | RNF-17 · RNF-18 | Servidor renderiza vistas · cliente liviano · SPA | **SPA/PWA en Angular** con API REST (cliente y servidor desacoplados) | Una sola API sirve a computador y celular; la PWA permite instalar y usar sin tienda de aplicaciones | Dos proyectos que versionar; la autorización se repite (el servidor manda) | Ejecutada: 24 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
 | **Persistencia** | RNF-20 · RNF-13 | PostgreSQL · base documental · varias bases | **PostgreSQL 16** como único motor, con restricciones, índices únicos y triggers (bitácora inmutable) | Integridad transaccional para puntos y referidos; reglas que se cumplen en toda ruta de escritura | Dependencia del motor; el esquema crece por migraciones | Ejecutada: pruebas sobre PostgreSQL real con esquema aislado; saldo = suma de movimientos; trigger de inmutabilidad |
 | **Diseño interno** | RNF-25 | MVC · hexagonal · clean | **Dominio aislado con adaptadores** (estilo hexagonal ligero): reglas en clases propias, puertos en `infraestructura/` | Cambiar la fuente institucional, el correo o el proveedor de IA toca un solo adaptador | Disciplina para no filtrar SQL ni HTTP al dominio | Ejecutada: pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
 | **Patrones** | RNF-24 · RNF-28 | Ninguno · varios | **Adapter** (fuente, correo, IA, almacenamiento) y **cadena de responsabilidad** simple entre proveedores de IA; Repository no aplica: se usa SQL parametrizado directo | Hay varios sistemas externos intercambiables; no hay problema recurrente de acceso a datos que justifique otra capa | Cada adaptador tiene su propia prueba | Ejecutada: pruebas de generación con IA y de correo |
@@ -159,14 +161,14 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Alternativas:** aplicaciones nativas; vistas renderizadas en el servidor; SPA/PWA.
 - **Decisión:** Angular 22 con `loadComponent` por ruta, guards por rol y service worker.
 - **Consecuencias:** la interfaz y el servidor versionan por separado.
-- **Validación:** 22 pruebas de la web, lint y build (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
+- **Validación:** 24 pruebas de la web, lint y build (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
 
 ### 5. Vistas 4+1
 
 | Vista | Qué muestra | Dónde está |
 | ----- | ----------- | ---------- |
-| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 47 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
-| **De desarrollo** | Módulos, paquetes e interfaces: `backend/src/{api,sprint4,sprint5}.mjs`, `dominio/`, `infraestructura/`; `frontend/src/app/{core,shared,layout,features}` | Estructura del repositorio (más abajo) |
+| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 55 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
+| **De desarrollo** | Módulos, paquetes e interfaces: `backend/src/{api,sprint4,sprint5,recompensas,comunidad,reportes}.mjs`, `dominio/`, `infraestructura/`; `frontend/src/app/{core,shared,layout,features}` | Estructura del repositorio (más abajo) |
 | **De procesos** | Concurrencia y flujos: validación automática de referidos, reintentos, crédito de puntos, correo | Diagramas de secuencia y de actividades del modelo `.eapx` |
 | **Física** | Nodos y despliegue: navegador, servidor de aplicación, PostgreSQL, SMTP, fuente institucional | Imagen de arquitectura (arriba) y el apartado Despliegue |
 | **Escenarios (+1)** | Casos de uso y escenarios de calidad que justifican las demás vistas | Diagramas de casos de uso y la [trazabilidad](specs/TRAZABILIDAD.md) |
@@ -179,10 +181,13 @@ backend/
   src/api.mjs            rutas REST y orquestación de casos de uso
   src/sprint4.mjs        gamificación, aprendizaje, asesor comercial
   src/sprint5.mjs        juegos interactivos y borradores con IA
+  src/recompensas.mjs    premios, canjes, favoritos y meta
+  src/comunidad.mjs      muro, contenido oficial y moderación
+  src/reportes.mjs       indicadores, portadas y CSV
   src/database.mjs       acceso a PostgreSQL, cifrado y migraciones
   src/dominio/           reglas de negocio (sin framework ni SQL)
   src/infraestructura/   adaptadores: correo, fuente institucional, IA, archivos
-  migraciones/           14 migraciones por sprint
+  migraciones/           16 migraciones por sprint
   cooperativa-api/       API simulada de la Cooperativa (proceso aparte, puerto 4100)
   scripts/               base de datos, cuentas de prueba, respaldo, correo
   test/                  pruebas de integración sobre PostgreSQL
@@ -236,11 +241,11 @@ Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md). L
 
 ## Base de datos
 
-PostgreSQL 16, base `suma`, usuario `suma` (puerto 5432, solo local). El backend se conecta con `DATABASE_URL` de `backend/.env`: 47 tablas, 51 relaciones y 14 migraciones (Sprints 1 a 5).
+PostgreSQL 16, base `suma`, usuario `suma` (puerto 5432, solo local). El backend se conecta con `DATABASE_URL` de `backend/.env`: 55 tablas, 67 relaciones y 16 migraciones (Sprints 1 a 5).
 
 ![Modelo de datos](docs/base-de-datos/modelo-datos.png)
 
-*Esquema completo: [esquema.sql](docs/base-de-datos/esquema.sql). La imagen es anterior a la tabla `VerificacionCooperativa`.*
+*Esquema completo: [esquema.sql](docs/base-de-datos/esquema.sql). La imagen es anterior a `VerificacionCooperativa` y a las tablas de recompensas y comunidad.*
 
 ### Dejarla completa y lista
 
@@ -252,8 +257,8 @@ npm run db:completa   # migraciones + datos de partida + demostración
 
 `npm run db:completa` ([base-completa.mjs](backend/scripts/base-completa.mjs)) es **idempotente**: se puede repetir sin duplicar datos. Hace lo siguiente:
 
-1. Aplica las 14 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
-2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos y convenios.
+1. Aplica las 16 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
+2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos, convenios, premios y publicaciones oficiales.
 3. Carga una réplica institucional de demostración si no hay ninguna.
 4. Imprime el resumen de conexión (sin contraseña), tablas, relaciones y filas por grupo, y las cuentas de prueba.
 
@@ -278,7 +283,9 @@ Contraseña de todas: `Suma2026!` (solo laboratorio).
 | Referidos y validación | Referido, ValidacionCuenta, VerificacionCooperativa, CargaInstitucional, RegistroInstitucional |
 | Puntos, campañas y logros | TemporadaPuntos, Campania, MovimientoPuntos, Nivel, Insignia, InsigniaUsuario, Reto, RetoCumplido |
 | Aprendizaje, talleres y juegos | Capacitacion, ModuloCapacitacion, MaterialCapacitacion, PreguntaCapacitacion, InscripcionCapacitacion, IntentoCapacitacion, Certificado, Archivo, Taller, InscripcionTaller, Valoracion, PreguntaTrivia, PartidaTrivia, Juego, PartidaJuego, FuenteIA |
-| Comercial y comunidad | ProductoCooperativa, SolicitudContacto, Convenio, Notificacion, Actividad, SumaMigracion |
+| Recompensas | Premio, Canje, PremioFavorito, MetaCanje |
+| Comunidad | Publicacion, Comentario, Reaccion, ReporteContenido |
+| Comercial y operación | ProductoCooperativa, SolicitudContacto, Convenio, Notificacion, Actividad, SumaMigracion |
 
 ### Reglas que la base garantiza
 

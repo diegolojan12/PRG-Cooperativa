@@ -372,7 +372,6 @@
   color: var(--muted);
 }
 .cm-compose textarea:focus {
-  min-height: 84px;
   background: #fff;
   border-color: var(--blue);
 }

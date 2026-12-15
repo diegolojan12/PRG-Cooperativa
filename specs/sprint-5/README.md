@@ -1,10 +1,14 @@
 # Sprint 5 · Recompensas, comunidad y reportes
 
-Estado: planificado. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063 (reorganización del 2026-11-29), HU-068, HU-069 y HU-071 (reunión con la Cooperativa del 2026-12-05) y HU-074 (agencias cercanas, agregada el 2026-12-07). HU-052, HU-056 y HU-057 pasaron al [Sprint 3](../sprint-3/README.md) porque ya están construidas y probadas; su spec está en [`sprint-3/07-privacidad-y-acuerdos`](../sprint-3/07-privacidad-y-acuerdos/especificacion.md). HU-070 (generación asistida con IA) se adelantó al [Sprint 4](../sprint-4/13-generacion-asistida-ia/especificacion.md).
+Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063 (reorganización del 2026-11-29), HU-068, HU-069 y HU-071 (reunión con la Cooperativa del 2026-12-05) y HU-074 (agencias cercanas, agregada el 2026-12-07). HU-052, HU-056 y HU-057 pasaron al [Sprint 3](../sprint-3/README.md) porque ya están construidas y probadas; su spec está en [`sprint-3/07-privacidad-y-acuerdos`](../sprint-3/07-privacidad-y-acuerdos/especificacion.md). HU-070 (generación asistida con IA) se adelantó al [Sprint 4](../sprint-4/13-generacion-asistida-ia/especificacion.md).
 
 | Funcionalidad | Historias | Spec | Plan | Tareas | Estado |
 | --- | --- | --- | --- | --- | --- |
-| Moderación previa de la comunidad (adelantada) | HU-048, HU-050 | [spec](02-comunidad/moderacion-previa.md) | — | — | Implementada y probada el 2026-11-29; el muro aún es vista previa |
+| Recompensas | HU-044, HU-045, HU-046, HU-058 | [spec](01-recompensas/especificacion.md) | — | — | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
+| Comunidad | HU-047 a HU-050 | [spec](02-comunidad/especificacion.md) | — | — | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
+| Indicadores y reportes | HU-054 | [spec](06-reportes/especificacion.md) | — | — | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
+| Bienestar, soporte, búsqueda global y mediciones | HU-051, HU-053, HU-059, HU-063 | Por especificar | — | — | Planificadas |
+| Moderación previa de la comunidad (adelantada) | HU-048, HU-050 | [spec](02-comunidad/moderacion-previa.md) | — | — | Implementada y probada el 2026-11-29; en uso en el muro desde el 2026-12-15 |
 | Cupones de convenios «desliza para usar» | HU-068 | Por especificar | — | — | Planificada · UR-60 · RF-58 |
 | Beneficios en ahorro e inversión con puntos | HU-069 | Por especificar | — | — | Planificada · UR-61 · RF-59 |
 | Términos de puntos, canjes y contacto comercial | HU-071 | Por especificar | — | — | Planificada · UR-52 · RF-47-5 |

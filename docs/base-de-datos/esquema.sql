@@ -197,6 +197,45 @@ ALTER SEQUENCE public."Campania_id_seq" OWNED BY public."Campania".id;
 
 
 --
+-- Name: Canje; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."Canje" (
+    id integer NOT NULL,
+    codigo text NOT NULL,
+    "usuarioId" integer NOT NULL,
+    "premioId" integer NOT NULL,
+    premio text NOT NULL,
+    costo integer NOT NULL,
+    estado text DEFAULT 'PENDIENTE'::text NOT NULL,
+    "creadoEn" text NOT NULL,
+    "actualizadoEn" text NOT NULL,
+    CONSTRAINT "Canje_costo_check" CHECK ((costo > 0)),
+    CONSTRAINT "Canje_estado_check" CHECK ((estado = ANY (ARRAY['PENDIENTE'::text, 'LISTO'::text, 'ENTREGADO'::text])))
+);
+
+
+--
+-- Name: Canje_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."Canje_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: Canje_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."Canje_id_seq" OWNED BY public."Canje".id;
+
+
+--
 -- Name: Capacitacion; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -288,6 +327,41 @@ CREATE TABLE public."Certificado" (
     puntaje integer NOT NULL,
     fecha text NOT NULL
 );
+
+
+--
+-- Name: Comentario; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."Comentario" (
+    id integer NOT NULL,
+    "publicacionId" integer NOT NULL,
+    "autorId" integer NOT NULL,
+    texto text NOT NULL,
+    estado text DEFAULT 'ACTIVA'::text NOT NULL,
+    "creadoEn" text NOT NULL,
+    CONSTRAINT "Comentario_estado_check" CHECK ((estado = ANY (ARRAY['ACTIVA'::text, 'OCULTA'::text, 'ELIMINADA'::text])))
+);
+
+
+--
+-- Name: Comentario_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."Comentario_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: Comentario_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."Comentario_id_seq" OWNED BY public."Comentario".id;
 
 
 --
@@ -595,6 +669,18 @@ ALTER SEQUENCE public."MaterialCapacitacion_id_seq" OWNED BY public."MaterialCap
 
 
 --
+-- Name: MetaCanje; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."MetaCanje" (
+    "usuarioId" integer NOT NULL,
+    "premioId" integer NOT NULL,
+    "creadoEn" text NOT NULL,
+    "avisadaEn" text
+);
+
+
+--
 -- Name: Modulo; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -876,6 +962,56 @@ ALTER SEQUENCE public."PreguntaTrivia_id_seq" OWNED BY public."PreguntaTrivia".i
 
 
 --
+-- Name: Premio; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."Premio" (
+    id integer NOT NULL,
+    nombre text NOT NULL,
+    descripcion text DEFAULT ''::text NOT NULL,
+    costo integer NOT NULL,
+    stock integer NOT NULL,
+    "imagenId" integer,
+    activo boolean DEFAULT true NOT NULL,
+    "creadoEn" text NOT NULL,
+    "actualizadoEn" text NOT NULL,
+    CONSTRAINT "Premio_costo_check" CHECK ((costo > 0)),
+    CONSTRAINT "Premio_stock_check" CHECK ((stock >= 0))
+);
+
+
+--
+-- Name: PremioFavorito; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."PremioFavorito" (
+    "usuarioId" integer NOT NULL,
+    "premioId" integer NOT NULL,
+    "creadoEn" text NOT NULL
+);
+
+
+--
+-- Name: Premio_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."Premio_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: Premio_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."Premio_id_seq" OWNED BY public."Premio".id;
+
+
+--
 -- Name: ProductoCooperativa; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -888,6 +1024,60 @@ CREATE TABLE public."ProductoCooperativa" (
     condiciones text NOT NULL,
     orden integer NOT NULL,
     activo boolean DEFAULT true NOT NULL
+);
+
+
+--
+-- Name: Publicacion; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."Publicacion" (
+    id integer NOT NULL,
+    "autorId" integer NOT NULL,
+    oficial boolean DEFAULT false NOT NULL,
+    categoria text DEFAULT 'COMUNIDAD'::text NOT NULL,
+    titulo text DEFAULT ''::text NOT NULL,
+    texto text NOT NULL,
+    "imagenId" integer,
+    portada text,
+    enlace text,
+    estado text DEFAULT 'ACTIVA'::text NOT NULL,
+    "fijadaHasta" text,
+    "creadoEn" text NOT NULL,
+    "actualizadoEn" text,
+    CONSTRAINT "Publicacion_categoria_check" CHECK ((categoria = ANY (ARRAY['COMUNIDAD'::text, 'ANUNCIO'::text, 'PROGRAMA'::text, 'RETO'::text]))),
+    CONSTRAINT "Publicacion_estado_check" CHECK ((estado = ANY (ARRAY['ACTIVA'::text, 'OCULTA'::text, 'ELIMINADA'::text])))
+);
+
+
+--
+-- Name: Publicacion_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."Publicacion_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: Publicacion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."Publicacion_id_seq" OWNED BY public."Publicacion".id;
+
+
+--
+-- Name: Reaccion; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."Reaccion" (
+    "publicacionId" integer NOT NULL,
+    "usuarioId" integer NOT NULL,
+    "creadoEn" text NOT NULL
 );
 
 
@@ -966,6 +1156,43 @@ CREATE TABLE public."RegistroInstitucional" (
     "cargaId" integer NOT NULL,
     CONSTRAINT "RegistroInstitucional_tipoCuenta_check" CHECK (("tipoCuenta" = ANY (ARRAY['ahorros'::text, 'corriente'::text])))
 );
+
+
+--
+-- Name: ReporteContenido; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."ReporteContenido" (
+    id integer NOT NULL,
+    "publicacionId" integer,
+    "comentarioId" integer,
+    "usuarioId" integer NOT NULL,
+    motivo text NOT NULL,
+    resuelto boolean DEFAULT false NOT NULL,
+    "creadoEn" text NOT NULL,
+    CONSTRAINT "ReporteContenido_check" CHECK ((("publicacionId" IS NULL) <> ("comentarioId" IS NULL))),
+    CONSTRAINT "ReporteContenido_motivo_check" CHECK ((motivo = ANY (ARRAY['OFENSIVO'::text, 'SPAM'::text, 'FALSO'::text, 'OTRO'::text])))
+);
+
+
+--
+-- Name: ReporteContenido_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."ReporteContenido_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ReporteContenido_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."ReporteContenido_id_seq" OWNED BY public."ReporteContenido".id;
 
 
 --
@@ -1362,6 +1589,13 @@ ALTER TABLE ONLY public."Campania" ALTER COLUMN id SET DEFAULT nextval('public."
 
 
 --
+-- Name: Canje id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Canje" ALTER COLUMN id SET DEFAULT nextval('public."Canje_id_seq"'::regclass);
+
+
+--
 -- Name: Capacitacion id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1373,6 +1607,13 @@ ALTER TABLE ONLY public."Capacitacion" ALTER COLUMN id SET DEFAULT nextval('publ
 --
 
 ALTER TABLE ONLY public."CargaInstitucional" ALTER COLUMN id SET DEFAULT nextval('public."CargaInstitucional_id_seq"'::regclass);
+
+
+--
+-- Name: Comentario id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Comentario" ALTER COLUMN id SET DEFAULT nextval('public."Comentario_id_seq"'::regclass);
 
 
 --
@@ -1467,10 +1708,31 @@ ALTER TABLE ONLY public."PreguntaTrivia" ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
+-- Name: Premio id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Premio" ALTER COLUMN id SET DEFAULT nextval('public."Premio_id_seq"'::regclass);
+
+
+--
+-- Name: Publicacion id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Publicacion" ALTER COLUMN id SET DEFAULT nextval('public."Publicacion_id_seq"'::regclass);
+
+
+--
 -- Name: Referido id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public."Referido" ALTER COLUMN id SET DEFAULT nextval('public."Referido_id_seq"'::regclass);
+
+
+--
+-- Name: ReporteContenido id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ReporteContenido" ALTER COLUMN id SET DEFAULT nextval('public."ReporteContenido_id_seq"'::regclass);
 
 
 --
@@ -1579,6 +1841,22 @@ ALTER TABLE ONLY public."Campania"
 
 
 --
+-- Name: Canje Canje_codigo_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Canje"
+    ADD CONSTRAINT "Canje_codigo_key" UNIQUE (codigo);
+
+
+--
+-- Name: Canje Canje_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Canje"
+    ADD CONSTRAINT "Canje_pkey" PRIMARY KEY (id);
+
+
+--
 -- Name: Capacitacion Capacitacion_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1608,6 +1886,14 @@ ALTER TABLE ONLY public."Certificado"
 
 ALTER TABLE ONLY public."Certificado"
     ADD CONSTRAINT "Certificado_usuarioId_capacitacionId_key" UNIQUE ("usuarioId", "capacitacionId");
+
+
+--
+-- Name: Comentario Comentario_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Comentario"
+    ADD CONSTRAINT "Comentario_pkey" PRIMARY KEY (id);
 
 
 --
@@ -1723,6 +2009,14 @@ ALTER TABLE ONLY public."MaterialCapacitacion"
 
 
 --
+-- Name: MetaCanje MetaCanje_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MetaCanje"
+    ADD CONSTRAINT "MetaCanje_pkey" PRIMARY KEY ("usuarioId");
+
+
+--
 -- Name: ModuloCapacitacion ModuloCapacitacion_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1803,11 +2097,43 @@ ALTER TABLE ONLY public."PreguntaTrivia"
 
 
 --
+-- Name: PremioFavorito PremioFavorito_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PremioFavorito"
+    ADD CONSTRAINT "PremioFavorito_pkey" PRIMARY KEY ("usuarioId", "premioId");
+
+
+--
+-- Name: Premio Premio_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Premio"
+    ADD CONSTRAINT "Premio_pkey" PRIMARY KEY (id);
+
+
+--
 -- Name: ProductoCooperativa ProductoCooperativa_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public."ProductoCooperativa"
     ADD CONSTRAINT "ProductoCooperativa_pkey" PRIMARY KEY (clave);
+
+
+--
+-- Name: Publicacion Publicacion_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Publicacion"
+    ADD CONSTRAINT "Publicacion_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: Reaccion Reaccion_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Reaccion"
+    ADD CONSTRAINT "Reaccion_pkey" PRIMARY KEY ("publicacionId", "usuarioId");
 
 
 --
@@ -1832,6 +2158,14 @@ ALTER TABLE ONLY public."Referido"
 
 ALTER TABLE ONLY public."RegistroInstitucional"
     ADD CONSTRAINT "RegistroInstitucional_pkey" PRIMARY KEY ("cuentaIndice");
+
+
+--
+-- Name: ReporteContenido ReporteContenido_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ReporteContenido"
+    ADD CONSTRAINT "ReporteContenido_pkey" PRIMARY KEY (id);
 
 
 --
@@ -1983,6 +2317,27 @@ CREATE INDEX campania_estado ON public."Campania" USING btree (estado);
 
 
 --
+-- Name: canje_fecha; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX canje_fecha ON public."Canje" USING btree ("creadoEn" DESC);
+
+
+--
+-- Name: canje_usuario; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX canje_usuario ON public."Canje" USING btree ("usuarioId", id DESC);
+
+
+--
+-- Name: comentario_publicacion; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX comentario_publicacion ON public."Comentario" USING btree ("publicacionId", id);
+
+
+--
 -- Name: intento_usuario; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2053,6 +2408,20 @@ CREATE INDEX partida_usuario ON public."PartidaTrivia" USING btree ("usuarioId",
 
 
 --
+-- Name: premio_nombre; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX premio_nombre ON public."Premio" USING btree (lower(nombre));
+
+
+--
+-- Name: publicacion_muro; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX publicacion_muro ON public."Publicacion" USING btree (estado, id DESC);
+
+
+--
 -- Name: referido_correo_activo; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2071,6 +2440,20 @@ CREATE UNIQUE INDEX referido_correo_indice ON public."Referido" USING btree (COA
 --
 
 CREATE UNIQUE INDEX referido_usuario_exitoso ON public."Referido" USING btree ("usuarioId") WHERE ((estado = 'EXITOSO'::text) AND ("eliminadoEn" IS NULL) AND ("usuarioId" IS NOT NULL));
+
+
+--
+-- Name: reporte_comentario; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX reporte_comentario ON public."ReporteContenido" USING btree ("comentarioId", "usuarioId") WHERE ("comentarioId" IS NOT NULL);
+
+
+--
+-- Name: reporte_publicacion; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX reporte_publicacion ON public."ReporteContenido" USING btree ("publicacionId", "usuarioId") WHERE ("publicacionId" IS NOT NULL);
 
 
 --
@@ -2207,6 +2590,22 @@ ALTER TABLE ONLY public."Campania"
 
 
 --
+-- Name: Canje Canje_premioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Canje"
+    ADD CONSTRAINT "Canje_premioId_fkey" FOREIGN KEY ("premioId") REFERENCES public."Premio"(id);
+
+
+--
+-- Name: Canje Canje_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Canje"
+    ADD CONSTRAINT "Canje_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
+
+
+--
 -- Name: Capacitacion Capacitacion_creadoPor_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2228,6 +2627,22 @@ ALTER TABLE ONLY public."Certificado"
 
 ALTER TABLE ONLY public."Certificado"
     ADD CONSTRAINT "Certificado_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
+
+
+--
+-- Name: Comentario Comentario_autorId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Comentario"
+    ADD CONSTRAINT "Comentario_autorId_fkey" FOREIGN KEY ("autorId") REFERENCES public."Usuario"(id);
+
+
+--
+-- Name: Comentario Comentario_publicacionId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Comentario"
+    ADD CONSTRAINT "Comentario_publicacionId_fkey" FOREIGN KEY ("publicacionId") REFERENCES public."Publicacion"(id);
 
 
 --
@@ -2359,6 +2774,22 @@ ALTER TABLE ONLY public."MaterialCapacitacion"
 
 
 --
+-- Name: MetaCanje MetaCanje_premioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MetaCanje"
+    ADD CONSTRAINT "MetaCanje_premioId_fkey" FOREIGN KEY ("premioId") REFERENCES public."Premio"(id);
+
+
+--
+-- Name: MetaCanje MetaCanje_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MetaCanje"
+    ADD CONSTRAINT "MetaCanje_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
+
+
+--
 -- Name: ModuloCapacitacion ModuloCapacitacion_capacitacionId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2447,6 +2878,62 @@ ALTER TABLE ONLY public."PreguntaCapacitacion"
 
 
 --
+-- Name: PremioFavorito PremioFavorito_premioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PremioFavorito"
+    ADD CONSTRAINT "PremioFavorito_premioId_fkey" FOREIGN KEY ("premioId") REFERENCES public."Premio"(id);
+
+
+--
+-- Name: PremioFavorito PremioFavorito_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PremioFavorito"
+    ADD CONSTRAINT "PremioFavorito_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
+
+
+--
+-- Name: Premio Premio_imagenId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Premio"
+    ADD CONSTRAINT "Premio_imagenId_fkey" FOREIGN KEY ("imagenId") REFERENCES public."Archivo"(id);
+
+
+--
+-- Name: Publicacion Publicacion_autorId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Publicacion"
+    ADD CONSTRAINT "Publicacion_autorId_fkey" FOREIGN KEY ("autorId") REFERENCES public."Usuario"(id);
+
+
+--
+-- Name: Publicacion Publicacion_imagenId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Publicacion"
+    ADD CONSTRAINT "Publicacion_imagenId_fkey" FOREIGN KEY ("imagenId") REFERENCES public."Archivo"(id);
+
+
+--
+-- Name: Reaccion Reaccion_publicacionId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Reaccion"
+    ADD CONSTRAINT "Reaccion_publicacionId_fkey" FOREIGN KEY ("publicacionId") REFERENCES public."Publicacion"(id);
+
+
+--
+-- Name: Reaccion Reaccion_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."Reaccion"
+    ADD CONSTRAINT "Reaccion_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
+
+
+--
 -- Name: Recuperacion Recuperacion_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2484,6 +2971,30 @@ ALTER TABLE ONLY public."Referido"
 
 ALTER TABLE ONLY public."RegistroInstitucional"
     ADD CONSTRAINT "RegistroInstitucional_cargaId_fkey" FOREIGN KEY ("cargaId") REFERENCES public."CargaInstitucional"(id);
+
+
+--
+-- Name: ReporteContenido ReporteContenido_comentarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ReporteContenido"
+    ADD CONSTRAINT "ReporteContenido_comentarioId_fkey" FOREIGN KEY ("comentarioId") REFERENCES public."Comentario"(id);
+
+
+--
+-- Name: ReporteContenido ReporteContenido_publicacionId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ReporteContenido"
+    ADD CONSTRAINT "ReporteContenido_publicacionId_fkey" FOREIGN KEY ("publicacionId") REFERENCES public."Publicacion"(id);
+
+
+--
+-- Name: ReporteContenido ReporteContenido_usuarioId_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ReporteContenido"
+    ADD CONSTRAINT "ReporteContenido_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES public."Usuario"(id);
 
 
 --

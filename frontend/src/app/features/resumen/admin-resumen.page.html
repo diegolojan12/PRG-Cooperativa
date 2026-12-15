@@ -32,9 +32,6 @@
     <article class="indicador" [class]="'tono-' + tarjeta.tono">
       <div class="indicador-cabecera">
         <app-icon [name]="tarjeta.icono" />
-        @if (tarjeta.futuro) {
-          <span class="variacion">Próximamente</span>
-        }
       </div>
       <h2>{{ tarjeta.etiqueta }}</h2>
       <strong>{{ (tarjeta.valor | number) ?? '—' }}</strong>
@@ -42,12 +39,11 @@
   }
 </section>
 
-<p>La gráfica, la actividad y los pendientes son datos de ejemplo.</p>
 <div class="paneles">
   <section class="panel panel-grafica" aria-labelledby="comunidad-admin">
     <div class="panel-cabecera">
       <h2 id="comunidad-admin">Actividad de la comunidad</h2>
-      <span class="periodo">30 días de ejemplo</span>
+      <span class="periodo">Últimas 5 semanas</span>
     </div>
     <div class="leyenda">
       <span><i class="referidos"></i>Referidos registrados</span
@@ -55,12 +51,12 @@
     </div>
     <div class="grafico" aria-hidden="true">
       <div class="escala">
-        @for (valor of [50, 40, 30, 20, 10, 0]; track valor) {
+        @for (valor of escala(); track $index) {
           <span>{{ valor }}</span>
         }
       </div>
       <div class="lienzo">
-        @for (trazo of trazos; track trazo.campo) {
+        @for (trazo of trazos(); track trazo.campo) {
           <div class="trazo" [class]="trazo.campo">
             <div class="area" [style.clip-path]="trazo.area"></div>
             <div class="linea" [style.clip-path]="trazo.linea"></div>
@@ -71,8 +67,8 @@
         }
       </div>
       <div class="fechas">
-        @for (fila of serie; track fila.fecha) {
-          <span>{{ fila.fecha }}</span>
+        @for (fila of serie(); track fila.fecha) {
+          <span>{{ diaMes(fila.fecha + 'T12:00:00-05:00') }}</span>
         }
       </div>
     </div>
@@ -80,7 +76,7 @@
       <summary>Ver datos de la gráfica</summary>
       <table>
         <caption>
-          Actividad de ejemplo por fecha
+          Actividad por semana (fecha de cierre)
         </caption>
         <thead>
           <tr>
@@ -90,9 +86,9 @@
           </tr>
         </thead>
         <tbody>
-          @for (fila of serie; track fila.fecha) {
+          @for (fila of serie(); track fila.fecha) {
             <tr>
-              <th scope="row">{{ fila.fecha }}</th>
+              <th scope="row">{{ fila.fecha + 'T12:00:00' | date: 'dd/MM/yyyy' }}</th>
               <td>{{ fila.referidos }}</td>
               <td>{{ fila.activos }}</td>
             </tr>
@@ -109,22 +105,31 @@
       }
     </div>
     <ul class="lista">
-      @for (evento of actividad; track evento.texto) {
+      @for (evento of tablero()?.portada?.actividad ?? []; track $index) {
         <li>
-          <span class="fila-icono"><app-icon [name]="evento.icono" /></span
-          ><strong>{{ evento.texto }}</strong
-          ><span class="hora">{{ evento.hora }}</span>
+          <span class="fila-icono"><app-icon name="actividad" /></span
+          ><strong>{{ evento.accion }}{{ evento.detalle ? ': ' + evento.detalle : '' }}</strong
+          ><span class="hora">{{ hace(evento.fecha) }}</span>
         </li>
+      } @empty {
+        <li><strong>Aún no hay actividad.</strong></li>
       }
     </ul>
   </section>
   <section class="panel" aria-labelledby="pendientes-admin">
     <div class="panel-cabecera"><h2 id="pendientes-admin">Pendientes por atender</h2></div>
     <ul class="lista pendientes">
-      @for (pendiente of pendientes; track pendiente.texto) {
+      @for (pendiente of pendientes(); track pendiente.texto) {
         <li>
-          <app-icon [name]="pendiente.icono" /><strong>{{ pendiente.texto }}</strong
-          ><span class="cantidad">{{ pendiente.cantidad }}</span>
+          <app-icon [name]="pendiente.icono" />
+          @if (session.puede(pendiente.modulo)) {
+            <a [routerLink]="['/panel', pendiente.modulo]"
+              ><strong>{{ pendiente.texto }}</strong></a
+            >
+          } @else {
+            <strong>{{ pendiente.texto }}</strong>
+          }
+          <span class="cantidad">{{ pendiente.cantidad }}</span>
         </li>
       }
     </ul>

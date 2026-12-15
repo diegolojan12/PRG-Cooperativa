@@ -159,6 +159,11 @@ export const routes: Routes = [
       modulo('productos', 'Productos para ti', () =>
         import('./features/sprint4/productos.page').then((m) => m.ProductosPage),
       ),
+      // Sprint 5: muro de la comunidad y recompensas.
+      modulo('comunidad', 'Comunidad', () => import('./features/comunidad/comunidad.page').then((m) => m.ComunidadPage)),
+      modulo('recompensas', 'Recompensas', () =>
+        import('./features/recompensas/recompensas.page').then((m) => m.RecompensasPage),
+      ),
       {
         path: 'acceso-denegado',
         title: 'Acceso denegado · SUMA',
@@ -190,11 +195,11 @@ export const routes: Routes = [
           import('./features/resumen/admin-resumen.page').then((m) => m.AdminResumenPage),
       },
       {
-        ...modulo('indicadores', 'Indicadores reales', () =>
+        ...modulo('indicadores', 'Indicadores', () =>
           import('./features/resumen/tablero.page').then((m) => m.TableroPage),
         ),
         canMatch: [esAdminMatch(true)],
-        data: { titulo: 'Indicadores reales', modulo: 'panel' },
+        data: { titulo: 'Indicadores', modulo: 'panel' },
       },
       {
         path: '',
@@ -263,6 +268,18 @@ export const routes: Routes = [
       modulo('oportunidades', 'Solicitudes de contacto', () =>
         import('./features/sprint4/oportunidades.page').then((m) => m.OportunidadesPage),
       ),
+      // Sprint 5: contenido oficial, moderación, premios y entregas.
+      modulo('publicaciones', 'Publicaciones', () =>
+        import('./features/comunidad/publicaciones.page').then((m) => m.PublicacionesPage),
+      ),
+      modulo('recompensas', 'Recompensas', () =>
+        import('./features/recompensas/premios-gestion.page').then((m) => m.PremiosGestionPage),
+      ),
+      {
+        // El módulo Reportes muestra el tablero de indicadores, exclusivo de administración (RF-45).
+        ...modulo('reportes', 'Reportes', () => import('./features/resumen/tablero.page').then((m) => m.TableroPage)),
+        canMatch: [esAdminMatch(true)],
+      },
       {
         path: 'acceso-denegado',
         data: { titulo: 'Acceso denegado' },

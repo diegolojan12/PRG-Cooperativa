@@ -55,21 +55,21 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-041 | EPI-12 | 4 | UR-32 | RF-23, RF-23-1 a RF-23-5, RF-57 | CU-26 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-042 | EPI-12 | 4 | UR-33, UR-44 | RF-24, RF-24-1 a RF-24-3, RF-40-1 | CU-11, CU-11.1, CU-11.2 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
 | HU-043 | EPI-12 | 4 | UR-24, UR-34 | RF-25, RF-25-1 a RF-25-3 | CU-27 | [sprint-4/07-talleres](sprint-4/07-talleres/especificacion.md) |
-| HU-044 | EPI-13 | 5 | UR-39 | RF-32 | CU-32 | [Backlog](backlog.md) |
-| HU-045 | EPI-13 | 5 | UR-40 | RF-33 | CU-12, CU-12.1, CU-12.2, CU-12.3 | [Backlog](backlog.md) |
-| HU-046 | EPI-13 | 5 | UR-41 | RF-33 | CU-33 | [Backlog](backlog.md) |
-| HU-047 | EPI-14 | 5 | UR-35 | RF-26, RF-27, RF-28 | CU-13, CU-13.4 | [Backlog](backlog.md) |
-| HU-048 | EPI-14 | 5 | UR-35 | RF-26, RF-27, RF-28 | CU-13.1, CU-13.2 | [Backlog](backlog.md) |
-| HU-049 | EPI-14 | 5 | UR-36 | RF-26, RF-29 | CU-28 | [Backlog](backlog.md) |
-| HU-050 | EPI-14 | 5 | UR-37 | RF-30 | CU-13.3, CU-29 | [Backlog](backlog.md) |
+| HU-044 | EPI-13 | 5 | UR-39 | RF-32 | CU-32 | [Spec](sprint-5/01-recompensas/especificacion.md) |
+| HU-045 | EPI-13 | 5 | UR-40 | RF-33 | CU-12, CU-12.1, CU-12.2, CU-12.3 | [Spec](sprint-5/01-recompensas/especificacion.md) |
+| HU-046 | EPI-13 | 5 | UR-41 | RF-33 | CU-33 | [Spec](sprint-5/01-recompensas/especificacion.md) |
+| HU-047 | EPI-14 | 5 | UR-35 | RF-26, RF-27, RF-28 | CU-13, CU-13.4 | [Spec](sprint-5/02-comunidad/especificacion.md) |
+| HU-048 | EPI-14 | 5 | UR-35 | RF-26, RF-27, RF-28 | CU-13.1, CU-13.2 | [Spec](sprint-5/02-comunidad/especificacion.md) |
+| HU-049 | EPI-14 | 5 | UR-36 | RF-26, RF-29 | CU-28 | [Spec](sprint-5/02-comunidad/especificacion.md) |
+| HU-050 | EPI-14 | 5 | UR-37 | RF-30 | CU-13.3, CU-29 | [Spec](sprint-5/02-comunidad/especificacion.md) |
 | HU-051 | EPI-15 | 5 | UR-38 | RF-31 | CU-30, CU-31 | [Backlog](backlog.md) |
 | HU-052 | EPI-15 | 3 | UR-51 | RF-46 | CU-03.2 (misma funcionalidad que HU-056) | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-053 | EPI-15 | 5 | UR-45 | RF-41 | CU-14, CU-14.1, CU-14.2 | [Backlog](backlog.md) |
-| HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Backlog](backlog.md) |
+| HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Spec](sprint-5/06-reportes/especificacion.md) |
 | HU-055 | EPI-20 | 3 (duplicada de HU-023) | UR-06 | RF-03 | CU-03 (histórico; véase HU-023) | [sprint-3/03-configuracion-perfil](sprint-3/03-configuracion-perfil/especificacion.md) |
 | HU-056 | EPI-20 | 3 | UR-51 | RF-46 | CU-03.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
-| HU-058 | EPI-13 | 5 | UR-42 | RF-34, RF-35 | CU-34 | [Backlog](backlog.md) |
+| HU-058 | EPI-13 | 5 | UR-42 | RF-34, RF-35 | CU-34 | [Spec](sprint-5/01-recompensas/especificacion.md) |
 | HU-059 | EPI-15 | 5 | UR-43 | RF-36 | CU-35 | [Backlog](backlog.md) |
 | HU-060 | EPI-10 | 4 | UR-47 | RF-15, RF-15-1 a RF-15-3 | CU-37 | [sprint-4/02-ajuste-de-puntos](sprint-4/02-ajuste-de-puntos/especificacion.md) |
 | HU-061 | EPI-12 | 4 | UR-50 | RF-44, RF-44-1, RF-44-2 | CU-38 | [sprint-4/08-encuestas](sprint-4/08-encuestas/especificacion.md) |

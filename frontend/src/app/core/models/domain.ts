@@ -210,6 +210,29 @@ export interface Tablero {
   incidenciasTecnicas: number;
   estados: Record<EstadoReferido, number>;
   indicadores: Indicador[];
+  /** RF-45-2: (puntos por referidos × valor del punto) / referidos exitosos, en USD. */
+  costoPorCaptacion: number;
+  /** RF-45-3: participación en retos y juegos. */
+  participacion: { nombre: string; tipo: string; participantes: number; completaron: number; porcentaje: number }[];
+  portada: PortadaAdmin;
+}
+export interface PortadaAdmin {
+  campaniasActivas: number;
+  contenidosPublicados: number;
+  pendientes: { moderar: number; canjes: number; contactos: number };
+  actividad: { accion: string; detalle: string; fecha: string }[];
+  /** Últimas 5 semanas; `fecha` es el último día de cada una. */
+  semanas: { fecha: string; referidos: number; activos: number }[];
+}
+export interface PortadaGestor {
+  publicaciones: number;
+  juegos: number;
+  capacitaciones: number;
+  talleres: number;
+  borradores: number;
+  recientes: { tipo: string; titulo: string; estado: string; fecha: string }[];
+  proximos: { id: number; titulo: string; fecha: string; lugar: string; modalidad: string }[];
+  participacion: { dia: string; total: number }[];
 }
 
 export interface RolPermiso {

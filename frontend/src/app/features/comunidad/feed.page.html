@@ -51,132 +51,8 @@
       </div>
     }
 
-    <form class="cm-card cm-compose" (submit)="$event.preventDefault(); publicar()">
-      <span class="cm-avatar">{{ iniciales() }}</span>
-      <div class="cm-compose-body">
-        <label class="cm-sr" for="redactar">Escribe una publicación para la comunidad</label>
-        <textarea
-          id="redactar"
-          rows="1"
-          [maxLength]="maximo"
-          placeholder="¿Qué quieres compartir con la comunidad?"
-          [value]="borrador()"
-          (focus)="alEnfocarRedactor()"
-          (input)="borrador.set($any($event.target).value)"
-        ></textarea>
-        @if (redactando() || borrador()) {
-          <div class="cm-compose-foot">
-            <small>{{ borrador().length }}/{{ maximo }}</small>
-            <button type="button" class="cm-ghost" (click)="cancelarRedaccion()">
-              Cancelar
-            </button>
-            <button type="submit" class="cm-send" [disabled]="!borrador().trim() || revisando() === 'publicacion'">
-              {{ revisando() === 'publicacion' ? 'Publicando…' : 'Publicar' }}
-            </button>
-          </div>
-        }
-      </div>
-    </form>
-
-    <div class="cm-tabs" role="group" aria-label="Filtrar publicaciones">
-      @for (f of filtros; track f.id) {
-        <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="filtro.set(f.id)">
-          {{ f.etiqueta }}
-        </button>
-      }
-    </div>
-
-    @for (p of visibles(); track p.id) {
-      <article
-        class="cm-card cm-post"
-        [id]="'publicacion-' + p.id"
-        tabindex="-1"
-        [attr.aria-label]="p.titulo || 'Publicación de ' + p.autor">
-        <header class="cm-post-head">
-          <span class="cm-avatar" [class.blue]="p.tipo !== 'anuncio'">{{ p.autor.slice(0, 1) }}</span>
-          <div>
-            <strong>{{ p.autor }}</strong>
-            <small>{{ p.rol }} · {{ p.tiempo }}</small>
-          </div>
-          <span class="cm-tag" [attr.data-tipo]="p.tipo">{{ p.etiqueta }}</span>
-        </header>
-        @if (p.titulo) {
-          <h2>{{ p.titulo }}</h2>
-        }
-        <p>{{ p.texto }}</p>
-        @if (p.imagen && p.enlace) {
-          <a class="cm-portada" [routerLink]="p.enlace" tabindex="-1" aria-hidden="true">
-            <img [src]="p.imagen" alt="" width="640" height="360" loading="lazy" />
-            @if (p.puntos) {
-              <span class="cm-pts">+{{ p.puntos }} pts</span>
-            }
-          </a>
-          <a class="cm-ir" [routerLink]="p.enlace">
-            {{ p.accion }}<span class="s-sr-only">: {{ p.titulo }}</span><app-icon name="arrow" />
-          </a>
-        } @else if (p.destacado && p.icono) {
-          <div class="cm-media" [attr.data-tono]="p.tono" aria-hidden="true">
-            <app-icon [name]="p.icono" />
-            <strong>{{ p.destacado }}</strong>
-            @if (p.puntos) {
-              <span class="cm-pts">+{{ p.puntos }} pts</span>
-            }
-          </div>
-        }
-        <div class="cm-actions">
-          <button type="button" [attr.aria-pressed]="p.meGusta" (click)="alternarLike(p.id)">
-            <app-icon class="cm-like" name="heart" />{{ p.likes | number }}
-          </button>
-          <button
-            type="button"
-            [attr.aria-expanded]="p.abierta"
-            (click)="alternarComentarios(p.id)"
-          >
-            <app-icon name="post" />{{ p.comentarios.length }}
-          </button>
-          <button type="button" (click)="compartir(p.titulo || p.texto.slice(0, 60))"><app-icon name="link" />Compartir</button>
-          <button
-            type="button"
-            class="is-saved"
-            [attr.aria-pressed]="p.guardada"
-            [attr.aria-label]="p.guardada ? 'Quitar de guardados' : 'Guardar publicación'"
-            (click)="guardar(p.id)"
-          >
-            <app-icon name="check" />{{ p.guardada ? 'Guardada' : 'Guardar' }}
-          </button>
-        </div>
-        @if (p.abierta) {
-          <div class="cm-comments">
-            @for (c of p.comentarios; track $index) {
-              <div class="cm-comment">
-                <span class="cm-avatar blue">{{ c.autor.slice(0, 1) }}</span>
-                <div>
-                  <strong>{{ c.autor }}</strong
-                  ><br />{{ c.texto }}
-                </div>
-              </div>
-            }
-            <form class="cm-comment-form" (submit)="$event.preventDefault(); comentar(p.id, entrada)">
-              <input
-                #entrada
-                type="text"
-                [attr.maxlength]="maximoComentario"
-                placeholder="Escribe un comentario…"
-                aria-label="Escribe un comentario"
-              />
-              <button type="submit" [disabled]="revisando() === p.id">
-                {{ revisando() === p.id ? 'Enviando…' : 'Enviar' }}
-              </button>
-            </form>
-          </div>
-        }
-      </article>
-    } @empty {
-      <div class="cm-card cm-empty">
-        <app-icon name="post" />
-        <strong>Aún no hay publicaciones de este tipo</strong>
-        <span>Vuelve pronto: la comunidad se mueve todos los días.</span>
-      </div>
+    @if (veMuro) {
+      <app-muro (cambio)="cargarTendencias()" />
     }
   </div>
 
@@ -248,12 +124,14 @@
       <ol class="cm-trends">
         @for (t of tendencias(); track t.id) {
           <li>
-            <button type="button" (click)="verPublicacion(t.id)">
-              <small>{{ t.etiqueta }} · {{ t.tiempo }}</small>
+            <button type="button" (click)="muro()?.mostrar(t)">
+              <small>{{ etiquetas[t.categoria] }} · {{ hace(t.creadoEn) }}</small>
               <strong>{{ t.titulo }}</strong>
-              <span>{{ t.likes | number }} reacciones · {{ t.comentarios.length }} comentarios</span>
+              <span>{{ t.reacciones | number }} reacciones · {{ t.comentarios }} comentarios</span>
             </button>
           </li>
+        } @empty {
+          <li>Aún no hay tendencias.</li>
         }
       </ol>
     </ng-template>

@@ -61,17 +61,17 @@ Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya co
 
 | HU | Título | Agrupación sugerida |
 | -- | ------ | ------------------- |
-| HU-044 | Catálogo de premios | 01-recompensas |
-| HU-045 | Canjear | 01-recompensas |
-| HU-046 | Entrega | 01-recompensas |
-| HU-047 | Muro | 02-comunidad |
-| HU-048 | Comentarios y reacciones | 02-comunidad |
-| HU-049 | Contenido oficial | 02-comunidad |
-| HU-050 | Moderación | 02-comunidad |
+| HU-044 | Catálogo de premios | [01-recompensas](sprint-5/01-recompensas/especificacion.md) · implementada el 2026-12-15 |
+| HU-045 | Canjear | [01-recompensas](sprint-5/01-recompensas/especificacion.md) · implementada el 2026-12-15 |
+| HU-046 | Entrega | [01-recompensas](sprint-5/01-recompensas/especificacion.md) · implementada el 2026-12-15 |
+| HU-047 | Muro | [02-comunidad](sprint-5/02-comunidad/especificacion.md) · implementada el 2026-12-15 |
+| HU-048 | Comentarios y reacciones | [02-comunidad](sprint-5/02-comunidad/especificacion.md) · implementada el 2026-12-15 |
+| HU-049 | Contenido oficial | [02-comunidad](sprint-5/02-comunidad/especificacion.md) · implementada el 2026-12-15 |
+| HU-050 | Moderación | [02-comunidad](sprint-5/02-comunidad/especificacion.md) · implementada el 2026-12-15 |
 | HU-051 | Salud y bienestar | 03-bienestar |
 | HU-053 | Soporte | 05-soporte |
-| HU-054 | Indicadores y reportes | 06-reportes |
-| HU-058 | Favoritos y meta de canje | 01-recompensas · UR-42 · RF-34, RF-35 · CU-34 |
+| HU-054 | Indicadores y reportes | [06-reportes](sprint-5/06-reportes/especificacion.md) · implementada el 2026-12-15 |
+| HU-058 | Favoritos y meta de canje | [01-recompensas](sprint-5/01-recompensas/especificacion.md) · implementada el 2026-12-15 · UR-42 · RF-34, RF-35 · CU-34 |
 | HU-059 | Búsqueda global | 07-busqueda · UR-43 · RF-36 · CU-35 |
 | HU-062 | Conectar la validación con la base institucional real | 08-integracion-institucional · RF-50, RF-50-1 · RNF-03, RNF-24 · depende de que la Cooperativa entregue la estructura de sus tablas |
 | HU-063 | Verificaciones de rendimiento, accesibilidad y respaldo | 09-verificacion · RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 |

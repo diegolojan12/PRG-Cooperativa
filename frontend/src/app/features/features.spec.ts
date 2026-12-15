@@ -10,26 +10,97 @@ import { ShellComponent } from '../layout/shell.component';
 import { CampoComponent } from '../shared/campo/campo.component';
 import { ConfiguracionPage } from './administracion/configuracion.page';
 import { CampaniasPage } from './campanias/campanias.page';
+import { MuroComponent } from './comunidad/muro.component';
 import { PuntosPage } from './puntos/puntos.page';
+import { RecompensasPage } from './recompensas/recompensas.page';
 import { ReferidosPage } from './referidos/referidos.page';
 import { GestorPage } from './resumen/gestor.page';
 
-describe('Vista previa del gestor', () => {
-  it('muestra ejemplos y solamente accesos autorizados sin consultar contenidos', () => {
+describe('Inicio del gestor', () => {
+  it('muestra sus contenidos reales y solamente accesos autorizados', async () => {
     const http = setup('GESTOR');
     const fixture = TestBed.createComponent(GestorPage);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Hola, Persona');
-    expect(fixture.nativeElement.textContent).toContain('VISTA PREVIA');
-    const links = Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('a'));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/panel/aprende',
-      '/panel/publicaciones',
-    ]);
-    TestBed.inject(SessionStore).usuario.update((u) => (u ? { ...u, menu: [] } : u));
+    http.expectOne('/api/gestion/portada').flush({
+      publicaciones: 7,
+      juegos: 2,
+      capacitaciones: 3,
+      talleres: 1,
+      borradores: 4,
+      recientes: [{ tipo: 'Juego', titulo: 'Arma tu presupuesto', estado: 'BORRADOR', fecha: '2026-12-01T15:00:00.000Z' }],
+      proximos: [],
+      participacion: [
+        { dia: '2026-12-01', total: 2 },
+        { dia: '2026-12-02', total: 5 },
+      ],
+    });
+    await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('a').length).toBe(0);
-    http.expectNone(() => true);
+    const texto: string = fixture.nativeElement.textContent;
+    expect(texto).toContain('Hola, Persona');
+    expect(texto).toContain('3 capacitaciones · 1 talleres próximos');
+    expect(texto).toContain('Arma tu presupuesto');
+    expect(fixture.componentInstance.totalSemana()).toBe(7);
+    const links = Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/panel/aprende', '/panel/publicaciones']);
+    fixture.destroy();
+  });
+});
+
+describe('Muro y recompensas', () => {
+  const publicacion = {
+    id: 9, autor: 'Ana P.', oficial: false, categoria: 'COMUNIDAD', titulo: '', texto: 'Hola a todos', imagenId: null, portada: null,
+    enlace: null, enlaceTexto: null, fijada: false, fijadaHasta: null, creadoEn: new Date().toISOString(), editada: false,
+    meGusta: false, reportada: false, mia: false, reacciones: 2, comentarios: 0,
+  };
+  it('HU-047 / HU-048: carga el muro y guarda la reacción en el servidor', async () => {
+    const http = setup('SOCIO');
+    const fixture = TestBed.createComponent(MuroComponent);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/muro').flush({ items: [publicacion], total: 1, pagina: 1, porPagina: 10, motivos: { SPAM: 'Spam' }, gestion: false, modera: false });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('Hola a todos');
+    expect(el.textContent).not.toContain('Eliminar');
+    el.querySelector<HTMLButtonElement>('[aria-label="Me gusta, 2"]')!.click();
+    const peticion = http.expectOne('/api/muro/9/reaccion');
+    expect(peticion.request.body).toEqual({ meGusta: true });
+    peticion.flush({ meGusta: true, reacciones: 3 });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[aria-label="Me gusta, 3"]')?.getAttribute('aria-pressed')).toBe('true');
+    fixture.destroy();
+  });
+  it('HU-045: el canje pide confirmación y muestra el código', async () => {
+    const http = setup('SOCIO');
+    const fixture = TestBed.createComponent(RecompensasPage);
+    fixture.detectChanges();
+    const catalogo = {
+      gestion: false, saldo: 100, temporada: { nombre: 'Temporada 1', diasRestantes: 20 }, puedeCanjear: true, meta: null,
+      estados: { PENDIENTE: 'Pendiente', LISTO: 'Listo para retiro', ENTREGADO: 'Entregado' },
+      items: [
+        { id: 1, nombre: 'Termo', descripcion: '', costo: 80, stock: 5, imagenId: null, favorito: false, faltan: 0 },
+        { id: 2, nombre: 'Camiseta', descripcion: '', costo: 250, stock: 5, imagenId: null, favorito: false, faltan: 150 },
+      ],
+    };
+    http.expectOne('/api/recompensas').flush(catalogo);
+    http.expectOne('/api/canjes/mios').flush({ items: [] });
+    // Las dos respuestas se esperan juntas (Promise.all).
+    await new Promise((listo) => setTimeout(listo));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const boton = (texto: string) =>
+      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).find((b) => b.textContent?.trim() === texto);
+    expect(boton('Te faltan 150 pts')?.disabled).toBe(true);
+    boton('Canjear')!.click();
+    fixture.detectChanges();
+    http.expectNone('/api/premios/1/canje');
+    boton('Confirmar canje')!.click();
+    http.expectOne('/api/premios/1/canje').flush({ id: 1, codigo: 'ABCD2345', premio: 'Termo', costo: 80, estado: 'PENDIENTE', creadoEn: new Date().toISOString() });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('ABCD2345');
     fixture.destroy();
   });
 });

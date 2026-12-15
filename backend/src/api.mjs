@@ -16,6 +16,9 @@ import { cedulaEnmascarada, cedulaValida } from './dominio/cedula.mjs';
 import QRCode from 'qrcode';
 import { Database, hashPassword, verifyPassword, STATES } from './database.mjs';
 import { crearSprint5 } from './sprint5.mjs';
+import { crearRecompensas } from './recompensas.mjs';
+import { crearComunidad } from './comunidad.mjs';
+import { crearReportes } from './reportes.mjs';
 import { crearSprint4, Temporadas } from './sprint4.mjs';
 import { TemporadaPuntos } from './dominio/gamificacion.mjs';
 
@@ -255,6 +258,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       const resultado = await validacion.procesarPendientes(ahora);
       resultado.verificacion = await validacion.verificarSiCorresponde(ahora);
       resultado.campaniasFinalizadas = await finalizarCampaniasVencidas(ahora);
+      resultado.metasAlcanzadas = await recompensas.avisarMetas();
       // RF-40: recordatorios y cierre de campañas de premios, como máximo una vez por hora.
       if (+ahora - ultimaRevisionHoraria >= 3_600_000 || +ahora < ultimaRevisionHoraria) {
         ultimaRevisionHoraria = +ahora;
@@ -1153,6 +1157,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       demo: process.env.SEED_DEMO === 'true' && process.env.NODE_ENV !== 'production',
     });
   });
+  const reportes = crearReportes({ db, now });
   async function indicadores() {
     const refs = await db.query('SELECT estado FROM "Referido" WHERE "eliminadoEn" IS NULL');
     const aprobados = refs.filter((x) => x.estado === ESTADOS_REFERIDO.EXITOSO).length;
@@ -1172,9 +1177,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       `SELECT (SELECT COUNT(*) FROM "ValidacionCuenta" WHERE estado='PENDIENTE' AND "tipoCausa"='TECNICA')
         + (SELECT COUNT(*) FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado IN ('INICIAL','EN_REVISION') AND "tipoCausa"='TECNICA') AS total`,
     );
-    const [movimientos] = await db.query(
-      'SELECT COALESCE(SUM(cantidad),0) AS otorgados FROM "MovimientoPuntos"',
-    );
+    const puntos = await reportes.puntos();
     return {
       generadoEn: now(),
       usuariosRegistrados: Number(socios.registrados),
@@ -1200,17 +1203,42 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         {
           id: 'otorgados',
           etiqueta: 'Puntos otorgados',
-          valor: Number(movimientos.otorgados),
+          valor: puntos.otorgados,
           unidad: 'pts',
         },
-        { id: 'canjeados', etiqueta: 'Puntos canjeados', valor: 0, unidad: 'pts', disponibleDesde: 'Sprint 5' },
-        { id: 'talleres', etiqueta: 'Inscripciones a talleres', valor: 0, unidad: '', disponibleDesde: 'Sprint 4' },
+        { id: 'canjeados', etiqueta: 'Puntos canjeados', valor: puntos.canjeados, unidad: 'pts' },
+        { id: 'talleres', etiqueta: 'Inscripciones a talleres', valor: puntos.inscripciones, unidad: '' },
       ],
+      costoPorCaptacion: await reportes.costoPorCaptacion(puntos.porReferidos, aprobados),
+      participacion: await reportes.participacion(),
+      portada: await reportes.portada(ROLES_PARTICIPANTES),
     };
   }
   route('get', '/indicadores', async (req, res) => {
     await admin(req, 'panel');
     res.json(await indicadores());
+  });
+  /** RF-45-4: los mismos datos del tablero, en CSV. */
+  route('get', '/indicadores/exportar', async (req, res) => {
+    const user = await admin(req, 'panel');
+    const t = await indicadores();
+    const filas = [
+      ['Indicador', 'Valor', 'Unidad'],
+      ...t.indicadores.map((i) => [i.etiqueta, i.valor, i.unidad]),
+      ['Costo por captación', t.costoPorCaptacion.toFixed(2), 'USD'],
+      [],
+      ['Tipo', 'Nombre', 'Participantes', 'Completaron', '% que completó'],
+      ...t.participacion.map((p) => [p.tipo, p.nombre, p.participantes, p.completaron, p.porcentaje]),
+    ];
+    await log(req, user, 'Exportación de indicadores', 'CSV');
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', 'attachment; filename="indicadores-suma-' + now().slice(0, 10) + '.csv"');
+    res.send('\ufeff' + filas.map((f) => f.map(csv).join(',')).join('\r\n'));
+  });
+  route('get', '/gestion/portada', async (req, res) => {
+    const user = await current(req, 'publicaciones');
+    if (user.rolInfo?.interfaz !== 'ADMINISTRACION') fail('Esta sección es para el equipo que administra el contenido.', 403);
+    res.json(await reportes.portadaGestor());
   });
 
   /* ---------- Referidos (RF-11-3 a RF-11-6) ---------- */
@@ -2244,6 +2272,11 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   await sprint4.sembrar();
   /* ---------- Sprint 5: juegos interactivos y borradores con IA ---------- */
   await crearSprint5({ db, route, log, fail, now, sprint4 }).sembrar();
+  /* ---------- Sprint 5: recompensas y comunidad ---------- */
+  const demo = process.env.SEED_DEMO === 'true' && process.env.NODE_ENV !== 'production';
+  const recompensas = crearRecompensas({ db, route, current, admin, log, notify, text, fail, pagina, fecha, inicioDelDia, finDelDia, now, publicUser, sprint4, demo });
+  await recompensas.sembrar();
+  await crearComunidad({ db, route, current, admin, log, auditar, notify, text, fail, pagina, now, moderar, rate, demo }).sembrar();
 
   router.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
   router.use((error, _req, res, _next) => {

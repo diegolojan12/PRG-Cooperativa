@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -18,10 +18,10 @@ const ICONOS: Record<string, string> = {
   talleres: 'book',
 };
 
-/** HU-005 / RF-45-1: tablero exclusivo de administración con los 6 indicadores. */
+/** HU-005 y HU-054 / RF-45: tablero de administración: 6 indicadores, costo por captación, participación y CSV. */
 @Component({
   selector: 'app-tablero-page',
-  imports: [DatePipe, DecimalPipe, RouterLink, IconComponent, VerificacionCooperativaComponent],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, IconComponent, VerificacionCooperativaComponent],
   templateUrl: './tablero.page.html',
 })
 export class TableroPage implements OnInit {

@@ -25,10 +25,10 @@ Límites de longitud: 500 caracteres para publicaciones (RF-26-1) y 250 para com
 | Dominio | `backend/src/dominio/moderacion.mjs` (`FiltroContenido`, `MOTIVO_BLOQUEO`, `LIMITE_TEXTO`) |
 | API | `POST /api/comunidad/validar` y la función `moderar()` en `backend/src/api.mjs` |
 | Configuración | `palabrasBloqueadas` en `PUT /api/configuracion` y en `configuracion.page` |
-| Interfaz | `frontend/src/app/features/comunidad/feed.page.ts` (`aprobado()`, `publicar()`, `comentar()`) |
+| Interfaz | `frontend/src/app/features/comunidad/muro.component.ts` |
 | Pruebas | `backend/test/sprint3.test.mjs` · «RF-27-1 / RF-30 / RNF-12: moderación previa» |
 
-El muro todavía es una vista previa con contenido de ejemplo. Cuando HU-047 y HU-048 guarden publicaciones y comentarios, sus rutas deben llamar a `moderar()` antes de insertar.
+Desde el 2026-12-15 el muro guarda publicaciones y comentarios ([spec](especificacion.md)); sus rutas llaman a `moderar()` antes de guardar.
 
 ## Cambio de requisito recomendado
 
