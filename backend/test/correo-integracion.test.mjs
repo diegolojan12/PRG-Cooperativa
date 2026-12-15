@@ -9,6 +9,9 @@ import { Database } from '../src/database.mjs';
 import { createApi } from '../src/api.mjs';
 import { actualizarCorreoAdmin } from '../scripts/admin-email.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
+import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
+import { CooperativaApi } from '../src/infraestructura/cooperativa-api.mjs';
+import { cedulaDePrueba } from './cedulas.mjs';
 
 // Receptor SMTP en loopback: comprueba el protocolo real de Nodemailer sin enviar a Internet.
 async function buzonLocal() {
@@ -75,7 +78,7 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     const [guardado] = await db.queryRaw('SELECT correo FROM "Usuario" WHERE "correoIndice"=$1', [db.datos.correoIndice('administrador@gmail.com')]);
     assert.match(guardado.correo, /^aes:v1:/);
     const app = express();
-    app.use('/api', (await createApi(db)).router);
+    app.use('/api', (await createApi(db, { baseClientes: new BaseClientesMemoria() })).router);
     const agent = request.agent(app);
     const acceso = await agent.post('/api/auth/login').send({ correo: 'administrador@gmail.com', clave: 'Suma2026!' });
     assert.equal(acceso.status, 200);
@@ -95,7 +98,7 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     const token = textoReset.match(/token=([a-f0-9]+)/)[1];
     assert.equal((await agent.post('/api/auth/reset').send({ token, clave: 'NuevaClave2026!' })).status, 200);
     assert.equal((await agent.get('/api/auth/me')).status, 401);
-    const alta = await request(app).post('/api/auth/register').send({ nombre: 'Maria Correo', correo: 'socia@outlook.com', celular: '0997777777', provincia: 'Loja', clave: 'Suma2026!', confirmacionClave: 'Suma2026!', aceptaTerminos: true, versionAviso: '0.1' });
+    const alta = await request(app).post('/api/auth/register').send({ nombre: 'Maria Correo', correo: 'socia@outlook.com', celular: '0997777777', cedula: cedulaDePrueba('0997777777'), provincia: 'Loja', clave: 'Suma2026!', confirmacionClave: 'Suma2026!', aceptaTerminos: true, versionAviso: '0.1' });
     assert.equal(alta.status, 201, JSON.stringify(alta.body));
     assert.equal(alta.body.devCodigo, undefined);
     const mailRegistro = await buzon.recibir(2);
@@ -104,7 +107,7 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     delete process.env.SMTP_HOST;
     process.env.NODE_ENV = 'production';
     const sinSMTP = express();
-    sinSMTP.use('/api', (await createApi(db)).router);
+    sinSMTP.use('/api', (await createApi(db, { cooperativa: new CooperativaApi({ url: 'http://127.0.0.1:1', clave: 'x' }), programar: false })).router);
     const denegado = await request(sinSMTP).post('/api/auth/login').send({ correo: 'administrador@gmail.com', clave: 'NuevaClave2026!' });
     assert.equal(denegado.status, 503);
     const existente = await request(sinSMTP).post('/api/auth/forgot').send({ correo: 'administrador@gmail.com' });

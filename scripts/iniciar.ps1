@@ -44,6 +44,11 @@ function Test-SumaActiva([int]$puerto) {
     throw "El puerto $puerto esta ocupado, pero no responde como SUMA saludable. Revisa la aplicacion que usa ese puerto antes de volver a iniciar."
 }
 
+# API simulada de la Cooperativa: proceso aparte que SUMA consulta para verificar cedulas.
+function Test-CooperativaActiva {
+    try { return (Invoke-RestMethod -Uri 'http://127.0.0.1:4100/v1/salud' -TimeoutSec 3).estado -eq 'ok' } catch { return $false }
+}
+
 function Preparar-CorreoReal {
     $archivo = Join-Path $raiz 'backend/.env'
     $estado = & $node --env-file=$archivo -p 'JSON.stringify({ smtp: Boolean(process.env.SMTP_SERVICE || process.env.SMTP_HOST), demo: process.env.NODE_ENV !== ''production'' && process.env.SEED_DEMO === ''true'', destino: process.env.SUMA_ADMIN_DEMO_EMAIL?.trim() })'
@@ -98,6 +103,13 @@ try {
         if ($CorreoReal) { Preparar-CorreoReal }
         & npm.cmd run admin:email --prefix backend -- --laboratorio
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar el correo del administrador local. Revisa SUMA_ADMIN_DEMO_EMAIL en backend/.env.' }
+        $coopUrl = & $node --env-file=backend/.env -p 'process.env.COOPERATIVA_API_URL || '''''
+        $coopSimulada = -not $coopUrl -or $coopUrl -match '^http://(127\.0\.0\.1|localhost):4100/?$'
+        if ($coopSimulada -and -not (Test-CooperativaActiva)) {
+            $procesos += Start-Process -FilePath $node -ArgumentList '--env-file=.env', 'cooperativa-api/servidor.mjs' -WorkingDirectory (Join-Path $raiz 'backend') `
+                -RedirectStandardOutput (Join-Path $logs 'cooperativa.log') -RedirectStandardError (Join-Path $logs 'cooperativa-error.log') -WindowStyle Hidden -PassThru
+            for ($i = 0; $i -lt 20 -and -not (Test-CooperativaActiva); $i++) { Start-Sleep -Milliseconds 500 }
+        }
         $modoCorreoAnterior = [Environment]::GetEnvironmentVariable('ENABLE_DEV_RESET_LINK', 'Process')
         try {
             if ($CorreoReal) { $env:ENABLE_DEV_RESET_LINK = 'false' }
@@ -131,6 +143,7 @@ try {
     }
     Write-Host "SUMA esta lista ($Modo)."
     if ($Modo -ne 'Backend') { Write-Host "Web: http://localhost:$PuertoWeb" }
+    if ($Modo -ne 'Frontend') { Write-Host 'Ventanilla simulada de la Cooperativa: http://localhost:4100/ventanilla/' }
     Write-Host 'Cuentas de prueba (clave inicial Suma2026!): gestor@suma.ec | socio@suma.ec | referidos: jorge@suma.ec, maria@suma.ec'
     Write-Host 'Administrador de prueba: admin@suma.ec o el correo configurado en SUMA_ADMIN_DEMO_EMAIL.'
     Read-Host 'Pulsa Enter para cerrar (solo se detienen los servidores iniciados por esta ventana)'

@@ -13,6 +13,7 @@ import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRES
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
+import { cedulaDePrueba } from './cedulas.mjs';
 
 // Pruebas del Sprint 4 (specs/sprint-4): cada prueba cita la HU o el RF del criterio que verifica.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
@@ -440,7 +441,7 @@ void test('Sprint 4: los logros por referidos y ajustes llegan sin que el socio 
 
     const codigo = (await socio.post('/api/referidos/mi-codigo').send({})).body.codigo;
     const alta = await desdeOtraIp(request(app).post('/api/auth/register')).send({
-      nombre: 'Amiga Invitada', correo: 'amiga@ejemplo.ec', celular: '0977112233', provincia: 'Loja',
+      nombre: 'Amiga Invitada', correo: 'amiga@ejemplo.ec', celular: '0977112233', cedula: cedulaDePrueba('0977112233'), provincia: 'Loja',
       clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1', codigoReferido: codigo,
     });
     assert.equal(alta.status, 201, JSON.stringify(alta.body));

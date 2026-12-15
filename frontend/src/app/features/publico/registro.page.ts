@@ -6,7 +6,7 @@ import { AuthApi } from '../../core/auth/auth.api';
 import { AvisoPrivacidad } from '../../core/models/domain';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
-import { celularPattern, emailPattern, passwordRules, toggle } from '../../shared/validacion';
+import { cedulaValida, celularPattern, emailPattern, passwordRules, toggle } from '../../shared/validacion';
 import { etapasRegistro } from '../../shared/etapas/etapas-registro';
 import { LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -17,6 +17,7 @@ const CAMPO_SERVIDOR: Record<string, string> = {
   nombre: 'nombre',
   correo: 'correo',
   celular: 'celular',
+  cedula: 'cedula',
   provincia: 'provincia',
   codigoReferido: 'codigoReferido',
   clave: 'clave',
@@ -27,6 +28,7 @@ const PASO_DE: Record<string, number> = {
   nombre: 1,
   correo: 1,
   celular: 1,
+  cedula: 1,
   provincia: 1,
   codigoReferido: 3,
   clave2: 3,
@@ -44,7 +46,7 @@ export class RegistroPage {
   private router = inject(Router);
   private viewport = inject(ViewportScroller);
   private avisos = inject(AvisoService);
-  private identity = { nombre: '', correo: '', celular: '', provincia: '' };
+  private identity = { nombre: '', correo: '', celular: '', cedula: '', provincia: '' };
 
   readonly aviso = signal<AvisoPrivacidad | null>(null);
   readonly provincias = signal<string[]>([]);
@@ -98,23 +100,34 @@ export class RegistroPage {
     this.viewport.scrollToPosition([0, 0]);
   }
 
-  continueIdentity(name: string, email: string, phone: string, province: string): void {
+  continueIdentity(name: string, email: string, phone: string, province: string, idCard: string): void {
     const nombre = name.trim();
     const correo = email.trim();
     const celular = phone.trim();
+    const cedula = idCard.trim();
     const errors: string[] = [];
+    if (!cedulaValida(cedula)) errors.push('cedula');
     if (nombre.length < 3 || nombre.split(/\s+/).length < 2) errors.push('nombre');
     if (!emailPattern.test(correo)) errors.push('correo');
     if (!celularPattern.test(celular)) errors.push('celular');
     if (!this.provincias().includes(province)) errors.push('provincia');
     if (errors.length) return this.showErrors(errors);
-    this.identity = { nombre, correo, celular, provincia: province };
+    this.identity = { nombre, correo, celular, cedula, provincia: province };
     this.goTo(2);
+  }
+
+  /** Al salir del campo se avisa si la cédula está mal escrita, sin esperar a «Continuar». */
+  revisarCedula(valor: string): void {
+    const cedula = valor.trim();
+    this.errors.update((e) => [
+      ...e.filter((campo) => campo !== 'cedula'),
+      ...(cedula && !cedulaValida(cedula) ? ['cedula'] : []),
+    ]);
   }
 
   /**
    * La cuenta se abre en persona y la Cooperativa no comparte números de cuenta: no se pide.
-   * Quien ya es cliente se reconoce por su correo al confirmarlo.
+   * Quien ya es cliente se reconoce por su cédula al confirmar el correo.
    */
   continueAccount(): void {
     this.goTo(3);

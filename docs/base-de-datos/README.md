@@ -4,7 +4,7 @@ PostgreSQL 16, base `suma`, usuario `suma` (puerto 5432, solo local). El backend
 
 ![Modelo de datos](modelo-datos.png)
 
-*Modelo de datos: 46 tablas y 51 relaciones. Esquema completo: [esquema.sql](esquema.sql).*
+*Modelo de datos: 47 tablas y 51 relaciones. Esquema completo: [esquema.sql](esquema.sql). La imagen es anterior a la tabla `VerificacionCooperativa`.*
 
 ## Dejarla completa y lista
 
@@ -16,7 +16,7 @@ npm run db:completa   # migraciones + datos de partida + demostración
 
 `npm run db:completa` ([base-completa.mjs](../../backend/scripts/base-completa.mjs)) es **idempotente**: se puede repetir sin duplicar datos. Hace lo siguiente:
 
-1. Aplica las 13 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
+1. Aplica las 14 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
 2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos y convenios.
 3. Carga una réplica institucional de demostración si no hay ninguna.
 4. Imprime el resumen de conexión (sin contraseña), tablas, relaciones y filas por grupo, y las cuentas de prueba.
@@ -39,7 +39,7 @@ Contraseña de todas: `Suma2026!` (solo laboratorio).
 | Módulo | Tablas |
 | ------ | ------ |
 | Acceso, roles y privacidad | Usuario, Rol, RolPermiso, Modulo, Sesion, DosFactor, Recuperacion, ConfirmacionCorreo, CambioCorreo, AvisoPrivacidad, AceptacionTerminos, Configuracion |
-| Referidos y validación | Referido, ValidacionCuenta, CargaInstitucional, RegistroInstitucional |
+| Referidos y validación | Referido, ValidacionCuenta, VerificacionCooperativa, CargaInstitucional, RegistroInstitucional |
 | Puntos, campañas y logros | TemporadaPuntos, Campania, MovimientoPuntos, Nivel, Insignia, InsigniaUsuario, Reto, RetoCumplido |
 | Aprendizaje, talleres y juegos | Capacitacion, ModuloCapacitacion, MaterialCapacitacion, PreguntaCapacitacion, InscripcionCapacitacion, IntentoCapacitacion, Certificado, Archivo, Taller, InscripcionTaller, Valoracion, PreguntaTrivia, PartidaTrivia, Juego, PartidaJuego, FuenteIA |
 | Comercial y comunidad | ProductoCooperativa, SolicitudContacto, Convenio, Notificacion, Actividad, SumaMigracion |

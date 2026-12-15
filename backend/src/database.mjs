@@ -25,7 +25,7 @@ export function verifyPassword(value, stored) {
 export const STATES = Referido.estados;
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula'];
 
 export class Database {
   /**
@@ -107,8 +107,6 @@ export class Database {
       fuenteVigenciaHoras: '24',
       // Días que tiene un referido para abrir su cuenta después de recibir el enlace.
       plazoAperturaDias: '30',
-      // Cada cuántos minutos se revisa la base de clientes para los referidos En revisión.
-      revisionCuentaMinutos: '1',
       // Moderación previa de la comunidad: términos propios que el administrador añade al filtro base.
       palabrasBloqueadas: '',
       registroAbierto: 'true',
@@ -179,15 +177,19 @@ export class Database {
         throw new Error('SUMA_DATA_KEY no coincide con la clave de esta base de datos.');
       if (!verificador) return;
       for (const tabla of ['Usuario', 'Referido']) {
-        const campos = tabla === 'Usuario' ? ['correo', 'celular', 'cuenta'] : ['correo', 'celular'];
+        const campos = tabla === 'Usuario' ? ['correo', 'celular', 'cuenta', 'cedula'] : ['correo', 'celular'];
         const seleccionar = 'SELECT id,' + campos.join(',') + ' FROM "' + tabla + '" WHERE "correoIndice" IS NULL';
         const actualizar = 'UPDATE "' + tabla + '" SET "correoIndice"=$2,' +
           campos.map((campo, i) => campo + '=$' + (i + 3)).join(',') +
-          (tabla === 'Usuario' ? ',"cuentaIndice"=$6' : '') + ' WHERE id=$1';
+          (tabla === 'Usuario' ? ',"cuentaIndice"=$7,"cedulaIndice"=$8' : '') + ' WHERE id=$1';
         const filas = await this.queryRaw(seleccionar, [], client);
         for (const fila of filas) {
           const valores = campos.map((campo) => this.datos.cifrar(campo, fila[campo]));
-          if (tabla === 'Usuario') valores.push(fila.cuenta ? this.datos.huella('cuenta:' + fila.cuenta) : null);
+          if (tabla === 'Usuario')
+            valores.push(
+              fila.cuenta ? this.datos.huella('cuenta:' + fila.cuenta) : null,
+              fila.cedula ? this.datos.huella('cedula:' + fila.cedula) : null,
+            );
           await this.query(actualizar, [fila.id, this.datos.correoIndice(fila.correo), ...valores], client);
         }
       }
@@ -260,9 +262,9 @@ export class Database {
     const ahora = new Date();
     const haceDias = (d) => new Date(ahora.getTime() - d * 86_400_000).toISOString();
     const causa = 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.';
-    for (const [nombre, anterior, correo, celular, creadoEn, enlaceEn] of [
-      ['Jorge Loján', 'jorge@ejemplo.ec', 'jorge@suma.ec', '0990000004', haceDias(2), haceDias(1)],
-      ['María López', 'maria@ejemplo.ec', 'maria@suma.ec', '0990000002', haceDias(0), ahora.toISOString()],
+    for (const [nombre, anterior, correo, celular, creadoEn, enlaceEn, cedula] of [
+      ['Jorge Loján', 'jorge@ejemplo.ec', 'jorge@suma.ec', '0990000004', haceDias(2), haceDias(1), '1105550006'],
+      ['María López', 'maria@ejemplo.ec', 'maria@suma.ec', '0990000002', haceDias(0), ahora.toISOString(), '1105551111'],
     ]) {
       for (const tabla of ['Usuario', 'Referido'])
         await this.query(
@@ -282,10 +284,17 @@ export class Database {
           await this.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)', [usuario.id, aviso.version, ahora.toISOString()]);
         await this.query('INSERT INTO "Notificacion" ("usuarioId",titulo,mensaje,fecha) VALUES ($1,$2,$3,$4)', [
           usuario.id, 'Bienvenido a SUMA',
-          'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da este mismo correo y la reconoceremos sola.',
+          'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da el mismo correo o celular que usas aquí y la reconoceremos por tu cédula.',
           ahora.toISOString(),
         ]);
       }
+      // Cédulas ficticias: Jorge figura «por crear» en el corte de la Cooperativa y María aún no aparece.
+      await this.query(
+        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3 WHERE id=$1 AND cedula IS NULL
+           AND NOT EXISTS (SELECT 1 FROM "Usuario" WHERE COALESCE("cedulaIndice",cedula)=$4)`,
+        [usuario.id, this.datos.cifrar('cedula', cedula), this.datos.huella('cedula:' + cedula) ?? null,
+          this.datos.huella('cedula:' + cedula) ?? cedula],
+      );
       const [ref] = await this.query(
         'SELECT id,estado FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL',
         [indice(correo)],

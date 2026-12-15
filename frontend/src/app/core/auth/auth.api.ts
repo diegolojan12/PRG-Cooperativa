@@ -4,6 +4,7 @@ import {
   AvisoPrivacidad,
   CuentaVinculada,
   DesafioConfirmacion,
+  ResultadoReconocer,
   EstadoCuenta,
   RespuestaLogin,
   TipoCausa,
@@ -14,6 +15,8 @@ export interface NuevoSocio {
   nombre: string;
   correo: string;
   celular: string;
+  /** Con ella la Cooperativa confirma si la persona ya es socia. */
+  cedula: string;
   /** T-01: provincia donde vive la persona (una de las 24 del Ecuador). */
   provincia: string;
   clave: string;
@@ -64,9 +67,13 @@ export class AuthApi {
       { params: mostrar ? { mostrar: '1' } : {} },
     );
   }
-  /** Consulta si el correo confirmado ya tiene una cuenta activa en la Cooperativa (abierta en agencia). */
+  /** Pregunta a la Cooperativa si la cédula ya tiene una cuenta activa (abierta en agencia). */
   reconocerCuenta() {
-    return this.http.post<{ reconocida: boolean; cuentaVerificada: boolean }>('/api/auth/cuenta/reconocer', {});
+    return this.http.post<ResultadoReconocer>('/api/auth/cuenta/reconocer', {});
+  }
+  /** Registra o corrige la cédula mientras la cuenta no esté verificada. */
+  guardarCedula(cedula: string) {
+    return this.http.put<Usuario>('/api/auth/cedula', { cedula });
   }
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
     /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */

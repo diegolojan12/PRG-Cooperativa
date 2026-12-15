@@ -11,8 +11,8 @@ import { ValidacionAutomatica, hoyEcuador } from './dominio/validacion.mjs';
 import { FiltroContenido, LIMITE_TEXTO, MENSAJE_BLOQUEO } from './dominio/moderacion.mjs';
 import { crearCorreo } from './infraestructura/correo.mjs';
 import { crearFuenteInstitucional } from './infraestructura/fuente-institucional.mjs';
-import { crearBaseClientes } from './infraestructura/base-clientes.mjs';
-import { AGENCIAS, PRODUCTOS, crearSimuladorApertura } from './infraestructura/apertura-cuentas.mjs';
+import { crearCooperativaApi } from './infraestructura/cooperativa-api.mjs';
+import { cedulaEnmascarada, cedulaValida } from './dominio/cedula.mjs';
 import QRCode from 'qrcode';
 import { Database, hashPassword, verifyPassword, STATES } from './database.mjs';
 import { crearSprint5 } from './sprint5.mjs';
@@ -98,6 +98,12 @@ const celularValido = (value) => {
     });
   return celular;
 };
+const cedulaDe = (value) => {
+  const cedula = typeof value === 'string' ? value.trim() : '';
+  if (!cedulaValida(cedula))
+    fail('La cédula no es válida.', 400, { cedula: 'Revisa los 10 dígitos de tu cédula, sin guion.' });
+  return cedula;
+};
 const person = (body) => ({
   nombre: nombreValido(body.nombre),
   correo: email(body.correo),
@@ -145,16 +151,18 @@ const mask = (correo) => correo.replace(/^(.).*(@.*)$/, '$1***$2');
 
 /**
  * @param {Database} [database]  base de datos; por defecto, la de DATABASE_URL
- * @param {{ fuente?: { consultar: Function }, baseClientes?: { buscarPorCorreo: Function }, programar?: boolean }} [opciones]
+ * @param {{ fuente?: { consultar: Function }, cooperativa?: import('./infraestructura/cooperativa-api.mjs').CooperativaApi, baseClientes?: import('./infraestructura/base-clientes.mjs').BaseClientes, programar?: boolean }} [opciones]
  *   fuente: fuente institucional (RNF-24), por defecto la réplica autorizada;
+ *   cooperativa: cliente de la API de la Cooperativa; baseClientes lo sustituye solo para consultar socios;
  *   programar: ejecuta los reintentos automáticos cada minuto (falso en pruebas)
  */
-export async function createApi(database = undefined, { fuente = undefined, baseClientes = undefined, simuladorApertura = undefined, programar = process.env.NODE_ENV !== 'test' } = {}) {
+export async function createApi(database = undefined, { fuente = undefined, cooperativa = crearCooperativaApi(), baseClientes = cooperativa, programar = process.env.NODE_ENV !== 'test' } = {}) {
   const db = database || new Database();
   await db.init();
   const cifrar = (campo, valor) => db.datos.cifrar(campo, valor);
   const correoIndice = (correo) => db.datos.correoIndice(correo);
   const cuentaIndice = (numero) => numero ? db.datos.huella('cuenta:' + numero) ?? null : null;
+  const cedulaIndice = (cedula) => db.datos.huella('cedula:' + cedula) ?? null;
   const celularIndice = (celular) => db.datos.huella('celular:' + celular) ?? null;
   const claveCorreo = (correo) => correoIndice(correo) ?? correo;
   const router = express.Router();
@@ -216,12 +224,10 @@ export async function createApi(database = undefined, { fuente = undefined, base
   const acreditacion = new AcreditacionPuntos(db, notify, async (client) => (await temporadas.vigente(client)).id);
   let ultimaRevisionHoraria = 0;
   const fuenteInstitucional = fuente ?? crearFuenteInstitucional(db);
-  const clientesCooperativa = baseClientes ?? crearBaseClientes();
-  const apertura = simuladorApertura ?? crearSimuladorApertura();
   const validacion = new ValidacionAutomatica({
     db,
     fuente: fuenteInstitucional,
-    baseClientes: clientesCooperativa,
+    baseClientes,
     enviarEnlaceApertura: (datos) => enviarEnlaceApertura(datos),
     notificar: notify,
     auditar,
@@ -246,9 +252,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
     if (procesando) return null;
     procesando = true;
     try {
-      const aprobadas = await aprobarCuentasSimuladas();
       const resultado = await validacion.procesarPendientes(ahora);
-      resultado.cuentasAprobadas = aprobadas;
+      resultado.verificacion = await validacion.verificarSiCorresponde(ahora);
       resultado.campaniasFinalizadas = await finalizarCampaniasVencidas(ahora);
       // RF-40: recordatorios y cierre de campañas de premios, como máximo una vez por hora.
       if (+ahora - ultimaRevisionHoraria >= 3_600_000 || +ahora < ultimaRevisionHoraria) {
@@ -260,42 +265,6 @@ export async function createApi(database = undefined, { fuente = undefined, base
       procesando = false;
     }
   };
-
-  /**
-   * Simulador de apertura: aprueba las solicitudes cuyo tiempo de espera venció y reevalúa al momento
-   * los referidos de esos correos (pasan de Cuenta en revisión a Referido exitoso).
-   */
-  async function aprobarCuentasSimuladas() {
-    const aprobadas = await apertura.procesar().catch((error) => {
-      console.error('Simulador de apertura:', error.message);
-      return [];
-    });
-    if (!aprobadas.length) return 0;
-    // La cuenta nueva pasa a la réplica institucional para que pueda vincularse en SUMA.
-    if (typeof fuenteInstitucional.agregar === 'function')
-      await despues(() =>
-        fuenteInstitucional.agregar(
-          aprobadas.map((a) => ({ identificador: a.cedula, tipoCuenta: 'ahorros', numero: a.numero, correo: a.correo, habilitada: true })),
-        ),
-      );
-    for (const cuenta of aprobadas) {
-      // Pedida desde el panel de SUMA: se vincula sola a ese perfil.
-      if (cuenta.usuarioId) await despues(() => vincularDesdeSimulador(cuenta.usuarioId, cuenta.numero));
-      const filas = await db.query(
-        'SELECT id FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)',
-        [claveCorreo(cuenta.correo), ESTADOS_ABIERTOS],
-      );
-      for (const { id } of filas) await despues(() => validacion.reevaluarReferido(id));
-    }
-    return aprobadas.length;
-  }
-  /** Se asigna junto a la ruta de vinculación (usa sus validaciones). */
-  let vincularDesdeSimulador = async () => null;
-  /** Lleva a la réplica las cuentas activas del CSV para que también puedan vincularse. */
-  async function sincronizarCuentasActivas() {
-    if (typeof fuenteInstitucional.agregar !== 'function') return 0;
-    return fuenteInstitucional.agregar(await apertura.cuentasActivas());
-  }
 
   /* ---------- Correo con reintentos (RNF-14: 3 reintentos cada 5 min) ---------- */
   const correoTransaccional = crearCorreo();
@@ -322,7 +291,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         '',
         (invitador ? invitador + ' te invitó a SUMA. ' : 'Ya tienes tu perfil en SUMA. ') +
           'El último paso es abrir tu cuenta de ahorro en la Cooperativa Padre Julián Lorente.',
-        'La cuenta se abre en persona: acércate a cualquier agencia de la Cooperativa y da este mismo correo (' + persona.correo + ').',
+        'La cuenta se abre en persona: acércate a cualquier agencia con tu cédula y da este mismo correo (' + persona.correo + ') o el celular que registraste en SUMA.',
         ...(URL_INFO_APERTURA ? ['Requisitos y agencias: ' + URL_INFO_APERTURA] : []),
         '',
         'Beneficios al abrir tu cuenta:',
@@ -332,13 +301,13 @@ export async function createApi(database = undefined, { fuente = undefined, base
         invitador ? '- ' + invitador + ' también gana puntos por invitarte.' : '- Puedes invitar a tus conocidos y ganar puntos.',
         '- Canjeas tus puntos por beneficios de la Cooperativa.',
         '',
-        'Así reconocemos tu cuenta sola y tu invitación queda como exitosa, sin trámites extra.',
+        'Consultamos a la Cooperativa varias veces al día: así reconocemos tu cuenta sola y tu invitación queda como exitosa, sin trámites extra.',
       ].join('\n'),
     });
   }
   /** Un referido no puede ser cliente de la Cooperativa. Si la base no responde, se deja continuar. */
-  async function exigirNoCliente(correo, campo, mensajeCampo) {
-    const consulta = await clientesCooperativa.buscarPorCorreo(correo).catch(() => ({ disponible: false }));
+  async function exigirNoCliente(persona, campo, mensajeCampo) {
+    const consulta = await baseClientes.buscar(persona).catch(() => ({ disponible: false }));
     if (consulta.disponible && consulta.cliente)
       fail('Esta persona ya tiene una cuenta en la Cooperativa. Solo se puede referir a personas nuevas.', 409, {
         [campo]: mensajeCampo,
@@ -392,6 +361,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
     const publico = publicUser(user);
     return {
       ...publico,
+      // La cédula completa nunca sale del servidor.
+      cedula: cedulaEnmascarada(user.cedula),
       modulos: user.modulos,
       menu: catalogo.filter((m) => user.modulos.includes(m.id)).map(({ ambito: _ambito, ...m }) => m),
       esAdmin: user.esAdmin,
@@ -778,17 +749,65 @@ export async function createApi(database = undefined, { fuente = undefined, base
       siguienteReintento: ultima?.siguienteReintento ?? null,
     });
   });
-  // La cuenta se abre en persona: se consulta si el correo confirmado ya tiene una cuenta activa.
+  // La cuenta se abre en persona: se consulta a la Cooperativa si la cédula ya tiene una cuenta activa.
   route('post', '/auth/cuenta/reconocer', async (req, res) => {
+    rate(req, 'reconocer', 60);
     const usuario = await current(req);
     if (!esParticipante(usuario.rolInfo)) fail('La verificación de cuenta es para socios y clientes.', 403);
-    const reconocida = await validacion.reconocerPorCorreo(usuario.id);
+    let respuesta = null;
+    if (!publicUser(usuario).cuentaVerificada && usuario.cedula) {
+      respuesta = await baseClientes.buscar(usuario).catch(() => ({ disponible: false }));
+      if (respuesta.disponible) await aplicarConsulta(usuario.id, respuesta);
+    }
     const [actual] = await db.query('SELECT "cuentaEstado" FROM "Usuario" WHERE id=$1', [usuario.id]);
-    res.json({ reconocida, cuentaVerificada: CuentaCooperativa.estaAprobada(actual?.cuentaEstado) });
+    const cuentaVerificada = CuentaCooperativa.estaAprobada(actual?.cuentaEstado);
+    res.json({
+      reconocida: cuentaVerificada && !publicUser(usuario).cuentaVerificada,
+      cuentaVerificada,
+      // No distingue «no existe» de «los datos no coinciden»: diría quién es socio de la Cooperativa.
+      motivo: cuentaVerificada ? null : !usuario.cedula ? 'FALTA_CEDULA' : respuesta?.disponible ? 'SIN_CUENTA' : 'SIN_RESPUESTA',
+      proximaVerificacion: validacion.turnos.proximo().toISOString(),
+    });
+  });
+  /** Aplica una respuesta de la Cooperativa a la persona y a su invitación. */
+  async function aplicarConsulta(usuarioId, consulta) {
+    const ahora = new Date();
+    await validacion.reconocer(usuarioId, ahora, consulta);
+    const abiertos = await db.query(
+      'SELECT id FROM "Referido" WHERE "usuarioId"=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)', [usuarioId, ESTADOS_ABIERTOS],
+    );
+    for (const { id } of abiertos) await validacion.reevaluarReferido(id, ahora, consulta);
+  }
+  /** Una cédula pertenece a un solo perfil de SUMA. */
+  async function exigirCedulaLibre(cedula, usuarioId, client) {
+    const clave = cedulaIndice(cedula) ?? cedula;
+    await db.query('SELECT pg_advisory_xact_lock(15274005, hashtext($1))', [clave], client);
+    const [otra] = await db.query(
+      'SELECT id FROM "Usuario" WHERE COALESCE("cedulaIndice",cedula)=$1 AND id<>$2', [clave, usuarioId ?? 0], client,
+    );
+    if (otra) fail('Esa cédula ya está registrada en SUMA.', 409, { cedula: 'Revisa el número, recupera tu cuenta o escribe a soporte.' });
+  }
+  /** Registra o corrige la cédula. Con la cuenta ya verificada no se cambia. */
+  route('put', '/auth/cedula', async (req, res) => {
+    rate(req, 'cedula', 10);
+    const usuario = await current(req);
+    if (!esParticipante(usuario.rolInfo)) fail('La cédula se pide solo a socios y referidos.', 403);
+    const cedula = cedulaDe(req.body.cedula);
+    await db.transaction(async (client) => {
+      await exigirCedulaLibre(cedula, usuario.id, client);
+      const [cambiada] = await db.query(
+        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3
+         WHERE id=$1 AND (cedula IS NULL OR COALESCE("cuentaEstado",'') NOT IN ('APROBADO','APROBADA')) RETURNING id`,
+        [usuario.id, cifrar('cedula', cedula), cedulaIndice(cedula)], client,
+      );
+      if (!cambiada) fail('Tu cuenta ya está verificada: la cédula no se puede cambiar. Escribe a soporte.', 409);
+      await log(req, usuario, 'Cédula registrada', usuario.cedula ? 'Cédula corregida' : 'Cédula añadida al perfil', client, { objetivoId: usuario.id });
+    });
+    await despues(() => validacion.alCambiarUsuario(usuario.id));
+    res.json(await perfilActualizado(usuario.id));
   });
   /**
    * Vincula una cuenta de la Cooperativa al usuario y la valida al momento contra la fuente institucional.
-   * `req` es null cuando lo hace el sistema (cuenta abierta en el simulador de apertura).
    */
   async function vincularCuenta(usuario, cuenta, req) {
     await db.transaction(async (client) => {
@@ -806,19 +825,13 @@ export async function createApi(database = undefined, { fuente = undefined, base
       // RF-05-6: un nuevo intento conserva el historial de validaciones anteriores.
       const id = await validacion.solicitar(usuario.id, cuenta.tipoCuenta, client);
       const extra = { objetivoId: usuario.id, datos: { validacionId: id } };
-      if (req) await log(req, usuario, 'Vinculación solicitada', 'Validación automática iniciada', client, extra);
-      else await auditar('Vinculación solicitada', 'Cuenta abierta en el simulador de apertura', client, extra);
+      await log(req, usuario, 'Vinculación solicitada', 'Validación automática iniciada', client, extra);
       return id;
     });
     // RF-05 / RF-50: la validación automática responde en la misma petición cuando la fuente está disponible.
     const [solicitud] = await db.query('SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2', [usuario.id, 'PENDIENTE']);
     return solicitud ? await despues(() => validacion.validarCuenta(solicitud.id)) : null;
   }
-  vincularDesdeSimulador = async (usuarioId, numero) => {
-    const [usuario] = await db.query('SELECT * FROM "Usuario" WHERE id=$1', [usuarioId]);
-    if (!usuario) return null;
-    return vincularCuenta(usuario, new CuentaCooperativa(numero, 'ahorros'), null);
-  };
   route('post', '/auth/cuenta', async (req, res) => {
     const usuario = await current(req);
     if (!esParticipante(usuario.rolInfo)) fail('La vinculación es para socios y clientes.', 403);
@@ -867,32 +880,53 @@ export async function createApi(database = undefined, { fuente = undefined, base
     res.json(PROVINCIAS);
   });
 
-  /* ---------- Simulador de apertura de cuentas de la Cooperativa (demostración) ---------- */
+  /* ---------- Formulario virtual de apertura (demostración): SUMA solo lo reenvía a la Cooperativa ---------- */
   route('get', '/apertura/opciones', async (_, res) => {
-    res.json({ agencias: AGENCIAS, productos: PRODUCTOS, esperaSegundos: Math.round(apertura.esperaMs / 1000) });
+    res.json(await cooperativa.catalogo());
   });
   route('post', '/apertura/solicitudes', async (req, res) => {
     rate(req, 'apertura', 10);
-    // Desde el panel de SUMA: la cuenta se vincula al perfil al aprobarse, por eso el correo debe ser el suyo.
-    let usuarioId = null;
+    // Desde el panel de SUMA los datos que identifican a la persona son los de su propio perfil.
     if (req.body.desdeSuma === true) {
       const usuario = await current(req);
-      if (!esParticipante(usuario.rolInfo)) fail('La apertura desde SUMA es para socios y clientes.', 403);
-      const correo = String(req.body.correo ?? '').trim().toLowerCase();
-      if (claveCorreo(correo) !== (usuario.correoIndice ?? usuario.correo))
+      if (!esParticipante(usuario.rolInfo)) fail('La apertura desde SUMA es para socios y referidos.', 403);
+      if (publicUser(usuario).cuentaVerificada) fail('Tu cuenta de la Cooperativa ya está verificada.', 409);
+      if (!usuario.cedula) fail('Primero registra tu cédula en Mi cuenta.', 409, { cedula: 'Regístrala en Mi cuenta.' });
+      if (String(req.body.cedula ?? '').trim() !== usuario.cedula)
+        fail('Usa la cédula de tu perfil de SUMA.', 400, { cedula: 'Debe ser la misma que registraste en SUMA.' });
+      if (String(req.body.correo ?? '').trim().toLowerCase() !== usuario.correo)
         fail('Usa el correo de tu cuenta de SUMA.', 400, { correo: 'Debe ser el mismo correo con el que ingresas a SUMA.' });
-      if (usuario.cuentaEstado && !['RECHAZADA', 'RECHAZADO'].includes(usuario.cuentaEstado))
-        fail('Ya tienes una cuenta vinculada o en validación.', 409);
-      usuarioId = usuario.id;
     }
-    res.status(201).json(await apertura.solicitar(req.body, usuarioId));
+    const { desdeSuma: _desdeSuma, ...datos } = req.body;
+    res.status(201).json(await cooperativa.solicitarCuenta(datos));
   });
   route('get', '/apertura/solicitudes/:id', async (req, res) => {
-    // Consultar avanza la solicitud; si se aprobó, el referido se reevalúa enseguida.
-    await aprobarCuentasSimuladas();
-    const solicitud = await apertura.consultar(req.params.id);
-    if (!solicitud) fail('No encontramos esa solicitud de apertura.', 404);
-    res.json(solicitud);
+    res.json(await cooperativa.consultarSolicitud(req.params.id));
+  });
+
+  /* ---------- Verificación con la Cooperativa: estado y ejecución a pedido (administración) ---------- */
+  let verificacionManual = null;
+  route('get', '/cooperativa/verificaciones', async (req, res) => {
+    await admin(req, 'usuarios');
+    res.json({
+      conectada: await cooperativa.disponible(),
+      horas: validacion.turnos.horas,
+      proxima: validacion.turnos.proximo().toISOString(),
+      ultimas: await db.query(
+        'SELECT id,origen,fecha,completa,consultadas,"nuevosSocios" FROM "VerificacionCooperativa" ORDER BY id DESC LIMIT 5',
+      ),
+    });
+  });
+  route('post', '/cooperativa/verificaciones', async (req, res) => {
+    rate(req, 'verificar-cooperativa', 30);
+    const usuario = await admin(req, 'usuarios');
+    // Dos pedidos a la vez comparten la misma ejecución.
+    verificacionManual ??= validacion.verificarConCooperativa('MANUAL').finally(() => (verificacionManual = null));
+    const resultado = await verificacionManual;
+    await log(req, usuario, 'Verificación con la Cooperativa', resultado.completa ? 'Completa' : 'Sin respuesta completa', undefined, {
+      datos: { consultadas: resultado.consultadas, nuevosSocios: resultado.nuevosSocios },
+    });
+    res.json(resultado);
   });
   route('post', '/auth/confirmar-correo', async (req, res) => {
     rate(req, 'confirmar-correo', 30);
@@ -920,6 +954,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
     ]);
     if (setting?.valor !== 'true') fail('El registro está cerrado. Contacta a la cooperativa.', 403);
     const p = person(req.body),
+      cedula = cedulaDe(req.body.cedula),
       provinciaUsuario = provincia(req.body.provincia),
       clave = password(req.body.clave);
     if (clave !== req.body.confirmacionClave)
@@ -935,8 +970,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
       ? new CuentaCooperativa(req.body.cuenta, req.body.tipoCuenta)
       : null;
     if (codigo)
-      await exigirNoCliente(p.correo, 'codigoReferido',
-        'Tu correo ya tiene una cuenta en la Cooperativa. Quita el código para registrarte como socio.');
+      await exigirNoCliente({ ...p, cedula }, 'codigoReferido',
+        'Ya tienes una cuenta en la Cooperativa. Quita el código para registrarte como socio.');
     const prueba = await db.transaction(async (client) => {
       let socio;
       if (codigo) {
@@ -957,6 +992,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         'SELECT id FROM "Usuario" WHERE COALESCE("celularIndice",celular)=$1', [indice ?? p.celular], client,
       );
       if (duplicado) fail('Ese celular ya está registrado.', 409, { celular: 'Escribe otro número o recupera tu cuenta.' });
+      await exigirCedulaLibre(cedula, null, client);
       // RF-47-4: si el administrador publicó otra versión mientras la persona se registraba, debe aceptarla.
       await db.query('LOCK TABLE "AvisoPrivacidad" IN SHARE ROW EXCLUSIVE MODE', [], client);
       const vigente = await avisoVigente(client);
@@ -966,7 +1002,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         });
       await fijarAvisoInicial(aviso, client);
       const [user] = await db.query(
-        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn","celularIndice","correoVerificado",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *',
+        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn","celularIndice","correoVerificado",provincia,cedula,"cedulaIndice") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *',
         [
           p.nombre,
           cifrar('correo', p.correo),
@@ -981,6 +1017,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
           indice,
           false,
           provinciaUsuario,
+          cifrar('cedula', cedula),
+          cedulaIndice(cedula),
         ],
         client,
       );
@@ -1011,7 +1049,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         'Bienvenido a SUMA',
         cuenta
           ? 'Validaremos tu cuenta de la Cooperativa automáticamente cuando confirmes tu correo.'
-          : 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da este mismo correo y la reconoceremos sola.',
+          : 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da el mismo correo o celular que usas aquí y la reconoceremos por tu cédula.',
         client,
       );
       return { ...(await confirmacionCorreo.iniciar(user.id, client)), usuarioId: user.id, validacionId, referido: !!socio };
@@ -1024,7 +1062,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
     // Sin código y sin cuenta: también recibe el enlace, salvo que ya sea cliente.
     if (!cuenta && !prueba.referido)
       await despues(async () => {
-        const consulta = await clientesCooperativa.buscarPorCorreo(p.correo);
+        const consulta = await baseClientes.buscar({ ...p, cedula });
         if (consulta.disponible && !consulta.cliente) await enviarEnlaceApertura({ persona: { nombre: p.nombre, correo: p.correo } });
       });
     res.status(201).json({
@@ -1316,8 +1354,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
       fail('Confirma que tienes autorización para compartir estos datos.', 400, {
         consentimiento: 'Marca la casilla para confirmar que la persona te autorizó.',
       });
-    // Nueva lógica: solo se refiere a quien NO es cliente de la Cooperativa (consulta por correo).
-    await exigirNoCliente(p.correo, 'correo', 'Este correo ya es de un cliente de la Cooperativa. Refiere a otra persona.');
+    // Nueva lógica: solo se refiere a quien NO es cliente de la Cooperativa (consulta por correo: el socio no conoce su cédula).
+    await exigirNoCliente({ correo: p.correo }, 'correo', 'Este correo ya es de un cliente de la Cooperativa. Refiere a otra persona.');
     const row = await db.transaction(async (client) => {
       const [ref] = await db.query(
         'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
@@ -1356,7 +1394,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         fail('Solo se editan referidos en estado Inicial. El estado lo decide la validación automática.', 403);
       if (ref.usuarioId) fail('Los datos de esta persona están vinculados a su cuenta.', 409);
       const p = person(req.body);
-      await exigirNoCliente(p.correo, 'correo', 'Este correo ya es de un cliente de la Cooperativa. Refiere a otra persona.');
+      await exigirNoCliente({ correo: p.correo }, 'correo', 'Este correo ya es de un cliente de la Cooperativa. Refiere a otra persona.');
       const provinciaReferido = provincia(req.body.provincia, { opcional: true }) ?? ref.provincia ?? null;
       await db.query(
         'UPDATE "Referido" SET nombre=$2,correo=$3,celular=$4,notas=$5,"correoIndice"=$6,provincia=$7 WHERE id=$1',
@@ -1447,7 +1485,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         [target.id, claveCorreo(target.correo)], client,
       );
       if (existente) fail('Este usuario ya tiene un referido asociado.', 409);
-      await exigirNoCliente(target.correo, 'usuarioId', 'Esta persona ya es cliente de la Cooperativa; no se puede referir.');
+      await exigirNoCliente(target, 'usuarioId', 'Esta persona ya es cliente de la Cooperativa; no se puede referir.');
       const [ref] = await db.query(
         'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"usuarioId","correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
         [
@@ -1543,7 +1581,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
         fail(existente.socioId === socio.id ? 'Ya eres referido de este socio.' : 'Tu cuenta ya está asociada a otro socio referidor.', 409, {
           codigoReferido: 'Solo se puede tener un socio referidor.',
         });
-      await exigirNoCliente(persona.correo, 'codigoReferido', 'Tu correo ya tiene una cuenta en la Cooperativa; las invitaciones son para personas nuevas.');
+      await exigirNoCliente(persona, 'codigoReferido', 'Tu correo ya tiene una cuenta en la Cooperativa; las invitaciones son para personas nuevas.');
       if (toDate(persona.creadoEn) < limiteAsociacion())
         fail('Las invitaciones solo se asocian a cuentas creadas en los últimos ' + ASOCIACION_DIAS + ' días.', 409, {
           codigoReferido: 'Tu cuenta tiene más de ' + ASOCIACION_DIAS + ' días; las invitaciones son para personas nuevas.',
@@ -2226,8 +2264,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
   });
   // RNF-09: al iniciar se reanudan los reintentos persistidos y luego se revisan cada minuto.
   if (programar) {
-    // Las cuentas activas del CSV de la Cooperativa entran a la réplica para poder vincularlas.
-    void despues(() => sincronizarCuentasActivas()).then(() => despues(() => procesar()));
+    void despues(() => procesar());
     temporizador = setInterval(() => void despues(() => procesar()), PROCESO_MS);
     temporizador.unref?.();
   }
@@ -2235,5 +2272,5 @@ export async function createApi(database = undefined, { fuente = undefined, base
     if (temporizador) clearInterval(temporizador);
     temporizador = null;
   };
-  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sincronizarCuentasActivas, sprint4 };
+  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sprint4 };
 }

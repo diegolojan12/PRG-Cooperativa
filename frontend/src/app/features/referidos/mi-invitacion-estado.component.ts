@@ -52,8 +52,14 @@ const SIN_INVITACION: Partial<typeof TEXTOS> = {
         <app-linea-etapas [etapas]="etapas()" etiqueta="Etapas de tu invitación" />
         @if (d.estado === 'INICIAL' || d.estado === 'EN_REVISION') {
           <p class="cm-invite-correo">
-            Al abrir tu cuenta, da este mismo correo: <strong>{{ correo() }}</strong>. Así la
-            reconocemos sola{{ d.socio ? ' y completas tu invitación' : ' y ya puedes invitar' }}.
+            @if (cedula()) {
+              Al abrir tu cuenta, da tu cédula y este mismo correo:
+              <strong>{{ correo() }}</strong>. Consultamos a la Cooperativa varias veces al día para
+              reconocerla{{ d.socio ? ' y completar tu invitación' : ' y que ya puedas invitar' }}.
+            } @else {
+              Falta tu cédula: sin ella la Cooperativa no puede confirmar tu cuenta.
+              <a routerLink="/panel/mi-cuenta">Registrar mi cédula</a>
+            }
           </p>
           <app-agencias-cercanas />
         } @else if (d.estado === 'EXITOSO') {
@@ -67,6 +73,7 @@ export class MiInvitacionEstadoComponent implements OnInit {
   private http = inject(HttpClient);
   private sesion = inject(SessionStore);
   readonly correo = computed(() => this.sesion.usuario()?.correo ?? '');
+  readonly cedula = computed(() => this.sesion.usuario()?.cedula ?? null);
   readonly datos = signal<MiInvitacion | null>(null);
 
   readonly etapas = computed<Etapa[]>(() =>

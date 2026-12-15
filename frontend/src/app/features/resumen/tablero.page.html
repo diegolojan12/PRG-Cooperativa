@@ -40,6 +40,9 @@
       </article>
     }
   </section>
+  @if (session.puede('usuarios')) {
+    <app-verificacion-cooperativa (verificada)="cargar()" />
+  }
   <div class="s-dashboard-bottom">
     <section class="s-card s-progress-card">
       <span class="s-eyebrow muted">REFERIDOS POR ESTADO</span>

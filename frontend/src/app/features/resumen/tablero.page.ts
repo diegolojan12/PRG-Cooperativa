@@ -7,6 +7,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import { ESTADOS, ETIQUETAS_ESTADO, Tablero } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { VerificacionCooperativaComponent } from './verificacion-cooperativa.component';
 
 const ICONOS: Record<string, string> = {
   referidos: 'referidos',
@@ -20,7 +21,7 @@ const ICONOS: Record<string, string> = {
 /** HU-005 / RF-45-1: tablero exclusivo de administración con los 6 indicadores. */
 @Component({
   selector: 'app-tablero-page',
-  imports: [DatePipe, DecimalPipe, RouterLink, IconComponent],
+  imports: [DatePipe, DecimalPipe, RouterLink, IconComponent, VerificacionCooperativaComponent],
   templateUrl: './tablero.page.html',
 })
 export class TableroPage implements OnInit {

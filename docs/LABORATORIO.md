@@ -16,6 +16,9 @@ npm run db:init
 npm run build
 npm run start:local          # http://localhost:3000
 
+# 2b) En otra terminal, dentro de backend: la API simulada de la Cooperativa
+npm run cooperativa:api      # http://localhost:4100/ventanilla/
+
 # 3) En otra terminal: la web
 cd ../frontend
 npm ci
@@ -62,6 +65,9 @@ cd backend
 npm ci && npm run db:crear && npm run db:init && npm run build
 npm run start:local
 ```
+
+En otra terminal de la PC A, `npm run cooperativa:api` arranca la API simulada de la Cooperativa (puerto 4100, solo local:
+no lo abras en el firewall; la ventanilla se usa en la propia PC A).
 
 Abre el puerto 3000 en el Firewall de Windows **solo para la IP de la PC B**
 (`New-NetFirewallRule -DisplayName "SUMA API" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress 192.168.1.21 -Action Allow`).
@@ -162,6 +168,11 @@ npm run db:replica -- scripts/replica-demo.csv DEMO-LAB
   en el laboratorio, regístrate con `invitado1@ejemplo.ec` y la cuenta de ahorros `2100000001`.
 - El administrador consulta las validaciones en *Usuarios → Validaciones en curso* y la bitácora filtrando por
   *Sistema*. Las campañas se gestionan en *Campañas*; el socio ve su saldo en *Mis puntos*.
+
+### De referido a socio con la API de la Cooperativa
+
+SUMA consulta por cédula a una API simulada de la Cooperativa a las 8, 12, 16 y 20 horas. Los pasos de la demostración,
+las reglas y el contrato están en [API-COOPERATIVA.md](API-COOPERATIVA.md).
 
 ## 6. Pruebas
 

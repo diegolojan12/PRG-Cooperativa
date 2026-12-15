@@ -1222,7 +1222,8 @@ CREATE TABLE public."Usuario" (
     "bajaEn" text,
     "bajaMotivo" text,
     "titularIndice" text,
-    "cuentaCausa" text
+    "cuentaCausa" text,
+    "cedulaIndice" text
 );
 
 
@@ -1302,6 +1303,41 @@ CREATE TABLE public."Valoracion" (
     comentario text DEFAULT ''::text NOT NULL,
     fecha text NOT NULL
 );
+
+
+--
+-- Name: VerificacionCooperativa; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."VerificacionCooperativa" (
+    id integer NOT NULL,
+    origen text NOT NULL,
+    fecha text NOT NULL,
+    completa boolean NOT NULL,
+    consultadas integer DEFAULT 0 NOT NULL,
+    "nuevosSocios" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "VerificacionCooperativa_origen_check" CHECK ((origen = ANY (ARRAY['AUTOMATICA'::text, 'MANUAL'::text])))
+);
+
+
+--
+-- Name: VerificacionCooperativa_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public."VerificacionCooperativa_id_seq"
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: VerificacionCooperativa_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public."VerificacionCooperativa_id_seq" OWNED BY public."VerificacionCooperativa".id;
 
 
 --
@@ -1477,6 +1513,13 @@ ALTER TABLE ONLY public."Usuario" ALTER COLUMN id SET DEFAULT nextval('public."U
 --
 
 ALTER TABLE ONLY public."ValidacionCuenta" ALTER COLUMN id SET DEFAULT nextval('public."ValidacionCuenta_id_seq"'::regclass);
+
+
+--
+-- Name: VerificacionCooperativa id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."VerificacionCooperativa" ALTER COLUMN id SET DEFAULT nextval('public."VerificacionCooperativa_id_seq"'::regclass);
 
 
 --
@@ -1904,6 +1947,14 @@ ALTER TABLE ONLY public."Valoracion"
 
 
 --
+-- Name: VerificacionCooperativa VerificacionCooperativa_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."VerificacionCooperativa"
+    ADD CONSTRAINT "VerificacionCooperativa_pkey" PRIMARY KEY (id);
+
+
+--
 -- Name: Actividad_fecha_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2037,6 +2088,13 @@ CREATE UNIQUE INDEX temporada_abierta ON public."TemporadaPuntos" USING btree (e
 
 
 --
+-- Name: usuario_cedula_indice; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX usuario_cedula_indice ON public."Usuario" USING btree ("cedulaIndice") WHERE ("cedulaIndice" IS NOT NULL);
+
+
+--
 -- Name: usuario_celular_indice; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2076,6 +2134,13 @@ CREATE UNIQUE INDEX validacion_pendiente_unica ON public."ValidacionCuenta" USIN
 --
 
 CREATE INDEX validacion_reintento ON public."ValidacionCuenta" USING btree ("siguienteReintento") WHERE (estado = 'PENDIENTE'::text);
+
+
+--
+-- Name: verificacion_cooperativa_fecha; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX verificacion_cooperativa_fecha ON public."VerificacionCooperativa" USING btree (fecha);
 
 
 --

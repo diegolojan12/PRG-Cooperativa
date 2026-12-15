@@ -9,6 +9,7 @@ import { createApi } from '../src/api.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
+import { cedulaDePrueba } from './cedulas.mjs';
 
 // Pruebas del Sprint 3 (HU-017 a HU-029) y de la validación automática revisada en la auditoría 1.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
@@ -22,7 +23,7 @@ const dia = (desplazamiento) => {
 let ip = 0;
 const desdeOtraIp = (req) => req.set('X-Forwarded-For', '10.8.' + Math.floor(++ip / 250) + '.' + (ip % 250));
 const datosAlta = (datos) => ({
-  provincia: 'Loja', ...datos, clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1',
+  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), ...datos, clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1',
 });
 
 void test('Sprint 3: validación automática, campañas, saldo y reglas de puntos', async (t) => {
@@ -301,7 +302,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.ok(v.siguienteReintento);
       await replica.cargar(corte, { referencia: 'corte-nuevo', fechaCorte: new Date().toISOString() });
       // Otro proceso del servidor (reinicio) retoma el reintento persistido sin duplicar nada.
-      const reiniciada = await createApi(db, { fuente: new ReplicaInstitucional(db), programar: false });
+      const reiniciada = await createApi(db, { fuente: new ReplicaInstitucional(db), baseClientes: clientes, programar: false });
       await reiniciada.procesar(new Date(Date.now() + 5 * 60_000 + 1000));
       const [final] = await db.query('SELECT "cuentaEstado" FROM "Usuario" WHERE id=$1', [persona.id]);
       assert.equal(final.cuentaEstado, 'APROBADO');

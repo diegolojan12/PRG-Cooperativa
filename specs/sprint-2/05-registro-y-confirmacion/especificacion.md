@@ -38,7 +38,7 @@ expresa del tratamiento de sus datos (UR-52).
 | ID | Requisito | Dado | Cuando | Entonces |
 | -- | --------- | ---- | ------ | -------- |
 | CA-01 | HU-013 · RF-01 · RF-01-6 | un visitante en `/registro` | avanza por el formulario | ve 3 pasos (datos, cuenta, acceso) con su porcentaje y, al volver atrás, conserva lo escrito |
-| CA-02 | HU-013 · RF-01-1 | el paso 1 | escribe nombres y apellidos, correo, celular y provincia | se exigen nombres de 3 a 100 caracteres (nombre y apellido), correo válido, celular de 10 dígitos que empiece con 09 y 1 de las 24 provincias del Ecuador; **no** se pide cédula |
+| CA-02 | HU-013 · RF-01-1 | el paso 1 | escribe nombres y apellidos, correo, celular y provincia | se exigen nombres de 3 a 100 caracteres (nombre y apellido), correo válido, celular de 10 dígitos que empiece con 09 y 1 de las 24 provincias del Ecuador; desde el 2026-12-15 también se pide la cédula y se comprueba su dígito verificador ([por qué](../../../docs/API-COOPERATIVA.md)) |
 | CA-03 | HU-013 · RF-01-2 · UR-14 | un correo o un celular ya registrados | se intenta crear la cuenta | se rechaza indicando el campo |
 | CA-04 | HU-013 · RF-01-3 | el paso 2 | elige «No, aún no» | puede continuar sin vincular cuenta |
 | CA-05 | HU-013 · RF-01-4 | el paso 3 | escribe la contraseña | se exigen 8+ caracteres, 1 mayúscula, 1 número, y que la confirmación coincida |

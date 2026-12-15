@@ -1,5 +1,6 @@
 import { CuentaCooperativa } from './acceso.mjs';
 import { ESTADOS_ABIERTOS, ESTADOS_REFERIDO, Referido } from './referidos.mjs';
+import { TurnosVerificacion } from './turnos.mjs';
 
 /**
  * Validación automática de cuentas y referidos (revisión de auditoría 2026-11-26).
@@ -12,8 +13,8 @@ import { ESTADOS_ABIERTOS, ESTADOS_REFERIDO, Referido } from './referidos.mjs';
 
 /** Versión de la regla que queda en la bitácora con cada intento (RF-42-1). */
 export const REGLA_VALIDACION = 'v1 · cuenta, tipo, condición habilitada y titular por correo confirmado';
-/** Versión de la regla de referidos (base de clientes por correo). */
-export const REGLA_REFERIDO = 'v2 · base de clientes por correo: no cliente → enlace → cuenta activa';
+/** Versión de la regla de referidos (API de la Cooperativa por cédula). */
+export const REGLA_REFERIDO = 'v3 · API de la Cooperativa por cédula y contacto: no cliente → enlace → cuenta activa nueva';
 
 /**
  * REQUISITO: falta un dato que debe completar la persona (se reevalúa cuando lo completa).
@@ -93,23 +94,24 @@ export class ReglaCuentaInstitucional {
 
 /**
  * Nueva lógica de referidos: la persona referida NO puede ser cliente de la Cooperativa.
- * Se consulta la base de clientes por correo:
- *  - si ya era cliente antes de recibir el enlace, no se puede referir (Rechazado);
+ * Se consulta la API de la Cooperativa por cédula:
+ *  - si ya era cliente antes de ser referida, no se puede referir (Rechazado);
  *  - si no lo es, se le envía el enlace de apertura y queda En revisión de cuenta;
- *  - cuando su correo aparece con la cuenta activa, el referido es Exitoso;
+ *  - cuando su cédula aparece con la cuenta activa y el correo o celular coinciden, es Exitoso;
  *  - si aparece con la cuenta inactiva o vence el plazo, queda Rechazado.
  */
 export class ReglaReferido {
   /**
    * @param persona        usuario de SUMA de la persona (o null si aún no se registra)
    * @param socio          socio referidor
-   * @param consulta       respuesta de BaseClientes.buscarPorCorreo
+   * @param consulta       respuesta de BaseClientes.buscar
    * @param estadoActual   estado guardado del referido (para conservarlo ante fallas técnicas)
    * @param linkEnviadoEn  fecha en que se envió el enlace de apertura (o null)
+   * @param referidoEn     fecha en que la persona fue referida
    * @param plazoVencido   true si pasó el plazo para abrir la cuenta
    * @param plazoDias      días de plazo (para el mensaje)
    */
-  static evaluar({ persona, socio, consulta, estadoActual, linkEnviadoEn, plazoVencido = false, plazoDias = 30 }) {
+  static evaluar({ persona, socio, consulta, estadoActual, linkEnviadoEn, referidoEn = null, plazoVencido = false, plazoDias = 30 }) {
     const { INICIAL, EN_REVISION, EXITOSO } = ESTADOS_REFERIDO;
     if (!socio?.activo || !CuentaCooperativa.estaAprobada(socio.cuentaEstado))
       return ResultadoValidacion.rechazado('El socio referidor ya no está habilitado.');
@@ -122,9 +124,11 @@ export class ReglaReferido {
         consulta?.causa || 'La base de clientes de la Cooperativa no respondió. Reintentaremos automáticamente.',
       );
     const cliente = consulta.cliente;
-    if (cliente && !linkEnviadoEn)
+    // Una cuenta abierta antes de la invitación tampoco cuenta, aunque la cédula se corrija después.
+    const yaEraCliente = !!cliente?.abiertaEn && !!referidoEn && cliente.abiertaEn < hoyEcuador(new Date(referidoEn));
+    if (cliente && (!linkEnviadoEn || yaEraCliente))
       return ResultadoValidacion.rechazado('Ya tiene una cuenta en la Cooperativa; solo se refiere a personas nuevas.');
-    if (cliente)
+    if (cliente && cliente.titularConfirmado !== false)
       return cliente.activa
         ? ResultadoValidacion.referido(EXITOSO)
         : ResultadoValidacion.rechazado('La Cooperativa no aprobó la apertura de la cuenta.');
@@ -132,6 +136,12 @@ export class ReglaReferido {
       return ResultadoValidacion.referido(INICIAL, TIPO_CAUSA.REQUISITO, 'La persona aún no crea su cuenta en SUMA.');
     if (plazoVencido)
       return ResultadoValidacion.rechazado('No abrió su cuenta en la Cooperativa dentro del plazo de ' + plazoDias + ' días.');
+    if (cliente)
+      return ResultadoValidacion.referido(
+        EN_REVISION,
+        TIPO_CAUSA.REQUISITO,
+        'Falta confirmar la cédula: la de SUMA debe ser la misma con la que abrió su cuenta en la agencia.',
+      );
     return ResultadoValidacion.referido(
       EN_REVISION,
       TIPO_CAUSA.REQUISITO,
@@ -161,11 +171,13 @@ export class ValidacionAutomatica {
    * @param deps.generarCodigo (usuario, client) => Promise<string>
    * @param deps.participa     (rol, client) => Promise<boolean>
    * @param deps.claveCorreo   (correo) => string
-   * @param deps.baseClientes  BaseClientes (consulta por correo)
+   * @param deps.baseClientes  BaseClientes (consulta a la Cooperativa por cédula)
+   * @param deps.turnos        TurnosVerificacion: horas del día en que se consulta a la Cooperativa
    * @param deps.enviarEnlaceApertura ({ persona, socio, referido }) => Promise  — correo con el enlace
    */
   constructor(deps) {
     Object.assign(this, deps);
+    this.turnos ??= new TurnosVerificacion();
   }
 
   async parametroNumero(clave, porDefecto, client) {
@@ -298,24 +310,25 @@ export class ValidacionAutomatica {
 
   /**
    * La cuenta de ahorro se abre en persona, en una agencia, y la Cooperativa no comparte números de
-   * cuenta: quien tiene una cuenta activa se reconoce por su correo confirmado en SUMA, consultando
-   * la base de clientes (solo "activa sí/no"). Sirve para el cliente que se registra y para el
-   * referido que ya abrió su cuenta. Devuelve true si la cuenta quedó verificada en esta llamada.
+   * cuenta: quien tiene una cuenta activa se reconoce por su cédula, que debe coincidir además en el
+   * correo confirmado o el celular. Sirve para el cliente que se registra y para el referido que ya
+   * abrió su cuenta: al reconocerla deja de ser «Referido» y pasa a «Socio».
+   * @param consulta respuesta ya obtenida (verificación por lote); sin ella se pregunta ahora
+   * @returns {Promise<boolean>} true si la cuenta quedó verificada en esta llamada
    */
-  async reconocerPorCorreo(usuarioId, ahora = new Date()) {
+  async reconocer(usuarioId, ahora = new Date(), consulta = null) {
     const [previo] = await this.db.query(
-      'SELECT correo,activo,"correoVerificado","cuentaEstado",rol FROM "Usuario" WHERE id=$1',
+      'SELECT correo,cedula,celular,activo,"correoVerificado","cuentaEstado",rol FROM "Usuario" WHERE id=$1',
       [usuarioId],
     );
     if (!previo?.activo || !previo.correoVerificado || CuentaCooperativa.estaAprobada(previo.cuentaEstado)) return false;
     if (!(await this.participa(previo.rol))) return false;
-    let consulta;
     try {
-      consulta = await this.baseClientes.buscarPorCorreo(previo.correo);
+      consulta ??= await this.baseClientes.buscar(previo);
     } catch {
       return false; // sin respuesta de la base: se vuelve a intentar en el próximo cambio o revisión
     }
-    if (!consulta?.disponible || !consulta.cliente?.activa) return false;
+    if (!consulta?.disponible || !consulta.cliente?.activa || consulta.cliente.titularConfirmado === false) return false;
     return this.db.transaction(async (client) => {
       const [usuario] = await this.db.queryRaw(
         `UPDATE "Usuario" SET "cuentaEstado"='APROBADO',"tipoCuenta"=COALESCE("tipoCuenta",'ahorros'),
@@ -327,14 +340,14 @@ export class ValidacionAutomatica {
       );
       if (!usuario) return false;
       await this.generarCodigo(usuario, client); // ya puede invitar
-      await this.auditar('Cuenta reconocida por correo', 'La base de clientes confirma una cuenta activa', client, {
+      await this.auditar('Cuenta reconocida por cédula', 'La Cooperativa confirma una cuenta activa', client, {
         objetivoId: usuarioId,
-        datos: { anterior: previo.cuentaEstado ?? null, nuevo: 'APROBADO', reglaVersion: REGLA_VALIDACION },
+        datos: { anterior: previo.cuentaEstado ?? null, nuevo: 'APROBADO', reglaVersion: REGLA_REFERIDO },
       });
       await this.notificar(
         usuarioId,
         'Tu cuenta de la Cooperativa está verificada',
-        'Reconocimos tu cuenta de ahorro por tu correo. Ya puedes invitar a tus conocidos y ganar puntos.',
+        'La Cooperativa confirmó tu cuenta de ahorro con tu cédula. Ya eres socio: ya puedes invitar a tus conocidos y ganar puntos.',
         client,
         'cuenta:' + usuarioId + ':CORREO',
       );
@@ -344,7 +357,7 @@ export class ValidacionAutomatica {
 
   /** Reevaluación tras confirmar el correo, dar de baja o validar la cuenta (RF-11-4). */
   async alCambiarUsuario(usuarioId, ahora = new Date()) {
-    await this.reconocerPorCorreo(usuarioId, ahora);
+    await this.reconocer(usuarioId, ahora);
     const [pendiente] = await this.db.query(
       'SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2',
       [usuarioId, 'PENDIENTE'],
@@ -371,20 +384,23 @@ export class ValidacionAutomatica {
    * Decide el estado del referido con la base de clientes, envía el enlace de apertura la primera
    * vez que la persona tiene cuenta en SUMA y acredita a ambas partes una sola vez al ser Exitoso.
    */
-  async reevaluarReferido(referidoId, ahora = new Date()) {
+  async reevaluarReferido(referidoId, ahora = new Date(), consulta = null) {
     const intervalo = (await this.parametroNumero('reintentoValidacionMinutos', 5)) * MINUTO;
-    // Mientras la cuenta está en revisión se vuelve a mirar la base cada pocos minutos (es barato).
-    const intervaloRevision = (await this.parametroNumero('revisionCuentaMinutos', 1)) * MINUTO;
     const plazoDias = await this.parametroNumero('plazoAperturaDias', 30);
-    // La consulta a la base se hace fuera de la transacción: puede leer un archivo.
+    // La consulta a la Cooperativa se hace fuera de la transacción: es una petición de red.
     const [previo] = await this.db.query(
-      'SELECT correo FROM "Referido" WHERE id=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)',
+      'SELECT correo,celular,"usuarioId" FROM "Referido" WHERE id=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)',
       [referidoId, ESTADOS_ABIERTOS],
     );
     if (!previo) return null;
-    let consulta;
     try {
-      consulta = await this.baseClientes.buscarPorCorreo(previo.correo);
+      if (!consulta) {
+        // Con perfil en SUMA valen sus datos actuales (incluida la cédula), no los que cargó el socio.
+        const [perfil] = previo.usuarioId
+          ? await this.db.query('SELECT cedula,correo,celular FROM "Usuario" WHERE id=$1', [previo.usuarioId])
+          : [];
+        consulta = await this.baseClientes.buscar(perfil ?? { correo: previo.correo, celular: previo.celular });
+      }
     } catch {
       consulta = { disponible: false };
     }
@@ -409,7 +425,7 @@ export class ValidacionAutomatica {
       const plazoVencido =
         !!ref.linkEnviadoEn && Date.parse(ref.linkEnviadoEn) + plazoDias * 86_400_000 < ahora.getTime();
       let resultado = ReglaReferido.evaluar({
-        persona, socio, consulta, estadoActual: ref.estado, linkEnviadoEn: ref.linkEnviadoEn, plazoVencido, plazoDias,
+        persona, socio, consulta, estadoActual: ref.estado, linkEnviadoEn: ref.linkEnviadoEn, referidoEn: ref.creadoEn, plazoVencido, plazoDias,
       });
       // Primera vez que la persona tiene cuenta en SUMA y no es cliente: se le envía el enlace.
       const enviarEnlace = resultado.estado === ESTADOS_REFERIDO.EN_REVISION && !ref.linkEnviadoEn;
@@ -444,9 +460,10 @@ export class ValidacionAutomatica {
           }),
         );
       }
-      // En revisión y fallas técnicas se vuelven a consultar; Inicial sin cuenta espera el registro.
-      const espera = resultado.reintentar ? intervalo : resultado.estado === ESTADOS_REFERIDO.EN_REVISION ? intervaloRevision : null;
-      const siguiente = espera ? ISO(new Date(ahora.getTime() + espera)) : null;
+      // Una falla técnica se reintenta en minutos; En revisión espera el próximo turno de verificación.
+      const siguiente = resultado.reintentar
+        ? ISO(new Date(ahora.getTime() + intervalo))
+        : resultado.estado === ESTADOS_REFERIDO.EN_REVISION ? ISO(this.turnos.proximo(ahora)) : null;
       await this.db.query(
         `UPDATE "Referido" SET estado=$2,causa=$3,"tipoCausa"=$4,intentos=intentos+1,"ultimoIntento"=$5,
            "siguienteReintento"=$6,"usuarioId"=COALESCE("usuarioId",$7),"fechaDecision"=$8,
@@ -496,7 +513,7 @@ export class ValidacionAutomatica {
       await this.enviarEnlaceApertura({ persona: efecto.persona, socio: efecto.socio, referido: efecto.referido });
     // Al abrir su cuenta, la persona referida también queda como socia verificada.
     if (efecto.resultado.estado === ESTADOS_REFERIDO.EXITOSO && efecto.persona)
-      await this.reconocerPorCorreo(efecto.persona.id, ahora);
+      await this.reconocer(efecto.persona.id, ahora, consulta);
     return efecto.resultado;
   }
 
@@ -527,10 +544,69 @@ export class ValidacionAutomatica {
     for (const { id } of validaciones) await this.validarCuenta(id, ahora);
     const referidos = await this.db.query(
       `SELECT id FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado = ANY($2)
-       AND ("tipoCausa" IS NULL OR "siguienteReintento"<=$1) ORDER BY id LIMIT ${lote}`,
+       AND ("tipoCausa" IS NULL OR ("tipoCausa"='TECNICA' AND "siguienteReintento"<=$1)) ORDER BY id LIMIT ${lote}`,
       [fecha, ESTADOS_ABIERTOS],
     );
     for (const { id } of referidos) await this.reevaluarReferido(id, ahora);
     return { validaciones: validaciones.length, referidos: referidos.length };
+  }
+
+  /* ---------- Verificación por lote con la Cooperativa, varias veces al día ---------- */
+  /** Ejecuta el turno vigente si aún no se hizo (también al arrancar, si el servidor estaba apagado). */
+  async verificarSiCorresponde(ahora = new Date()) {
+    const turno = ISO(this.turnos.ultimo(ahora));
+    const [ultima] = await this.db.query(
+      'SELECT fecha,completa FROM "VerificacionCooperativa" WHERE fecha>=$1 ORDER BY completa DESC, fecha DESC LIMIT 1',
+      [turno],
+    );
+    if (ultima?.completa) return null;
+    // La Cooperativa no respondió en este turno: se insiste con el intervalo de reintentos.
+    const intervalo = (await this.parametroNumero('reintentoValidacionMinutos', 5)) * MINUTO;
+    if (ultima && Date.parse(ultima.fecha) + intervalo > ahora.getTime()) return null;
+    return this.verificarConCooperativa('AUTOMATICA', ahora);
+  }
+
+  /**
+   * Pregunta a la Cooperativa por todas las personas que aún no son socias y aplica el resultado:
+   * quien ya abrió su cuenta pasa de «Referido» a «Socio» y su invitación queda Exitosa.
+   * @param {'AUTOMATICA' | 'MANUAL'} origen
+   */
+  async verificarConCooperativa(origen, ahora = new Date()) {
+    const personas = await this.db.query(
+      `SELECT u.id,u.cedula,u.correo,u.celular FROM "Usuario" u JOIN "Rol" r ON r.clave=u.rol
+        WHERE u.activo AND u."correoVerificado" AND r.interfaz='COMUNIDAD' AND NOT r."alcanceGlobal"
+          AND (COALESCE(u."cuentaEstado",'') NOT IN ('APROBADO','APROBADA')
+            OR EXISTS (SELECT 1 FROM "Referido" f WHERE f."usuarioId"=u.id AND f."eliminadoEn" IS NULL AND f.estado=$1))
+        ORDER BY u.id`,
+      [ESTADOS_REFERIDO.EN_REVISION],
+    );
+    const consultas = personas.length ? await this.baseClientes.buscarLote(personas) : [];
+    let nuevosSocios = 0;
+    let completa = true;
+    for (const [i, { id }] of personas.entries()) {
+      const consulta = consultas[i];
+      if (!consulta?.disponible) {
+        completa = false; // no se toca a nadie sin una respuesta
+        continue;
+      }
+      try {
+        if (await this.reconocer(id, ahora, consulta)) nuevosSocios++;
+        const referidos = await this.db.query(
+          'SELECT id FROM "Referido" WHERE "usuarioId"=$1 AND "eliminadoEn" IS NULL AND estado = ANY($2)',
+          [id, ESTADOS_ABIERTOS],
+        );
+        for (const ref of referidos) await this.reevaluarReferido(ref.id, ahora, consulta);
+      } catch (error) {
+        // El fallo de una persona no detiene a las demás; se vuelve a intentar en este mismo turno.
+        completa = false;
+        console.error('Verificación con la Cooperativa:', error.message);
+      }
+    }
+    const [fila] = await this.db.query(
+      `INSERT INTO "VerificacionCooperativa" (origen,fecha,completa,consultadas,"nuevosSocios")
+       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [origen, ISO(ahora), completa, personas.length, nuevosSocios],
+    );
+    return fila;
   }
 }

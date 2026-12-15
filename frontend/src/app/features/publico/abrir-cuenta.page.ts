@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
+import { AuthApi } from '../../core/auth/auth.api';
 import { SessionStore } from '../../core/auth/session.store';
 
 type EstadoSolicitud = 'RECIBIDA' | 'EN_VERIFICACION' | 'APROBADA' | 'RECHAZADA';
@@ -25,7 +26,6 @@ interface Solicitud {
   segundosRestantes: number;
   numeroCuenta: string | null;
   motivo: string | null;
-  desdeSuma?: boolean;
 }
 type Campo =
   | 'nombre'
@@ -57,6 +57,7 @@ export class AbrirCuentaPage implements OnInit {
   private route = inject(ActivatedRoute);
   private temporizador: ReturnType<typeof setInterval> | null = null;
   private session = inject(SessionStore);
+  private auth = inject(AuthApi);
 
   /** Abierto desde el panel de SUMA: datos del perfil precargados y vinculación automática. */
   readonly enPanel = this.route.snapshot.data['enPanel'] === true;
@@ -171,9 +172,7 @@ export class AbrirCuentaPage implements OnInit {
     const final = s.estado === 'APROBADA' || s.estado === 'RECHAZADA';
     if (final) {
       this.detener();
-      // La cuenta se vinculó en el servidor: se recarga el perfil para habilitar los referidos.
-      if (s.estado === 'APROBADA' && s.desdeSuma && !this.vinculada())
-        void this.session.refrescar().then((u) => this.vinculada.set(!!u?.cuentaVerificada));
+      if (s.estado === 'APROBADA' && this.enPanel && !this.vinculada()) void this.reconocer();
       return;
     }
     if (this.temporizador) return;
@@ -183,6 +182,17 @@ export class AbrirCuentaPage implements OnInit {
       this.restante.update((r) => Math.max(0, r - 1));
       if (++tic % 3 === 0 || this.restante() === 0) void this.consultar(s.id);
     }, 1000);
+  }
+
+  /** La cuenta ya existe en la Cooperativa: SUMA la consulta ahora, sin esperar al próximo turno. */
+  private async reconocer(): Promise<void> {
+    try {
+      const r = await firstValueFrom(this.auth.reconocerCuenta());
+      if (r.cuentaVerificada) await this.session.refrescar();
+      this.vinculada.set(r.cuentaVerificada);
+    } catch (error) {
+      this.mensaje.set(leerError(error).mensaje);
+    }
   }
 
   private detener(): void {

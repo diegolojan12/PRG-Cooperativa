@@ -43,6 +43,30 @@
           >
         </div>
 
+        <div class="campo" id="campoCedula" [class.error]="errors().includes('cedula')">
+          <label for="cedula">Cédula</label>
+          <input
+            type="text"
+            id="cedula"
+            #cedula
+            [attr.aria-invalid]="errors().includes('cedula')"
+            aria-describedby="ayudaCedula errorCedula"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="10 dígitos, sin guion"
+            maxlength="10"
+            (blur)="revisarCedula(cedula.value)"
+          />
+          <span class="ayuda" id="ayudaCedula"
+            >Con ella la Cooperativa nos confirma si ya tienes una cuenta. Se guarda cifrada y nadie
+            más la ve.</span
+          >
+          <span class="msgError" id="errorCedula"
+            >Revisa tu cédula: 10 dígitos, sin guion. Si está bien escrita, puede que ya tenga un
+            perfil en SUMA.</span
+          >
+        </div>
+
         <div class="fila2">
           <div class="campo" id="campoCorreo" [class.error]="errors().includes('correo')">
             <label for="correo">Correo electrónico</label>
@@ -109,7 +133,7 @@
             type="button"
             class="btnPrimario btnBtn"
             id="sig1"
-            (click)="continueIdentity(nombre.value, correo.value, celular.value, provincia.value)"
+            (click)="continueIdentity(nombre.value, correo.value, celular.value, provincia.value, cedula.value)"
           >
             Continuar <span>→</span>
           </button>
@@ -130,19 +154,19 @@
               de ahorro. Al abrirla se activan los beneficios de tu invitación.
             </p>
             <div class="nota" style="margin-bottom: 0">
-              Si tu correo ya tiene una cuenta en la Cooperativa, no puedes registrarte como
+              Si ya tienes una cuenta en la Cooperativa, no puedes registrarte como
               referido: quita el código en el siguiente paso.
             </div>
           </div>
         }
         @if (!esReferido()) {
-          <p class="lead">Si ya eres cliente, te reconocemos por tu correo.</p>
+          <p class="lead">Si ya eres cliente, te reconocemos por tu cédula.</p>
           <div class="cuentaBox visible" id="cuentaCliente">
             <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-agencia" /></span>
             <p>
               <strong>No necesitas escribir tu número de cuenta.</strong>
-              Si ya tienes una cuenta de ahorro en la Cooperativa, regístrate con el mismo correo que
-              diste en tu agencia: al confirmarlo, la reconocemos sola. Si aún no la tienes, crea tu
+              Si ya tienes una cuenta de ahorro en la Cooperativa, regístrate con el mismo correo
+              o celular que diste en tu agencia: la reconocemos con tu cédula. Si aún no la tienes, crea tu
               perfil y ábrela después en cualquier agencia (es en persona).
             </p>
           </div>

@@ -10,13 +10,14 @@ import { createApi, diasHabiles } from '../src/api.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
+import { cedulaDePrueba } from './cedulas.mjs';
 
 // Las suites nunca usan credenciales reales de correo heredadas de .env.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
   delete process.env[clave];
 
 const datosAlta = (datos) => ({
-  provincia: 'Loja', ...datos, confirmacionClave: datos.clave, aceptaTerminos: true, versionAviso: '0.1',
+  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), ...datos, confirmacionClave: datos.clave, aceptaTerminos: true, versionAviso: '0.1',
 });
 
 let ipPrueba = 0;
@@ -715,7 +716,7 @@ void test('RNF-05: migra datos personales y conserva acceso y unicidad por corre
     db = abrir();
     await db.init();
     const appLegacy = express();
-    appLegacy.use('/api', (await createApi(db)).router);
+    appLegacy.use('/api', (await createApi(db, { baseClientes: new BaseClientesMemoria() })).router);
     const usuario = { nombre: 'Cuenta Antigua', correo: 'antigua@ejemplo.ec', celular: '0990000444',
       clave: 'Valida2026!', tipoCuenta: 'corriente', cuenta: '2255667788' };
     await registrarConfirmado(request(appLegacy), usuario);
@@ -724,7 +725,7 @@ void test('RNF-05: migra datos personales y conserva acceso y unicidad por corre
     process.env.SUMA_DATA_KEY = '2a'.repeat(32);
     db = abrir();
     const app = express();
-    app.use('/api', (await createApi(db)).router);
+    app.use('/api', (await createApi(db, { baseClientes: new BaseClientesMemoria() })).router);
     const [guardado] = await db.queryRaw('SELECT correo,celular,cuenta,"correoIndice" FROM "Usuario"');
     for (const campo of ['correo', 'celular', 'cuenta']) {
       assert.match(guardado[campo], /^aes:v1:/);
@@ -758,7 +759,7 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
   const aislada = await baseAislada();
   const db = new Database(aislada.url, { esquema: aislada.esquema });
   const app = express();
-  app.use('/api', (await createApi(db)).router);
+  app.use('/api', (await createApi(db, { baseClientes: new BaseClientesMemoria() })).router);
   const admin = request.agent(app),
     socio = request.agent(app);
   const primero = await admin.post('/api/auth/login').send({ correo: 'admin@suma.ec', clave: 'Suma2026!' });

@@ -3,7 +3,7 @@
     <strong>Simulación</strong> · Este formulario imita la apertura de cuentas de la Cooperativa para
     demostrar el flujo de referidos de SUMA. No crea cuentas reales.
     @if (enPanel) {
-      Al aprobarse, la cuenta se vincula sola a tu perfil y podrás referir.
+      Al aprobarse, SUMA te reconoce como socio y podrás referir.
     }
   </div>
 
@@ -56,12 +56,12 @@
           }
         </ol>
 
-        @if (s.estado === 'APROBADA' && s.desdeSuma) {
+        @if (s.estado === 'APROBADA' && enPanel) {
           <p class="ac-nota">
             @if (vinculada()) {
-              Tu cuenta quedó <b>vinculada y verificada</b> en SUMA. Ya puedes referir a tus conocidos.
+              La Cooperativa confirmó tu cuenta: ya eres <b>socio</b> en SUMA. Ya puedes referir a tus conocidos.
             } @else {
-              Estamos vinculando la cuenta a tu perfil de SUMA…
+              Estamos consultando tu cuenta a la Cooperativa. Si tarda, la revisión automática la reconocerá.
             }
           </p>
           <div class="ac-acciones">
@@ -70,8 +70,8 @@
           </div>
         } @else if (s.estado === 'APROBADA') {
           <p class="ac-nota">
-            Si te invitaron a SUMA, tu invitación pasará a <b>Referido exitoso</b> en el próximo minuto
-            y recibirás tus puntos de bienvenida.
+            Si te invitaron a SUMA, tu invitación pasará a <b>Referido exitoso</b> en la próxima
+            revisión automática (varias al día) o al consultarla en Mi cuenta, y recibirás tus puntos de bienvenida.
           </p>
           <div class="ac-acciones">
             <a class="ac-boton" routerLink="/iniciar-sesion">Ir a SUMA</a>
@@ -106,7 +106,7 @@
             <label for="ac-correo">Dirección de correo electrónico <i>*</i></label>
             <input id="ac-correo" name="correo" type="email" [value]="enPanel ? (usuario()?.correo ?? '') : ''" [readOnly]="enPanel" placeholder="Dirección Email" autocomplete="email" maxlength="120" />
             <span class="ac-ayuda">{{
-              enPanel ? 'Es el correo de tu cuenta de SUMA.' : 'Usa el mismo correo con el que te invitaron a SUMA.'
+              enPanel ? 'Es el correo de tu cuenta de SUMA.' : 'Usa el mismo correo de tu cuenta de SUMA.'
             }}</span>
             <span class="ac-error">{{ errores().correo }}</span>
           </div>

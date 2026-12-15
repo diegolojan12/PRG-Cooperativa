@@ -2,6 +2,19 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const celularPattern = /^09\d{8}$/;
+
+/** Cédula ecuatoriana: provincia, tercer dígito y dígito verificador (el servidor repite el control). */
+export function cedulaValida(cedula: string): boolean {
+  if (!/^\d{10}$/.test(cedula)) return false;
+  const provincia = Number(cedula.slice(0, 2));
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30) || Number(cedula[2]) >= 6) return false;
+  let suma = 0;
+  for (let i = 0; i < 9; i++) {
+    const valor = Number(cedula[i]) * (i % 2 ? 1 : 2);
+    suma += valor > 9 ? valor - 9 : valor;
+  }
+  return (10 - (suma % 10)) % 10 === Number(cedula[9]);
+}
 export const passwordRules = [
   { label: 'Mínimo 8 caracteres', test: (value: string) => value.length >= 8 },
   { label: 'Una mayúscula', test: (value: string) => /[A-Z]/.test(value) },

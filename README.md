@@ -70,7 +70,7 @@ Las trece dimensiones del mapa de decisiones de la guía, con las mismas columna
 | **Estructura** | Restricción · RNF-25 | Monolito modular · microservicios | **Monolito modular** (un solo backend desplegable) | Equipo pequeño, dominio acotado y una sola base de datos; los módulos (`dominio/`) ya aíslan responsabilidades | Escalado conjunto; hay que proteger las fronteras entre módulos | Ejecutada: la suite de API recorre todos los módulos sobre un solo proceso. Planificada: revisión de dependencias entre módulos |
 | **Organización** | RNF-25 | Capas · módulos sin capas | **Capas dentro del backend**: rutas (`api.mjs`) → dominio (`dominio/`) → infraestructura (`infraestructura/`, `database.mjs`) | El dominio no depende de la infraestructura (constitución VII.3); cada capa se prueba por separado | Más archivos y traducción entre capas | Ejecutada: pruebas de dominio y de API (`backend/test`) |
 | **Interacción** | RNF-14 · RF-39 | Todo síncrono · eventos y colas externas | **Petición/respuesta** para las operaciones del usuario y **tareas programadas** internas (cada minuto) para reintentos y avisos | Un fallo del correo o de la fuente institucional no debe bloquear la operación; sin broker externo que operar | La cola de correo está en memoria: los reintentos pendientes se pierden al reiniciar | Ejecutada: `correo.test.mjs` (reintentos y fallo del proveedor). Planificada: prueba de reinicio con cola persistida |
-| **Integración** | RNF-24 · RF-50 | Acceso directo a la base de la Cooperativa · réplica autorizada · API externa | **REST** con el navegador y **adaptadores** hacia fuera: réplica institucional, corte CSV de clientes, SMTP, proveedores de IA | Una interfaz única y documentada; solo se guardan huellas, nunca saldos (RNF-23) | El contrato definitivo de la fuente con la Cooperativa sigue pendiente | Ejecutada: `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica institucional. Pendiente: contrato real |
+| **Integración** | RNF-24 · RF-50 | Acceso directo a la base de la Cooperativa · réplica autorizada · API externa | **REST** con el navegador y **adaptadores** hacia fuera: API de la Cooperativa (simulada), réplica institucional, SMTP, proveedores de IA | Una interfaz única y documentada; solo se guardan huellas, nunca saldos (RNF-23) | El contrato definitivo de la fuente con la Cooperativa sigue pendiente | Ejecutada: `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica institucional y `cooperativa.test.mjs` contra la API simulada. Pendiente: contrato real |
 | **Partición** | RNF-17 · RNF-18 | Servidor renderiza vistas · cliente liviano · SPA | **SPA/PWA en Angular** con API REST (cliente y servidor desacoplados) | Una sola API sirve a computador y celular; la PWA permite instalar y usar sin tienda de aplicaciones | Dos proyectos que versionar; la autorización se repite (el servidor manda) | Ejecutada: 22 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
 | **Persistencia** | RNF-20 · RNF-13 | PostgreSQL · base documental · varias bases | **PostgreSQL 16** como único motor, con restricciones, índices únicos y triggers (bitácora inmutable) | Integridad transaccional para puntos y referidos; reglas que se cumplen en toda ruta de escritura | Dependencia del motor; el esquema crece por migraciones | Ejecutada: pruebas sobre PostgreSQL real con esquema aislado; saldo = suma de movimientos; trigger de inmutabilidad |
 | **Diseño interno** | RNF-25 | MVC · hexagonal · clean | **Dominio aislado con adaptadores** (estilo hexagonal ligero): reglas en clases propias, puertos en `infraestructura/` | Cambiar la fuente institucional, el correo o el proveedor de IA toca un solo adaptador | Disciplina para no filtrar SQL ni HTTP al dominio | Ejecutada: pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
@@ -109,12 +109,12 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 #### ADR-03 · Validación automática detrás de un adaptador de fuente institucional
 
 - **Estado:** aceptado; el contrato definitivo con la Cooperativa está pendiente.
-- **Contexto:** la Cooperativa no entrega acceso directo a sus sistemas; entrega una réplica autorizada y un corte de clientes (RF-50, RNF-23, RNF-24).
+- **Contexto:** la Cooperativa no entrega acceso directo a sus sistemas ni, por ahora, una API (RF-50, RNF-23, RNF-24).
 - **Alternativas:** acceso directo; aprobación manual del administrador; réplica autorizada con adaptador.
-- **Decisión:** réplica autorizada con huellas HMAC, reintentos cada 5 minutos y evidencia inmutable; el administrador solo consulta.
-- **Consecuencias:** el resultado depende de la vigencia del corte; no se guardan saldos.
+- **Decisión:** una API REST simulada de la Cooperativa confirma por cédula quién ya es socio, varias veces al día; las cuentas vinculadas se validan con una réplica autorizada con huellas HMAC. Reintentos cada 5 minutos y evidencia inmutable; el administrador solo consulta.
+- **Consecuencias:** SUMA debe pedir y proteger la cédula; el resultado depende de que la API responda y de la vigencia del corte; no se guardan saldos.
 - **Vistas afectadas:** lógica, procesos (reintentos) y física (carga del corte).
-- **Validación:** `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica (ejecutada); medición de carga (planificada).
+- **Validación:** `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica y `cooperativa.test.mjs` contra la API (ejecutadas); medición de carga (planificada).
 
 #### ADR-04 · Sesión en cookie `httpOnly` y autorización en el servidor
 
@@ -165,7 +165,7 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 
 | Vista | Qué muestra | Dónde está |
 | ----- | ----------- | ---------- |
-| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 46 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
+| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 47 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
 | **De desarrollo** | Módulos, paquetes e interfaces: `backend/src/{api,sprint4,sprint5}.mjs`, `dominio/`, `infraestructura/`; `frontend/src/app/{core,shared,layout,features}` | Estructura del repositorio (más abajo) |
 | **De procesos** | Concurrencia y flujos: validación automática de referidos, reintentos, crédito de puntos, correo | Diagramas de secuencia y de actividades del modelo `.eapx` |
 | **Física** | Nodos y despliegue: navegador, servidor de aplicación, PostgreSQL, SMTP, fuente institucional | Imagen de arquitectura (arriba) y el apartado Despliegue |
@@ -182,7 +182,8 @@ backend/
   src/database.mjs       acceso a PostgreSQL, cifrado y migraciones
   src/dominio/           reglas de negocio (sin framework ni SQL)
   src/infraestructura/   adaptadores: correo, fuente institucional, IA, archivos
-  migraciones/           13 migraciones por sprint
+  migraciones/           14 migraciones por sprint
+  cooperativa-api/       API simulada de la Cooperativa (proceso aparte, puerto 4100)
   scripts/               base de datos, cuentas de prueba, respaldo, correo
   test/                  pruebas de integración sobre PostgreSQL
 frontend/src/app/
@@ -204,15 +205,16 @@ docs/                    guías, auditorías y esta documentación
 | Servidor web (PC B en laboratorio) | Sirve la web y reenvía `/api` al backend | 4200 |
 | Servidor de aplicación (PC A) | Node.js 24 con NestJS 12 | 3000 |
 | Servidor de datos (PC A) | PostgreSQL 16, base `suma` | 5432 (solo local) |
+| API de la Cooperativa, simulada (PC A) | Node.js, esquema `cooperativa` ([detalle](docs/API-COOPERATIVA.md)) | 4100 (solo local) |
 | Externos | SMTP, base institucional de la Cooperativa, proveedores de IA | — |
 
-Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md).
+Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md). La conexión simulada con la Cooperativa, en [API-COOPERATIVA.md](docs/API-COOPERATIVA.md).
 
 ### 8. Trazabilidad requisito → decisión → evidencia
 
 | Requisito | Decisión | Evidencia |
 | --------- | -------- | --------- |
-| RF-50, RNF-24 | ADR-03: adaptador de fuente institucional | `sprint.test.mjs`, `sprint3.test.mjs` |
+| RF-50, RNF-24 | ADR-03: adaptador de fuente institucional | `sprint.test.mjs`, `sprint3.test.mjs`, `cooperativa.test.mjs` |
 | RNF-05, RNF-23 | ADR-05: AES-256-GCM e índices HMAC | `sprint.test.mjs` (migración de datos personales) |
 | RNF-13, RF-42 | Persistencia: trigger de inmutabilidad en `Actividad` | pruebas de bitácora (`sprint.test.mjs`) |
 | RNF-20 | Persistencia: movimientos atómicos | `sprint3.test.mjs`, `sprint4.test.mjs` |
@@ -227,18 +229,18 @@ Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md).
 
 - La cola de correo está en memoria: los reintentos pendientes se pierden al reiniciar el servidor.
 - Los archivos de capacitaciones se guardan en disco local; la interfaz de almacenamiento permite cambiarlos a un servicio compatible con S3 sin tocar las rutas.
-- El contrato definitivo de la fuente institucional con la Cooperativa sigue pendiente.
+- La API de la Cooperativa es simulada; el contrato definitivo sigue pendiente.
 - La custodia de `SUMA_DATA_KEY` en producción está abierta (specs Sprint 1, protección de datos).
 - Las mediciones de carga, accesibilidad y usabilidad están planificadas para el 5 de enero de 2027.
 - El Sprint 5 está en curso: cupones, beneficios financieros y agencias solo existen como diseño.
 
 ## Base de datos
 
-PostgreSQL 16, base `suma`, usuario `suma` (puerto 5432, solo local). El backend se conecta con `DATABASE_URL` de `backend/.env`: 46 tablas, 51 relaciones y 13 migraciones (Sprints 1 a 5).
+PostgreSQL 16, base `suma`, usuario `suma` (puerto 5432, solo local). El backend se conecta con `DATABASE_URL` de `backend/.env`: 47 tablas, 51 relaciones y 14 migraciones (Sprints 1 a 5).
 
 ![Modelo de datos](docs/base-de-datos/modelo-datos.png)
 
-*Esquema completo: [esquema.sql](docs/base-de-datos/esquema.sql).*
+*Esquema completo: [esquema.sql](docs/base-de-datos/esquema.sql). La imagen es anterior a la tabla `VerificacionCooperativa`.*
 
 ### Dejarla completa y lista
 
@@ -250,7 +252,7 @@ npm run db:completa   # migraciones + datos de partida + demostración
 
 `npm run db:completa` ([base-completa.mjs](backend/scripts/base-completa.mjs)) es **idempotente**: se puede repetir sin duplicar datos. Hace lo siguiente:
 
-1. Aplica las 13 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
+1. Aplica las 14 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
 2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos y convenios.
 3. Carga una réplica institucional de demostración si no hay ninguna.
 4. Imprime el resumen de conexión (sin contraseña), tablas, relaciones y filas por grupo, y las cuentas de prueba.
@@ -273,7 +275,7 @@ Contraseña de todas: `Suma2026!` (solo laboratorio).
 | Módulo | Tablas |
 | ------ | ------ |
 | Acceso, roles y privacidad | Usuario, Rol, RolPermiso, Modulo, Sesion, DosFactor, Recuperacion, ConfirmacionCorreo, CambioCorreo, AvisoPrivacidad, AceptacionTerminos, Configuracion |
-| Referidos y validación | Referido, ValidacionCuenta, CargaInstitucional, RegistroInstitucional |
+| Referidos y validación | Referido, ValidacionCuenta, VerificacionCooperativa, CargaInstitucional, RegistroInstitucional |
 | Puntos, campañas y logros | TemporadaPuntos, Campania, MovimientoPuntos, Nivel, Insignia, InsigniaUsuario, Reto, RetoCumplido |
 | Aprendizaje, talleres y juegos | Capacitacion, ModuloCapacitacion, MaterialCapacitacion, PreguntaCapacitacion, InscripcionCapacitacion, IntentoCapacitacion, Certificado, Archivo, Taller, InscripcionTaller, Valoracion, PreguntaTrivia, PartidaTrivia, Juego, PartidaJuego, FuenteIA |
 | Comercial y comunidad | ProductoCooperativa, SolicitudContacto, Convenio, Notificacion, Actividad, SumaMigracion |

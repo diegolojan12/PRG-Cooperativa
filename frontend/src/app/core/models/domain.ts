@@ -82,8 +82,34 @@ export interface Usuario {
   cuentaVerificada?: boolean;
   cuentaEstado?: EstadoCuenta | null;
   provincia?: string | null;
+  /** Enmascarada (solo los últimos 4 dígitos); null si aún no la registra. */
+  cedula?: string | null;
   /** HU-056 / RF-46-1: perfil Público o Privado (Privado por defecto). */
   perfilPublico?: boolean;
+}
+
+export interface ResultadoReconocer {
+  reconocida: boolean;
+  cuentaVerificada: boolean;
+  motivo: 'FALTA_CEDULA' | 'SIN_CUENTA' | 'SIN_RESPUESTA' | null;
+  /** Próxima consulta automática a la Cooperativa. */
+  proximaVerificacion: string;
+}
+
+/** Consultas por lote de SUMA a la API de la Cooperativa (solo administración). */
+export interface EstadoVerificaciones {
+  conectada: boolean;
+  horas: number[];
+  proxima: string;
+  ultimas: VerificacionCooperativa[];
+}
+export interface VerificacionCooperativa {
+  id: number;
+  origen: 'AUTOMATICA' | 'MANUAL';
+  fecha: string;
+  completa: boolean;
+  consultadas: number;
+  nuevosSocios: number;
 }
 
 export interface Desafio2fa {
