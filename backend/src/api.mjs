@@ -1298,9 +1298,17 @@ export async function createApi(database = undefined, { fuente = undefined, base
     const user = await current(req, 'referidos'),
       p = person(req.body),
       provinciaReferido = provincia(req.body.provincia, { opcional: true });
-    // RF-06-1: sin cuenta vinculada Aprobada no se puede referir.
-    if (!user.esAdmin && !CuentaCooperativa.estaAprobada(user.cuentaEstado))
-      fail('Vincula y verifica tu cuenta de la Cooperativa antes de referir.', 403);
+    // El socio invita con su enlace o QR y la persona se registra sola; cargar datos a mano es solo de administración.
+    if (!user.esAdmin)
+      fail('Invita con tu enlace o tu código QR: la persona se registra por sí misma en SUMA.', 403);
+    // Administración puede registrar el referido a nombre de un socio con cuenta aprobada.
+    let socioId = user.id;
+    if (req.body.socioId != null) {
+      const [dueno] = await db.query('SELECT id,activo,"cuentaEstado" FROM "Usuario" WHERE id=$1', [Number(req.body.socioId) || 0]);
+      if (!dueno?.activo || !CuentaCooperativa.estaAprobada(dueno.cuentaEstado))
+        fail('El socio referidor debe tener una cuenta aprobada.', 409, { socioId: 'Selecciona un socio con cuenta verificada.' });
+      socioId = dueno.id;
+    }
     if (p.correo === user.correo) fail('Usa los datos de otra persona. No puedes referirte a ti mismo.', 400, {
       correo: 'Escribe el correo de la persona que quieres referir.',
     });
@@ -1313,13 +1321,13 @@ export async function createApi(database = undefined, { fuente = undefined, base
     const row = await db.transaction(async (client) => {
       const [ref] = await db.query(
         'INSERT INTO "Referido" (nombre,correo,celular,"socioId","creadoEn",notas,"correoIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *',
-        [p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), user.id, now(), text(req.body.notas, 500, 'notas'), correoIndice(p.correo), provinciaReferido],
+        [p.nombre, cifrar('correo', p.correo), cifrar('celular', p.celular), socioId, now(), text(req.body.notas, 500, 'notas'), correoIndice(p.correo), provinciaReferido],
         client,
       );
       await log(req, user, 'Referido registrado', `Referido #${ref.id}: ${p.nombre}`, client, {
         objetivoId: ref.id,
       });
-      await notify(user.id, 'Referido registrado', new Referido(ref).nombreDePila + ' se añadió a tus referidos.', client);
+      await notify(socioId, 'Referido registrado', new Referido(ref).nombreDePila + ' se añadió a tus referidos.', client);
       return ref;
     });
     // Si la persona ya tiene cuenta en SUMA, recibe el enlace de apertura y pasa a En revisión.
@@ -1341,6 +1349,7 @@ export async function createApi(database = undefined, { fuente = undefined, base
   }
   route('patch', '/referidos/:id', async (req, res) => {
     const user = await current(req, 'referidos');
+    if (!user.esAdmin) fail('Solo administración corrige los datos de un referido.', 403);
     await db.transaction(async (client) => {
       const ref = await findReferral(req.params.id, user, client);
       if (ref.estado !== ESTADOS_REFERIDO.INICIAL)
@@ -1370,6 +1379,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
   // RF-11-6: baja lógica que conserva el historial.
   route('patch', '/referidos/:id/baja', async (req, res) => {
     const user = await current(req, 'referidos');
+    // El socio no borra referidos: si la persona no abre su cuenta en el plazo, queda Rechazada sola.
+    if (!user.esAdmin) fail('Solo administración da de baja un referido.', 403);
     const motivo = text(req.body.motivo, 300, 'motivo');
     if (motivo.length < 5)
       fail('Indica el motivo de la baja.', 400, {
@@ -1496,9 +1507,8 @@ export async function createApi(database = undefined, { fuente = undefined, base
 
   route('get', '/referidos/:id', async (req, res) => {
     const user = await current(req, 'referidos');
+    if (!user.esAdmin) fail('Solo administración consulta los datos completos de un referido.', 403);
     const ref = await db.transaction((client) => findReferral(req.params.id, user, client));
-    if (!user.esAdmin && !new Referido(ref).editablePorSocio)
-      fail('Solo puedes consultar los datos de tus referidos pendientes que aún no tienen cuenta.', 403);
     res.json({
       id: ref.id, nombre: ref.nombre, correo: ref.correo, celular: ref.celular,
       notas: ref.notas ?? '', provincia: ref.provincia ?? null, estado: ref.estado,

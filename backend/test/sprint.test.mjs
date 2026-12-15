@@ -77,6 +77,9 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
     consentimiento: true,
   };
   let id;
+  /** Solo administración carga un referido a mano, a nombre del socio dueño de esa sesión. */
+  const referir = async (agente, datos) =>
+    admin.post('/api/referidos').send({ ...datos, socioId: (await agente.get('/api/auth/me')).body.id });
   try {
     await t.test('RF-04-1 / RNF-06: credenciales, origen y segundo factor del administrador', async () => {
       assert.equal((await request(app).get('/api/usuarios')).status, 401);
@@ -196,22 +199,24 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
 
     await t.test('RF-11 / RNF-12: valida, rechaza código y pagina de 10 para socio o 20 para administración', async () => {
       assert.equal(
-        (await socio.post('/api/referidos').send({ ...payload, celular: '123' })).body.campos
+        (await referir(socio, { ...payload, celular: '123' })).body.campos
           .celular !== undefined,
         true,
       );
       assert.equal(
-        (await socio.post('/api/referidos').send({ ...payload, consentimiento: false })).status,
+        (await referir(socio, { ...payload, consentimiento: false })).status,
         400,
       );
       assert.equal(
-        (await socio.post('/api/referidos').send({ ...payload, notas: '<script>x</script>' })).status,
+        (await referir(socio, { ...payload, notas: '<script>x</script>' })).status,
         400,
       );
-      const created = await socio.post('/api/referidos').send(payload);
+      // El socio invita con su enlace: no carga datos a mano.
+      assert.equal((await socio.post('/api/referidos').send(payload)).status, 403);
+      const created = await referir(socio, payload);
       assert.equal(created.status, 201);
       id = created.body.id;
-      assert.equal((await socio.post('/api/referidos').send(payload)).status, 409);
+      assert.equal((await referir(socio, payload)).status, 409);
       const list = (await socio.get('/api/referidos')).body;
       assert.equal(list.porPagina, 10);
       // RF-39-1 / HU-020: solo nombre de pila, fecha, estado y la causa genérica de la validación.
@@ -222,10 +227,15 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.ok(list.items.some((x) => x.id === id));
       assert.equal(typeof list.porEstado.INICIAL, 'number');
       // RF-11-3: el Pendiente indica el requisito faltante y el último intento, sin plazo de revisión humana.
-      const old = (await admin.get('/api/referidos?buscar=carlos')).body.items[0];
+      const old = (await admin.get('/api/referidos?buscar=ana')).body.items.find((x) => x.id === id);
       assert.equal(old.tipoCausa, 'REQUISITO');
       assert.ok(old.ultimoIntento);
       assert.equal(old.diasHabilesPendiente, undefined);
+      // Ejemplo de la semilla: Carlos no abrió su cuenta en el plazo y quedó Rechazado con su causa.
+      const carlos = (await admin.get('/api/referidos?buscar=carlos')).body.items[0];
+      assert.equal(carlos.estado, 'RECHAZADO');
+      assert.match(carlos.causa, /dentro del plazo de \d+ días/);
+      assert.deepEqual(carlos.progreso.map((e) => e.estado), ['HECHA', 'HECHA', 'HECHA']);
       assert.equal(
         (await admin.get('/api/referidos?estado=EXITOSO')).body.items.every(
           (x) => x.estado === 'EXITOSO',
@@ -264,7 +274,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       await login(other, 'otro@ejemplo.ec', 'Nueva2026!');
       assert.equal((await other.get('/api/referidos')).body.total, 0);
       assert.equal((await other.post('/api/referidos').send(payload)).status, 403);
-      assert.equal((await other.patch('/api/referidos/' + id).send(payload)).status, 404);
+      assert.equal((await other.patch('/api/referidos/' + id).send(payload)).status, 403);
       // RNF-12: ni el socio ni la administración fijan el estado desde el cliente.
       assert.equal((await socio.patch(`/api/referidos/${id}/dictamen`).send({ estado: 'APROBADO' })).status, 403);
       assert.equal((await admin.patch(`/api/referidos/${id}/dictamen`).send({ estado: 'APROBADO' })).status, 403);
@@ -293,16 +303,19 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
     });
 
     await t.test('RF-11-6: baja lógica que conserva el historial', async () => {
-      const created = await socio
-        .post('/api/referidos')
-        .send({ ...payload, correo: 'baja@ejemplo.ec' });
+      const created = await referir(socio, { ...payload, correo: 'baja@ejemplo.ec' });
+      // El socio no da de baja: solo administración (si no abre su cuenta, queda Rechazado solo).
       assert.equal(
-        (await socio.patch(`/api/referidos/${created.body.id}/baja`).send({ motivo: '' })).status,
+        (await socio.patch(`/api/referidos/${created.body.id}/baja`).send({ motivo: 'Datos duplicados' })).status,
+        403,
+      );
+      assert.equal(
+        (await admin.patch(`/api/referidos/${created.body.id}/baja`).send({ motivo: '' })).status,
         400,
       );
       assert.equal(
         (
-          await socio
+          await admin
             .patch(`/api/referidos/${created.body.id}/baja`)
             .send({ motivo: 'Datos duplicados' })
         ).status,
@@ -313,7 +326,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.ok(row.eliminadoEn);
       assert.equal(row.motivoBaja, 'Datos duplicados');
       assert.equal(
-        (await socio.post('/api/referidos').send({ ...payload, correo: 'baja@ejemplo.ec' })).status,
+        (await referir(socio, { ...payload, correo: 'baja@ejemplo.ec' })).status,
         201,
         'el correo vuelve a estar disponible',
       );
@@ -751,6 +764,8 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
   const primero = await admin.post('/api/auth/login').send({ correo: 'admin@suma.ec', clave: 'Suma2026!' });
   assert.equal((await admin.post('/api/auth/2fa').send({ desafioId: primero.body.desafioId, codigo: primero.body.devCodigo })).status, 200);
   assert.equal((await socio.post('/api/auth/login').send({ correo: 'socio@suma.ec', clave: 'Suma2026!' })).status, 200);
+  const referir = async (agente, datos) =>
+    admin.post('/api/referidos').send({ ...datos, socioId: (await agente.get('/api/auth/me')).body.id });
   try {
     await t.test('T-01: la provincia es obligatoria en el registro y la hereda el referido', async () => {
       const base = { nombre: 'Persona Provincia', correo: 'provincia@ejemplo.ec', celular: '0990000901', clave: 'Valida2026!' };
@@ -774,7 +789,7 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
 
     await t.test('HU-019 / CA-13: el registro con código enlaza el referido cargado a mano, sin duplicarlo', async () => {
       const persona = { nombre: 'Cargada Mano', correo: 'cargada@ejemplo.ec', celular: '0990000906' };
-      assert.equal((await socio.post('/api/referidos').send({ ...persona, consentimiento: true })).status, 201);
+      assert.equal((await referir(socio, { ...persona, consentimiento: true })).status, 201);
       const { codigo } = (await socio.post('/api/referidos/mi-codigo').send({})).body;
       await registrarConfirmado(request(app), { ...persona, clave: 'Valida2026!', codigoReferido: codigo });
       const filas = await db.query('SELECT "usuarioId" FROM "Referido" WHERE nombre=$1 AND "eliminadoEn" IS NULL', [persona.nombre]);

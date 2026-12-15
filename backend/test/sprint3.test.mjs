@@ -235,8 +235,9 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       );
       assert.equal(cliente.status, 409);
       assert.ok(cliente.body.campos.codigoReferido);
-      const aMano = await socio2.post('/api/referidos').send({
+      const aMano = await admin.post('/api/referidos').send({
         nombre: 'Clara Cliente', correo: 'cliente@ejemplo.ec', celular: '0980000004', consentimiento: true,
+        socioId: (await socio2.get('/api/auth/me')).body.id,
       });
       assert.equal(aMano.status, 409);
       assert.ok(aMano.body.campos.correo);
@@ -335,22 +336,24 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.equal((await request(app).post('/api/referidos/aceptar-invitacion').send({ codigoReferido: propio })).status, 401);
     });
 
-    await t.test('HU-011: el socio corrige los datos de su referido pendiente sin cuenta', async () => {
-      const creado = await socio.post('/api/referidos').send({
+    await t.test('HU-011: solo administración corrige los datos de un referido; el socio solo consulta su avance', async () => {
+      const datosRosa = {
         nombre: 'Rosa Pérez', correo: 'rosa@ejemplo.ec', celular: '0980000010', consentimiento: true, notas: 'Llamar en la tarde',
-      });
+      };
+      assert.equal((await socio.post('/api/referidos').send(datosRosa)).status, 403, 'el socio invita con su enlace');
+      const creado = await admin.post('/api/referidos').send({ ...datosRosa, socioId: socioDemo.id });
       assert.equal(creado.status, 201);
       assert.equal(creado.body.editable, true);
-      const datos = (await socio.get('/api/referidos/' + creado.body.id)).body;
+      const vista = (await socio.get('/api/referidos')).body.items.find((x) => x.id === creado.body.id);
+      assert.equal(vista.editable, false, 'el socio no edita ni da de baja');
+      assert.equal((await socio.get('/api/referidos/' + creado.body.id)).status, 403);
+      assert.equal((await socio.patch('/api/referidos/' + creado.body.id).send(datosRosa)).status, 403);
+      const datos = (await admin.get('/api/referidos/' + creado.body.id)).body;
       assert.equal(datos.correo, 'rosa@ejemplo.ec');
       assert.equal(datos.notas, 'Llamar en la tarde');
-      assert.equal((await socio2.get('/api/referidos/' + creado.body.id)).status, 404);
-      const editado = await socio.patch('/api/referidos/' + creado.body.id).send({ ...datos, celular: '0980000011' });
+      const editado = await admin.patch('/api/referidos/' + creado.body.id).send({ ...datos, celular: '0980000011' });
       assert.equal(editado.status, 200);
-      assert.equal((await socio.get('/api/referidos/' + creado.body.id)).body.celular, '0980000011');
-      const [aprobado] = await db.query('SELECT id FROM "Referido" WHERE nombre=$1', ['Carla Campaña']);
-      assert.equal((await socio.get('/api/referidos/' + aprobado.id)).status, 403, 'los datos de quien tiene cuenta no se exponen');
-      assert.equal((await admin.get('/api/referidos/' + creado.body.id)).status, 200);
+      assert.equal((await admin.get('/api/referidos/' + creado.body.id)).body.celular, '0980000011');
     });
 
     await t.test('HU-024: CSV de pendientes para el equipo comercial', async () => {

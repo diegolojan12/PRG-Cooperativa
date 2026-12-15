@@ -179,9 +179,6 @@ const ENCUADRES = ['96 128 128 116', '92 112 136 124', '72 82 176 160', '52 36 2
           <ellipse cx="108" cy="240" rx="6" ry="2.5" /><ellipse cx="202" cy="242" rx="6" ry="2.5" /><ellipse cx="238" cy="238" rx="5" ry="2" />
           <ellipse cx="82" cy="242" rx="5" ry="2" />
         </g>
-        <g class="ga-aves" stroke="#12315f" stroke-width="2" fill="none" stroke-linecap="round">
-          <path d="M60 40 q5 -5 10 0 q5 -5 10 0" /><path d="M86 28 q4 -4 8 0 q4 -4 8 0" />
-        </g>
       </g>
     </svg>
   `,

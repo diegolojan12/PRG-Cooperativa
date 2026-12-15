@@ -307,6 +307,15 @@ export class Database {
         [id, usuario.id, causa, enlaceEn, ahora.toISOString()],
       );
     }
+    // Ejemplo de Rechazado: Carlos recibió el enlace de apertura y no abrió su cuenta en el plazo.
+    const plazo = Number((await this.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['plazoAperturaDias']))[0]?.valor) || 30;
+    await this.query(
+      `UPDATE "Referido" SET estado='RECHAZADO',"tipoCausa"='INCUMPLIMIENTO',causa=$2,"creadoEn"=$3,"linkEnviadoEn"=$4,
+         "fechaDecision"=$5,"siguienteReintento"=NULL
+       WHERE COALESCE("correoIndice",correo)=$1 AND estado='INICIAL' AND "eliminadoEn" IS NULL`,
+      [indice('carlos@ejemplo.ec'), 'No abrió su cuenta en la Cooperativa dentro del plazo de ' + plazo + ' días.',
+        haceDias(plazo + 10), haceDias(plazo + 8), haceDias(8)],
+    );
   }
   /** Datos de demostración del Sprint 4 (una sola vez): asesor, capacitación publicada, taller y reto. */
   async sembrarDemoSprint4() {

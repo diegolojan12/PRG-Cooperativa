@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 | ----- | ----- |
-| Estado | HU-004 a HU-016 implementadas (2026-11-29): validación automática de cuentas y referidos, bienvenida configurable en el inicio (HU-006), bitácora con origen Sistema (HU-007) y edición del socio (HU-011). Verificaciones no funcionales y operativas diferidas; contrato definitivo de la fuente institucional pendiente. |
+| Estado | HU-004 a HU-016 implementadas (2026-11-29): validación automática de cuentas y referidos, bienvenida configurable en el inicio (HU-006), bitácora con origen Sistema (HU-007) y gestión de referidos solo por administración (HU-011, corregida el 2026-12-14). Verificaciones no funcionales y operativas diferidas; contrato definitivo de la fuente institucional pendiente. |
 | Semanas | 11–12 |
 | Historias | **HU-004 a HU-016**. Privacidad y acuerdos (HU-056, HU-057) pasaron al Sprint 3 el 2026-11-29; el perfil se traza a HU-023 del Sprint 3. |
 | Objetivo | Que el usuario recupere su acceso, que la administración opere la plataforma sola, que toda pantalla se entienda sin ayuda, y que cualquier persona cree y active su cuenta, vincule su cuenta de la Cooperativa y que los referidos se gestionen con trazabilidad |
@@ -62,7 +62,7 @@ Evidencia y brechas actuales: [auditoría G2](../../docs/AUDITORIA-G2-SPRINTS-1-
 | 2 | Remitente de correo | 05 · P-02 · 01 · P-01 | Gmail configurado en desarrollo; remitente definitivo de producción pendiente |
 | 3 | Contrato institucional de identidad, cuenta, condición habilitada y vigencia | 06 · P-01 | Abierta |
 | 4 | Provincia obligatoria en el registro | 05 · P-03 | Aplicada, falta confirmación |
-| 5 | El socio puede dar de baja sus referidos *Pendientes* (UR-54) | 04 · P-01 | Confirmada por el usuario al autorizar la corrección de HU-011/HU-012 |
+| 5 | Solo la administración registra a mano, corrige y da de baja referidos; el socio solo invita y consulta (UR-54) | 04 · P-01 | Corregida el 2026-12-14 (antes se permitía al socio) |
 | 6 | ¿Se mantiene «SUMA» como nombre del producto? | 02 · P-02 | Abierta |
 
 ## Verificaciones diferidas fuera del cierre funcional acordado

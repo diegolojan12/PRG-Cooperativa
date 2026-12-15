@@ -2790,22 +2790,6 @@ app-perfil-page .s-heading-actions {
   box-shadow: inset 0 0 0 1px #c9d3e2;
 }
 
-/* «Invita a alguien»: la opción de registrar los datos queda como alternativa. */
-.r-invitar-alterno {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line, #e3e8f0);
-}
-.r-invitar-alterno p {
-  margin: 0;
-  font-size: 13px;
-  color: #3d4f66;
-}
 .s-modal:has(app-invitacion) {
   max-width: 720px;
 }
@@ -2816,4 +2800,19 @@ app-perfil-page .s-heading-actions {
   .r-estado:hover {
     transform: none;
   }
+}
+
+/* Referidos: título y frase de "Mi invitación" separados del código QR. */
+.r-invitacion__cabecera {
+  margin-bottom: 22px;
+}
+.r-invitacion__cabecera h2 {
+  margin: 0 0 6px;
+}
+.r-invitacion__cabecera p {
+  margin: 0;
+  max-width: 62ch;
+  color: #4d617b;
+  font-size: 14px;
+  line-height: 1.5;
 }

@@ -113,7 +113,7 @@ export class Referido {
       estado: this.estado,
       causa: exitoso ? null : (this.causa ?? null),
       tipoCausa: exitoso ? null : (this.tipoCausa ?? null),
-      editable: this.editablePorSocio,
+      editable: false, // el socio ya no edita ni da de baja: solo administración
       linkEnviadoEn: this.linkEnviadoEn ?? null,
       fechaDecision: this.fechaDecision ?? null,
       progreso: this.progreso(),

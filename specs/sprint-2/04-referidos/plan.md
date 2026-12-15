@@ -51,10 +51,10 @@ Unicidad del correo: solo entre filas con `eliminadoEn IS NULL`, comparando `cor
 | ------ | ---- | ------ | ---------- |
 | GET | `/api/referidos?page&estado&desde&hasta&buscar&campania&provincia` | módulo `referidos` (socio: solo los suyos) | 200 `{items, total, porPagina: 20, porEstado}` · 400 |
 | GET | `/api/referidos/exportar` | módulo `referidos` | 200 (hasta 5000 filas con los mismos filtros) |
-| POST | `/api/referidos` | módulo `referidos` | 201 · 400 (`campos`) · 409 (duplicado) |
-| PATCH | `/api/referidos/:id` | dueño, solo *Pendiente* | 200 · 403 · 404 |
+| POST | `/api/referidos` | solo administración, con `socioId` de un socio con cuenta verificada (2026-12-14) | 201 · 400 (`campos`) · 403 (socio: invita con enlace o QR) · 409 (duplicado o socio no válido) |
+| GET · PATCH | `/api/referidos/:id` | solo administración, solo *Pendiente* sin cuenta (2026-12-14) | 200 · 403 · 404 |
 | PATCH | `/api/referidos/:id/dictamen` | `admin(req, 'referidos')` | 200 · 403 · 409 (no pendiente o cuenta no aprobada) |
-| PATCH | `/api/referidos/:id/baja` | `current(req, 'referidos')`: el dueño, solo si está *Pendiente* | 200 · 400 (sin motivo) · 403 |
+| PATCH | `/api/referidos/:id/baja` | solo administración, con motivo (2026-12-14) | 200 · 400 (sin motivo) · 403 |
 | GET | `/api/referidos/asociables` | `admin(req, 'referidos')` | 200 `{usuarios, socios}` |
 | POST | `/api/referidos/asociar` | `admin(req, 'referidos')` | 201 · 400 (mismo usuario) · 409 (más de 30 días) |
 

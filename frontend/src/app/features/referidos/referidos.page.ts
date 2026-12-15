@@ -60,7 +60,13 @@ export class ReferidosPage implements OnInit, OnDestroy {
   private consulta = 0;
   private busquedaTimer?: ReturnType<typeof setTimeout>;
 
-  readonly estados = ESTADOS;
+  /**
+   * «Inicial» solo ocurre cuando administración registra a alguien sin cuenta en SUMA:
+   * quien llega por el enlace o el QR pasa directo a «En revisión». Al socio no se le muestra.
+   */
+  readonly estados = computed(() =>
+    this.session.esAdmin() ? ESTADOS : ESTADOS.filter((e) => e !== 'INICIAL'),
+  );
   readonly etiquetas = ETIQUETAS_ESTADO;
   readonly etiquetasCausa = ETIQUETAS_CAUSA;
   readonly enCurso = enCurso;

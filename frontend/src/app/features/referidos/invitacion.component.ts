@@ -131,8 +131,41 @@ let secuencia = 0;
       font-size: 13px;
       font-weight: 600;
     }
+    .inv-enlace__fila {
+      display: flex;
+      gap: 8px;
+    }
     .inv-enlace input {
+      flex: 1 1 auto;
+      min-width: 0;
       width: 100%;
+    }
+    .inv-enlace__copiar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      padding: 0 16px;
+      border: 1px solid #12315f;
+      border-radius: 10px;
+      background: #12315f;
+      color: #fff; /* 13.1:1 */
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inv-enlace__copiar:hover {
+      background: #2b6cb5;
+      border-color: #2b6cb5;
+    }
+    .inv-enlace__copiar:focus-visible {
+      outline: 3px solid #ffc400;
+      outline-offset: 2px;
+    }
+    .inv-enlace__copiar app-icon {
+      width: 16px;
+      height: 16px;
     }
     /* Versión compacta (inicio): una fila de botones pequeños con icono. */
     :host(.compacta) .inv-canales {
@@ -203,7 +236,12 @@ let secuencia = 0;
           </div>
           <div class="inv-enlace">
             <label [for]="idEnlace">Enlace oficial</label>
-            <input [id]="idEnlace" readonly [value]="i.enlace" />
+            <div class="inv-enlace__fila">
+              <input [id]="idEnlace" readonly [value]="i.enlace" />
+              <button type="button" class="inv-enlace__copiar" (click)="copiar()">
+                <app-icon name="lucide-copiar" />Copiar
+              </button>
+            </div>
           </div>
         </div>
       </div>
