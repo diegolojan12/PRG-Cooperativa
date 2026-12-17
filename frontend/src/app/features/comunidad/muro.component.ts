@@ -42,7 +42,7 @@ import { Categoria, Comentario, ComunidadApi, ETIQUETA_CATEGORIA, Muro, Publicac
           ></textarea>
           @if (imagen(); as i) {
             <div class="cm-adjunto">
-              <img [src]="'/api/archivos/' + i" alt="Imagen que vas a publicar" />
+              <img [src]="'/api/v1/archivos/' + i" alt="Imagen que vas a publicar" />
               <button type="button" class="cm-ghost" (click)="imagen.set(null)">Quitar imagen</button>
             </div>
           }
@@ -89,7 +89,7 @@ import { Categoria, Comentario, ComunidadApi, ETIQUETA_CATEGORIA, Muro, Publicac
         @if (p.imagenId || p.portada; as origen) {
           <div class="cm-portada">
             <img
-              [src]="p.imagenId ? '/api/archivos/' + p.imagenId : origen"
+              [src]="p.imagenId ? '/api/v1/archivos/' + p.imagenId : origen"
               [alt]="p.imagenId ? 'Imagen de la publicación de ' + p.autor : ''"
               width="640"
               height="360"
@@ -205,7 +205,7 @@ import { Categoria, Comentario, ComunidadApi, ETIQUETA_CATEGORIA, Muro, Publicac
           </app-campo>
           @if (imagenFormulario(); as i) {
             <div class="cm-adjunto">
-              <img [src]="'/api/archivos/' + i" alt="Imagen de la publicación" />
+              <img [src]="'/api/v1/archivos/' + i" alt="Imagen de la publicación" />
               <button type="button" class="s-secondary" (click)="imagenFormulario.set(null)">Quitar imagen</button>
             </div>
           }

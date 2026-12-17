@@ -71,19 +71,19 @@ export interface Reto {
 export class PuntosApi {
   private http = inject(HttpClient);
 
-  historial = (pagina: number) => this.http.get<PaginaPuntos>('/api/puntos', { params: { pagina: String(pagina) } });
-  resumenPuntos = () => this.http.get<ResumenPuntos>('/api/puntos/resumen');
-  ranking = () => this.http.get<{ temporada: string; items: FilaRanking[]; perfilPublico: boolean }>('/api/ranking');
-  inicio = () => this.http.get<Inicio>('/api/inicio');
-  niveles = () => this.http.get<Nivel[]>('/api/niveles');
-  guardarNiveles = (niveles: Nivel[]) => this.http.put<Nivel[]>('/api/niveles', { niveles });
+  historial = (pagina: number) => this.http.get<PaginaPuntos>('/api/v1/puntos', { params: { pagina: String(pagina) } });
+  resumenPuntos = () => this.http.get<ResumenPuntos>('/api/v1/puntos/resumen');
+  ranking = () => this.http.get<{ temporada: string; items: FilaRanking[]; perfilPublico: boolean }>('/api/v1/ranking');
+  inicio = () => this.http.get<Inicio>('/api/v1/inicio');
+  niveles = () => this.http.get<Nivel[]>('/api/v1/niveles');
+  guardarNiveles = (niveles: Nivel[]) => this.http.put<Nivel[]>('/api/v1/niveles', { niveles });
   insignias = () =>
-    this.http.get<{ items: (InsigniaObtenida & { tipoLogro: string; meta: number; activa: boolean; otorgadas: number })[]; tipos: Record<string, string>; iconos: string[] }>('/api/insignias');
-  crearInsignia = (datos: object) => this.http.post('/api/insignias', datos);
-  activarInsignia = (id: number, activa: boolean) => this.http.patch(`/api/insignias/${id}`, { activa });
+    this.http.get<{ items: (InsigniaObtenida & { tipoLogro: string; meta: number; activa: boolean; otorgadas: number })[]; tipos: Record<string, string>; iconos: string[] }>('/api/v1/insignias');
+  crearInsignia = (datos: object) => this.http.post('/api/v1/insignias', datos);
+  activarInsignia = (id: number, activa: boolean) => this.http.patch(`/api/v1/insignias/${id}`, { activa });
   ajustarPuntos = (usuarioId: number, cantidad: number, motivo: string) =>
-    this.http.post<{ anterior: number; nuevo: number }>(`/api/usuarios/${usuarioId}/ajuste-puntos`, { cantidad, motivo });
-  retos = () => this.http.get<{ gestion: boolean; items: Reto[]; actividades?: Record<string, string> }>('/api/retos');
-  guardarReto = (datos: object, id?: number) => (id ? this.http.put<Reto>(`/api/retos/${id}`, datos) : this.http.post<Reto>('/api/retos', datos));
-  finalizarReto = (id: number) => this.http.patch<Reto>(`/api/retos/${id}/finalizar`, {});
+    this.http.post<{ anterior: number; nuevo: number }>(`/api/v1/usuarios/${usuarioId}/ajuste-puntos`, { cantidad, motivo });
+  retos = () => this.http.get<{ gestion: boolean; items: Reto[]; actividades?: Record<string, string> }>('/api/v1/retos');
+  guardarReto = (datos: object, id?: number) => (id ? this.http.put<Reto>(`/api/v1/retos/${id}`, datos) : this.http.post<Reto>('/api/v1/retos', datos));
+  finalizarReto = (id: number) => this.http.patch<Reto>(`/api/v1/retos/${id}/finalizar`, {});
 }

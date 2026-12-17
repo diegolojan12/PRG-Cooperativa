@@ -25,11 +25,11 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/juegos` | módulo `juegos` | publicados (socio) o todos (gestor), con mejor resultado |
-| GET | `/api/juegos/:id` | módulo `juegos` | contenido para jugar o editar |
-| POST / PUT | `/api/juegos`, `/api/juegos/:id` | gestor | 201 / 200 · 400 con el campo |
-| PATCH | `/api/juegos/:id/estado` | gestor | publicar o desactivar · 400 si falta la revisión de IA |
-| POST | `/api/juegos/:id/partidas` | módulo `juegos` | 201 con aciertos, total, puntos y `yaGanado` |
+| GET | `/api/v1/juegos` | módulo `juegos` | publicados (socio) o todos (gestor), con mejor resultado |
+| GET | `/api/v1/juegos/:id` | módulo `juegos` | contenido para jugar o editar |
+| POST / PUT | `/api/v1/juegos`, `/api/v1/juegos/:id` | gestor | 201 / 200 · 400 con el campo |
+| PATCH | `/api/v1/juegos/:id/estado` | gestor | publicar o desactivar · 400 si falta la revisión de IA |
+| POST | `/api/v1/juegos/:id/partidas` | módulo `juegos` | 201 con aciertos, total, puntos y `yaGanado` |
 
 ## 4. Dominio
 

@@ -25,12 +25,12 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/ia/estado` | gestor | si hay proveedores configurados |
-| POST / GET | `/api/ia/fuentes` | gestor | sube un temario (máx. 10 MB) · 413 · 415 |
-| POST | `/api/ia/borradores/juego` | gestor | borrador de juego |
-| POST | `/api/ia/borradores/trivia` | gestor | preguntas propuestas |
-| POST | `/api/ia/borradores/taller` | gestor | descripción y agenda |
-| POST | `/api/ia/capacitaciones` | gestor | crea la capacitación en borrador · 400 sin `fuenteId` · 409 sin proveedor · 424 si falla |
+| GET | `/api/v1/ia/estado` | gestor | si hay proveedores configurados |
+| POST / GET | `/api/v1/ia/fuentes` | gestor | sube un temario (máx. 10 MB) · 413 · 415 |
+| POST | `/api/v1/ia/borradores/juego` | gestor | borrador de juego |
+| POST | `/api/v1/ia/borradores/trivia` | gestor | preguntas propuestas |
+| POST | `/api/v1/ia/borradores/taller` | gestor | descripción y agenda |
+| POST | `/api/v1/ia/capacitaciones` | gestor | crea la capacitación en borrador · 400 sin `fuenteId` · 409 sin proveedor · 424 si falla |
 
 ## 4. Infraestructura
 

@@ -43,7 +43,7 @@ export function rutasBitacora({ db, route, admin }) {
   route('get', '/actividad/opciones', async (req, res) => {
     await admin(req, 'actividad');
     res.json({
-      usuarios: await db.query('SELECT id,nombre FROM "Usuario" ORDER BY nombre'),
+      usuarios: await db.query('SELECT id,nombre FROM pub_persona ORDER BY nombre'),
       // RF-42-1: las validaciones automáticas se filtran por origen Sistema.
       sistema: true,
       acciones: (await db.query('SELECT DISTINCT accion FROM "Actividad" ORDER BY accion')).map(

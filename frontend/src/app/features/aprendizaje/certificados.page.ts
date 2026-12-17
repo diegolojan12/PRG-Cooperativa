@@ -58,7 +58,7 @@ import { AprendizajeApi, MiCertificado } from './aprendizaje.api';
                 <button type="button" class="s-primary" [id]="'ver-' + c.codigo" (click)="abrir(c)">
                   <app-icon name="lucide-graduacion" />Ver certificado
                 </button>
-                <a class="s-secondary" [href]="'/api/certificados/' + c.codigo + '/pdf'" download [attr.aria-label]="'Descargar PDF del certificado de ' + c.titulo">
+                <a class="s-secondary" [href]="'/api/v1/certificados/' + c.codigo + '/pdf'" download [attr.aria-label]="'Descargar PDF del certificado de ' + c.titulo">
                   <app-icon name="download" />PDF
                 </a>
               </div>
@@ -82,7 +82,7 @@ import { AprendizajeApi, MiCertificado } from './aprendizaje.api';
         <h2 id="certTitulo" tabindex="-1">Tu certificado</h2>
         <app-certificado [nombre]="nombre()" [capacitacion]="c.titulo" [codigo]="c.codigo" [puntaje]="c.puntaje" [fecha]="c.fecha" />
         <div class="s-form-actions">
-          <a class="s-primary" [href]="'/api/certificados/' + c.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
+          <a class="s-primary" [href]="'/api/v1/certificados/' + c.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
         </div>
       </app-modal>
     }

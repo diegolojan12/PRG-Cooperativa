@@ -24,7 +24,7 @@ export class NotificacionesStore {
   async cargar(pagina = this.bandeja().pagina): Promise<void> {
     const consulta = ++this.consulta;
     const bandeja = await firstValueFrom(
-      this.http.get<Bandeja>('/api/notificaciones/bandeja', { params: { pagina } }),
+      this.http.get<Bandeja>('/api/v1/notificaciones/bandeja', { params: { pagina } }),
     );
     if (consulta !== this.consulta) return;
     this.bandeja.set(bandeja);
@@ -37,11 +37,11 @@ export class NotificacionesStore {
     }
   }
   async marcarLeida(id: number): Promise<void> {
-    await firstValueFrom(this.http.patch('/api/notificaciones/' + id + '/leer', {}));
+    await firstValueFrom(this.http.patch('/api/v1/notificaciones/' + id + '/leer', {}));
     await this.cargar();
   }
   async marcarLeidas(): Promise<void> {
-    await firstValueFrom(this.http.patch('/api/notificaciones/leer', {}));
+    await firstValueFrom(this.http.patch('/api/v1/notificaciones/leer', {}));
     await this.cargar();
   }
   /**
@@ -84,7 +84,7 @@ export class NotificacionesStore {
     const abrir = () => {
       if (!disponible || document.hidden) return;
       if (fuente && fuente.readyState !== EventSource.CLOSED) return;
-      const nueva = new EventSource('/api/notificaciones/eventos?ngsw-bypass=1');
+      const nueva = new EventSource('/api/v1/notificaciones/eventos?ngsw-bypass=1');
       fuente = nueva;
       nueva.onopen = actualizar;
       nueva.onmessage = () => {

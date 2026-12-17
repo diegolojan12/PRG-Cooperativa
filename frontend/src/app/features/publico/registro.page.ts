@@ -1,5 +1,5 @@
 import { ViewportScroller } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../../core/auth/auth.api';
@@ -73,8 +73,11 @@ export class RegistroPage {
   readonly toggle = toggle;
 
   constructor() {
-    void this.cargarAviso();
-    void this.cargarProvincias();
+    // Solo en el navegador: al construir la página no hay servidor al que preguntar.
+    afterNextRender(() => {
+      void this.cargarAviso();
+      void this.cargarProvincias();
+    });
   }
 
   async cargarProvincias(): Promise<void> {

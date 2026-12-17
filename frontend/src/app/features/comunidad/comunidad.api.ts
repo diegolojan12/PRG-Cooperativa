@@ -66,23 +66,23 @@ export class ComunidadApi {
   private http = inject(HttpClient);
 
   muro = (pagina: number, categoria: Categoria | null) =>
-    this.http.get<Muro>('/api/muro', { params: { pagina, ...(categoria ? { categoria } : {}) } });
-  tendencias = () => this.http.get<Publicacion[]>('/api/muro/tendencias');
+    this.http.get<Muro>('/api/v1/muro', { params: { pagina, ...(categoria ? { categoria } : {}) } });
+  tendencias = () => this.http.get<Publicacion[]>('/api/v1/muro/tendencias');
   guardar = (datos: object, id?: number) =>
-    id ? this.http.put<Publicacion>(`/api/muro/${id}`, datos) : this.http.post<Publicacion>('/api/muro', datos);
-  eliminar = (id: number) => this.http.delete(`/api/muro/${id}`);
+    id ? this.http.put<Publicacion>(`/api/v1/muro/${id}`, datos) : this.http.post<Publicacion>('/api/v1/muro', datos);
+  eliminar = (id: number) => this.http.delete(`/api/v1/muro/${id}`);
   subirImagen = (archivo: File) =>
-    this.http.post<{ id: number }>('/api/muro/imagenes', archivo, { headers: { 'Content-Type': archivo.type || 'application/octet-stream' } });
-  fijar = (id: number, dias: number) => this.http.put<Publicacion>(`/api/muro/${id}/fijar`, { dias });
+    this.http.post<{ id: number }>('/api/v1/muro/imagenes', archivo, { headers: { 'Content-Type': archivo.type || 'application/octet-stream' } });
+  fijar = (id: number, dias: number) => this.http.put<Publicacion>(`/api/v1/muro/${id}/fijar`, { dias });
   reaccionar = (id: number, meGusta: boolean) =>
-    this.http.put<{ meGusta: boolean; reacciones: number }>(`/api/muro/${id}/reaccion`, { meGusta });
-  comentarios = (id: number) => this.http.get<Comentario[]>(`/api/muro/${id}/comentarios`);
-  comentar = (id: number, texto: string) => this.http.post<Comentario>(`/api/muro/${id}/comentarios`, { texto });
-  eliminarComentario = (id: number) => this.http.delete(`/api/muro/comentarios/${id}`);
+    this.http.put<{ meGusta: boolean; reacciones: number }>(`/api/v1/muro/${id}/reaccion`, { meGusta });
+  comentarios = (id: number) => this.http.get<Comentario[]>(`/api/v1/muro/${id}/comentarios`);
+  comentar = (id: number, texto: string) => this.http.post<Comentario>(`/api/v1/muro/${id}/comentarios`, { texto });
+  eliminarComentario = (id: number) => this.http.delete(`/api/v1/muro/comentarios/${id}`);
   reportar = (tipo: 'publicacion' | 'comentario', id: number, motivo: string) =>
-    this.http.post(tipo === 'comentario' ? `/api/muro/comentarios/${id}/reportes` : `/api/muro/${id}/reportes`, { motivo });
-  moderacion = () => this.http.get<{ items: ContenidoReportado[]; motivos: Record<string, string> }>('/api/moderacion');
-  moderar = (c: ContenidoReportado, accion: AccionModeracion) => this.http.patch(`/api/moderacion/${c.tipo}/${c.id}`, { accion });
+    this.http.post(tipo === 'comentario' ? `/api/v1/muro/comentarios/${id}/reportes` : `/api/v1/muro/${id}/reportes`, { motivo });
+  moderacion = () => this.http.get<{ items: ContenidoReportado[]; motivos: Record<string, string> }>('/api/v1/moderacion');
+  moderar = (c: ContenidoReportado, accion: AccionModeracion) => this.http.patch(`/api/v1/moderacion/${c.tipo}/${c.id}`, { accion });
 }
 
 /** «Ahora», «Hace 5 min», «Hace 3 h», «Hace 2 días» o la fecha. */

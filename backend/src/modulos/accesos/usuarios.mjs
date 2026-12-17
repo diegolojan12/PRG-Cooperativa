@@ -36,23 +36,14 @@ export function rutasUsuarios({
   route('get', '/usuarios/cuentas-pendientes', async (req, res) => {
     await admin(req, 'usuarios');
     const actual = pagina(req.query.pagina);
-    const where = 'WHERE v.estado=$1 AND u.activo=$2';
-    const args = ['PENDIENTE', true];
-    const [{ total }] = await db.query(
-      'SELECT COUNT(*) AS total FROM "ValidacionCuenta" v JOIN "Usuario" u ON u.id=v."usuarioId" ' + where, args,
-    );
-    const filas = await db.query(
-      'SELECT u.id,u.nombre,u.cuenta,v."tipoCuenta",v."creadoEn",v."tipoCausa",v.causa,v.intentos,v."ultimoIntento",v."siguienteReintento" ' +
-      'FROM "ValidacionCuenta" v JOIN "Usuario" u ON u.id=v."usuarioId" ' + where +
-      ' ORDER BY v."creadoEn",v.id LIMIT 20 OFFSET ' + (actual - 1) * 20, args,
-    );
-    const [carga] = await db.query('SELECT referencia,"fechaCorte","cargadoEn",registros FROM "CargaInstitucional" ORDER BY id DESC LIMIT 1');
+    const { total, filas, fuente } = await validacion.pendientes(20, (actual - 1) * 20);
+    const cuentas = new Map(
+      (await db.query('SELECT id,cuenta FROM "Usuario" WHERE id = ANY($1)', [filas.map((f) => f.usuarioId)])).map((u) => [u.id, u.cuenta]));
     res.json({
-      total: Number(total), pagina: actual, porPagina: 20,
-      fuente: carga ?? null,
+      total, pagina: actual, porPagina: 20, fuente,
       items: filas.map((fila) => ({
-        id: fila.id, nombre: fila.nombre, tipo: fila.tipoCuenta,
-        numero: new CuentaCooperativa(fila.cuenta, fila.tipoCuenta).numeroEnmascarado(),
+        id: fila.usuarioId, nombre: fila.nombre, tipo: fila.tipoCuenta,
+        numero: new CuentaCooperativa(cuentas.get(fila.usuarioId), fila.tipoCuenta).numeroEnmascarado(),
         fecha: fila.creadoEn, tipoCausa: fila.tipoCausa, causa: fila.causa, intentos: fila.intentos,
         ultimoIntento: fila.ultimoIntento, siguienteReintento: fila.siguienteReintento,
       })),

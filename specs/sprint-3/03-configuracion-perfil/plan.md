@@ -23,11 +23,11 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| PATCH | `/api/auth/perfil` | sesión | 200 perfil · 400 · 409 (celular de otra cuenta) |
-| POST | `/api/auth/perfil/correo` | sesión + contraseña | 200 `{destino}` · 400 · 409 · 503 sin correo |
-| POST | `/api/auth/perfil/correo/confirmar` | sesión | 200 perfil · 400 código inválido · 404 sin cambio pendiente |
-| POST | `/api/auth/perfil/clave` | sesión + contraseña | 200 · 400 |
-| POST | `/api/auth/perfil/baja` | sesión + contraseña, rol sin alcance global | 200 (cierra la sesión) · 400 · 409 administrador |
+| PATCH | `/api/v1/auth/perfil` | sesión | 200 perfil · 400 · 409 (celular de otra cuenta) |
+| POST | `/api/v1/auth/perfil/correo` | sesión + contraseña | 200 `{destino}` · 400 · 409 · 503 sin correo |
+| POST | `/api/v1/auth/perfil/correo/confirmar` | sesión | 200 perfil · 400 código inválido · 404 sin cambio pendiente |
+| POST | `/api/v1/auth/perfil/clave` | sesión + contraseña | 200 · 400 |
+| POST | `/api/v1/auth/perfil/baja` | sesión + contraseña, rol sin alcance global | 200 (cierra la sesión) · 400 · 409 administrador |
 
 ## 4. Frontend
 

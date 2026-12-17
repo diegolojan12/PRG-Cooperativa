@@ -8,6 +8,7 @@ const BLOQUEO_MS = 15 * 60_000; // RF-04-2
 const MAX_INTENTOS = 5; // RF-04-2
 const CODIGO_2FA_MS = 5 * 60_000; // RNF-06
 const digest = CodigoVerificacion.huella;
+const CUENTA_BLOQUEADA = 'Tu cuenta está bloqueada 15 minutos por 5 intentos fallidos consecutivos.';
 
 export function rutasIngreso({
   rate, db, exigirCorreoDisponible, route, cargarRol, guardarCorreo, claveCorreo, log,
@@ -22,10 +23,7 @@ export function rutasIngreso({
       fail('Correo o contraseña incorrectos.', 401);
     const [user] = await db.query('SELECT * FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [claveCorreo(correo)]);
     if (user?.bloqueadoHasta && user.bloqueadoHasta > now())
-      return res.status(423).json({
-        message: 'Tu cuenta está bloqueada 15 minutos por 5 intentos fallidos consecutivos.',
-        bloqueadoHasta: user.bloqueadoHasta,
-      });
+      fail(CUENTA_BLOQUEADA, 423, undefined, { bloqueadoHasta: user.bloqueadoHasta });
     if (!user || !user.activo || !verifyPassword(clave, user.passwordHash)) {
       if (user) {
         const ahora = now();
@@ -40,10 +38,7 @@ export function rutasIngreso({
         const bloquear = actualizado?.bloqueadoHasta;
         if (bloquear) {
           await log(req, user, 'Cuenta bloqueada', `${MAX_INTENTOS} intentos fallidos consecutivos`);
-          return res.status(423).json({
-            message: 'Tu cuenta está bloqueada 15 minutos por 5 intentos fallidos consecutivos.',
-            bloqueadoHasta: hasta,
-          });
+          fail(CUENTA_BLOQUEADA, 423, undefined, { bloqueadoHasta: hasta });
         }
       }
       fail('Correo o contraseña incorrectos.', 401);

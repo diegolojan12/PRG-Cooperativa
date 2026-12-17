@@ -19,14 +19,14 @@ void test('RF-39: avisos en vivo por SSE con PostgreSQL', { timeout: 120_000 }, 
     for (const db of bases) {
       const api = await createApi(db, { baseClientes: new BaseClientesMemoria(), programar: false, avisos: { latidoMs: 200, reintentoMs: 100 } });
       apis.push(api);
-      const servidor = express().use('/api', api.router).listen(0, '127.0.0.1');
+      const servidor = express().use('/api/v1', api.router).listen(0, '127.0.0.1');
       await new Promise((listo) => servidor.once('listening', listo));
       servidores.push(servidor);
     }
     const [db] = bases;
-    const url = (n) => `http://127.0.0.1:${servidores[n].address().port}/api/notificaciones/eventos`;
+    const url = (n) => `http://127.0.0.1:${servidores[n].address().port}/api/v1/notificaciones/eventos`;
     const entrar = async (correo) => {
-      const r = await request(servidores[0]).post('/api/auth/login').send({ correo, clave: 'Suma2026!' });
+      const r = await request(servidores[0]).post('/api/v1/auth/login').send({ correo, clave: 'Suma2026!' });
       assert.equal(r.status, 200);
       return r.headers['set-cookie'][0].split(';')[0];
     };
@@ -45,7 +45,7 @@ void test('RF-39: avisos en vivo por SSE con PostgreSQL', { timeout: 120_000 }, 
       for (const limite = Date.now() + ms; !condicion(); await new Promise((r) => setTimeout(r, 10)))
         if (Date.now() > limite) assert.fail('No se cumplió a tiempo: ' + condicion);
     };
-    const idDe = async (cookie) => (await request(servidores[0]).get('/api/auth/me').set('Cookie', cookie)).body.id;
+    const idDe = async (cookie) => (await request(servidores[0]).get('/api/v1/auth/me').set('Cookie', cookie)).body.id;
     const crear = (id, client) =>
       db.query('INSERT INTO "Notificacion" ("usuarioId",titulo,mensaje,fecha) VALUES ($1,$2,$3,$4)', [id, 'Aviso privado', 'x', new Date().toISOString()], client);
 
@@ -93,7 +93,7 @@ void test('RF-39: avisos en vivo por SSE con PostgreSQL', { timeout: 120_000 }, 
       for (let i = 0; i < 5; i++) cinco.push(await abrir(otra));
       const sexta = await abrir(otra);
       assert.equal(sexta.r.status, 429);
-      await request(servidores[0]).post('/api/auth/logout').set('Cookie', otra).expect(200);
+      await request(servidores[0]).post('/api/v1/auth/logout').set('Cookie', otra).expect(200);
       await hasta(() => cinco.every((c) => c.fin));
       assert.equal((await abrir(otra)).r.status, 401);
     });

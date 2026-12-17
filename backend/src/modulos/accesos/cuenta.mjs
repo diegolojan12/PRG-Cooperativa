@@ -15,10 +15,7 @@ export function rutasCuenta({
       : null;
     if (!cuenta) return res.json(null);
     // RNF-16: distingue rechazo confirmado, requisito pendiente y falla técnica con reintento.
-    const [ultima] = await db.query(
-      'SELECT estado,"tipoCausa",causa,intentos,"ultimoIntento","siguienteReintento" FROM "ValidacionCuenta" WHERE "usuarioId"=$1 ORDER BY id DESC LIMIT 1',
-      [usuario.id],
-    );
+    const ultima = await validacion.ultimaDe(usuario.id);
     res.json({
       numero: req.query.mostrar === '1' ? cuenta.numeroCuenta : cuenta.numeroEnmascarado(),
       tipo: cuenta.tipoCuenta, estado: publicUser(usuario).cuentaEstado,
@@ -90,8 +87,8 @@ export function rutasCuenta({
       return id;
     });
     // RF-05 / RF-50: la validación automática responde en la misma petición cuando la fuente está disponible.
-    const [solicitud] = await db.query('SELECT id FROM "ValidacionCuenta" WHERE "usuarioId"=$1 AND estado=$2', [usuario.id, 'PENDIENTE']);
-    return solicitud ? await despues(() => validacion.validarCuenta(solicitud.id)) : null;
+    const pendiente = await validacion.pendienteDe(usuario.id);
+    return pendiente ? await despues(() => validacion.validarCuenta(pendiente)) : null;
   }
   route('post', '/auth/cuenta', async (req, res) => {
     const usuario = await current(req);

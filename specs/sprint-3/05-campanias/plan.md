@@ -25,11 +25,11 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/campanias?pagina&estado` | administrador + módulo `campanias` | 20 por página con `aprobados` |
-| POST | `/api/campanias` | ídem | 201 Borrador · 400 con `campos` |
-| PUT | `/api/campanias/:id` | ídem | 200 · 400 · 409 (Finalizada o superposición) |
-| PATCH | `/api/campanias/:id/estado` | ídem | 200 `{…, avisados}` · 409 (transición, superposición, fin vencido) |
-| GET | `/api/campanias/vigentes` | módulo `referidos` | `{provincia, items}` con `vistaSocio()` |
+| GET | `/api/v1/campanias?pagina&estado` | administrador + módulo `campanias` | 20 por página con `aprobados` |
+| POST | `/api/v1/campanias` | ídem | 201 Borrador · 400 con `campos` |
+| PUT | `/api/v1/campanias/:id` | ídem | 200 · 400 · 409 (Finalizada o superposición) |
+| PATCH | `/api/v1/campanias/:id/estado` | ídem | 200 `{…, avisados}` · 409 (transición, superposición, fin vencido) |
+| GET | `/api/v1/campanias/vigentes` | módulo `referidos` | `{provincia, items}` con `vistaSocio()` |
 
 ## 4. Dominio
 

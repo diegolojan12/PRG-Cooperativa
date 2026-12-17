@@ -4,7 +4,7 @@ import { barajar } from './barajar.mjs';
 import { DIFICULTADES, PartidaTrivia, PreguntaTrivia, TEMAS } from './dominio/aprendizaje.mjs';
 import { PREGUNTAS_TRIVIA_INICIALES } from './dominio/contenido-inicial.mjs';
 
-export function crearTrivia({ db, route, ajustes, acreditar, log, participante, gestor }) {
+export function crearTrivia({ personas, db, route, ajustes, acreditar, log, participante, gestor }) {
   /* ---------- HU-037 / HU-038: trivia (RF-19, RF-20) ---------- */
   const pregunta = (p) => ({ ...p, opciones: json(p.opciones) });
   route('get', '/trivia/preguntas', async (req, res) => {
@@ -68,7 +68,7 @@ export function crearTrivia({ db, route, ajustes, acreditar, log, participante, 
   route('post', '/trivia/partidas', async (req, res) => {
     const user = await participante(req, 'juegos');
     const partida = await db.transaction(async (client) => {
-      await db.query('SELECT id FROM "Usuario" WHERE id=$1 FOR UPDATE', [user.id], client);
+      await personas.bloquear(user.id, client);
       const hoy = await db.query('SELECT inicio FROM "PartidaTrivia" WHERE "usuarioId"=$1 AND inicio>$2 ORDER BY inicio', [user.id, new Date(Date.now() - DIA_MS).toISOString()], client);
       if (hoy.length >= PartidaTrivia.MAX_DIA)
         fail('Ya jugaste ' + PartidaTrivia.MAX_DIA + ' partidas en las últimas 24 horas. Podrás volver a jugar el ' + new Date(Date.parse(hoy[0].inicio) + DIA_MS).toLocaleString('es-EC', { timeZone: 'America/Guayaquil', dateStyle: 'medium', timeStyle: 'short' }) + '.', 429);

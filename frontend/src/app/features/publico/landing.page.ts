@@ -3,19 +3,20 @@ import {
   ElementRef,
   HostListener,
   OnDestroy,
+  PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { AsesoriaApi } from '../asesoria/asesoria.api';
 import { InstalarAppComponent } from './instalar-app.component';
 
-/** La precarga se muestra una sola vez por sesión. */
 interface Marca {
   nombre: string;
   logo?: string;
@@ -28,19 +29,8 @@ interface Marca {
   vigente: boolean;
 }
 
-const CLAVE_PRECARGA = 'suma:precarga-vista';
-
 const quiereMenosMovimiento = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function debeMostrarPrecarga(): boolean {
-  if (quiereMenosMovimiento()) return false;
-  try {
-    return sessionStorage.getItem(CLAVE_PRECARGA) !== '1';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Página de inicio pública. El contenido es visible sin JavaScript;
@@ -60,9 +50,13 @@ export class LandingPage implements OnDestroy {
   private raiz = inject<ElementRef<HTMLElement>>(ElementRef);
   private detener?: () => void;
 
-  /** true cuando se van a ejecutar las animaciones (el CSS oculta la portada hasta que entra). */
+  /** true cuando se van a ejecutar las animaciones. */
   readonly conMovimiento = !quiereMenosMovimiento();
-  readonly precarga = signal(debeMostrarPrecarga());
+  /**
+   * La página llegó con su HTML listo (SSG): ya está a la vista y no se oculta para animarla.
+   * Su entrada la hace el CSS. Al llegar desde otra pantalla, la entrada la anima GSAP.
+   */
+  readonly yaVisible = isPlatformServer(inject(PLATFORM_ID)) || !!this.raiz.nativeElement.querySelector('.ld');
   readonly menuOpen = signal(false);
   readonly temaClaro = signal(false);
   readonly headerOculto = signal(false);
@@ -198,7 +192,7 @@ export class LandingPage implements OnDestroy {
   ];
 
   /** Convenios vigentes (folleto «Descuentos para socios») y marcas de ejemplo para la demostración. */
-  /** Respaldo si /api/convenios no responde (mismos datos que la semilla del servidor). */
+  /** Respaldo si /api/v1/convenios no responde (mismos datos que la semilla del servidor). */
   private static readonly MARCAS_RESPALDO: readonly Marca[] = [
     { nombre: 'Tooth & Teeth', logo: 'marcas/tooth.png', fondo: '#1d5fa8', categoria: 'Salud dental', ciudad: 'Loja', vigente: true,
       beneficio: 'Hasta 30 % en tratamientos y diagnóstico sin costo' },
@@ -224,35 +218,27 @@ export class LandingPage implements OnDestroy {
   protected readonly marcas = signal<readonly Marca[]>(LandingPage.MARCAS_RESPALDO);
 
   constructor() {
-    firstValueFrom(inject(AsesoriaApi).convenios())
-      .then((lista) => {
-        if (lista.length)
-          this.marcas.set(
-            lista.map((c) => ({ ...c, logo: c.logo ?? undefined, fondo: c.fondo ?? undefined })),
-          );
-      })
-      .catch(() => null);
+    const asesoria = inject(AsesoriaApi);
     afterNextRender(() => {
+      firstValueFrom(asesoria.convenios())
+        .then((lista) => {
+          if (lista.length)
+            this.marcas.set(
+              lista.map((c) => ({ ...c, logo: c.logo ?? undefined, fondo: c.fondo ?? undefined })),
+            );
+        })
+        .catch(() => null);
       if (!this.conMovimiento) return;
       // El módulo de animación (y GSAP) se descarga en un archivo aparte, solo para esta página.
       import('./landing.motion')
         .then(({ iniciarMovimiento }) => {
-          this.detener = iniciarMovimiento(this.raiz.nativeElement, {
-            alTerminarPrecarga: () => {
-              this.precarga.set(false);
-              try {
-                sessionStorage.setItem(CLAVE_PRECARGA, '1');
-              } catch {
-                /* Sin almacenamiento: la precarga se repetirá, sin más efecto. */
-              }
-            },
+          this.detener = iniciarMovimiento(this.raiz.nativeElement, !this.yaVisible, {
             alCambiarTema: (claro) => this.temaClaro.set(claro),
             alOcultarCabecera: (ocultar) => this.headerOculto.set(ocultar),
           });
         })
         .catch(() => {
           // Si la animación no carga, la página se muestra completa y estática.
-          this.precarga.set(false);
           this.raiz.nativeElement.querySelector('.ld')?.classList.remove('ld--anim');
         });
     });

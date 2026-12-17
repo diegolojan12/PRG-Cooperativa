@@ -33,47 +33,47 @@ export class AuthApi {
   private http = inject(HttpClient);
 
   login(correo: string, clave: string) {
-    return this.http.post<RespuestaLogin>('/api/auth/login', { correo, clave });
+    return this.http.post<RespuestaLogin>('/api/v1/auth/login', { correo, clave });
   }
   verificar2fa(desafioId: string, codigo: string) {
-    return this.http.post<Usuario>('/api/auth/2fa', { desafioId, codigo });
+    return this.http.post<Usuario>('/api/v1/auth/2fa', { desafioId, codigo });
   }
   logout() {
-    return this.http.post<{ ok: true }>('/api/auth/logout', {});
+    return this.http.post<{ ok: true }>('/api/v1/auth/logout', {});
   }
   registrar(datos: NuevoSocio) {
-    return this.http.post<DesafioConfirmacion>('/api/auth/register', datos);
+    return this.http.post<DesafioConfirmacion>('/api/v1/auth/register', datos);
   }
   avisoPrivacidad() {
-    return this.http.get<AvisoPrivacidad>('/api/auth/aviso-privacidad');
+    return this.http.get<AvisoPrivacidad>('/api/v1/auth/aviso-privacidad');
   }
   provincias() {
-    return this.http.get<string[]>('/api/auth/provincias');
+    return this.http.get<string[]>('/api/v1/auth/provincias');
   }
   confirmarCorreo(token: string, codigo: string) {
-    return this.http.post<{ ok: true }>('/api/auth/confirmar-correo', {
+    return this.http.post<{ ok: true }>('/api/v1/auth/confirmar-correo', {
       token,
       codigo,
     });
   }
   reenviarConfirmacion(token: string) {
-    return this.http.post<{ ok: true; devCodigo?: string }>('/api/auth/reenviar-confirmacion', {
+    return this.http.post<{ ok: true; devCodigo?: string }>('/api/v1/auth/reenviar-confirmacion', {
       token,
     });
   }
   cuentaVinculada(mostrar = false) {
     return this.http.get<CuentaVinculada | null>(
-      '/api/auth/cuenta',
+      '/api/v1/auth/cuenta',
       { params: mostrar ? { mostrar: '1' } : {} },
     );
   }
   /** Pregunta a la Cooperativa si la cédula ya tiene una cuenta activa (abierta en agencia). */
   reconocerCuenta() {
-    return this.http.post<ResultadoReconocer>('/api/auth/cuenta/reconocer', {});
+    return this.http.post<ResultadoReconocer>('/api/v1/auth/cuenta/reconocer', {});
   }
   /** Registra o corrige la cédula mientras la cuenta no esté verificada. */
   guardarCedula(cedula: string) {
-    return this.http.put<Usuario>('/api/auth/cedula', { cedula });
+    return this.http.put<Usuario>('/api/v1/auth/cedula', { cedula });
   }
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
     /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */
@@ -82,36 +82,36 @@ export class AuthApi {
       cuentaVerificada: boolean;
       causa: string | null;
       tipoCausa: TipoCausa | null;
-    }>('/api/auth/cuenta', datos);
+    }>('/api/v1/auth/cuenta', datos);
   }
   /* ---------- HU-055 / HU-056: configuración del perfil ---------- */
   actualizarPerfil(datos: { nombre?: string; celular?: string; provincia?: string }) {
-    return this.http.patch<Usuario>('/api/auth/perfil', datos);
+    return this.http.patch<Usuario>('/api/v1/auth/perfil', datos);
   }
   solicitarCambioCorreo(correo: string, clave: string) {
     return this.http.post<{ ok: true; destino: string; devCodigo?: string }>(
-      '/api/auth/perfil/correo',
+      '/api/v1/auth/perfil/correo',
       { correo, clave },
     );
   }
   confirmarCambioCorreo(codigo: string) {
-    return this.http.post<Usuario>('/api/auth/perfil/correo/confirmar', { codigo });
+    return this.http.post<Usuario>('/api/v1/auth/perfil/correo/confirmar', { codigo });
   }
   cambiarClave(actual: string, nueva: string, confirmacion: string) {
-    return this.http.post<{ ok: true }>('/api/auth/perfil/clave', { actual, nueva, confirmacion });
+    return this.http.post<{ ok: true }>('/api/v1/auth/perfil/clave', { actual, nueva, confirmacion });
   }
   actualizarPrivacidad(perfilPublico: boolean) {
-    return this.http.patch<Usuario>('/api/auth/perfil/privacidad', { perfilPublico });
+    return this.http.patch<Usuario>('/api/v1/auth/perfil/privacidad', { perfilPublico });
   }
   darDeBaja(clave: string, motivo: string) {
-    return this.http.post<{ ok: true }>('/api/auth/perfil/baja', { clave, motivo });
+    return this.http.post<{ ok: true }>('/api/v1/auth/perfil/baja', { clave, motivo });
   }
   olvido(correo: string) {
-    return this.http.post<{ message: string; devResetUrl?: string }>('/api/auth/forgot', {
+    return this.http.post<{ message: string; devResetUrl?: string }>('/api/v1/auth/forgot', {
       correo,
     });
   }
   restablecer(token: string, clave: string) {
-    return this.http.post<{ message: string }>('/api/auth/reset', { token, clave });
+    return this.http.post<{ message: string }>('/api/v1/auth/reset', { token, clave });
   }
 }

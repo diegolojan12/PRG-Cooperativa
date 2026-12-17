@@ -32,12 +32,12 @@ La migración se registra en `SumaMigracion` y se aplica una sola vez desde `Dat
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/auth/aviso-privacidad` | público | 200 `{version, terminos, privacidad}` de la versión vigente · 503 si no hay aviso publicado en producción |
-| GET | `/api/auth/provincias` | público | 200 lista de las 24 provincias |
-| POST | `/api/auth/register` | público | 201 `{requiereConfirmacion, token, destino}` · 400 (`campos`) · 403 (registro cerrado) · 409 (correo, celular o cuenta ya usados) · 503 |
-| POST | `/api/auth/confirmar-correo` | `token` de reanudación | 200 · 400 |
-| POST | `/api/auth/reenviar-confirmacion` | `token` de reanudación | 200 · 429 (3 reenvíos por hora) |
-| POST | `/api/auth/login` | público | además de lo del Sprint 1: 200 `{requiereConfirmacion, token}` sin cookie si el correo no está confirmado |
+| GET | `/api/v1/auth/aviso-privacidad` | público | 200 `{version, terminos, privacidad}` de la versión vigente · 503 si no hay aviso publicado en producción |
+| GET | `/api/v1/auth/provincias` | público | 200 lista de las 24 provincias |
+| POST | `/api/v1/auth/register` | público | 201 `{requiereConfirmacion, token, destino}` · 400 (`campos`) · 403 (registro cerrado) · 409 (correo, celular o cuenta ya usados) · 503 |
+| POST | `/api/v1/auth/confirmar-correo` | `token` de reanudación | 200 · 400 |
+| POST | `/api/v1/auth/reenviar-confirmacion` | `token` de reanudación | 200 · 429 (3 reenvíos por hora) |
+| POST | `/api/v1/auth/login` | público | además de lo del Sprint 1: 200 `{requiereConfirmacion, token}` sin cookie si el correo no está confirmado |
 
 En desarrollo (`ENABLE_DEV_RESET_LINK=true`) las respuestas traen `devCodigo`; en producción nunca.
 

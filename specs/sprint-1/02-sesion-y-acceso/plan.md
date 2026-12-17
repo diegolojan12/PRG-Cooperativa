@@ -29,10 +29,10 @@ Constantes de tiempo en `modulos/accesos/ingreso.mjs`: `BLOQUEO_MS` 15 min · `C
 
 | Método | Ruta | Respuestas |
 | ------ | ---- | ---------- |
-| POST | `/api/auth/login` | 200 (sesión, `{requiere2fa, desafioId}` o `{requiereConfirmacion}`) · 401 · 403 (origen) · 423 (`bloqueadoHasta`) |
-| POST | `/api/auth/2fa` | 200 + cookie `suma_session` · 401 |
-| POST | `/api/auth/logout` | 200 |
-| GET | `/api/auth/me` | 200 · 401 (vencida o cuenta inactiva) |
+| POST | `/api/v1/auth/login` | 200 (sesión, `{requiere2fa, desafioId}` o `{requiereConfirmacion}`) · 401 · 403 (origen) · 423 (`bloqueadoHasta`) |
+| POST | `/api/v1/auth/2fa` | 200 + cookie `suma_session` · 401 |
+| POST | `/api/v1/auth/logout` | 200 |
+| GET | `/api/v1/auth/me` | 200 · 401 (vencida o cuenta inactiva) |
 
 En desarrollo (`ENABLE_DEV_RESET_LINK=true`) la respuesta del login trae `devCodigo`; en producción nunca.
 

@@ -146,7 +146,7 @@ export function crearTalleres({ db, route, acreditar, log, valoracionDe, notify,
     const id = idDe(req.params.id);
     const t = await taller(id);
     const filas = await db.query(
-      `SELECT u.id, u.nombre, i.asistencia FROM "InscripcionTaller" i JOIN "Usuario" u ON u.id=i."usuarioId"
+      `SELECT u.id, u.nombre, i.asistencia FROM "InscripcionTaller" i JOIN pub_persona u ON u.id=i."usuarioId"
        WHERE i."tallerId"=$1 AND i.estado='INSCRITO' ORDER BY u.nombre`,
       [id],
     );

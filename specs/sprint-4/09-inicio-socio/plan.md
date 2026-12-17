@@ -21,7 +21,7 @@ Sin cambios de esquema.
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/inicio` | sesión | `{saldo, nivel, faltan, sinLeer, verificada}` |
+| GET | `/api/v1/inicio` | sesión | `{saldo, nivel, faltan, sinLeer, verificada}` |
 
 ## 4. Dominio
 

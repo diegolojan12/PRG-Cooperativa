@@ -266,74 +266,74 @@ export class AprendizajeApi {
   private http = inject(HttpClient);
 
   preguntasTrivia = (filtros: Record<string, string>) =>
-    this.http.get<{ items: PreguntaTrivia[]; temas: string[]; dificultades: string[]; activas: number }>('/api/trivia/preguntas', { params: filtros });
+    this.http.get<{ items: PreguntaTrivia[]; temas: string[]; dificultades: string[]; activas: number }>('/api/v1/trivia/preguntas', { params: filtros });
   guardarPregunta = (datos: object, id?: number) =>
-    id ? this.http.put<PreguntaTrivia>(`/api/trivia/preguntas/${id}`, datos) : this.http.post<PreguntaTrivia>('/api/trivia/preguntas', datos);
-  activarPregunta = (id: number, activa: boolean) => this.http.patch(`/api/trivia/preguntas/${id}/estado`, { activa });
-  estadoTrivia = () => this.http.get<EstadoTrivia>('/api/trivia/estado');
-  nuevaPartida = () => this.http.post<Partida>('/api/trivia/partidas', {});
+    id ? this.http.put<PreguntaTrivia>(`/api/v1/trivia/preguntas/${id}`, datos) : this.http.post<PreguntaTrivia>('/api/v1/trivia/preguntas', datos);
+  activarPregunta = (id: number, activa: boolean) => this.http.patch(`/api/v1/trivia/preguntas/${id}/estado`, { activa });
+  estadoTrivia = () => this.http.get<EstadoTrivia>('/api/v1/trivia/estado');
+  nuevaPartida = () => this.http.post<Partida>('/api/v1/trivia/partidas', {});
   responder = (id: number, indice: number, opcion: number | null) =>
-    this.http.post<{ correcta: boolean; aTiempo: boolean; respuesta: number; explicacion: string; restantes: number }>(`/api/trivia/partidas/${id}/respuestas`, { indice, opcion });
-  terminarPartida = (id: number) => this.http.post<{ aciertos: number; total: number; puntos: number }>(`/api/trivia/partidas/${id}/fin`, {});
+    this.http.post<{ correcta: boolean; aTiempo: boolean; respuesta: number; explicacion: string; restantes: number }>(`/api/v1/trivia/partidas/${id}/respuestas`, { indice, opcion });
+  terminarPartida = (id: number) => this.http.post<{ aciertos: number; total: number; puntos: number }>(`/api/v1/trivia/partidas/${id}/fin`, {});
   capacitaciones = (pagina = 1) =>
     this.http.get<{ gestion: boolean; items: Capacitacion[]; total?: number; pagina?: number; porPagina?: number; puntos?: number; temas?: string[]; tiposMaterial?: Record<string, string>; tiposPregunta?: Record<string, string> }>(
-      '/api/capacitaciones', { params: { pagina: String(pagina) } },
+      '/api/v1/capacitaciones', { params: { pagina: String(pagina) } },
     );
-  capacitacion = (id: number) => this.http.get<Capacitacion>(`/api/capacitaciones/${id}`);
+  capacitacion = (id: number) => this.http.get<Capacitacion>(`/api/v1/capacitaciones/${id}`);
   guardarCapacitacion = (datos: object, id?: number) =>
-    id ? this.http.put<Capacitacion>(`/api/capacitaciones/${id}`, datos) : this.http.post<Capacitacion>('/api/capacitaciones', datos);
-  estadoCapacitacion = (id: number, estado: string, revisado = false) => this.http.patch<Capacitacion>(`/api/capacitaciones/${id}/estado`, { estado, revisado });
-  agregarMaterial = (id: number, datos: object) => this.http.post<Material>(`/api/capacitaciones/${id}/materiales`, datos);
-  quitarMaterial = (id: number, mid: number) => this.http.delete(`/api/capacitaciones/${id}/materiales/${mid}`);
-  agregarPregunta = (id: number, datos: object) => this.http.post<PreguntaCurso>(`/api/capacitaciones/${id}/preguntas`, datos);
-  quitarPregunta = (id: number, pid: number) => this.http.delete(`/api/capacitaciones/${id}/preguntas/${pid}`);
+    id ? this.http.put<Capacitacion>(`/api/v1/capacitaciones/${id}`, datos) : this.http.post<Capacitacion>('/api/v1/capacitaciones', datos);
+  estadoCapacitacion = (id: number, estado: string, revisado = false) => this.http.patch<Capacitacion>(`/api/v1/capacitaciones/${id}/estado`, { estado, revisado });
+  agregarMaterial = (id: number, datos: object) => this.http.post<Material>(`/api/v1/capacitaciones/${id}/materiales`, datos);
+  quitarMaterial = (id: number, mid: number) => this.http.delete(`/api/v1/capacitaciones/${id}/materiales/${mid}`);
+  agregarPregunta = (id: number, datos: object) => this.http.post<PreguntaCurso>(`/api/v1/capacitaciones/${id}/preguntas`, datos);
+  quitarPregunta = (id: number, pid: number) => this.http.delete(`/api/v1/capacitaciones/${id}/preguntas/${pid}`);
   subirArchivo = (archivo: File) =>
-    this.http.post<{ id: number; nombre: string }>('/api/archivos', archivo, {
+    this.http.post<{ id: number; nombre: string }>('/api/v1/archivos', archivo, {
       headers: { 'Content-Type': archivo.type || 'application/octet-stream', 'X-Nombre-Archivo': encodeURIComponent(archivo.name) },
     });
-  curso = (id: number) => this.http.get<Curso>(`/api/capacitaciones/${id}`);
-  inscribirseCurso = (id: number) => this.http.post<{ ok: boolean }>(`/api/capacitaciones/${id}/inscripcion`, {});
-  completarLeccion = (id: number, leccionId: number) => this.http.post<Progreso>(`/api/capacitaciones/${id}/lecciones/${leccionId}/completar`, {});
+  curso = (id: number) => this.http.get<Curso>(`/api/v1/capacitaciones/${id}`);
+  inscribirseCurso = (id: number) => this.http.post<{ ok: boolean }>(`/api/v1/capacitaciones/${id}/inscripcion`, {});
+  completarLeccion = (id: number, leccionId: number) => this.http.post<Progreso>(`/api/v1/capacitaciones/${id}/lecciones/${leccionId}/completar`, {});
   rendir = (id: number, moduloId: number | null, respuestas: Record<number, unknown>) =>
-    this.http.post<ResultadoIntento>(`/api/capacitaciones/${id}/intentos`, { moduloId, respuestas });
+    this.http.post<ResultadoIntento>(`/api/v1/capacitaciones/${id}/intentos`, { moduloId, respuestas });
   guardarModulo = (id: number, datos: object, moduloId?: number) =>
-    moduloId ? this.http.put<ModuloGestion>(`/api/capacitaciones/${id}/modulos/${moduloId}`, datos) : this.http.post<ModuloGestion>(`/api/capacitaciones/${id}/modulos`, datos);
-  quitarModulo = (id: number, moduloId: number) => this.http.delete(`/api/capacitaciones/${id}/modulos/${moduloId}`);
-  juegos = () => this.http.get<ListaJuegos>('/api/juegos');
-  juego = (id: number) => this.http.get<Juego & { ganado: boolean }>(`/api/juegos/${id}`);
-  guardarJuego = (datos: object, id?: number) => (id ? this.http.put<Juego>(`/api/juegos/${id}`, datos) : this.http.post<Juego>('/api/juegos', datos));
-  estadoJuego = (id: number, estado: EstadoJuego, revisado = false) => this.http.patch<Juego>(`/api/juegos/${id}/estado`, { estado, revisado });
+    moduloId ? this.http.put<ModuloGestion>(`/api/v1/capacitaciones/${id}/modulos/${moduloId}`, datos) : this.http.post<ModuloGestion>(`/api/v1/capacitaciones/${id}/modulos`, datos);
+  quitarModulo = (id: number, moduloId: number) => this.http.delete(`/api/v1/capacitaciones/${id}/modulos/${moduloId}`);
+  juegos = () => this.http.get<ListaJuegos>('/api/v1/juegos');
+  juego = (id: number) => this.http.get<Juego & { ganado: boolean }>(`/api/v1/juegos/${id}`);
+  guardarJuego = (datos: object, id?: number) => (id ? this.http.put<Juego>(`/api/v1/juegos/${id}`, datos) : this.http.post<Juego>('/api/v1/juegos', datos));
+  estadoJuego = (id: number, estado: EstadoJuego, revisado = false) => this.http.patch<Juego>(`/api/v1/juegos/${id}/estado`, { estado, revisado });
   jugarJuego = (id: number, respuestas: number[], intentos?: number) =>
-    this.http.post<{ aciertos: number; total: number; puntos: number; yaGanado: boolean }>(`/api/juegos/${id}/partidas`, { respuestas, intentos });
-  estadoIA = () => this.http.get<{ disponible: boolean; proveedores: string[] }>('/api/ia/estado');
+    this.http.post<{ aciertos: number; total: number; puntos: number; yaGanado: boolean }>(`/api/v1/juegos/${id}/partidas`, { respuestas, intentos });
+  estadoIA = () => this.http.get<{ disponible: boolean; proveedores: string[] }>('/api/v1/ia/estado');
   subirFuenteIA = (archivo: File) =>
-    this.http.post<{ id: number; nombre: string; caracteres: number; recortado: boolean }>('/api/ia/fuentes', archivo, {
+    this.http.post<{ id: number; nombre: string; caracteres: number; recortado: boolean }>('/api/v1/ia/fuentes', archivo, {
       headers: { 'Content-Type': archivo.type || 'text/plain', 'X-Nombre-Archivo': encodeURIComponent(archivo.name) },
     });
-  borradorJuego = (datos: FuenteIA & { tipo: TipoJuego; tema: string; cantidad?: number }) => this.http.post<BorradorJuego>('/api/ia/borradores/juego', datos);
+  borradorJuego = (datos: FuenteIA & { tipo: TipoJuego; tema: string; cantidad?: number }) => this.http.post<BorradorJuego>('/api/v1/ia/borradores/juego', datos);
   borradorTrivia = (datos: FuenteIA & { tema: string; dificultad: string; cantidad: number }) =>
     this.http.post<{ preguntas: { enunciado: string; opciones: string[]; correcta: number; explicacion: string; tema: string; dificultad: string }[]; proveedor: string; modelo: string }>(
-      '/api/ia/borradores/trivia',
+      '/api/v1/ia/borradores/trivia',
       datos,
     );
-  borradorTaller = (titulo: string, notas: string) => this.http.post<{ descripcion: string; agenda: string[]; proveedor: string }>('/api/ia/borradores/taller', { titulo, notas });
+  borradorTaller = (titulo: string, notas: string) => this.http.post<{ descripcion: string; agenda: string[]; proveedor: string }>('/api/v1/ia/borradores/taller', { titulo, notas });
   capacitacionIA = (datos: FuenteIA & { tema: string; nivel: string; modulos: number }) =>
-    this.http.post<{ id: number; titulo: string; modulos: number; proveedor: string; modelo: string }>('/api/ia/capacitaciones', datos);
-  misCertificados = () => this.http.get<{ items: MiCertificado[] }>('/api/certificados');
+    this.http.post<{ id: number; titulo: string; modulos: number; proveedor: string; modelo: string }>('/api/v1/ia/capacitaciones', datos);
+  misCertificados = () => this.http.get<{ items: MiCertificado[] }>('/api/v1/certificados');
   verificarCertificado = (codigo: string) =>
-    this.http.get<{ valido: boolean; codigo: string; nombre?: string; capacitacion?: string; fecha?: string }>(`/api/certificados/verificar/${encodeURIComponent(codigo)}`);
-  talleres = () => this.http.get<{ gestion: boolean; items: Taller[]; encuesta?: string[] }>('/api/talleres');
-  taller = (id: number) => this.http.get<Taller>(`/api/talleres/${id}`);
-  guardarTaller = (datos: object, id?: number) => (id ? this.http.put<Taller>(`/api/talleres/${id}`, datos) : this.http.post<Taller>('/api/talleres', datos));
-  cancelarTaller = (id: number) => this.http.patch(`/api/talleres/${id}/cancelar`, {});
-  inscribirse = (id: number) => this.http.post(`/api/talleres/${id}/inscripcion`, {});
-  anularInscripcion = (id: number) => this.http.delete(`/api/talleres/${id}/inscripcion`);
+    this.http.get<{ valido: boolean; codigo: string; nombre?: string; capacitacion?: string; fecha?: string }>(`/api/v1/certificados/verificar/${encodeURIComponent(codigo)}`);
+  talleres = () => this.http.get<{ gestion: boolean; items: Taller[]; encuesta?: string[] }>('/api/v1/talleres');
+  taller = (id: number) => this.http.get<Taller>(`/api/v1/talleres/${id}`);
+  guardarTaller = (datos: object, id?: number) => (id ? this.http.put<Taller>(`/api/v1/talleres/${id}`, datos) : this.http.post<Taller>('/api/v1/talleres', datos));
+  cancelarTaller = (id: number) => this.http.patch(`/api/v1/talleres/${id}/cancelar`, {});
+  inscribirse = (id: number) => this.http.post(`/api/v1/talleres/${id}/inscripcion`, {});
+  anularInscripcion = (id: number) => this.http.delete(`/api/v1/talleres/${id}/inscripcion`);
   inscritos = (id: number) =>
-    this.http.get<{ taller: Taller; puedeMarcar: boolean; items: { id: number; nombre: string; asistencia: string | null }[] }>(`/api/talleres/${id}/inscritos`);
+    this.http.get<{ taller: Taller; puedeMarcar: boolean; items: { id: number; nombre: string; asistencia: string | null }[] }>(`/api/v1/talleres/${id}/inscritos`);
   guardarAsistencia = (id: number, asistencia: { usuarioId: number; asistio: boolean }[]) =>
-    this.http.put<{ marcados: number; asistentes: number }>(`/api/talleres/${id}/asistencia`, { asistencia });
+    this.http.put<{ marcados: number; asistentes: number }>(`/api/v1/talleres/${id}/asistencia`, { asistencia });
   valorar = (actividad: 'CAPACITACION' | 'TALLER', actividadId: number, respuestas: number[], comentario: string) =>
-    this.http.post('/api/valoraciones', { actividad, actividadId, respuestas, comentario });
+    this.http.post('/api/v1/valoraciones', { actividad, actividadId, respuestas, comentario });
   resumenValoraciones = () =>
-    this.http.get<{ preguntas: string[]; items: { actividad: string; actividadId: number; respuestas: number; promedios: number[]; comentarios: string[] }[] }>('/api/valoraciones/resumen');
+    this.http.get<{ preguntas: string[]; items: { actividad: string; actividadId: number; respuestas: number; promedios: number[]; comentarios: string[] }[] }>('/api/v1/valoraciones/resumen');
 }

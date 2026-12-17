@@ -4,14 +4,17 @@ import { now } from './entrada.mjs';
 
 export function crearRegistro({ db }) {
   /* ---------- Bitácora (RF-42-1: usuario, acción, IP y fecha) ---------- */
-  const log = (req, usuario, accion, detalle, client, extra = {}) => {
-    const r = new RegistroAuditoria({ usuario, accion, detalle, ip: req.ip, ...extra, fecha: now() });
+  /** Quién hace la acción: los casos de uso reciben esto en lugar de la petición HTTP. */
+  const actorDe = (req, usuario) => ({ usuario, ip: req.ip });
+  const registrar = ({ usuario, ip }, accion, detalle, client, extra = {}) => {
+    const r = new RegistroAuditoria({ usuario, accion, detalle, ip, ...extra, fecha: now() });
     return db.query(
       'INSERT INTO "Actividad" ("usuarioId",actor,accion,detalle,ip,"objetivoId",datos,fecha) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
       [r.usuarioId, r.actor, r.accion, r.detalle, r.ip, r.objetivoId, r.datos, r.fecha],
       client,
     );
   };
+  const log = (req, usuario, ...resto) => registrar(actorDe(req, usuario), ...resto);
   /** RF-39-2: con `clave`, una sola notificación por evento y destinatario. Devuelve la fila creada, si la hubo. */
   const notify = (id, titulo, mensaje, client, clave = null, fecha = now()) => {
     const n = new Notificacion(id, titulo, mensaje, fecha);
@@ -31,5 +34,5 @@ export function crearRegistro({ db }) {
     );
   };
 
-  return { log, auditar, notify };
+  return { log, registrar, actorDe, auditar, notify };
 }

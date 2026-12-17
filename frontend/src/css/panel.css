@@ -1229,6 +1229,9 @@
 .s-settings {
   padding: 28px;
 }
+app-correos-sin-entregar .s-settings {
+  margin-bottom: 24px;
+}
 .s-field {
   display: block;
   margin-top: 21px;
@@ -1237,6 +1240,7 @@
   color: var(--ink);
 }
 .s-field input,
+.g-lista .g-fila input,
 .s-field textarea,
 .s-field select {
   display: block;
@@ -1250,9 +1254,10 @@
   margin-top: 8px;
   font-weight: 400;
 }
-.s-field input:disabled {
+.s-field input:disabled,
+.g-lista .g-fila input:disabled {
   background: #f4f6fa;
-  color: #8f9bab;
+  color: #5f6b7c;
 }
 .s-field textarea {
   resize: vertical;

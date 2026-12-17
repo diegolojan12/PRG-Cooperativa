@@ -38,7 +38,7 @@ function Test-SumaActiva([int]$puerto) {
         if (-not $conectado) { return $false }
     } finally { $cliente.Dispose() }
     try {
-        $salud = Invoke-RestMethod -Uri "http://127.0.0.1:$puerto/api/health" -TimeoutSec 5
+        $salud = Invoke-RestMethod -Uri "http://127.0.0.1:$puerto/api/v1/health" -TimeoutSec 5
         if ($salud.status -eq 'ok' -and $salud.app -eq 'SUMA' -and $salud.database -eq 'PostgreSQL') { return $true }
     } catch {}
     throw "El puerto $puerto esta ocupado, pero no responde como SUMA saludable. Revisa la aplicacion que usa ese puerto antes de volver a iniciar."
@@ -130,8 +130,8 @@ try {
     }
 
     Write-Host 'Esperando a los servidores...'
-    $url = "http://127.0.0.1:$PuertoWeb/api/health"
-    if ($Modo -eq 'Backend') { $url = 'http://127.0.0.1:3000/api/health' }
+    $url = "http://127.0.0.1:$PuertoWeb/api/v1/health"
+    if ($Modo -eq 'Backend') { $url = 'http://127.0.0.1:3000/api/v1/health' }
     $listo = $false
     for ($i = 0; $i -lt 90; $i++) {
         if ($procesos | Where-Object { $_.HasExited }) { throw 'Un servidor no pudo iniciar. Revisa los archivos de la carpeta .local.' }

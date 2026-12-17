@@ -26,7 +26,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
           <p class="g-cert__lema">Conectamos para crecer</p>
         </div>
         <div class="g-cert__qr">
-          <img [src]="'/api/certificados/' + codigo() + '/qr'" alt="Código QR de verificación del certificado" width="104" height="104" />
+          <img [src]="'/api/v1/certificados/' + codigo() + '/qr'" alt="Código QR de verificación del certificado" width="104" height="104" />
           <small>Código</small>
           <strong>{{ codigo() }}</strong>
         </div>

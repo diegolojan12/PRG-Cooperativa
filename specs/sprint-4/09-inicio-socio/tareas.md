@@ -4,7 +4,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-12-07); aceptación del
 
 Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`) que habilita.
 
-- [x] T01 — Endpoint `/api/inicio` (CA-01)
+- [x] T01 — Endpoint `/api/v1/inicio` (CA-01)
 - [x] T02 — Pruebas de componente (CA-01 a CA-04)
 - [x] T03 — Resumen y accesos en el inicio (CA-01 a CA-04)
 - [x] T04 — Actualizar la matriz del sprint y pasar la spec a *Implementada*

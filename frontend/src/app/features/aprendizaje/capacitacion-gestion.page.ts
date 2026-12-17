@@ -449,7 +449,7 @@ export class CapacitacionGestionPage implements OnInit {
     }
     const subido = await this.envio.enviar(this.api.subirArchivo(f), 'Imagen subida. Guarda los datos para usarla.');
     if (!subido) return;
-    const url = '/api/archivos/' + subido.id;
+    const url = '/api/v1/archivos/' + subido.id;
     this.portadaSubida.set(url);
     this.datos.controls.portada.setValue(url);
   }

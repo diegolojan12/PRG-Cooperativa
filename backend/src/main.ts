@@ -13,7 +13,7 @@ async function bootstrap() {
     credentials: true,
   });
   const { router, db, detener } = await createApi();
-  app.use('/api', router);
+  app.use('/api/v1', router);
   app.enableShutdownHooks();
   for (const event of ['SIGINT', 'SIGTERM'])
     process.once(event, () => {

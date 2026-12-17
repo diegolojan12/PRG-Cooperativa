@@ -29,7 +29,6 @@ export function crearSesiones({ db, log }) {
   /** Participa en el programa de referidos (RF-06): rol con experiencia Comunidad y sin alcance global. */
   const esParticipante = (rol) => Boolean(rol && rol.interfaz === 'COMUNIDAD' && !rol.alcanceGlobal);
   const participa = async (clave, client) => esParticipante(await cargarRol(clave, client));
-  const ROLES_PARTICIPANTES = `SELECT clave FROM "Rol" WHERE interfaz='COMUNIDAD' AND NOT "alcanceGlobal"`;
   const permisosDe = async (clave, client) =>
     JSON.parse((await db.query('SELECT modulos FROM "RolPermiso" WHERE rol=$1', [clave], client))[0]?.modulos || '[]');
   /** Adjunta al usuario su rol, si es administrador y los módulos que hoy tiene permitidos. */
@@ -123,7 +122,7 @@ export function crearSesiones({ db, log }) {
   }
 
   return {
-    readToken, listarModulos, cargarRol, esParticipante, participa, ROLES_PARTICIPANTES, permisosDe, conPermisos,
+    readToken, listarModulos, cargarRol, esParticipante, participa, permisosDe, conPermisos,
     nombreVisible, perfil, perfilActualizado, current, admin, openSession, esGestion, gestor, participante,
   };
 }

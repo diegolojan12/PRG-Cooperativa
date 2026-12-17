@@ -42,12 +42,12 @@ export class AsesoriaApi {
   private http = inject(HttpClient);
 
   productos = () =>
-    this.http.get<{ productos: Producto[]; solicitudes: Solicitud[]; canales: Record<string, string>; horarios: Record<string, string>; estados: Record<string, string>; atencionPreferente: boolean; umbralPreferente: number }>('/api/productos');
-  solicitarContacto = (datos: object) => this.http.post<{ id: number }>('/api/productos/solicitudes', datos);
+    this.http.get<{ productos: Producto[]; solicitudes: Solicitud[]; canales: Record<string, string>; horarios: Record<string, string>; estados: Record<string, string>; atencionPreferente: boolean; umbralPreferente: number }>('/api/v1/productos');
+  solicitarContacto = (datos: object) => this.http.post<{ id: number }>('/api/v1/productos/solicitudes', datos);
   oportunidades = (filtros: Record<string, string>) =>
     this.http.get<{ items: Solicitud[]; total: number; pagina: number; porPagina: number; conteos: Record<string, number>; estados: Record<string, string>; canales: Record<string, string>; horarios: Record<string, string>; productos: { clave: string; nombre: string }[] }>(
-      '/api/oportunidades', { params: filtros },
+      '/api/v1/oportunidades', { params: filtros },
     );
-  actualizarOportunidad = (id: number, estado: string, nota: string) => this.http.patch<Solicitud>(`/api/oportunidades/${id}`, { estado, nota });
-  convenios = () => this.http.get<Convenio[]>('/api/convenios');
+  actualizarOportunidad = (id: number, estado: string, nota: string) => this.http.patch<Solicitud>(`/api/v1/oportunidades/${id}`, { estado, nota });
+  convenios = () => this.http.get<Convenio[]>('/api/v1/convenios');
 }

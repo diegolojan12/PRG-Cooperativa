@@ -8,12 +8,12 @@ const clasifica = JUEGOS_INICIALES.find((j) => j.tipo === 'CLASIFICA');
 const parejas = JUEGOS_INICIALES.find((j) => j.tipo === 'PAREJAS');
 const simulador = JUEGOS_INICIALES.find((j) => j.tipo === 'SIMULADOR');
 
-test('Juegos: los tres juegos iniciales pasan la validación del dominio', () => {
+void test('Juegos: los tres juegos iniciales pasan la validación del dominio', () => {
   for (const j of JUEGOS_INICIALES)
     assert.doesNotThrow(() => Juego.validar(j), j.titulo);
 });
 
-test('Juegos: Clasifica exige que cada canasta tenga al menos una tarjeta', () => {
+void test('Juegos: Clasifica exige que cada canasta tenga al menos una tarjeta', () => {
   const datos = structuredClone(clasifica);
   datos.contenido.tarjetas = datos.contenido.tarjetas.map((t) => ({
     ...t,
@@ -22,13 +22,13 @@ test('Juegos: Clasifica exige que cada canasta tenga al menos una tarjeta', () =
   assert.throws(() => Juego.validar(datos));
 });
 
-test('Juegos: Parejas no acepta conceptos repetidos', () => {
+void test('Juegos: Parejas no acepta conceptos repetidos', () => {
   const datos = structuredClone(parejas);
   datos.contenido.parejas[1].concepto = datos.contenido.parejas[0].concepto;
   assert.throws(() => Juego.validar(datos));
 });
 
-test('Juegos: cada situación del simulador tiene exactamente una opción recomendada', () => {
+void test('Juegos: cada situación del simulador tiene exactamente una opción recomendada', () => {
   const datos = structuredClone(simulador);
   datos.contenido.situaciones[0].opciones.forEach(
     (o) => (o.recomendada = true),
@@ -36,7 +36,7 @@ test('Juegos: cada situación del simulador tiene exactamente una opción recome
   assert.throws(() => Juego.validar(datos));
 });
 
-test('Juegos: corrección en el servidor y puntos proporcionales', () => {
+void test('Juegos: corrección en el servidor y puntos proporcionales', () => {
   const c = clasifica.contenido;
   const correctas = c.tarjetas.map((t) => t.canasta);
   assert.deepEqual(Juego.corregir('CLASIFICA', c, correctas), {
@@ -72,7 +72,7 @@ test('Juegos: corrección en el servidor y puntos proporcionales', () => {
   assert.equal(Juego.puntos(0, 0, 30), 0);
 });
 
-test('Juegos: un borrador de IA solo se publica si el gestor confirma la revisión', () => {
+void test('Juegos: un borrador de IA solo se publica si el gestor confirma la revisión', () => {
   assert.throws(() => Juego.validarPublicacion({ generadoIA: true }, false));
   assert.doesNotThrow(() =>
     Juego.validarPublicacion({ generadoIA: true }, true),
@@ -80,13 +80,13 @@ test('Juegos: un borrador de IA solo se publica si el gestor confirma la revisi�
   assert.doesNotThrow(() => Juego.validarPublicacion({ generadoIA: false }));
 });
 
-test('IA: extrae el JSON aunque venga con razonamiento o bloque de código', () => {
+void test('IA: extrae el JSON aunque venga con razonamiento o bloque de código', () => {
   assert.deepEqual(extraerJson('<think>pienso</think>```json\n{"a":1}\n```'), {
     a: 1,
   });
 });
 
-test('IA: si el proveedor falla pasa al siguiente modelo; si el JSON no valida, reintenta una vez', async () => {
+void test('IA: si el proveedor falla pasa al siguiente modelo; si el JSON no valida, reintenta una vez', async () => {
   const llamadas = [];
   const respuestas = [
     { ok: false, status: 429 },
@@ -128,7 +128,7 @@ test('IA: si el proveedor falla pasa al siguiente modelo; si el JSON no valida, 
   assert.equal(r.modelo, 'c');
 });
 
-test('IA: sin proveedores configurados responde 409 para que el gestor siga a mano', async () => {
+void test('IA: sin proveedores configurados responde 409 para que el gestor siga a mano', async () => {
   const ia = new ClienteIA({ IA_PROVEEDORES: 'openrouter' });
   assert.equal(ia.disponible, false);
   await assert.rejects(

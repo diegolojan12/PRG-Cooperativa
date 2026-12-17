@@ -24,9 +24,9 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/niveles` | sesión | lista de niveles |
-| PUT | `/api/niveles` | administrador + `configuracion` | reemplaza la escala completa · 400 |
-| GET | `/api/ranking` | módulo `puntos` | 10 primeros de la campaña vigente |
+| GET | `/api/v1/niveles` | sesión | lista de niveles |
+| PUT | `/api/v1/niveles` | administrador + `configuracion` | reemplaza la escala completa · 400 |
+| GET | `/api/v1/ranking` | módulo `puntos` | 10 primeros de la campaña vigente |
 
 ## 4. Dominio
 

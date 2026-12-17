@@ -5,7 +5,7 @@ import { catchError, throwError } from 'rxjs';
 import { SessionStore } from '../auth/session.store';
 import { AvisoService } from '../ui/aviso.service';
 
-const RUTAS_AUTH = ['/api/auth/login', '/api/auth/2fa', '/api/auth/me'];
+const RUTAS_AUTH = ['/api/v1/auth/login', '/api/v1/auth/2fa', '/api/v1/auth/me'];
 
 /** Distingue una sesión vencida (motivo=inactividad) de un visitante anónimo (A3). */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -23,7 +23,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         });
       } else if (error.status === 403) {
         avisos.error(
-          (error.error as { message?: string } | null)?.message ??
+          (error.error as { detail?: string } | null)?.detail ??
             'No tienes permiso para realizar esta acción.',
         );
       }

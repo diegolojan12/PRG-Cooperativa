@@ -55,8 +55,8 @@ describe('Sesión, guards e interceptor (HU-002, HU-003)', () => {
   it('authGuard envía al visitante anónimo a iniciar sesión sin hablar de inactividad', async () => {
     const result = run(authGuard);
     http
-      .expectOne('/api/auth/me')
-      .flush({ message: 'Inicia sesión' }, { status: 401, statusText: '' });
+      .expectOne('/api/v1/auth/me')
+      .flush({ detail: 'Inicia sesión' }, { status: 401, statusText: '' });
     expect(router.serializeUrl((await result) as UrlTree)).toBe('/iniciar-sesion');
   });
 
@@ -70,8 +70,8 @@ describe('Sesión, guards e interceptor (HU-002, HU-003)', () => {
   it('un 401 con sesión activa redirige con motivo=inactividad (RF-04-3)', async () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     TestBed.inject(SessionStore).usuario.set(socio);
-    const request = firstValueFrom(TestBed.inject(HttpClient).get('/api/referidos'));
-    http.expectOne('/api/referidos').flush({}, { status: 401, statusText: '' });
+    const request = firstValueFrom(TestBed.inject(HttpClient).get('/api/v1/referidos'));
+    http.expectOne('/api/v1/referidos').flush({}, { status: 401, statusText: '' });
     await expect(request).rejects.toBeTruthy();
     expect(navigate).toHaveBeenCalledWith(['/iniciar-sesion'], {
       queryParams: { motivo: 'inactividad' },
@@ -80,10 +80,10 @@ describe('Sesión, guards e interceptor (HU-002, HU-003)', () => {
   });
 
   it('un 403 muestra un aviso de error', async () => {
-    const request = firstValueFrom(TestBed.inject(HttpClient).get('/api/usuarios'));
+    const request = firstValueFrom(TestBed.inject(HttpClient).get('/api/v1/usuarios'));
     http
-      .expectOne('/api/usuarios')
-      .flush({ message: 'No tienes permiso.' }, { status: 403, statusText: '' });
+      .expectOne('/api/v1/usuarios')
+      .flush({ detail: 'No tienes permiso.' }, { status: 403, statusText: '' });
     await expect(request).rejects.toBeTruthy();
     expect(TestBed.inject(AvisoService).actual()).toEqual({
       tipo: 'error',

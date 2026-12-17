@@ -8,8 +8,8 @@ import { hashPassword } from './dominio/clave.mjs';
 
 export function rutasRegistro({
   exigirCorreoDisponible, asociarAlRegistrarse, validacion, cifrar, correoIndice, cuentaIndice,
-  baseClientes, ROLES_PARTICIPANTES, confirmacionCorreo, guardarCorreo, rate, enviarEnlaceApertura,
-  db, route, log, validarCuentaDisponible, exigirNoCliente, fijarAvisoInicial, avisoVigente,
+  baseClientes, personas, confirmacionCorreo, guardarCorreo, rate, enviarEnlaceApertura,
+  db, route, log, actorDe, validarCuentaDisponible, exigirNoCliente, fijarAvisoInicial, avisoVigente,
   cedulaIndice, notify, celularIndice, exigirCedulaLibre, devExpose,
 }) {
   const enviarConfirmacion = (correo, prueba, client) => guardarCorreo({
@@ -18,6 +18,7 @@ export function rutasRegistro({
     text: 'Tu código de confirmación es ' + prueba.codigo + '. Vence en 10 minutos y es de un solo uso.',
   }, { vence: prueba.vence, vigencia: ['CONFIRMACION', prueba.huella] }, client);
   route('get', '/auth/provincias', async (_, res) => {
+    res.set('Cache-Control', 'public, max-age=86400'); // no cambian
     res.json(PROVINCIAS);
   });
   route('post', '/auth/confirmar-correo', async (req, res) => {
@@ -66,10 +67,7 @@ export function rutasRegistro({
     const prueba = await db.transaction(async (client) => {
       let socio;
       if (codigo) {
-        [socio] = await db.query(
-          'SELECT id,correo,"cuentaEstado" FROM "Usuario" WHERE "codigoReferido"=$1 AND activo=$2 AND rol IN (' + ROLES_PARTICIPANTES + ') FOR UPDATE',
-          [codigo.codigo, true], client,
-        );
+        socio = await personas.participantePorCodigo(codigo.codigo, client, { bloquear: true });
         if (!CuentaCooperativa.estaAprobada(socio?.cuentaEstado) || socio.correo === p.correo)
           fail('El código no pertenece a un socio con una cuenta aprobada.', 400, {
             codigoReferido: 'Revisa el código o continúa sin él.',
@@ -116,7 +114,7 @@ export function rutasRegistro({
       await db.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)',
         [user.id, aceptacion.version, aceptacion.fecha], client);
       if (cuenta) validacionId = await validacion.solicitar(user.id, cuenta.tipoCuenta, client);
-      if (socio) await asociarAlRegistrarse({ req, user, socio, persona: p, provincia: provinciaUsuario }, client);
+      if (socio) await asociarAlRegistrarse(actorDe(req, user), { socio, persona: p, provincia: provinciaUsuario }, client);
       await log(req, user, 'Registro', 'Nuevo socio registrado', client, { objetivoId: user.id });
       await notify(
         user.id,

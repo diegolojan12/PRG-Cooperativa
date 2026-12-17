@@ -24,6 +24,14 @@ export interface EstadoAviso {
   aceptaciones: number;
 }
 
+/** RNF-14: correos que no salieron. */
+export interface EstadoCorreos {
+  atrasados: number;
+  fallidosHoy: number;
+  reenviables: number;
+  causa: string | null;
+}
+
 export interface FiltroActividad {
   pagina: number;
   desde?: string;
@@ -45,41 +53,41 @@ export class AdministracionApi {
   private http = inject(HttpClient);
 
   usuarios(pagina: number, buscar: string) {
-    return this.http.get<Pagina<Usuario>>('/api/usuarios', { params: params({ pagina, buscar }) });
+    return this.http.get<Pagina<Usuario>>('/api/v1/usuarios', { params: params({ pagina, buscar }) });
   }
   crearUsuario(datos: { nombre: string; correo: string; rol: Rol }) {
-    return this.http.post<Usuario & { devResetUrl?: string }>('/api/usuarios', datos);
+    return this.http.post<Usuario & { devResetUrl?: string }>('/api/v1/usuarios', datos);
   }
   actualizarUsuario(id: number, datos: { rol: Rol; activo: boolean }) {
-    return this.http.patch<{ ok: true }>(`/api/usuarios/${id}`, datos);
+    return this.http.patch<{ ok: true }>(`/api/v1/usuarios/${id}`, datos);
   }
   /** RF-05-3: validaciones automáticas pendientes (solo consulta). */
   cuentasPendientes(pagina: number) {
-    return this.http.get<PaginaValidaciones>('/api/usuarios/cuentas-pendientes', {
+    return this.http.get<PaginaValidaciones>('/api/v1/usuarios/cuentas-pendientes', {
       params: params({ pagina }),
     });
   }
   /* ---------- Campañas (HU-025, HU-026) ---------- */
   campanias(pagina: number, estado: EstadoCampania | '') {
-    return this.http.get<Pagina<Campania>>('/api/campanias', { params: params({ pagina, estado }) });
+    return this.http.get<Pagina<Campania>>('/api/v1/campanias', { params: params({ pagina, estado }) });
   }
   crearCampania(datos: DatosCampania) {
-    return this.http.post<Campania>('/api/campanias', datos);
+    return this.http.post<Campania>('/api/v1/campanias', datos);
   }
   editarCampania(id: number, datos: DatosCampania) {
-    return this.http.put<Campania>(`/api/campanias/${id}`, datos);
+    return this.http.put<Campania>(`/api/v1/campanias/${id}`, datos);
   }
   cambiarEstadoCampania(id: number, estado: EstadoCampania) {
-    return this.http.patch<Campania>(`/api/campanias/${id}/estado`, { estado });
+    return this.http.patch<Campania>(`/api/v1/campanias/${id}/estado`, { estado });
   }
   roles() {
-    return this.http.get<RolPermiso[]>('/api/roles');
+    return this.http.get<RolPermiso[]>('/api/v1/roles');
   }
   opcionesRol() {
-    return this.http.get<OpcionRol[]>('/api/roles/opciones');
+    return this.http.get<OpcionRol[]>('/api/v1/roles/opciones');
   }
   modulos() {
-    return this.http.get<ModuloCatalogo[]>('/api/modulos');
+    return this.http.get<ModuloCatalogo[]>('/api/v1/modulos');
   }
   crearRol(datos: {
     clave: string;
@@ -88,30 +96,36 @@ export class AdministracionApi {
     interfaz: string;
     requiereSegundoFactor: boolean;
   }) {
-    return this.http.post<RolPermiso>('/api/roles', datos);
+    return this.http.post<RolPermiso>('/api/v1/roles', datos);
   }
   eliminarRol(rol: Rol) {
-    return this.http.delete<{ ok: true }>(`/api/roles/${rol}`);
+    return this.http.delete<{ ok: true }>(`/api/v1/roles/${rol}`);
   }
   guardarRol(rol: Rol, modulos: Modulo[]) {
-    return this.http.put<{ ok: true }>(`/api/roles/${rol}`, { modulos });
+    return this.http.put<{ ok: true }>(`/api/v1/roles/${rol}`, { modulos });
   }
   configuracion() {
-    return this.http.get<Configuracion>('/api/configuracion');
+    return this.http.get<Configuracion>('/api/v1/configuracion');
   }
   guardarConfiguracion(datos: Configuracion) {
-    return this.http.put<{ ok: true }>('/api/configuracion', datos);
+    return this.http.put<{ ok: true }>('/api/v1/configuracion', datos);
   }
   avisoPrivacidad() {
-    return this.http.get<EstadoAviso>('/api/configuracion/aviso');
+    return this.http.get<EstadoAviso>('/api/v1/configuracion/aviso');
   }
   publicarAviso(datos: { version: string; terminos: string; privacidad: string }) {
-    return this.http.post<{ version: string }>('/api/configuracion/aviso', datos);
+    return this.http.post<{ version: string }>('/api/v1/configuracion/aviso', datos);
+  }
+  estadoCorreos() {
+    return this.http.get<EstadoCorreos>('/api/v1/correos/estado');
+  }
+  reenviarCorreos() {
+    return this.http.post<{ reenviados: number }>('/api/v1/correos/reenviar', {});
   }
   actividad(f: FiltroActividad) {
-    return this.http.get<Pagina<Actividad>>('/api/actividad', { params: params(f) });
+    return this.http.get<Pagina<Actividad>>('/api/v1/actividad', { params: params(f) });
   }
   opcionesActividad() {
-    return this.http.get<OpcionesActividad>('/api/actividad/opciones');
+    return this.http.get<OpcionesActividad>('/api/v1/actividad/opciones');
   }
 }

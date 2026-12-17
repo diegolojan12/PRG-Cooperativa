@@ -89,12 +89,12 @@
         <div class="ac-col">
           <div class="ac-campo" [class.error]="!!errores().nombre">
             <label for="ac-nombre">Nombre <i>*</i></label>
-            <input id="ac-nombre" name="nombre" [value]="enPanel ? nombrePerfil() : ''" placeholder="Nombre" autocomplete="given-name" maxlength="60" />
+            <input id="ac-nombre" name="nombre" [attr.value]="enPanel ? nombrePerfil() : ''" placeholder="Nombre" autocomplete="given-name" maxlength="60" />
             <span class="ac-error">{{ errores().nombre }}</span>
           </div>
           <div class="ac-campo" [class.error]="!!errores().apellidos">
             <label for="ac-apellidos">Apellidos <i>*</i></label>
-            <input id="ac-apellidos" name="apellidos" [value]="enPanel ? apellidosPerfil() : ''" placeholder="Apellido" autocomplete="family-name" maxlength="60" />
+            <input id="ac-apellidos" name="apellidos" [attr.value]="enPanel ? apellidosPerfil() : ''" placeholder="Apellido" autocomplete="family-name" maxlength="60" />
             <span class="ac-error">{{ errores().apellidos }}</span>
           </div>
           <div class="ac-campo" [class.error]="!!errores().cedula">
@@ -104,7 +104,7 @@
           </div>
           <div class="ac-campo" [class.error]="!!errores().correo">
             <label for="ac-correo">Dirección de correo electrónico <i>*</i></label>
-            <input id="ac-correo" name="correo" type="email" [value]="enPanel ? (usuario()?.correo ?? '') : ''" [readOnly]="enPanel" placeholder="Dirección Email" autocomplete="email" maxlength="120" />
+            <input id="ac-correo" name="correo" type="email" [attr.value]="enPanel ? (usuario()?.correo ?? '') : ''" [readOnly]="enPanel" placeholder="Dirección Email" autocomplete="email" maxlength="120" />
             <span class="ac-ayuda">{{
               enPanel ? 'Es el correo de tu cuenta de SUMA.' : 'Usa el mismo correo de tu cuenta de SUMA.'
             }}</span>

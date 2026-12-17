@@ -23,7 +23,7 @@ export class SessionStore {
   /** Carga el usuario una sola vez aunque varios guards lo pidan a la vez. */
   async cargar(): Promise<Usuario | null> {
     if (this.usuario()) return this.usuario();
-    this.pendiente ??= firstValueFrom(this.http.get<Usuario>('/api/auth/me'))
+    this.pendiente ??= firstValueFrom(this.http.get<Usuario>('/api/v1/auth/me'))
       .then((usuario) => {
         this.usuario.set(usuario);
         return usuario;
@@ -39,7 +39,7 @@ export class SessionStore {
   /** Vuelve a leer permisos tras cambiarlos en Roles. */
   async refrescar(): Promise<Usuario | null> {
     try {
-      this.usuario.set(await firstValueFrom(this.http.get<Usuario>('/api/auth/me')));
+      this.usuario.set(await firstValueFrom(this.http.get<Usuario>('/api/v1/auth/me')));
     } catch {
       this.usuario.set(null);
     }

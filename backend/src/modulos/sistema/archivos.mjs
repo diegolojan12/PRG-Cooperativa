@@ -2,7 +2,26 @@ import express from 'express';
 import { fail, idDe, now, text } from '../../comun/entrada.mjs';
 import { ARCHIVO_MAX_BYTES, TIPOS_ARCHIVO } from '../aprendizaje/dominio/aprendizaje.mjs';
 
-export function rutasArchivos({ route, db, log, almacenamiento, current, gestor }) {
+/** Archivos subidos. Sistema es el dueño de la tabla "Archivo"; los demás módulos usan lo que devuelve esta función. */
+export function crearArchivos({ route, db, log, almacenamiento, current, gestor }) {
+  async function guardar({ nombre, tipo, extension, datos }, usuarioId) {
+    const clave = await almacenamiento.guardar(datos, extension);
+    const [fila] = await db.query(
+      'INSERT INTO "Archivo" (nombre,tipo,tamano,clave,"creadoPor","creadoEn") VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,nombre,tipo,tamano',
+      [nombre, tipo, datos.length, clave, usuarioId, now()],
+    );
+    return fila;
+  }
+  /** Comprueba que la imagen exista y la haya subido esa persona. Sin imagen devuelve null. */
+  async function imagenPropia(imagenId, usuarioId) {
+    if (imagenId === null || imagenId === undefined || imagenId === '') return null;
+    const [a] = await db.query(
+      `SELECT id FROM "Archivo" WHERE id=$1 AND tipo IN ('image/png','image/jpeg') AND "creadoPor"=$2`,
+      [idDe(imagenId, 'No se encontró la imagen.'), usuarioId],
+    );
+    if (!a) fail('No se encontró la imagen.', 404);
+    return a.id;
+  }
   /* ---------- Archivos (RF-21-1): almacenamiento intercambiable ---------- */
   route(
     'post',
@@ -20,11 +39,7 @@ export function rutasArchivos({ route, db, log, almacenamiento, current, gestor 
       } catch {
         /* nombre por defecto */
       }
-      const clave = await almacenamiento.guardar(datos, TIPOS_ARCHIVO[tipo]);
-      const [fila] = await db.query(
-        'INSERT INTO "Archivo" (nombre,tipo,tamano,clave,"creadoPor","creadoEn") VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,nombre,tipo,tamano',
-        [nombre, tipo, datos.length, clave, user.id, now()],
-      );
+      const fila = await guardar({ nombre, tipo, extension: TIPOS_ARCHIVO[tipo], datos }, user.id);
       await log(req, user, 'Archivo subido', nombre, undefined, { objetivoId: fila.id, datos: { tamano: datos.length } });
       res.status(201).json(fila);
     },
@@ -39,4 +54,6 @@ export function rutasArchivos({ route, db, log, almacenamiento, current, gestor 
     res.set('Cache-Control', 'private, max-age=3600');
     res.send(await almacenamiento.leer(a.clave));
   });
+
+  return { guardarArchivo: guardar, imagenPropia };
 }

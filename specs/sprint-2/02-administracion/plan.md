@@ -30,16 +30,16 @@ Claves internas de `Configuracion` que no se exponen: `verificadorCifrado`, `dem
 
 | Método | Ruta | Módulo (con alcance global) | Respuestas |
 | ------ | ---- | --------------------------- | ---------- |
-| GET | `/api/usuarios` | `usuarios` | 200 |
-| POST | `/api/usuarios` | `usuarios` | 201 (+ enlace de activación de 24 h) · 400 (nombre o rol inválido) · 403 |
-| PATCH | `/api/usuarios/:id` | `usuarios` | 200 · 400 (rol inválido o quitarse su propio acceso de administrador) · 404 |
-| GET | `/api/usuarios/cuentas-pendientes` | `usuarios` | 200 paginado |
-| PATCH | `/api/usuarios/:id/cuenta` | `usuarios` | 200 · 400 (estado distinto de Aprobado/Rechazado) · 404 · 409 (número ya aprobado en otra cuenta) |
-| GET / PUT | `/api/configuracion` | `configuracion` | 200 · 400 (`campos`) |
-| GET | `/api/actividad?page&desde&hasta&usuarioId&accion` | `actividad` | 200 `{items, total, porPagina: 50}` · 400 |
-| GET | `/api/actividad/opciones` | `actividad` | 200 (usuarios y acciones para los filtros) |
-| GET | `/api/indicadores` | `panel` | 200 `{indicadores: [6]}` · 403 |
-| GET | `/api/overview` | sesión | 200 (resumen propio: puntos, referidos) |
+| GET | `/api/v1/usuarios` | `usuarios` | 200 |
+| POST | `/api/v1/usuarios` | `usuarios` | 201 (+ enlace de activación de 24 h) · 400 (nombre o rol inválido) · 403 |
+| PATCH | `/api/v1/usuarios/:id` | `usuarios` | 200 · 400 (rol inválido o quitarse su propio acceso de administrador) · 404 |
+| GET | `/api/v1/usuarios/cuentas-pendientes` | `usuarios` | 200 paginado |
+| PATCH | `/api/v1/usuarios/:id/cuenta` | `usuarios` | 200 · 400 (estado distinto de Aprobado/Rechazado) · 404 · 409 (número ya aprobado en otra cuenta) |
+| GET / PUT | `/api/v1/configuracion` | `configuracion` | 200 · 400 (`campos`) |
+| GET | `/api/v1/actividad?page&desde&hasta&usuarioId&accion` | `actividad` | 200 `{items, total, porPagina: 50}` · 400 |
+| GET | `/api/v1/actividad/opciones` | `actividad` | 200 (usuarios y acciones para los filtros) |
+| GET | `/api/v1/indicadores` | `panel` | 200 `{indicadores: [6]}` · 403 |
+| GET | `/api/v1/overview` | sesión | 200 (resumen propio: puntos, referidos) |
 
 ## 4. Dominio
 
@@ -75,7 +75,7 @@ Claves internas de `Configuracion` que no se exponen: `verificadorCifrado`, `dem
 | CA-05 | `HU-015 / HU-016 / RF-06: vinculación, cola de revisión, rechazo y nuevo intento` |
 | CA-06 a CA-12 | `RF-14 / RF-14-2 / RF-42: configuración y bitácora completa` |
 | CA-13, CA-14 | `RF-45-1: tablero con 6 indicadores` |
-| CA-15 | `RF-08-1 / RF-08-4` (`/api/indicadores` → 403 para el socio) |
+| CA-15 | `RF-08-1 / RF-08-4` (`/api/v1/indicadores` → 403 para el socio) |
 | CA-16 | `npm run db:respaldo` (`backend/scripts/respaldo.mjs`, `pg_dump --format=custom`); restauración con `pg_restore` (RNF-09) |
 | CA-17 | `RF-45-1: tablero con 6 indicadores` |
 | Frontend | `features.spec.ts` (configuración) · `e2e/smoke.cjs` (tablero, configuración) |

@@ -4,7 +4,7 @@ sequenceDiagram
     participant D as PostgreSQL
     participant O as Otra operación<br/>(cualquier copia de la API)
 
-    N->>A: Abre GET /api/notificaciones/eventos
+    N->>A: Abre GET /api/v1/notificaciones/eventos
     Note over A: Comprueba la sesión y que la persona<br/>no pase de 5 conexiones
     A->>D: LISTEN, una sola conexión<br/>por copia de la API
     A-->>N: Conexión SSE abierta
@@ -14,7 +14,7 @@ sequenceDiagram
     D-->>A: NOTIFY con el id de la persona,<br/>solo si se confirma
     A-->>N: Aviso SSE «nuevo», sin datos
     Note over N: Espera al azar hasta 1 s para<br/>no consultar todos a la vez
-    N->>A: GET /api/notificaciones/bandeja
+    N->>A: GET /api/v1/notificaciones/bandeja
     A->>D: Comprueba sesión y permisos,<br/>lee la bandeja
     D-->>A: Notificaciones
     A-->>N: La campana se actualiza

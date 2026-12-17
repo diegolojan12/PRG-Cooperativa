@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { RedirectFunction, Router, Routes } from '@angular/router';
 import { authGuard, esAdminMatch, interfazMatch, moduloGuard } from './core/auth/guards';
 import { Modulo } from './core/models/domain';
+import { Metadatos } from './core/seo/metadatos.strategy';
 
 const legacyAuth =
   (path: string): RedirectFunction =>
@@ -17,10 +18,17 @@ const modulo = (id: Modulo, titulo: string, load: Routes[number]['loadComponent'
   loadComponent: load,
 });
 
+/** Páginas que sí deben aparecer en los buscadores. */
+const enBuscadores = (datos: Metadatos): Metadatos & Record<string, unknown> => ({ ...datos, indexar: true });
+
 export const routes: Routes = [
   {
     path: '',
     title: 'SUMA · Tu comunidad',
+    data: enBuscadores({
+      descripcion:
+        'Invita a más personas a la Cooperativa Padre Julián Lorente, aprende a manejar tu dinero y gana puntos y recompensas.',
+    }),
     loadComponent: () => import('./features/publico/landing.page').then((m) => m.LandingPage),
   },
   { path: 'index.html', redirectTo: '', pathMatch: 'full' },
@@ -32,6 +40,11 @@ export const routes: Routes = [
   {
     path: 'registro',
     title: 'Crear cuenta · SUMA',
+    data: enBuscadores({
+      tituloCompartir: 'Te invitan a SUMA',
+      descripcion:
+        'Crea tu cuenta y únete a la comunidad de la Cooperativa Padre Julián Lorente: aprende, participa y gana puntos.',
+    }),
     loadComponent: () => import('./features/publico/registro.page').then((m) => m.RegistroPage),
   },
   {
@@ -296,5 +309,14 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'pagina-no-encontrada',
+    title: 'Página no encontrada · SUMA',
+    loadComponent: () => import('./features/publico/no-encontrada.page').then((m) => m.NoEncontradaPage),
+  },
+  {
+    path: '**',
+    title: 'Página no encontrada · SUMA',
+    loadComponent: () => import('./features/publico/no-encontrada.page').then((m) => m.NoEncontradaPage),
+  },
 ];

@@ -7,11 +7,11 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000/api",
+      "url": "http://localhost:3000/api/v1",
       "description": "Desarrollo"
     },
     {
-      "url": "/api",
+      "url": "/api/v1",
       "description": "Detrás del servidor web"
     }
   ],
@@ -68,6 +68,96 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/correos/estado": {
+      "get": {
+        "operationId": "getCorreosEstado",
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Correos que no salieron y por qué",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "x-modulo": "configuracion",
+        "x-rol": "Administrador",
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "atrasados": {
+                      "type": "integer"
+                    },
+                    "fallidosHoy": {
+                      "type": "integer"
+                    },
+                    "reenviables": {
+                      "type": "integer"
+                    },
+                    "causa": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SinSesion"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
+          }
+        }
+      }
+    },
+    "/correos/reenviar": {
+      "post": {
+        "operationId": "postCorreosReenviar",
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Vuelve a enviar los correos fallidos que todavía sirven",
+        "security": [
+          {
+            "sesion": []
+          }
+        ],
+        "x-modulo": "configuracion",
+        "x-rol": "Administrador",
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reenviados": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SinSesion"
+          },
+          "403": {
+            "$ref": "#/components/responses/SinPermiso"
           }
         }
       }
@@ -16563,13 +16653,28 @@
       }
     },
     "schemas": {
-      "Error": {
+      "Problema": {
         "type": "object",
+        "description": "Formato de todos los errores (RFC 9457).",
         "required": [
-          "message"
+          "type",
+          "title",
+          "status",
+          "detail"
         ],
         "properties": {
-          "message": {
+          "type": {
+            "type": "string",
+            "description": "Siempre about:blank: el código HTTP indica la clase de error"
+          },
+          "title": {
+            "type": "string",
+            "description": "Nombre del código HTTP"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
             "type": "string",
             "description": "Mensaje para la persona"
           },
@@ -16579,6 +16684,14 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "instance": {
+            "type": "string",
+            "description": "Identificador del fallo en el registro del servidor; solo en los errores 500"
+          },
+          "bloqueadoHasta": {
+            "type": "string",
+            "description": "Solo en 423: cuándo se puede volver a intentar"
           }
         }
       }
@@ -16587,9 +16700,9 @@
       "DatosInvalidos": {
         "description": "Datos inválidos",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16597,9 +16710,9 @@
       "SinSesion": {
         "description": "Falta iniciar sesión o las credenciales no son correctas",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16607,9 +16720,9 @@
       "SinPermiso": {
         "description": "La cuenta no tiene permiso",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16617,9 +16730,9 @@
       "NoEncontrado": {
         "description": "No existe",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16627,9 +16740,9 @@
       "Conflicto": {
         "description": "Choca con el estado actual, por ejemplo un correo repetido o un premio agotado",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16637,9 +16750,9 @@
       "MuyGrande": {
         "description": "El contenido supera el tamaño permitido",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16647,9 +16760,9 @@
       "FormatoNoAdmitido": {
         "description": "Tipo de archivo no admitido",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16657,9 +16770,9 @@
       "NoProcesable": {
         "description": "No se pudo procesar el contenido",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16667,9 +16780,9 @@
       "Bloqueada": {
         "description": "Cuenta bloqueada por intentos fallidos",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16677,9 +16790,9 @@
       "DemasiadosIntentos": {
         "description": "Demasiados intentos; espera antes de repetir",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }
@@ -16687,9 +16800,9 @@
       "NoDisponible": {
         "description": "Un servicio externo no responde; se puede reintentar",
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "$ref": "#/components/schemas/Problema"
             }
           }
         }

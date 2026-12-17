@@ -24,10 +24,10 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET/POST/PATCH | `/api/trivia/preguntas` | módulo `juegos` + rol con contenidos | banco con filtros |
-| POST | `/api/trivia/partidas` | módulo `juegos` | nueva partida · 429 si ya jugó 3 |
-| POST | `/api/trivia/partidas/:id/respuestas` | módulo `juegos` | responde una pregunta |
-| POST | `/api/trivia/partidas/:id/fin` | módulo `juegos` | puntaje y puntos |
+| GET/POST/PATCH | `/api/v1/trivia/preguntas` | módulo `juegos` + rol con contenidos | banco con filtros |
+| POST | `/api/v1/trivia/partidas` | módulo `juegos` | nueva partida · 429 si ya jugó 3 |
+| POST | `/api/v1/trivia/partidas/:id/respuestas` | módulo `juegos` | responde una pregunta |
+| POST | `/api/v1/trivia/partidas/:id/fin` | módulo `juegos` | puntaje y puntos |
 
 ## 4. Dominio
 

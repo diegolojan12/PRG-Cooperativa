@@ -9,7 +9,7 @@ Aplicar [la revisión de validación automática](../../validacion-automatica.md
 1. Implementar un servicio interno de validación con acceso institucional de solo lectura o réplica autorizada y vigente. Comprobar identidad institucional, cuenta, condición habilitada y unicidad; no usar datos autodeclarados como prueba.
 2. Persistir solicitud, intentos, causa, resultado, fuente, versión de regla y próximo reintento. Las fallas técnicas conservan Pendiente y se reintentan cada 5 minutos; requisitos no completados disparan reevaluación al cambiar.
 3. Ejecutar reevaluación tras registro activo, vinculación aprobada y asociación corregida. Conservar alta manual, filtros y exportación comercial; no equivalen a aprobar.
-4. Sustituir los contratos de dictamen manual `PATCH /api/usuarios/:id/cuenta` y `PATCH /api/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
+4. Sustituir los contratos de dictamen manual `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
 5. Usar restricciones únicas e integridad referencial para cuentas y relaciones. Confirmar aprobación de referido, créditos a ambas partes y eventos de aviso en una transacción; deduplicar por evento y destinatario, con recuperación después de reinicio.
 6. Retirar botones de aprobar/rechazar y la cola de revisión humana. Mostrar resultado, requisito faltante o incidencia y reintento. La administración conserva consulta de resultados, configuración, reportes y bitácora.
 7. Verificar tiempos de RF-50 (5 s total), RF-11-4 (2 s), RF-12-2 (2 s), RF-39 (5 s), concurrencia, recuperación e imposibilidad de forzar aprobación desde cliente o administración. Los límites y sus puntos de medición figuran en la revisión general.
@@ -49,17 +49,17 @@ Unicidad del correo: solo entre filas con `eliminadoEn IS NULL`, comparando `cor
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/referidos?page&estado&desde&hasta&buscar&campania&provincia` | módulo `referidos` (socio: solo los suyos) | 200 `{items, total, porPagina: 20, porEstado}` · 400 |
-| GET | `/api/referidos/exportar` | módulo `referidos` | 200 (hasta 5000 filas con los mismos filtros) |
-| POST | `/api/referidos` | solo administración, con `socioId` de un socio con cuenta verificada (2026-12-14) | 201 · 400 (`campos`) · 403 (socio: invita con enlace o QR) · 409 (duplicado o socio no válido) |
-| GET · PATCH | `/api/referidos/:id` | solo administración, solo *Pendiente* sin cuenta (2026-12-14) | 200 · 403 · 404 |
-| PATCH | `/api/referidos/:id/dictamen` | `admin(req, 'referidos')` | 200 · 403 · 409 (no pendiente o cuenta no aprobada) |
-| PATCH | `/api/referidos/:id/baja` | solo administración, con motivo (2026-12-14) | 200 · 400 (sin motivo) · 403 |
-| GET | `/api/referidos/asociables` | `admin(req, 'referidos')` | 200 `{usuarios, socios}` |
-| POST | `/api/referidos/asociar` | `admin(req, 'referidos')` | 201 · 400 (mismo usuario) · 409 (más de 30 días) |
+| GET | `/api/v1/referidos?page&estado&desde&hasta&buscar&campania&provincia` | módulo `referidos` (socio: solo los suyos) | 200 `{items, total, porPagina: 20, porEstado}` · 400 |
+| GET | `/api/v1/referidos/exportar` | módulo `referidos` | 200 (hasta 5000 filas con los mismos filtros) |
+| POST | `/api/v1/referidos` | solo administración, con `socioId` de un socio con cuenta verificada (2026-12-14) | 201 · 400 (`campos`) · 403 (socio: invita con enlace o QR) · 409 (duplicado o socio no válido) |
+| GET · PATCH | `/api/v1/referidos/:id` | solo administración, solo *Pendiente* sin cuenta (2026-12-14) | 200 · 403 · 404 |
+| PATCH | `/api/v1/referidos/:id/dictamen` | `admin(req, 'referidos')` | 200 · 403 · 409 (no pendiente o cuenta no aprobada) |
+| PATCH | `/api/v1/referidos/:id/baja` | solo administración, con motivo (2026-12-14) | 200 · 400 (sin motivo) · 403 |
+| GET | `/api/v1/referidos/asociables` | `admin(req, 'referidos')` | 200 `{usuarios, socios}` |
+| POST | `/api/v1/referidos/asociar` | `admin(req, 'referidos')` | 201 · 400 (mismo usuario) · 409 (más de 30 días) |
 
 `admin(req, modulo)` = sesión válida + módulo asignado + rol con `alcanceGlobal` (si no, 403).
-| GET | `/api/notificaciones` · PATCH `/api/notificaciones/leer` | módulo `notificaciones` | 200 |
+| GET | `/api/v1/notificaciones` · PATCH `/api/v1/notificaciones/leer` | módulo `notificaciones` | 200 |
 
 `diasHabiles(desde, hasta)` en `comun/dominio/calendario.mjs` calcula el atraso (`diasHabilesPendiente`).
 
@@ -89,7 +89,7 @@ solo dictamina *Pendientes* y exige `CuentaCooperativa.estaAprobada`.
 | CA-01 a CA-07 | `RF-11 / RNF-12: valida, rechaza código, evita duplicados y pagina de 20` |
 | CA-08 | `días hábiles: excluye fines de semana y feriados fijos de Ecuador` + atraso de "carlos" en `RF-11 / RNF-12` |
 | CA-09 a CA-13 | `RF-11-4: dictamen reservado a administración y con cuenta vinculada aprobada` |
-| CA-12 (puntos) | `RF-14 / RF-14-2 / RF-42` (`/api/overview` devuelve 100 puntos) |
+| CA-12 (puntos) | `RF-14 / RF-14-2 / RF-42` (`/api/v1/overview` devuelve 100 puntos) |
 | CA-14 a CA-16 | `RF-11-6: baja lógica que conserva el historial` |
 | CA-17, CA-18 | `RF-11-5: asociación manual dentro de 30 días` · `RF-11-5: no se asocia a quien se registró hace más de 30 días` |
 | CA-19 | `T-01: la provincia es obligatoria en el registro y la hereda el referido` |

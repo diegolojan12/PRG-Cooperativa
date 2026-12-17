@@ -1,14 +1,5 @@
-<div class="ld" [class.ld--anim]="conMovimiento" [attr.data-tema-header]="temaClaro() ? 'claro' : 'oscuro'">
+<div class="ld" [class.ld--anim]="conMovimiento && !yaVisible" [class.ld--lista]="yaVisible" [attr.data-tema-header]="temaClaro() ? 'claro' : 'oscuro'">
   <a class="ld-skip" href="#contenido">Saltar al contenido</a>
-
-  <!-- Precarga: solo en la primera visita de la sesión y si la persona no pidió reducir el movimiento -->
-  @if (precarga()) {
-    <div class="ld-loader" aria-hidden="true" data-loader>
-      <span class="ld-loader__barras"><i></i><i></i><i></i></span>
-      <span class="ld-loader__marca">SUMA</span>
-      <span class="ld-loader__cuenta" data-cuenta>0</span>
-    </div>
-  }
 
   <!-- ===================== CABECERA ===================== -->
   <header class="ld-header" [class.ld-header--oculto]="headerOculto() && !menuOpen()">

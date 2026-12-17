@@ -44,14 +44,14 @@
   <div>
     <section class="nivel">
       <h2>Cliente <span>· navegador o celular, instalable (PWA)</span></h2>
-      <div class="caja"><h3>Angular 22 · MVVM</h3><p>Cada pantalla: plantilla → clase con señales → archivo <b style="font-weight:600">*.api.ts</b>. Una carpeta por área dentro de features.</p></div>
+      <div class="caja"><h3>Angular 22 · MVVM</h3><p>Páginas públicas generadas al compilar (SSG); panel en el navegador (CSR). Cada pantalla: plantilla → clase con señales → archivo <b style="font-weight:600">*.api.ts</b>. Una carpeta por área dentro de features.</p></div>
     </section>
-    <div class="une"><svg width="16" height="48" viewBox="0 0 16 48"><path d="M8 4v40M3 10l5-6 5 6M3 38l5 6 5-6" fill="none" stroke="#12315f" stroke-width="2"/></svg>HTTPS · REST (contrato OpenAPI) · avisos en vivo por SSE</div>
+    <div class="une"><svg width="16" height="48" viewBox="0 0 16 48"><path d="M8 4v40M3 10l5-6 5 6M3 38l5 6 5-6" fill="none" stroke="#12315f" stroke-width="2"/></svg>HTTPS · REST /api/v1 (contrato OpenAPI) · avisos en vivo por SSE</div>
     <section class="nivel app">
       <h2>Aplicación <span>· Node.js 24, dos procesos del mismo código</span></h2>
       <div class="caja">
         <h3>API · NestJS 12 sobre Express 5</h3>
-        <p>api.mjs arma los módulos y les entrega lo que necesitan. Cada módulo: rutas, casos de uso y reglas (dominio).</p>
+        <p>api.mjs arma los módulos y les entrega lo que necesitan. Cada módulo: reglas al centro, casos de uso, y rutas y repositorios por fuera (hexagonal, conversión en curso).</p>
         <div class="fila f3">
           <div class="caja"><h3>Accesos</h3><p>registro, ingreso, perfil, usuarios y roles</p></div>
           <div class="caja"><h3>Referidos</h3><p>invitaciones, validación automática y campañas</p></div>
@@ -64,7 +64,7 @@
           <div class="caja"><h3>Sistema y parte común</h3><p>inicio, notificaciones, archivos, seguridad de entrada, cifrado y bitácora</p></div>
           <div class="caja"><h3>Adaptadores</h3><p>Cooperativa, correo, IA y archivos: lo externo se cambia sin tocar las reglas</p></div>
         </div>
-        <p class="regla">Un módulo solo conoce las reglas de otro; una prueba automática vigila estas fronteras.</p>
+        <p class="regla">Cada tabla es de un solo módulo; los demás usan su contrato. Una prueba automática vigila estas fronteras.</p>
       </div>
       <div class="fila"><div class="caja"><h3>Worker de correo · BullMQ</h3><p>entrega los correos guardados, con reintentos; puede haber varias copias</p></div></div>
     </section>
@@ -72,7 +72,7 @@
     <section class="nivel">
       <h2>Datos</h2>
       <div class="fila f2" style="margin-top:0">
-        <div class="caja"><h3>PostgreSQL 16</h3><p>56 tablas, 67 relaciones y 18 migraciones; la cola de correo usa su propio esquema</p></div>
+        <div class="caja"><h3>PostgreSQL 16</h3><p>56 tablas, 67 relaciones y 20 migraciones; la cola de correo usa su propio esquema</p></div>
         <div class="caja"><h3>Archivos en disco</h3><p>materiales e imágenes; la base guarda sus datos</p></div>
       </div>
     </section>

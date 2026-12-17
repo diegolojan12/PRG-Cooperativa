@@ -40,7 +40,7 @@ afterEach(() => {
 
 describe('Avisos en vivo (RF-39)', () => {
   const bandeja = (sinLeer: number) => ({ items: [], total: sinLeer, pagina: 1, porPagina: 20, sinLeer });
-  const url = '/api/notificaciones/bandeja?pagina=1';
+  const url = '/api/v1/notificaciones/bandeja?pagina=1';
 
   it('consulta la bandeja solo cuando el servidor avisa y cierra la conexión al salir', async () => {
     vi.useFakeTimers();
@@ -72,7 +72,7 @@ describe('Avisos en vivo (RF-39)', () => {
     FuenteFalsa.actual.onerror?.();
     http.expectOne(url).flush(bandeja(1));
     await vi.advanceTimersByTimeAsync(60_000);
-    http.expectOne(url).flush({ message: 'Tu sesión terminó.' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(url).flush({ detail: 'Tu sesión terminó.' }, { status: 401, statusText: 'Unauthorized' });
     await vi.advanceTimersByTimeAsync(120_000);
     http.expectNone(url);
     fixture.destroy();
@@ -84,7 +84,7 @@ describe('Inicio del gestor', () => {
     const http = setup('GESTOR');
     const fixture = TestBed.createComponent(GestorPage);
     fixture.detectChanges();
-    http.expectOne('/api/gestion/portada').flush({
+    http.expectOne('/api/v1/gestion/portada').flush({
       publicaciones: 7,
       juegos: 2,
       capacitaciones: 3,
@@ -120,14 +120,14 @@ describe('Muro y recompensas', () => {
     const http = setup('SOCIO');
     const fixture = TestBed.createComponent(MuroComponent);
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/muro').flush({ items: [publicacion], total: 1, pagina: 1, porPagina: 10, motivos: { SPAM: 'Spam' }, gestion: false, modera: false });
+    http.expectOne((r) => r.url === '/api/v1/muro').flush({ items: [publicacion], total: 1, pagina: 1, porPagina: 10, motivos: { SPAM: 'Spam' }, gestion: false, modera: false });
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Hola a todos');
     expect(el.textContent).not.toContain('Eliminar');
     el.querySelector<HTMLButtonElement>('[aria-label="Me gusta, 2"]')!.click();
-    const peticion = http.expectOne('/api/muro/9/reaccion');
+    const peticion = http.expectOne('/api/v1/muro/9/reaccion');
     expect(peticion.request.body).toEqual({ meGusta: true });
     peticion.flush({ meGusta: true, reacciones: 3 });
     await fixture.whenStable();
@@ -147,8 +147,8 @@ describe('Muro y recompensas', () => {
         { id: 2, nombre: 'Camiseta', descripcion: '', costo: 250, stock: 5, imagenId: null, favorito: false, faltan: 150 },
       ],
     };
-    http.expectOne('/api/recompensas').flush(catalogo);
-    http.expectOne('/api/canjes/mios').flush({ items: [] });
+    http.expectOne('/api/v1/recompensas').flush(catalogo);
+    http.expectOne('/api/v1/canjes/mios').flush({ items: [] });
     // Las dos respuestas se esperan juntas (Promise.all).
     await new Promise((listo) => setTimeout(listo));
     await fixture.whenStable();
@@ -158,9 +158,9 @@ describe('Muro y recompensas', () => {
     expect(boton('Te faltan 150 pts')?.disabled).toBe(true);
     boton('Canjear')!.click();
     fixture.detectChanges();
-    http.expectNone('/api/premios/1/canje');
+    http.expectNone('/api/v1/premios/1/canje');
     boton('Confirmar canje')!.click();
-    http.expectOne('/api/premios/1/canje').flush({ id: 1, codigo: 'ABCD2345', premio: 'Termo', costo: 80, estado: 'PENDIENTE', creadoEn: new Date().toISOString() });
+    http.expectOne('/api/v1/premios/1/canje').flush({ id: 1, codigo: 'ABCD2345', premio: 'Termo', costo: 80, estado: 'PENDIENTE', creadoEn: new Date().toISOString() });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('ABCD2345');
@@ -326,7 +326,7 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     const http = setup('ADMIN');
     const fixture = TestBed.createComponent(ReferidosPage);
     fixture.detectChanges();
-    const req = http.expectOne((r) => r.url === '/api/referidos');
+    const req = http.expectOne((r) => r.url === '/api/v1/referidos');
     expect(req.request.params.has('porPagina')).toBe(false);
     req.flush(pagina);
     await fixture.whenStable();
@@ -345,13 +345,13 @@ describe('Referidos (RF-11-3, RF-11-6)', () => {
     expect(page.errorBaja()).toContain('al menos 5 caracteres');
     page.bajaForm.controls.motivo.setValue('Datos duplicados');
     const done = page.darDeBaja();
-    const baja = http.expectOne('/api/referidos/1/baja');
+    const baja = http.expectOne('/api/v1/referidos/1/baja');
     expect(baja.request.method).toBe('PATCH');
     expect(baja.request.body).toEqual({ motivo: 'Datos duplicados' });
     baja.flush({ ok: true });
     await Promise.resolve();
     await Promise.resolve();
-    http.expectOne((r) => r.url === '/api/referidos').flush(pagina);
+    http.expectOne((r) => r.url === '/api/v1/referidos').flush(pagina);
     await done;
   });
 
@@ -405,8 +405,8 @@ describe('Mis puntos (HU-028, RF-12-3, RF-12-4)', () => {
     const http = setup('SOCIO');
     const fixture = TestBed.createComponent(PuntosPage);
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/campanias/vigentes').flush({ provincia: 'Loja', items: [] });
-    const req = http.expectOne((r) => r.url === '/api/puntos');
+    http.expectOne((r) => r.url === '/api/v1/campanias/vigentes').flush({ provincia: 'Loja', items: [] });
+    const req = http.expectOne((r) => r.url === '/api/v1/puntos');
     expect(req.request.params.get('pagina')).toBe('1');
     req.flush({
       disponible: 350,

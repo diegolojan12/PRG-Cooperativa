@@ -23,8 +23,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/puntos?pagina` | módulo `puntos` | `{disponible, acumulado, valorPunto, items[20], total, pagina, porPagina}` |
-| PUT | `/api/configuracion` | administrador + `configuracion` | ya existente; acepta `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto`, `valorPunto` |
+| GET | `/api/v1/puntos?pagina` | módulo `puntos` | `{disponible, acumulado, valorPunto, items[20], total, pagina, porPagina}` |
+| PUT | `/api/v1/configuracion` | administrador + `configuracion` | ya existente; acepta `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto`, `valorPunto` |
 
 ## 4. Dominio
 

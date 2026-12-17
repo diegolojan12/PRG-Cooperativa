@@ -13,6 +13,7 @@
 } @else if (cargando()) {
   <div class="s-loading" role="status"><span class="s-spinner"></span>Cargando configuración…</div>
 } @else {
+  <app-correos-sin-entregar />
   <form class="s-settings-grid" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
     <section class="s-card s-settings">
       <div class="s-card-heading">

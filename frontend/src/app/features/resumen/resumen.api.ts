@@ -7,10 +7,10 @@ import { EstadoVerificaciones, PortadaGestor, Resumen, Tablero, VerificacionCoop
 export class ResumenApi {
   private http = inject(HttpClient);
 
-  resumen = () => this.http.get<Resumen>('/api/overview');
-  indicadores = () => this.http.get<Tablero>('/api/indicadores');
-  portadaGestor = () => this.http.get<PortadaGestor>('/api/gestion/portada');
-  verificaciones = () => this.http.get<EstadoVerificaciones>('/api/cooperativa/verificaciones');
-  verificarAhora = () => this.http.post<VerificacionCooperativa>('/api/cooperativa/verificaciones', {});
-  ayuda = () => this.http.get<{ contacto: string }>('/api/ayuda');
+  resumen = () => this.http.get<Resumen>('/api/v1/overview');
+  indicadores = () => this.http.get<Tablero>('/api/v1/indicadores');
+  portadaGestor = () => this.http.get<PortadaGestor>('/api/v1/gestion/portada');
+  verificaciones = () => this.http.get<EstadoVerificaciones>('/api/v1/cooperativa/verificaciones');
+  verificarAhora = () => this.http.post<VerificacionCooperativa>('/api/v1/cooperativa/verificaciones', {});
+  ayuda = () => this.http.get<{ contacto: string }>('/api/v1/ayuda');
 }

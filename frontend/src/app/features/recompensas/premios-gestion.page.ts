@@ -45,7 +45,7 @@ import { Canje, EstadoCanje, PaginaCanjes, Premio, RecompensasApi, SIGUIENTE, TO
           <article class="g-card r-premio">
             <div class="r-foto">
               @if (p.imagenId) {
-                <img [src]="'/api/archivos/' + p.imagenId" [alt]="p.nombre" loading="lazy" />
+                <img [src]="'/api/v1/archivos/' + p.imagenId" [alt]="p.nombre" loading="lazy" />
               } @else {
                 <app-icon name="lucide-regalo" />
               }
@@ -176,7 +176,7 @@ import { Canje, EstadoCanje, PaginaCanjes, Premio, RecompensasApi, SIGUIENTE, TO
           </app-campo>
           @if (imagenId(); as i) {
             <div class="cm-adjunto">
-              <img [src]="'/api/archivos/' + i" alt="Foto del premio" />
+              <img [src]="'/api/v1/archivos/' + i" alt="Foto del premio" />
               <button type="button" class="s-secondary" (click)="imagenId.set(null)">Quitar foto</button>
             </div>
           }

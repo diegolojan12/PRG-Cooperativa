@@ -10,6 +10,7 @@ import { MENSAJE_SIN_CODIGO, emailPattern, sinCodigo } from '../../shared/valida
 import { AdministracionApi } from './administracion.api';
 import { GamificacionAdminComponent } from '../puntos/gamificacion-admin.component';
 import { AvisoPrivacidadAdminComponent } from './aviso-privacidad.component';
+import { CorreosSinEntregarComponent } from './correos-sin-entregar.component';
 
 /** RF-14-1: numéricos solo enteros; textos hasta 500 caracteres. */
 export const TEXTO_MAX = 500;
@@ -32,7 +33,7 @@ const VALIDADOR_PUNTOS = [
 
 @Component({
   selector: 'app-configuracion-page',
-  imports: [ReactiveFormsModule, CampoComponent, IconComponent, AvisoPrivacidadAdminComponent, GamificacionAdminComponent],
+  imports: [ReactiveFormsModule, CampoComponent, IconComponent, AvisoPrivacidadAdminComponent, CorreosSinEntregarComponent, GamificacionAdminComponent],
   templateUrl: './configuracion.page.html',
 })
 export class ConfiguracionPage implements OnInit {

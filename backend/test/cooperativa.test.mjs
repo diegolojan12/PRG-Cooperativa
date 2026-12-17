@@ -131,27 +131,27 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
   const api = await createApi(db, { cooperativa, programar: false });
   const app = express();
   app.set('trust proxy', true);
-  app.use('/api', api.router);
+  app.use('/api/v1', api.router);
   let ip = 0;
   const registrar = async (datos) => {
-    const alta = await request(app).post('/api/auth/register').set('X-Forwarded-For', '10.70.0.' + ++ip).send({
+    const alta = await request(app).post('/api/v1/auth/register').set('X-Forwarded-For', '10.70.0.' + ++ip).send({
       provincia: 'Loja', clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1', ...datos,
     });
     if (alta.status !== 201) return alta;
-    assert.equal((await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo })).status, 200);
+    assert.equal((await request(app).post('/api/v1/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo })).status, 200);
     return alta;
   };
   const entrar = async (correo, clave = 'Valida2026!') => {
     const agente = request.agent(app);
-    const r = await agente.post('/api/auth/login').set('X-Forwarded-For', '10.71.0.' + ++ip).send({ correo, clave });
-    if (r.body.requiere2fa) await agente.post('/api/auth/2fa').send({ desafioId: r.body.desafioId, codigo: r.body.devCodigo });
+    const r = await agente.post('/api/v1/auth/login').set('X-Forwarded-For', '10.71.0.' + ++ip).send({ correo, clave });
+    if (r.body.requiere2fa) await agente.post('/api/v1/auth/2fa').send({ desafioId: r.body.desafioId, codigo: r.body.devCodigo });
     return agente;
   };
-  const rol = async (agente) => (await agente.get('/api/auth/me')).body.rolNombre;
+  const rol = async (agente) => (await agente.get('/api/v1/auth/me')).body.rolNombre;
   const ventanilla = (datos) => request(appCoop).post('/ventanilla/cuentas').send({ agencia: 'MATRIZ', productoAhorro: 'Ahorro a la Vista', ...datos });
   const socio = await entrar('socio@suma.ec', 'Suma2026!');
   const admin = await entrar('admin@suma.ec', 'Suma2026!');
-  const codigo = (await socio.post('/api/referidos/mi-codigo').send({})).body.codigo;
+  const codigo = (await socio.post('/api/v1/referidos/mi-codigo').send({})).body.codigo;
 
   const lucia = { nombre: 'Lucía Celi', correo: 'lucia.celi@example.com', celular: '0991234567', cedula: '1104680135', codigoReferido: codigo };
   await t.test('el registro pide una cédula válida, única y cifrada', async () => {
@@ -165,10 +165,10 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     assert.equal(repetida.status, 409);
     assert.ok(repetida.body.campos.cedula);
     const agente = await entrar(lucia.correo);
-    const yo = (await agente.get('/api/auth/me')).body;
+    const yo = (await agente.get('/api/v1/auth/me')).body;
     assert.equal(yo.cedula, '••••••0135');
     assert.ok(!JSON.stringify(yo).includes(lucia.cedula));
-    assert.ok(!JSON.stringify((await admin.get('/api/usuarios')).body).includes(lucia.cedula));
+    assert.ok(!JSON.stringify((await admin.get('/api/v1/usuarios')).body).includes(lucia.cedula));
   });
 
   await t.test('quien ya es cliente no entra como referido, pero sí como socio', async () => {
@@ -182,7 +182,7 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     const intruso = { nombre: 'Iván Intruso', correo: 'ivan@example.com', celular: '0981112244', cedula: '0104629175' };
     assert.equal((await registrar(intruso)).status, 201);
     const agente = await entrar(intruso.correo);
-    const r = (await agente.post('/api/auth/cuenta/reconocer').send({})).body;
+    const r = (await agente.post('/api/v1/auth/cuenta/reconocer').send({})).body;
     assert.equal(r.cuentaVerificada, false);
     assert.equal(r.motivo, 'SIN_CUENTA');
     assert.equal(await rol(agente), 'Referido');
@@ -211,22 +211,22 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     assert.equal(await rol(agente), 'Socio');
     const puntos = await db.query('SELECT 1 FROM "MovimientoPuntos" m JOIN "Usuario" u ON u.id=m."usuarioId" WHERE u.nombre=$1', ['Lucía Celi']);
     assert.equal(puntos.length, 1, 'puntos de bienvenida una sola vez');
-    assert.equal((await agente.put('/api/auth/cedula').send({ cedula: '1710034065' })).status, 409, 'verificada: ya no se cambia');
+    assert.equal((await agente.put('/api/v1/auth/cedula').send({ cedula: '1710034065' })).status, 409, 'verificada: ya no se cambia');
     await db.query('DELETE FROM "VerificacionCooperativa"');
   });
 
   await t.test('una cuenta «por crear» se activa y la administración verifica a pedido', async () => {
     const jorge = await entrar('jorge@suma.ec', 'Suma2026!');
-    assert.equal((await jorge.post('/api/auth/cuenta/reconocer').send({})).body.cuentaVerificada, false);
+    assert.equal((await jorge.post('/api/v1/auth/cuenta/reconocer').send({})).body.cuentaVerificada, false);
     const { porCrear } = (await request(appCoop).get('/ventanilla/datos')).body;
     const { numero } = porCrear.find((c) => c.correo === 'jorge@suma.ec');
     assert.equal((await request(appCoop).post(`/ventanilla/cuentas/${numero}/activar`).send({})).status, 200);
     assert.equal((await request(appCoop).post(`/ventanilla/cuentas/${numero}/activar`).send({})).status, 404);
-    assert.equal((await socio.post('/api/cooperativa/verificaciones').send({})).status, 403);
-    const r = await admin.post('/api/cooperativa/verificaciones').send({});
+    assert.equal((await socio.post('/api/v1/cooperativa/verificaciones').send({})).status, 403);
+    const r = await admin.post('/api/v1/cooperativa/verificaciones').send({});
     assert.equal(r.body.nuevosSocios, 1, JSON.stringify(r.body));
     assert.equal(await rol(jorge), 'Socio');
-    const estado = (await admin.get('/api/cooperativa/verificaciones')).body;
+    const estado = (await admin.get('/api/v1/cooperativa/verificaciones')).body;
     assert.equal(estado.conectada, true);
     assert.equal(estado.ultimas[0].origen, 'MANUAL');
   });
@@ -237,7 +237,7 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     assert.equal((await registrar({ ...vieja, correo: 'franklin.nuevo@example.com', celular: '0963521087', codigoReferido: codigo })).status, 201);
     assert.equal((await referidoDe('Franklin Maldonado')).estado, 'EN_REVISION');
     const agente = await entrar('franklin.nuevo@example.com');
-    assert.equal((await agente.put('/api/auth/cedula').send({ cedula: '1137863294' })).status, 200);
+    assert.equal((await agente.put('/api/v1/auth/cedula').send({ cedula: '1137863294' })).status, 200);
     assert.equal((await referidoDe('Franklin Maldonado')).estado, 'RECHAZADO');
     assert.equal(await rol(agente), 'Socio', 'sí es socio, pero no un referido nuevo');
   });
@@ -250,20 +250,20 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
       nombre: 'Mateo', apellidos: 'Rojas Tapia', cedula: mateo.cedula, correo: mateo.correo, telefono: mateo.celular, agencia: 'MATRIZ',
       producto: 'Ahorro', productoAhorro: 'Ahorro Futuro', comentarios: 'Quiero ahorrar', tratamientoDatos: 'SI', noSoyRobot: true, desdeSuma: true,
     };
-    assert.equal((await agente.post('/api/apertura/solicitudes').send({ ...datos, cedula: '1104680135' })).status, 400);
-    assert.equal((await request(app).post('/api/apertura/solicitudes').send(datos)).status, 401);
-    const invalida = await agente.post('/api/apertura/solicitudes').send({ ...datos, tratamientoDatos: 'NO' });
+    assert.equal((await agente.post('/api/v1/apertura/solicitudes').send({ ...datos, cedula: '1104680135' })).status, 400);
+    assert.equal((await request(app).post('/api/v1/apertura/solicitudes').send(datos)).status, 401);
+    const invalida = await agente.post('/api/v1/apertura/solicitudes').send({ ...datos, tratamientoDatos: 'NO' });
     assert.equal(invalida.status, 400);
     assert.ok(invalida.body.campos.tratamientoDatos, 'los errores por campo de la Cooperativa llegan al formulario');
-    const pedida = await agente.post('/api/apertura/solicitudes').send(datos);
+    const pedida = await agente.post('/api/v1/apertura/solicitudes').send(datos);
     assert.equal(pedida.status, 201, JSON.stringify(pedida.body));
     assert.equal(pedida.body.estado, 'RECIBIDA');
-    assert.equal((await agente.post('/api/apertura/solicitudes').send(datos)).status, 409, 'una solicitud a la vez');
+    assert.equal((await agente.post('/api/v1/apertura/solicitudes').send(datos)).status, 409, 'una solicitud a la vez');
     desfase.ms = 31_000;
-    const final = (await agente.get('/api/apertura/solicitudes/' + pedida.body.id)).body;
+    const final = (await agente.get('/api/v1/apertura/solicitudes/' + pedida.body.id)).body;
     assert.equal(final.estado, 'APROBADA');
     assert.match(final.numeroCuenta, /^••••\d{4}$/);
-    assert.equal((await agente.post('/api/auth/cuenta/reconocer').send({})).body.reconocida, true);
+    assert.equal((await agente.post('/api/v1/auth/cuenta/reconocer').send({})).body.reconocida, true);
     assert.equal(await rol(agente), 'Socio');
   });
 
@@ -275,7 +275,7 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     const caida = (await api.procesar(ahora)).verificacion;
     assert.equal(caida.completa, false);
     assert.equal((await referidoDe('María López')).estado, 'EN_REVISION');
-    assert.equal((await maria.post('/api/auth/cuenta/reconocer').send({})).body.motivo, 'SIN_RESPUESTA');
+    assert.equal((await maria.post('/api/v1/auth/cuenta/reconocer').send({})).body.motivo, 'SIN_RESPUESTA');
     cooperativa.url = url;
     assert.equal((await api.procesar(new Date(+ahora + minutos(2)))).verificacion, null, 'espera el intervalo');
     assert.equal((await api.procesar(new Date(+ahora + minutos(6)))).verificacion.completa, true);

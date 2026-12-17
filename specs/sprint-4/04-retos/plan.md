@@ -24,8 +24,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/retos` | módulo `retos` | retos activos con avance del socio |
-| POST/PATCH | `/api/retos` | administrador + `retos` | crear, editar, finalizar |
+| GET | `/api/v1/retos` | módulo `retos` | retos activos con avance del socio |
+| POST/PATCH | `/api/v1/retos` | administrador + `retos` | crear, editar, finalizar |
 
 ## 4. Dominio
 

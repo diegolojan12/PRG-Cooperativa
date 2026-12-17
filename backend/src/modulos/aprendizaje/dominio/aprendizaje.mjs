@@ -74,7 +74,7 @@ export const NIVELES_CURSO = Object.freeze(['Básico', 'Intermedio', 'Avanzado']
 export const validarPortada = (valor) => {
   if (valor === undefined || valor === null || valor === '') return null;
   const v = String(valor).trim();
-  if (v.length > 300 || !/^(\/portadas\/[\w.-]+\.(svg|png|jpg|webp)|\/api\/archivos\/\d+|https:\/\/[^\s<>"]+)$/i.test(v))
+  if (v.length > 300 || !/^(\/portadas\/[\w.-]+\.(svg|png|jpg|webp)|\/api\/v1\/archivos\/\d+|https:\/\/[^\s<>"]+)$/i.test(v))
     fallo('La portada debe ser una imagen subida a la plataforma.', { portada: 'Sube una imagen PNG o JPG.' });
   return v;
 };

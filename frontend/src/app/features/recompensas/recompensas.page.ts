@@ -72,7 +72,7 @@ import { Canje, Catalogo, Premio, RecompensasApi, TONO_CANJE } from './recompens
             <article class="g-card r-premio">
               <div class="r-foto">
                 @if (p.imagenId) {
-                  <img [src]="'/api/archivos/' + p.imagenId" [alt]="p.nombre" loading="lazy" />
+                  <img [src]="'/api/v1/archivos/' + p.imagenId" [alt]="p.nombre" loading="lazy" />
                 } @else {
                   <app-icon name="lucide-regalo" />
                 }

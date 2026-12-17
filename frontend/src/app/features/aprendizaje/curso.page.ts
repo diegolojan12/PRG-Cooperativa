@@ -71,7 +71,7 @@ const SEGUNDOS_REDIRECCION = 5;
                       @if (videoEmbebido(l.leccion); as src) {
                         <div class="a-video"><iframe [src]="src" [title]="'Video: ' + l.leccion.titulo" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
                       } @else if (l.leccion.archivoId) {
-                        <video class="a-video" controls preload="metadata" [src]="'/api/archivos/' + l.leccion.archivoId"></video>
+                        <video class="a-video" controls preload="metadata" [src]="'/api/v1/archivos/' + l.leccion.archivoId"></video>
                       } @else if (l.leccion.url) {
                         <a class="s-secondary" [href]="l.leccion.url" target="_blank" rel="noopener">Ver el video<span class="s-sr-only"> (se abre en otra pestaña)</span><app-icon name="lucide-externo" /></a>
                       }
@@ -368,7 +368,7 @@ const SEGUNDOS_REDIRECCION = 5;
           <h2 id="certTitulo">Tu certificado</h2>
           <app-certificado [nombre]="nombre()" [capacitacion]="c.titulo" [codigo]="cert.codigo" [puntaje]="cert.puntaje" [fecha]="cert.fecha" />
           <div class="s-form-actions">
-            <a class="s-primary" [href]="'/api/certificados/' + cert.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
+            <a class="s-primary" [href]="'/api/v1/certificados/' + cert.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
           </div>
         </app-modal>
       }
@@ -573,7 +573,7 @@ export class CursoPage implements OnInit, OnDestroy {
     const m = /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/.exec(l.url ?? '');
     return m ? this.sanitizer.bypassSecurityTrustResourceUrl('https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&hl=es&cc_lang_pref=es') : null;
   }
-  enlaceArchivo = (l: Leccion) => (l.archivoId ? '/api/archivos/' + l.archivoId : (l.url ?? ''));
+  enlaceArchivo = (l: Leccion) => (l.archivoId ? '/api/v1/archivos/' + l.archivoId : (l.url ?? ''));
   /** Vista previa solo de PDF propios de la plataforma (mismo origen). */
   pdfEmbebido(l: Leccion): SafeResourceUrl | null {
     const url = this.enlaceArchivo(l);

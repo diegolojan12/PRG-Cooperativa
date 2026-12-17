@@ -4,7 +4,7 @@ import { TEMAS } from './dominio/aprendizaje.mjs';
 import { JUEGOS_INICIALES } from './dominio/contenido-inicial.mjs';
 import { ESTADOS_JUEGO, Juego, TIPOS_JUEGO } from './dominio/juegos.mjs';
 
-export function crearJuegos({ db, route, ajustes, acreditar, log, participante, gestor }) {
+export function crearJuegos({ personas, db, route, ajustes, acreditar, log, participante, gestor }) {
   /* ---------- Juegos: gestión ---------- */
   const juego = (fila) =>
     fila && { ...fila, contenido: json(fila.contenido, {}) };
@@ -162,11 +162,7 @@ export function crearJuegos({ db, route, ajustes, acreditar, log, participante, 
   route('post', '/juegos/:id/partidas', async (req, res) => {
     const user = await participante(req, 'juegos');
     const resultado = await db.transaction(async (client) => {
-      await db.query(
-        'SELECT id FROM "Usuario" WHERE id=$1 FOR UPDATE',
-        [user.id],
-        client,
-      );
+      await personas.bloquear(user.id, client);
       const j = await cargarJuego(req.params.id, client);
       if (j.estado !== 'PUBLICADO') fail('Este juego no está disponible.', 404);
       const { aciertos, total } = Juego.corregir(

@@ -27,7 +27,7 @@
     "start:local": "node --env-file=.env dist/main.js",
     "worker": "node --env-file=.env src/worker.mjs",
     "correo:reprocesar": "node --env-file=.env scripts/reprocesar-correos.mjs",
-    "test:sprint": "node --env-file-if-exists=.env --test test/arquitectura.test.mjs test/sprint.test.mjs test/sprint3.test.mjs test/sprint4.test.mjs test/sprint5.test.mjs test/cooperativa.test.mjs test/comunidad-recompensas.test.mjs test/contrato.test.mjs test/avisos-en-vivo.test.mjs",
+    "test:sprint": "node --env-file-if-exists=.env --test test/arquitectura.test.mjs test/sprint.test.mjs test/sprint3.test.mjs test/sprint4.test.mjs test/sprint5.test.mjs test/cooperativa.test.mjs test/comunidad-recompensas.test.mjs test/contrato.test.mjs test/errores.test.mjs test/avisos-en-vivo.test.mjs",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.mjs",
     "admin:email": "node --env-file-if-exists=.env scripts/admin-email.mjs",
     "mail:verify": "node --env-file-if-exists=.env scripts/verificar-correo.mjs",

@@ -29,13 +29,13 @@ Semilla: `backend/src/modulos/accesos/dominio/catalogo-inicial.mjs` (16 módulos
 
 | Método | Ruta | Módulo requerido | Respuestas |
 | ------ | ---- | ---------------- | ---------- |
-| GET | `/api/modulos` | `roles` | 200 |
-| GET | `/api/roles` | `roles` | 200 |
-| GET | `/api/roles/opciones` | `usuarios` | 200 |
-| POST | `/api/roles` | `roles` | 201 · 400 (clave inválida, módulo de administración) · 403 · 409 (duplicado) |
-| PUT | `/api/roles/:rol` | `roles` | 200 · 400 · 403 · 404 |
-| DELETE | `/api/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
-| GET | `/api/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
+| GET | `/api/v1/modulos` | `roles` | 200 |
+| GET | `/api/v1/roles` | `roles` | 200 |
+| GET | `/api/v1/roles/opciones` | `usuarios` | 200 |
+| POST | `/api/v1/roles` | `roles` | 201 · 400 (clave inválida, módulo de administración) · 403 · 409 (duplicado) |
+| PUT | `/api/v1/roles/:rol` | `roles` | 200 · 400 · 403 · 404 |
+| DELETE | `/api/v1/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
+| GET | `/api/v1/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
 
 Autorización: `admin(req, modulo)` / `current(req)` en `modulos/accesos/sesiones.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
 

@@ -8,7 +8,7 @@ import { diaMes, haceCuanto } from '../comunidad/comunidad.api';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ResumenApi } from './resumen.api';
 
-/** Portada de administración: indicadores, actividad y pendientes reales (GET /api/indicadores). */
+/** Portada de administración: indicadores, actividad y pendientes reales (GET /api/v1/indicadores). */
 @Component({
   selector: 'app-admin-resumen',
   imports: [RouterLink, IconComponent, DatePipe, DecimalPipe],

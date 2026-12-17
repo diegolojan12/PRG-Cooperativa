@@ -25,10 +25,10 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/productos` | módulo `productos` | catálogo y mis solicitudes |
-| POST | `/api/productos/solicitudes` | módulo `productos` | 201 · 400 · 409 |
-| GET | `/api/oportunidades` | módulo `oportunidades` | bandeja paginada |
-| PATCH | `/api/oportunidades/:id` | módulo `oportunidades` | estado y nota |
+| GET | `/api/v1/productos` | módulo `productos` | catálogo y mis solicitudes |
+| POST | `/api/v1/productos/solicitudes` | módulo `productos` | 201 · 400 · 409 |
+| GET | `/api/v1/oportunidades` | módulo `oportunidades` | bandeja paginada |
+| PATCH | `/api/v1/oportunidades/:id` | módulo `oportunidades` | estado y nota |
 
 ## 4. Dominio
 

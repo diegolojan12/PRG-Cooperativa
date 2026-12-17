@@ -9,7 +9,6 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 export interface AvisosMovimiento {
-  alTerminarPrecarga(): void;
   alCambiarTema(claro: boolean): void;
   alOcultarCabecera(ocultar: boolean): void;
 }
@@ -18,7 +17,8 @@ const ESCRITORIO = '(min-width: 900px) and (min-height: 600px)';
 const PUNTERO_FINO = '(hover: hover) and (pointer: fine) and (min-width: 900px)';
 const formato = new Intl.NumberFormat('es-EC');
 
-export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): () => void {
+/** @param conEntrada anima la aparición de la portada; falso si ya estaba a la vista (HTML generado). */
+export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos: AvisosMovimiento): () => void {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const raiz = host.querySelector<HTMLElement>('.ld') ?? host;
   const uno = <T extends Element = HTMLElement>(s: string) => raiz.querySelector<T>(s);
@@ -103,11 +103,8 @@ export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): 
     /* ---------- 1. Portada: entrada de letras, textos y teléfono ---------- */
     // Perspectiva propia del teléfono: gira en 3D sin compartir plano con el círculo.
     gsap.set('[data-phone]', { transformPerspective: 1200 });
-    const titulo = SplitText.create(todos('[data-hero-linea]'), {
-      type: 'words,chars',
-      mask: 'chars',
-    });
-    const intro = gsap
+    const titulo = conEntrada && SplitText.create(todos('[data-hero-linea]'), { type: 'words,chars', mask: 'chars' });
+    const intro = titulo && gsap
       .timeline({ paused: true, defaults: { ease: 'expo.out' } })
       .from(titulo.chars, { yPercent: 118, rotate: 9, duration: 1.15, stagger: 0.024 })
       .from('[data-intro]', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.09 }, '-=0.85')
@@ -127,42 +124,7 @@ export function iniciarMovimiento(host: HTMLElement, avisos: AvisosMovimiento): 
     // Los estados iniciales ya están aplicados en línea: se puede quitar el ocultado por CSS.
     raiz.classList.remove('ld--anim');
 
-    const loader = uno('[data-loader]');
-    if (loader) {
-      lenis.stop();
-      const cuenta = uno('[data-cuenta]');
-      const progreso = { v: 0 };
-      gsap
-        .timeline()
-        .from('.ld-loader__barras i', {
-          scaleY: 0,
-          transformOrigin: '50% 100%',
-          stagger: 0.1,
-          duration: 0.7,
-          ease: 'expo.out',
-        })
-        .from('.ld-loader__marca', { yPercent: 110, duration: 0.7, ease: 'expo.out' }, '<0.15')
-        .to(
-          progreso,
-          {
-            v: 100,
-            duration: 1.2,
-            ease: 'power2.inOut',
-            onUpdate: () => {
-              if (cuenta) cuenta.textContent = String(Math.round(progreso.v));
-            },
-          },
-          0,
-        )
-        .to(loader, { yPercent: -100, duration: 0.95, ease: 'expo.inOut' }, '+=0.05')
-        .add(() => void intro.play(), '-=0.55')
-        .add(() => {
-          avisos.alTerminarPrecarga();
-          lenis.start();
-        });
-    } else {
-      intro.play();
-    }
+    if (intro) intro.play();
 
     /* ---------- 2. Portada al hacer scroll: el teléfono gira y el título se separa ---------- */
     gsap

@@ -79,5 +79,5 @@ Las carpetas `entregables/especificaciones/` y `entregables/codigo/specs/` son c
 
 ## Documentación de arquitectura y base de datos (2026-12-14)
 
-- Base `suma` completa y conectada: `npm run db:completa` (idempotente) deja 46 tablas, 13 migraciones y datos de demostración; el backend responde `/api/health` contra ella.
+- Base `suma` completa y conectada: `npm run db:completa` (idempotente) deja 46 tablas, 13 migraciones y datos de demostración; el backend responde `/api/v1/health` contra ella.
 - Documentación: `docs/ARQUITECTURA.md` (matriz de 13 dimensiones, 8 ADR, vistas 4+1), `docs/arquitectura/arquitectura-suma.png`, `docs/base-de-datos/` (README, `esquema.sql`, `modelo-datos.png`) y `README.md` ampliado.

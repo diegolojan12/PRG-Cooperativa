@@ -7,7 +7,7 @@ import { PUNTOS_POR_ACCION } from './modulos/puntos/dominio/movimientos.mjs';
 import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO, TALLERES_INICIALES } from './modulos/aprendizaje/dominio/contenido-inicial.mjs';
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos', 'sprint5-api-v1', 'sprint5-contratos'];
 
 export class Database {
   /**

@@ -1,4 +1,4 @@
-/** Límites de la organización por módulos (ADR-01 y ADR-11): falla si el código se vuelve a mezclar. */
+/** Límites de la organización por módulos (ADR-01, ADR-11 y ADR-14): falla si el código se vuelve a mezclar. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -10,7 +10,8 @@ const archivos = readdirSync(SRC, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && f.name.endsWith('.mjs'))
   .map((f) => {
     const ruta = join(f.parentPath, f.name);
-    const codigo = readFileSync(ruta, 'utf8');
+    // Sin comentarios: los tipos de JSDoc no crean dependencias.
+    const codigo = readFileSync(ruta, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const nombre = relative(SRC, ruta).replaceAll('\\', '/');
     const importa = [...codigo.matchAll(/(?:from|import\()\s*'([^']+)'/g)].map(([, de]) =>
       de.startsWith('.') ? relative(SRC, resolve(dirname(ruta), de)).replaceAll('\\', '/') : de);
@@ -38,19 +39,49 @@ void test('api.mjs solo arma los módulos: no tiene rutas ni consultas', () => {
   assert.doesNotMatch(codigo, /\broute\('|\.query\(|\b(SELECT|INSERT|UPDATE|DELETE)\b/);
 });
 
-void test('cada tabla la modifica un solo módulo', () => {
-  // Las de uso común: bitácora, avisos, parámetros y archivos subidos.
-  const comunes = new Set(['Actividad', 'Notificacion', 'Configuracion', 'Archivo']);
-  // Referidos guarda en «Usuario» el código para invitar y el resultado de validar la cuenta (RF-09, RF-50).
-  const excepciones = new Set(['Usuario: accesos, referidos']);
-  const dueños = {};
+/* ---------- Contratos de datos: cada tabla es de un solo módulo ---------- */
+// Bitácora, avisos y parámetros: cada módulo escribe los suyos y Sistema o Administración los muestran.
+const COMUNES = new Set(['Actividad', 'Notificacion', 'Configuracion']);
+const tablasDe = (codigo) =>
+  [...codigo.matchAll(/\b(?:FROM|JOIN|INTO|UPDATE)\s+"(\w+)"/g)].map(([, tabla]) => tabla).filter((tabla) => !COMUNES.has(tabla));
+
+void test('ningún módulo lee ni modifica las tablas de otro: usa su contrato o una vista pub_', () => {
+  const usan = {};
   for (const { modulo, codigo } of archivos.filter((a) => a.modulo))
-    for (const [, tabla] of codigo.matchAll(/(?:INSERT INTO|UPDATE|DELETE FROM) "(\w+)"/g))
-      if (!comunes.has(tabla)) (dueños[tabla] ??= new Set()).add(modulo);
-  const compartidas = Object.entries(dueños)
-    .filter(([, modulos]) => modulos.size > 1)
-    .map(([tabla, modulos]) => `${tabla}: ${[...modulos].toSorted().join(', ')}`);
-  assert.deepEqual(compartidas.filter((x) => !excepciones.has(x)), []);
+    for (const tabla of tablasDe(codigo)) (usan[tabla] ??= new Set()).add(modulo);
+  assert.ok(Object.keys(usan).length > 20);
+  const compartidas = Object.entries(usan).filter(([, modulos]) => modulos.size > 1).map(([tabla, modulos]) => `${tabla}: ${[...modulos].toSorted().join(', ')}`);
+  assert.deepEqual(compartidas, []);
+});
+
+/* ---------- Arquitectura hexagonal ---------- */
+// Módulos que aún tienen consultas junto a sus rutas. La lista solo puede achicarse.
+const POR_CONVERTIR = ['accesos', 'administracion', 'aprendizaje', 'comunidad', 'sistema'];
+const hexagonales = archivos.filter((a) => a.modulo && !POR_CONVERTIR.includes(a.modulo));
+const capa = (nombre) => /^modulos\/[^/]+\/([^/]+)\//.exec(nombre)?.[1] ?? 'armado';
+
+void test('en los módulos hexagonales el SQL vive solo en repositorios/ y HTTP solo en rutas/', () => {
+  assert.deepEqual([...new Set(hexagonales.map((a) => a.modulo))].toSorted(), ['puntos', 'referidos']);
+  const conSql = hexagonales.filter((a) => capa(a.nombre) !== 'repositorios' && /\.query(Raw)?\(|\b(SELECT|INSERT INTO|DELETE FROM)\b/.test(a.codigo));
+  assert.deepEqual(conSql.map((a) => a.nombre), []);
+  const conHttp = hexagonales.filter((a) => capa(a.nombre) !== 'rutas' && /\broute\('|\bres\.|\breq\./.test(a.codigo));
+  assert.deepEqual(conHttp.map((a) => a.nombre), []);
+});
+
+void test('en los módulos hexagonales las dependencias apuntan hacia el dominio', () => {
+  const puede = {
+    dominio: ['dominio'], aplicacion: ['aplicacion', 'dominio'], rutas: ['dominio'], repositorios: ['dominio'],
+    armado: ['aplicacion', 'dominio', 'rutas', 'repositorios'],
+  };
+  assert.deepEqual(
+    importaciones((a) => hexagonales.includes(a), (i, a) => !i.startsWith('modulos/') || puede[capa(a.nombre)].includes(capa(i))),
+    [],
+  );
+  // Los casos de uso no conocen la base, el servidor web ni librerías: todo les llega por sus puertos.
+  assert.deepEqual(
+    importaciones((a) => hexagonales.includes(a) && capa(a.nombre) === 'aplicacion', (i) => /^(modulos|comun)\//.test(i) || i === 'node:crypto'),
+    [],
+  );
 });
 
 void test('en la web, las pantallas y componentes piden los datos a su archivo *.api.ts (MVVM)', () => {

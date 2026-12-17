@@ -18,7 +18,7 @@ const ACCIONES = {
 };
 
 export function crearMuro({
-  auditar, almacenamiento, current, moderar, esGestion, rate, db, route, demo, log,
+  auditar, guardarArchivo, imagenPropia, current, moderar, esGestion, rate, db, route, demo, log,
   notify, admin,
 }) {
   /** Entra quien ve el muro (socios) o quien lo gestiona (publicaciones). */
@@ -73,7 +73,7 @@ export function crearMuro({
          (SELECT COUNT(*)::int FROM "Comentario" c WHERE c."publicacionId"=p.id AND c.estado='ACTIVA') AS comentarios,
          EXISTS (SELECT 1 FROM "Reaccion" r WHERE r."publicacionId"=p.id AND r."usuarioId"=$1) AS "meGusta",
          EXISTS (SELECT 1 FROM "ReporteContenido" x WHERE x."publicacionId"=p.id AND x."usuarioId"=$1) AS reportada
-       FROM "Publicacion" p JOIN "Usuario" u ON u.id=p."autorId" WHERE ${donde} ${resto}`,
+       FROM "Publicacion" p JOIN pub_persona u ON u.id=p."autorId" WHERE ${donde} ${resto}`,
       [user.id, now(), ...valores],
     );
   const devolver = async (id, user) => vista((await consultar('p.id=$3', [id], user))[0]);
@@ -116,13 +116,7 @@ export function crearMuro({
   async function contenido(req, user, previa = null) {
     const texto = await moderar(req, user, 'publicacion', req.body.texto);
     const imagenId = req.body.imagenId ?? null;
-    if (imagenId !== null && imagenId !== previa?.imagenId) {
-      const [a] = await db.query(
-        `SELECT id FROM "Archivo" WHERE id=$1 AND tipo IN ('image/png','image/jpeg') AND "creadoPor"=$2`,
-        [idDe(imagenId, 'No se encontró la imagen.'), user.id],
-      );
-      if (!a) fail('No se encontró la imagen.', 404);
-    }
+    if (imagenId !== previa?.imagenId) await imagenPropia(imagenId, user.id);
     if (!esGestion(user)) return { oficial: false, categoria: 'COMUNIDAD', titulo: '', texto, imagenId, enlace: null };
     // RF-26-4: lo que publica el equipo de gestión siempre es oficial.
     const titulo = text(req.body.titulo, 80, 'titulo');
@@ -154,12 +148,8 @@ export function crearMuro({
       if (!['comunidad', 'publicaciones', 'recompensas'].some((m) => user.modulos.includes(m))) fail('No tienes permiso para acceder a este módulo.', 403);
       rate(req, 'imagen:' + user.id, 30);
       const [tipo, extension] = tipoDeImagen(req.body);
-      const clave = await almacenamiento.guardar(req.body, extension);
-      const [fila] = await db.query(
-        'INSERT INTO "Archivo" (nombre,tipo,tamano,clave,"creadoPor","creadoEn") VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
-        ['imagen.' + extension, tipo, req.body.length, clave, user.id, now()],
-      );
-      res.status(201).json(fila);
+      const { id } = await guardarArchivo({ nombre: 'imagen.' + extension, tipo, extension, datos: req.body }, user.id);
+      res.status(201).json({ id });
     },
     express.raw({ type: ['image/*', 'application/octet-stream'], limit: IMAGEN_MAX_BYTES + 1 }),
   );
@@ -220,7 +210,7 @@ export function crearMuro({
     const filas = await db.query(
       `SELECT c.id,c.texto,c."creadoEn",c."autorId"=$2 AS mio,u.nombre,
          EXISTS (SELECT 1 FROM "ReporteContenido" x WHERE x."comentarioId"=c.id AND x."usuarioId"=$2) AS reportado
-       FROM "Comentario" c JOIN "Usuario" u ON u.id=c."autorId" WHERE c."publicacionId"=$1 AND c.estado='ACTIVA' ORDER BY c.id LIMIT 200`,
+       FROM "Comentario" c JOIN pub_persona u ON u.id=c."autorId" WHERE c."publicacionId"=$1 AND c.estado='ACTIVA' ORDER BY c.id LIMIT 200`,
       [p.id, user.id],
     );
     res.json(filas.map(({ nombre, ...c }) => ({ ...c, autor: firma(nombre) })));
@@ -288,7 +278,7 @@ export function crearMuro({
         (SELECT COALESCE(json_object_agg(m.motivo,m.n),'{}'::json) FROM
           (SELECT motivo,COUNT(*)::int AS n FROM "ReporteContenido" r WHERE r."${tipo}Id"=x.id AND NOT r.resuelto GROUP BY motivo) m) AS motivos,
         (SELECT COUNT(*)::int FROM "ReporteContenido" r WHERE r."${tipo}Id"=x.id AND NOT r.resuelto) AS reportes
-      FROM "${TABLAS[tipo]}" x JOIN "Usuario" u ON u.id=x."autorId"
+      FROM "${TABLAS[tipo]}" x JOIN pub_persona u ON u.id=x."autorId"
       WHERE x.estado='OCULTA' OR (x.estado='ACTIVA' AND EXISTS (SELECT 1 FROM "ReporteContenido" r WHERE r."${tipo}Id"=x.id AND NOT r.resuelto))`;
     res.json({
       items: await db.query(
@@ -317,7 +307,7 @@ export function crearMuro({
 
   async function sembrar() {
     if (!demo || (await db.query('SELECT 1 FROM "Publicacion" LIMIT 1')).length) return;
-    const [gestor] = await db.query(`SELECT id FROM "Usuario" WHERE rol='GESTOR' ORDER BY id LIMIT 1`);
+    const [gestor] = await db.query(`SELECT id FROM pub_persona WHERE rol='GESTOR' ORDER BY id LIMIT 1`);
     if (!gestor) return;
     for (const [i, p] of PUBLICACIONES_DEMO.entries())
       await db.query(

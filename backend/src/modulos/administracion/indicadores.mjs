@@ -1,49 +1,31 @@
 import { csv, fail, now } from '../../comun/entrada.mjs';
 import { ESTADOS_REFERIDO, Referido } from '../referidos/dominio/referidos.mjs';
 
-const STATES = Referido.estados;
-
-export function rutasIndicadores({ db, route, log, reportes, current, ROLES_PARTICIPANTES, admin }) {
+export function rutasIndicadores({ route, log, reportes, fuentes, current, admin }) {
   async function indicadores() {
-    const refs = await db.query('SELECT estado FROM "Referido" WHERE "eliminadoEn" IS NULL');
-    const aprobados = refs.filter((x) => x.estado === ESTADOS_REFERIDO.EXITOSO).length;
-    const inicioMes = `${now().slice(0, 7)}-01T00:00:00.000Z`;
-    // RF-45-1 y Acta: usuario activo = realizó al menos 1 actividad en el mes. Entrar o
-    // salir de la plataforma no cuenta como actividad.
-    const [activos] = await db.query(
-      'SELECT COUNT(DISTINCT a."usuarioId") AS total FROM "Actividad" a WHERE a.accion NOT IN ($1,$2) AND a.fecha>=$3 AND a."usuarioId" IN (SELECT id FROM "Usuario" WHERE rol IN (' + ROLES_PARTICIPANTES + '))',
-      ['Inicio de sesión', 'Cierre de sesión', inicioMes],
-    );
-    const [socios] = await db.query(
-      'SELECT COUNT(*) AS registrados, COUNT(*) FILTER (WHERE activo=$1 AND rol IN (' + ROLES_PARTICIPANTES + ')) AS total FROM "Usuario"',
-      [true],
-    );
-    // Sin revisión humana: se vigilan las validaciones en reintento técnico (RF-50-2).
-    const [tecnicas] = await db.query(
-      `SELECT (SELECT COUNT(*) FROM "ValidacionCuenta" WHERE estado='PENDIENTE' AND "tipoCausa"='TECNICA')
-        + (SELECT COUNT(*) FROM "Referido" WHERE "eliminadoEn" IS NULL AND estado IN ('INICIAL','EN_REVISION') AND "tipoCausa"='TECNICA') AS total`,
-    );
-    const puntos = await reportes.puntos();
+    const mes = now().slice(0, 7);
+    const referidos = await fuentes.referidos.resumen(mes);
+    const aprobados = referidos.estados[ESTADOS_REFERIDO.EXITOSO] ?? 0;
+    const { registrados, sociosActivos } = await fuentes.personas.resumen();
+    const puntos = await fuentes.puntos.puntos();
     return {
       generadoEn: now(),
-      usuariosRegistrados: Number(socios.registrados),
-      sociosActivos: Number(socios.total),
-      incidenciasTecnicas: Number(tecnicas.total),
-      estados: Object.fromEntries(
-        STATES.map((s) => [s, refs.filter((x) => x.estado === s).length]),
-      ),
+      usuariosRegistrados: registrados,
+      sociosActivos,
+      incidenciasTecnicas: await fuentes.referidos.incidenciasTecnicas(),
+      estados: Object.fromEntries(Referido.estados.map((s) => [s, referidos.estados[s] ?? 0])),
       indicadores: [
-        { id: 'referidos', etiqueta: 'Referidos registrados', valor: refs.length, unidad: '' },
+        { id: 'referidos', etiqueta: 'Referidos registrados', valor: referidos.total, unidad: '' },
         {
           id: 'aprobados',
           etiqueta: '% de referidos exitosos',
-          valor: refs.length ? Math.round((aprobados / refs.length) * 1000) / 10 : 0,
+          valor: referidos.total ? Math.round((aprobados / referidos.total) * 1000) / 10 : 0,
           unidad: '%',
         },
         {
           id: 'activos',
           etiqueta: 'Usuarios activos en el mes',
-          valor: Number(activos.total),
+          valor: await fuentes.personas.conActividad(`${mes}-01T00:00:00.000Z`, now()),
           unidad: '',
         },
         {
@@ -53,11 +35,11 @@ export function rutasIndicadores({ db, route, log, reportes, current, ROLES_PART
           unidad: 'pts',
         },
         { id: 'canjeados', etiqueta: 'Puntos canjeados', valor: puntos.canjeados, unidad: 'pts' },
-        { id: 'talleres', etiqueta: 'Inscripciones a talleres', valor: puntos.inscripciones, unidad: '' },
+        { id: 'talleres', etiqueta: 'Inscripciones a talleres', valor: await fuentes.aprendizaje.inscripcionesTaller(), unidad: '' },
       ],
       costoPorCaptacion: await reportes.costoPorCaptacion(puntos.porReferidos, aprobados),
       participacion: await reportes.participacion(),
-      portada: await reportes.portada(ROLES_PARTICIPANTES),
+      portada: await reportes.portada(),
     };
   }
   route('get', '/indicadores', async (req, res) => {

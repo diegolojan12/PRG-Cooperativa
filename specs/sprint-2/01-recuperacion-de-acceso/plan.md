@@ -22,8 +22,8 @@ Constantes en `modulos/accesos/`: `RECUPERACION_MS` 30 min (`recuperacion.mjs`) 
 
 | Método | Ruta | Respuestas |
 | ------ | ---- | ---------- |
-| POST | `/api/auth/forgot` | 200 siempre (no revela si el correo existe) · 429 (límite por IP) |
-| POST | `/api/auth/reset` | 200 (revoca sesiones y 2FA) · 400 (token inválido, usado o vencido, o contraseña débil) |
+| POST | `/api/v1/auth/forgot` | 200 siempre (no revela si el correo existe) · 429 (límite por IP) |
+| POST | `/api/v1/auth/reset` | 200 (revoca sesiones y 2FA) · 400 (token inválido, usado o vencido, o contraseña débil) |
 
 `createResetLink()` borra el enlace anterior del usuario antes de crear el nuevo, dentro de una transacción.
 

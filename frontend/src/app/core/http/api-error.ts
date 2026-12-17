@@ -12,15 +12,14 @@ export interface ErrorApi {
 export function leerError(error: unknown): ErrorApi {
   if (error instanceof HttpErrorResponse) {
     const body = (error.error ?? {}) as {
-      message?: string | string[];
+      detail?: string;
       campos?: Record<string, string>;
       bloqueadoHasta?: string;
     };
-    const message = Array.isArray(body.message) ? body.message.join('. ') : body.message;
     return {
       status: error.status,
       mensaje:
-        message ||
+        body.detail ||
         (error.status === 0
           ? 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.'
           : 'No se pudo completar la operación. Vuelve a intentarlo.'),

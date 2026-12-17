@@ -18,7 +18,7 @@ import { AuthPreviewComponent } from './auth-preview.component';
           <form (submit)="$event.preventDefault(); verificar(codigo.value)" novalidate>
             <div class="campo" [class.error]="!!error()">
               <label for="certCodigo">Código del certificado</label>
-              <input #codigo id="certCodigo" maxlength="40" autocomplete="off" placeholder="SUMA-XXXXX-XXXXX" [value]="inicial()" aria-describedby="certAyuda certError" [attr.aria-invalid]="!!error()" />
+              <input #codigo id="certCodigo" maxlength="40" autocomplete="off" placeholder="SUMA-XXXXX-XXXXX" [attr.value]="inicial()" aria-describedby="certAyuda certError" [attr.aria-invalid]="!!error()" />
               <span id="certAyuda" class="ayuda">Formato SUMA-XXXXX-XXXXX.</span>
               @if (error()) {
                 <span id="certError" class="msgError" role="alert">{{ error() }}</span>

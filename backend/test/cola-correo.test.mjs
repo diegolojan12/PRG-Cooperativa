@@ -91,7 +91,8 @@ void test('RNF-14: cola de correos con BullMQ sobre PostgreSQL', async (t) => {
       assert.deepEqual([fila.causa, fila.intentos], ['ECONNECTION', 4]);
       assert.equal(avisos.length, 1);
       assert.ok(!avisos[0].includes('persona@example.com'));
-      await db.queryRaw(`UPDATE "CorreoPendiente" SET estado='PENDIENTE'`);
+      assert.deepEqual(await bandeja.estado(), { atrasados: 0, fallidosHoy: 1, reenviables: 1, causa: 'ECONNECTION' });
+      assert.equal(await bandeja.reprocesar(), 1);
       await terminados('ENVIADO');
       await detener();
       await limpiar();
@@ -120,7 +121,7 @@ void test('RNF-14: cola de correos con BullMQ sobre PostgreSQL', async (t) => {
       await Promise.all(detener.map((d) => d()));
       assert.equal(enviados.length, 60);
       assert.equal(new Set(enviados).size, 60);
-      assert.equal(await bandeja.atrasados(), 0);
+      assert.equal((await bandeja.estado()).atrasados, 0);
     });
   } finally {
     await db.close();

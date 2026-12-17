@@ -176,7 +176,7 @@ export const TIPO_LECCION: Record<string, string> = { VIDEO: 'Video', PDF: 'Desc
           <h2 id="certTitulo">Tu certificado</h2>
           <app-certificado [nombre]="nombre()" [capacitacion]="c.titulo" [codigo]="cert.codigo" [puntaje]="cert.puntaje" [fecha]="cert.fecha" />
           <div class="s-form-actions">
-            <a class="s-primary" [href]="'/api/certificados/' + cert.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
+            <a class="s-primary" [href]="'/api/v1/certificados/' + cert.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
           </div>
         </app-modal>
       }

@@ -7,7 +7,7 @@ import { ESTADOS_ABIERTOS, ESTADOS_REFERIDO } from './referidos.mjs';
  * RF-05-4, RF-11-4, RF-50, RF-50-2 · HU-015, HU-016, HU-021.
  *
  * Solo reglas: no consulta la base ni la fuente institucional. La orquestación transaccional
- * vive en ../validacion.mjs (ValidacionAutomatica).
+ * vive en ../aplicacion/validacion.mjs (ValidacionAutomatica).
  */
 
 /** Versión de la regla que queda en la bitácora con cada intento (RF-42-1). */

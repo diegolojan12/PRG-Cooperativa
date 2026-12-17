@@ -1,21 +1,23 @@
 /**
  * Servidor del frontend para el laboratorio (sin Docker, sin dependencias extra).
  *
- *  - Sirve la web compilada (dist/frontend/browser) con "fallback" a index.html para las rutas de Angular.
+ *  - Sirve la web compilada (dist/frontend/browser): las páginas públicas con su HTML ya generado (SSG),
+ *    el panel con la base vacía que completa el navegador (CSR) y lo demás con un 404 real.
  *  - Reenvía /api/* al backend, que puede estar en OTRA computadora (BACKEND_URL).
  *    Así el navegador solo habla con este servidor: no hay problemas de CORS ni de cookies entre equipos.
  *
  * Variables (todas opcionales):
- *   PORT=4200  HOST=0.0.0.0  BACKEND_URL=http://localhost:3000
+ *   PORT=4200  HOST=0.0.0.0  BACKEND_URL=http://localhost:3000  WEB_DIR=dist/frontend/browser
  */
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { pipeline } from 'node:stream';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-const RAIZ = resolve(fileURLToPath(new URL('.', import.meta.url)), 'dist/frontend/browser');
+const RAIZ = resolve(fileURLToPath(new URL('.', import.meta.url)), process.env.WEB_DIR || 'dist/frontend/browser');
 const PUERTO = Number(process.env.PORT || 4200);
 const HOST = process.env.HOST || '0.0.0.0';
 const BACKEND = new URL(process.env.BACKEND_URL || 'http://localhost:3000');
@@ -26,7 +28,11 @@ const TIPOS = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-if (!existsSync(join(RAIZ, 'index.html'))) {
+/** El panel depende de quién inició sesión; «internas» son enlaces antiguos que Angular redirige. */
+const SOLO_NAVEGADOR = /^\/(panel|internas|index\.html)(\/|$)/;
+const esArchivo = (ruta) => existsSync(ruta) && statSync(ruta).isFile();
+
+if (!existsSync(join(RAIZ, 'index.csr.html'))) {
   console.error('No encuentro la web compilada. Ejecuta primero: npm run build');
   process.exit(1);
 }
@@ -60,23 +66,61 @@ function reenviar(req, res) {
   req.pipe(salida);
 }
 
+/** Los textos viajan comprimidos. Se comprime una vez por archivo y se guarda en memoria. */
+const COMPRIMIBLE = /\.(html|js|mjs|css|json|webmanifest|svg|txt)$/;
+const comprimidos = new Map();
+function comprimir(archivo, modo) {
+  const clave = `${modo}:${archivo}:${statSync(archivo).mtimeMs}`;
+  if (!comprimidos.has(clave)) {
+    const datos = readFileSync(archivo);
+    comprimidos.set(clave, modo === 'br'
+      ? brotliCompressSync(datos, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } })
+      : gzipSync(datos));
+  }
+  return comprimidos.get(clave);
+}
+
 function servirArchivo(req, res) {
-  const ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  let ruta;
+  try {
+    ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   let archivo = join(RAIZ, ruta);
-  if (!archivo.startsWith(RAIZ)) {
+  if (archivo !== RAIZ && !archivo.startsWith(RAIZ + sep) && archivo !== RAIZ + sep) {
     res.writeHead(403).end();
     return;
   }
-  const esActivo = existsSync(archivo) && statSync(archivo).isFile();
-  if (!esActivo) archivo = join(RAIZ, 'index.html'); // rutas de Angular
+  let estado = 200;
+  if (!esArchivo(archivo)) {
+    if (esArchivo(join(archivo, 'index.html'))) archivo = join(archivo, 'index.html'); // página generada
+    else if (SOLO_NAVEGADOR.test(ruta.replaceAll('\\', '/'))) archivo = join(RAIZ, 'index.csr.html');
+    else {
+      estado = 404;
+      archivo = join(RAIZ, 'pagina-no-encontrada/index.html');
+    }
+  }
   const tipo = TIPOS[extname(archivo)] ?? 'application/octet-stream';
   // Los archivos con hash en el nombre no cambian nunca; index.html y el service worker sí.
   const inmutable = /-[A-Za-z0-9_]{8}\.(js|css)$/.test(archivo);
-  res.writeHead(200, {
+  const cabeceras = {
     'Content-Type': tipo,
     'Cache-Control': inmutable ? 'public, max-age=31536000, immutable' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
-  });
+  };
+  if (COMPRIMIBLE.test(archivo)) {
+    cabeceras.Vary = 'Accept-Encoding';
+    const modo = /\b(br|gzip)\b/.exec(req.headers['accept-encoding']?.replace(/.*\bbr\b.*/, 'br') ?? '')?.[1];
+    if (modo) {
+      const datos = comprimir(archivo, modo);
+      res.writeHead(estado, { ...cabeceras, 'Content-Encoding': modo, 'Content-Length': datos.length });
+      res.end(req.method === 'HEAD' ? undefined : datos);
+      return;
+    }
+  }
+  res.writeHead(estado, cabeceras);
   if (req.method === 'HEAD') res.end();
   else createReadStream(archivo).pipe(res);
 }

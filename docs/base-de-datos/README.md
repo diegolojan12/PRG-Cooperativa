@@ -16,7 +16,7 @@ npm run db:completa   # migraciones + datos de partida + demostración
 
 `npm run db:completa` ([base-completa.mjs](../../backend/scripts/base-completa.mjs)) es **idempotente**: se puede repetir sin duplicar datos. Hace lo siguiente:
 
-1. Aplica las 16 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
+1. Aplica las 20 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
 2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos, convenios, premios y publicaciones oficiales.
 3. Carga una réplica institucional de demostración si no hay ninguna.
 4. Imprime el resumen de conexión (sin contraseña), tablas, relaciones y filas por grupo, y las cuentas de prueba.

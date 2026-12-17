@@ -22,6 +22,7 @@ export function crearAvisoPrivacidad({ db, route, admin, log }) {
     return 0;
   };
   route('get', '/auth/aviso-privacidad', async (_, res) => {
+    res.set('Cache-Control', 'no-cache'); // se guarda, pero siempre se confirma que siga vigente (304)
     res.json(await avisoVigente());
   });
 

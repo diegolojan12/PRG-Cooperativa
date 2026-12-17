@@ -3,7 +3,7 @@ import { fail, idDe, json, now, pagina } from '../../comun/entrada.mjs';
 import { CONVENIOS_INICIALES } from './dominio/convenios-iniciales.mjs';
 import { CANALES, ESTADOS_SOLICITUD, HORARIOS, PRODUCTOS_INICIALES, SolicitudContacto } from './dominio/oportunidades.mjs';
 
-export function crearAsesoria({ db, route, ajustes, saldo, log, notify, participante, current, esGestion }) {
+export function crearAsesoria({ db, personas, route, ajustes, saldo, log, notify, participante, current, esGestion }) {
   /* ---------- HU-065 / HU-066: productos y asesor comercial ---------- */
   route('get', '/productos', async (req, res) => {
     const user = await participante(req, 'productos');
@@ -36,10 +36,7 @@ export function crearAsesoria({ db, route, ajustes, saldo, log, notify, particip
       [user.id, producto.clave, datos.canal, datos.horario, datos.mensaje, fecha],
     );
     await log(req, user, 'Solicitud de contacto creada', producto.nombre + ' · ' + CANALES[datos.canal], undefined, { objetivoId: fila.id });
-    const asesores = await db.query(
-      `SELECT u.id FROM "Usuario" u JOIN "RolPermiso" p ON p.rol=u.rol WHERE u.activo AND p.modulos::jsonb ? 'oportunidades' AND u.rol IN (SELECT clave FROM "Rol" WHERE NOT "alcanceGlobal")`,
-    );
-    for (const a of asesores) await notify(a.id, 'Nueva solicitud de contacto', producto.nombre + ' · ' + CANALES[datos.canal] + ' · ' + HORARIOS[datos.horario]);
+    for (const asesor of await personas.conModulo('oportunidades', 'equipo')) await notify(asesor, 'Nueva solicitud de contacto', producto.nombre + ' · ' + CANALES[datos.canal] + ' · ' + HORARIOS[datos.horario]);
     await notify(user.id, 'Recibimos tu solicitud', 'Un asesor te contactará por ' + CANALES[datos.canal].toLowerCase() + ' sobre ' + producto.nombre + '.');
     res.status(201).json({ id: fila.id });
   });
@@ -54,8 +51,8 @@ export function crearAsesoria({ db, route, ajustes, saldo, log, notify, particip
     const [{ total }] = await db.query(`SELECT COUNT(*) AS total FROM "SolicitudContacto" s ${where}`, filtros);
     const filas = await db.query(
       `SELECT s.*, p.nombre AS "productoNombre", u.nombre, u.correo, u.celular, u.provincia, a.nombre AS "asesorNombre"
-       FROM "SolicitudContacto" s JOIN "ProductoCooperativa" p ON p.clave=s.producto JOIN "Usuario" u ON u.id=s."usuarioId"
-       LEFT JOIN "Usuario" a ON a.id=s."asesorId" ${where} ORDER BY (s.estado='NUEVA') DESC, s."actualizadoEn" DESC LIMIT 20 OFFSET ${(actual - 1) * 20}`,
+       FROM "SolicitudContacto" s JOIN "ProductoCooperativa" p ON p.clave=s.producto JOIN pub_persona u ON u.id=s."usuarioId"
+       LEFT JOIN pub_persona a ON a.id=s."asesorId" ${where} ORDER BY (s.estado='NUEVA') DESC, s."actualizadoEn" DESC LIMIT 20 OFFSET ${(actual - 1) * 20}`,
       filtros,
     );
     const conteos = await db.query('SELECT estado, COUNT(*) AS n FROM "SolicitudContacto" GROUP BY estado');

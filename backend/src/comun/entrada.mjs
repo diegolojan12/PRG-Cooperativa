@@ -3,8 +3,8 @@ import { cedulaValida } from './dominio/cedula.mjs';
 import { errorDeDominio } from './dominio/errores.mjs';
 
 export const now = () => new Date().toISOString();
-export const fail = (message, status = 400, campos) => {
-  throw errorDeDominio(message, status, campos);
+export const fail = (message, status = 400, campos, datos) => {
+  throw errorDeDominio(message, status, campos, datos);
 };
 /** RNF-12: rechaza etiquetas o código incrustado en campos de texto. */
 export const text = (value, max = 200, campo) => {

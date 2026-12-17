@@ -1,8 +1,28 @@
 /** Entrada HTTP común: cabeceras, origen permitido, límite por IP y respuesta de los errores. */
+import { randomUUID } from 'node:crypto';
+import { STATUS_CODES } from 'node:http';
 import express from 'express';
 import { fail } from './entrada.mjs';
 
-export function crearServidor() {
+const REINTENTAR_S = 30;
+
+/** Todos los errores salen con el mismo formato: application/problem+json (RFC 9457). */
+function responderError(res, { status, message, campos, datos }, id) {
+  if (status === 503 && !res.get('Retry-After')) res.set('Retry-After', String(REINTENTAR_S));
+  res.set('Cache-Control', 'no-store');
+  res.status(status).type('application/problem+json').send(JSON.stringify({
+    type: 'about:blank',
+    title: STATUS_CODES[status] ?? 'Error',
+    status,
+    detail: message,
+    ...(campos ? { campos } : {}),
+    ...(id ? { instance: 'urn:uuid:' + id } : {}),
+    ...datos,
+  }));
+}
+
+/** @param opciones.traducirError convierte los fallos de la infraestructura en errores con estado HTTP */
+export function crearServidor({ traducirError = (error) => error } = {}) {
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
   router.use((req, res, next) => {
@@ -10,9 +30,9 @@ export function crearServidor() {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
       const allowed = new URL(process.env.FRONTEND_URL || 'http://localhost:4200').origin;
       if (req.headers.origin && req.headers.origin !== allowed)
-        return res.status(403).json({ message: 'Origen no permitido.' });
+        return responderError(res, { status: 403, message: 'Origen no permitido.' });
       if (req.headers['sec-fetch-site'] === 'cross-site')
-        return res.status(403).json({ message: 'Solicitud no permitida.' });
+        return responderError(res, { status: 403, message: 'Solicitud no permitida.' });
     }
     next();
   });
@@ -38,29 +58,31 @@ export function crearServidor() {
       bucket = { start: stamp, count: 0 };
       buckets.set(id, bucket);
     }
-    if (++bucket.count > limit) fail('Demasiados intentos. Vuelve a intentarlo en 15 minutos.', 429);
+    if (++bucket.count > limit) {
+      req.res.set('Retry-After', String(Math.ceil((bucket.start + 15 * 60 * 1000 - stamp) / 1000)));
+      fail('Demasiados intentos. Vuelve a intentarlo en 15 minutos.', 429);
+    }
     if (buckets.size > 5000)
       for (const [id, b] of buckets) if (stamp - b.start > 15 * 60 * 1000) buckets.delete(id);
   }
 
   /** Va al final, cuando todos los módulos ya registraron sus rutas. */
   const cerrarRutas = () => {
-    router.use((_req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
-    router.use((error, _req, res, _next) => {
-      const duplicate =
-        error.code === '23505';
-      const status = duplicate ? 409 : error.status || 500;
-      if (error.type === 'entity.too.large') error.message = 'El archivo supera 50 MB.';
-      if (status >= 500) console.error('Error API:', error.message);
-      res.status(status).json({
-        message: duplicate
-          ? 'Ese correo ya está registrado. Usa otro correo.'
-          : status >= 500
-            ? 'No se pudo completar la operación. Inténtalo de nuevo.'
-            : error.message,
-        ...(duplicate ? { campos: { correo: 'Ese correo ya existe. Escribe uno diferente.' } } : {}),
-        ...(error.campos ? { campos: error.campos } : {}),
-      });
+    router.use((_req, res) => responderError(res, { status: 404, message: 'Ruta no encontrada.' }));
+    router.use((original, req, res, _next) => {
+      if (res.headersSent) return res.destroy();
+      const error = traducirError(original);
+      const status = error.status || 500;
+      if (status < 500 || error.status === 503) {
+        if (original !== error && status === 503) console.error('Base de datos:', original.code);
+        const message = error.type === 'entity.too.large' ? 'El archivo supera 50 MB.'
+          : error.type === 'entity.parse.failed' ? 'El contenido enviado no es un JSON válido.' : error.message;
+        return responderError(res, { status, message, campos: error.campos, datos: error.datos });
+      }
+      // La persona recibe un identificador, no el detalle; con él se busca el fallo en el registro.
+      const id = randomUUID();
+      console.error(`Error API ${id} ${req.method} ${req.route?.path ?? req.path}:`, original.message);
+      return responderError(res, { status, message: 'No se pudo completar la operación. Inténtalo de nuevo.' }, id);
     });
   };
 

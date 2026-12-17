@@ -23,7 +23,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| POST | `/api/usuarios/:id/ajuste-puntos` | administrador + `usuarios` | `{cantidad, motivo}` · 200 · 400 · 404 · 409 |
+| POST | `/api/v1/usuarios/:id/ajuste-puntos` | administrador + `usuarios` | `{cantidad, motivo}` · 200 · 400 · 404 · 409 |
 
 ## 4. Dominio
 

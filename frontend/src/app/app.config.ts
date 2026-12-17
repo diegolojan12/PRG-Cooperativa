@@ -6,7 +6,9 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -16,10 +18,15 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/http/auth.interceptor';
 import { InstalarAppService } from './core/pwa/instalar-app.service';
+import { MetadatosStrategy } from './core/seo/metadatos.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Las páginas públicas llegan con su HTML listo: Angular lo aprovecha en lugar de volver a crearlo,
+    // y repite los clics que la persona hizo mientras cargaba.
+    provideClientHydration(withEventReplay()),
+    { provide: TitleStrategy, useExisting: MetadatosStrategy },
     provideRouter(
       routes,
       withComponentInputBinding(),

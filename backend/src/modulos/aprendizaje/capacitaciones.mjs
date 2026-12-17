@@ -7,7 +7,7 @@ import {
   TIPOS_PREGUNTA,
 } from './dominio/aprendizaje.mjs';
 
-export function crearCapacitaciones({ valoracionDe, current, participante, esGestion, db, route, ajustes, acreditar, log, gestor }) {
+export function crearCapacitaciones({ personas, valoracionDe, current, participante, esGestion, db, route, ajustes, acreditar, log, gestor }) {
   /* ---------- HU-039 / HU-040: capacitaciones por módulos (RF-21, RF-22) ---------- */
   const conPreguntas = (p) => ({ ...p, opciones: json(p.opciones), correctas: json(p.correctas) });
   const cargarCapacitacion = async (id, client) => {
@@ -16,7 +16,7 @@ export function crearCapacitaciones({ valoracionDe, current, participante, esGes
     const modulos = await db.query('SELECT * FROM "ModuloCapacitacion" WHERE "capacitacionId"=$1 ORDER BY orden, id', [id], client);
     const materiales = await db.query(
       `SELECT m.*, a.nombre AS "archivoNombre", a.tipo AS "archivoTipo" FROM "MaterialCapacitacion" m
-       LEFT JOIN "Archivo" a ON a.id=m."archivoId" WHERE "capacitacionId"=$1 ORDER BY orden, m.id`,
+       LEFT JOIN pub_archivo a ON a.id=m."archivoId" WHERE "capacitacionId"=$1 ORDER BY orden, m.id`,
       [id],
       client,
     );
@@ -278,7 +278,7 @@ export function crearCapacitaciones({ valoracionDe, current, participante, esGes
     await cargarCapacitacion(id);
     const modulo = await moduloDelCurso(id, req.body.moduloId);
     if (!modulo) fail('Elige el módulo de la lección.', 400, { moduloId: 'Elige un módulo.' });
-    if (m.archivoId && !(await db.query('SELECT 1 FROM "Archivo" WHERE id=$1', [m.archivoId])).length) fail('No se encontró el archivo.', 404);
+    if (m.archivoId && !(await db.query('SELECT 1 FROM pub_archivo WHERE id=$1', [m.archivoId])).length) fail('No se encontró el archivo.', 404);
     const [fila] = await db.query(
       `INSERT INTO "MaterialCapacitacion" ("capacitacionId","moduloId",tipo,titulo,url,"archivoId",contenido,transcripcion,minutos,orden)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,(SELECT COALESCE(MAX(orden),0)+1 FROM "MaterialCapacitacion" WHERE "capacitacionId"=$1)) RETURNING *`,
@@ -330,7 +330,7 @@ export function crearCapacitaciones({ valoracionDe, current, participante, esGes
     const id = idDe(req.params.id);
     if (!req.body.respuestas || typeof req.body.respuestas !== 'object' || Array.isArray(req.body.respuestas)) fail('Envía tus respuestas.');
     const resultado = await db.transaction(async (client) => {
-      await db.query('SELECT id FROM "Usuario" WHERE id=$1 FOR UPDATE', [user.id], client);
+      await personas.bloquear(user.id, client);
       const c = await cargarCapacitacion(id, client);
       if (c.estado !== 'PUBLICADA') fail('Esta capacitación no está disponible.', 404);
       const ins = await inscripcionDe(user.id, id, client, true);
@@ -395,7 +395,7 @@ export function crearCapacitaciones({ valoracionDe, current, participante, esGes
   route('get', '/certificados/:codigo/pdf', async (req, res) => {
     const user = await current(req, 'aprende');
     const [x] = await db.query(
-      `SELECT x.*, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN "Usuario" u ON u.id=x."usuarioId"
+      `SELECT x.*, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId"
        WHERE x.codigo=$1 AND x."usuarioId"=$2`,
       [String(req.params.codigo).slice(0, 40), user.id],
     );
@@ -418,7 +418,7 @@ export function crearCapacitaciones({ valoracionDe, current, participante, esGes
   route('get', '/certificados/verificar/:codigo', async (req, res) => {
     const codigo = String(req.params.codigo).trim().toUpperCase().slice(0, 40);
     const [x] = await db.query(
-      `SELECT x.fecha, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN "Usuario" u ON u.id=x."usuarioId" WHERE x.codigo=$1`,
+      `SELECT x.fecha, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId" WHERE x.codigo=$1`,
       [codigo],
     );
     res.json(x ? { valido: true, codigo, nombre: nombreDePila(x.nombre), capacitacion: x.titulo, fecha: x.fecha } : { valido: false, codigo });

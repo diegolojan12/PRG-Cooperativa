@@ -6,10 +6,11 @@ API REST de SUMA en Node.js 24 sobre PostgreSQL.
 
 | Carpeta / archivo | Qué contiene |
 | --- | --- |
-| `src/main.ts` | Arranque con NestJS: cabeceras de seguridad (helmet), CORS y montaje de la API en `/api`. |
+| `src/main.ts` | Arranque con NestJS: cabeceras de seguridad (helmet), CORS y montaje de la API en `/api/v1`. |
 | `src/app.module.ts` | Módulo raíz de Nest (observabilidad opcional con NestJS Observe). |
 | `src/api.mjs` | Arma la aplicación: crea cada módulo y le entrega lo que necesita. No tiene rutas ni consultas. |
-| `src/modulos/<módulo>/` | Rutas y casos de uso de un área: accesos, referidos, puntos, aprendizaje, comunidad, administración y sistema. |
+| `src/modulos/<módulo>/` | Un área: accesos, referidos, puntos, aprendizaje, comunidad, administración y sistema. Cada tabla es de un solo módulo. |
+| `src/modulos/{puntos,referidos}/` | Hexagonales (ADR-14): `aplicacion/` (casos de uso y `puertos.mjs`), `rutas/` (HTTP), `repositorios/` (SQL) y `modulo.mjs`, que los conecta y define qué pueden usar los demás. Los otros módulos se convierten con esta misma forma. |
 | `src/modulos/<módulo>/dominio/` | Reglas de negocio (Rol, Usuario, Referido…), sin framework, base de datos ni red. |
 | `src/comun/` | Lo que usan todos: entrada HTTP, validación de campos, bitácora, avisos, cifrado y fechas. |
 | `src/database.mjs` | Acceso a PostgreSQL con SQL parametrizado (`pg`), cifrado de datos personales y aplicación de migraciones. |

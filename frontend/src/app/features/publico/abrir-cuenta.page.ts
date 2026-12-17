@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
@@ -30,7 +30,7 @@ type Campo =
   templateUrl: './abrir-cuenta.page.html',
   styleUrl: './abrir-cuenta.page.css',
 })
-export class AbrirCuentaPage implements OnInit {
+export class AbrirCuentaPage {
   private api = inject(ReferidosApi);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -85,9 +85,11 @@ export class AbrirCuentaPage implements OnInit {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.detener());
+    // Solo en el navegador: al construir la página no hay servidor al que preguntar.
+    afterNextRender(() => void this.cargar());
   }
 
-  async ngOnInit(): Promise<void> {
+  private async cargar(): Promise<void> {
     try {
       this.opciones.set(await firstValueFrom(this.api.opcionesApertura()));
     } catch (error) {

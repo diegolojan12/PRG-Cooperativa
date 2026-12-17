@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { InstalarAppService } from '../../core/pwa/instalar-app.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 
@@ -14,7 +15,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   host: { class: 'ld-instalar-host' },
   template: `
     @if (visible()) {
-      <button type="button" class="ld-btn ld-btn--borde" data-magnetico (click)="pulsar()">
+      <button type="button" class="ld-btn ld-btn--borde" data-magnetico [class.ld-instalar--reserva]="alGenerar" (click)="pulsar()">
         <span>Instalar app</span><app-icon name="download" />
       </button>
     }
@@ -24,7 +25,9 @@ import { IconComponent } from '../../shared/icon/icon.component';
 export class InstalarAppComponent {
   private readonly servicio = inject(InstalarAppService);
   protected readonly mensaje = signal('');
-  protected readonly visible = computed(() => this.servicio.forma() !== 'ninguna');
+  /** Al generar la página aún no se sabe el navegador: se reserva el espacio para que nada salte. */
+  protected readonly alGenerar = isPlatformServer(inject(PLATFORM_ID));
+  protected readonly visible = computed(() => this.alGenerar || this.servicio.forma() !== 'ninguna');
 
   protected async pulsar(): Promise<void> {
     const resultado = await this.servicio.instalar();
