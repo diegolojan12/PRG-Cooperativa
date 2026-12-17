@@ -1,5 +1,5 @@
 /** RNF-14: avisa al administrador de los correos que no salieron y permite reenviarlos desde el panel. */
-import { now } from '../../comun/entrada.mjs';
+import { now } from '../../../comun/entrada.mjs';
 
 const CAUSAS = [
   [/^(EAUTH|535|534|530)$/, 'el servidor de correo rechazó la cuenta con la que SUMA envía'],
@@ -9,24 +9,22 @@ const CAUSAS = [
 ];
 const explicar = (codigo) => CAUSAS.find(([patron]) => patron.test(codigo))?.[1] ?? 'el servidor de correo devolvió el código ' + codigo;
 
-export function crearEntregaCorreos({ db, route, admin, log, notify, bandeja, personas }) {
+/**
+ * @param {{ bandeja: import('./puertos.mjs').Bandeja, personas: import('./puertos.mjs').Personas,
+ *   notificar: import('./puertos.mjs').Notificar, registrar: import('./puertos.mjs').Registrar,
+ *   transaccion: import('./puertos.mjs').Transaccion }} puertos
+ */
+export function crearEntregaCorreos({ bandeja, personas, notificar, registrar, transaccion }) {
   const estado = async () => {
     const { causa, ...conteos } = await bandeja.estado();
     return { ...conteos, causa: causa ? explicar(causa) : null };
   };
-  route('get', '/correos/estado', async (req, res) => {
-    await admin(req, 'configuracion');
-    res.json(await estado());
-  });
-  route('post', '/correos/reenviar', async (req, res) => {
-    const user = await admin(req, 'configuracion');
-    const reenviados = await db.transaction(async (client) => {
-      const n = await bandeja.reprocesar(client);
-      if (n) await log(req, user, 'Correos reenviados', String(n), client);
-      return n;
+  const reenviar = (actor) =>
+    transaccion(async (tx) => {
+      const reenviados = await bandeja.reprocesar(tx);
+      if (reenviados) await registrar(actor, 'Correos reenviados', String(reenviados), tx);
+      return { reenviados };
     });
-    res.json({ reenviados });
-  });
 
   /** Como máximo un aviso al día por administrador y por problema. Llega al panel, no por correo. */
   async function avisarFallos() {
@@ -43,8 +41,8 @@ export function crearEntregaCorreos({ db, route, admin, log, notify, bandeja, pe
     let creados = 0;
     for (const id of await personas.conModulo('configuracion', 'administradores'))
       for (const [tipo, titulo, mensaje] of avisos)
-        creados += (await notify(id, titulo, mensaje, undefined, `correos-${tipo}:${now().slice(0, 10)}:${id}`)).length;
+        creados += (await notificar(id, titulo, mensaje, undefined, `correos-${tipo}:${now().slice(0, 10)}:${id}`)).length;
     return creados;
   }
-  return { avisarFallos };
+  return { estado, reenviar, avisarFallos };
 }

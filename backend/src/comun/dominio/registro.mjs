@@ -24,7 +24,4 @@ export class Notificacion {
       leida: Boolean(leida),
     });
   }
-  marcarLeida() {
-    this.leida = true;
-  }
 }

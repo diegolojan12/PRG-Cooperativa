@@ -56,12 +56,12 @@ void test('ningún módulo lee ni modifica las tablas de otro: usa su contrato o
 
 /* ---------- Arquitectura hexagonal ---------- */
 // Módulos que aún tienen consultas junto a sus rutas. La lista solo puede achicarse.
-const POR_CONVERTIR = ['accesos', 'administracion', 'aprendizaje', 'comunidad', 'sistema'];
+const POR_CONVERTIR = ['accesos', 'administracion', 'aprendizaje'];
 const hexagonales = archivos.filter((a) => a.modulo && !POR_CONVERTIR.includes(a.modulo));
 const capa = (nombre) => /^modulos\/[^/]+\/([^/]+)\//.exec(nombre)?.[1] ?? 'armado';
 
 void test('en los módulos hexagonales el SQL vive solo en repositorios/ y HTTP solo en rutas/', () => {
-  assert.deepEqual([...new Set(hexagonales.map((a) => a.modulo))].toSorted(), ['puntos', 'referidos']);
+  assert.deepEqual([...new Set(hexagonales.map((a) => a.modulo))].toSorted(), ['comunidad', 'puntos', 'referidos', 'sistema']);
   const conSql = hexagonales.filter((a) => capa(a.nombre) !== 'repositorios' && /\.query(Raw)?\(|\b(SELECT|INSERT INTO|DELETE FROM)\b/.test(a.codigo));
   assert.deepEqual(conSql.map((a) => a.nombre), []);
   const conHttp = hexagonales.filter((a) => capa(a.nombre) !== 'rutas' && /\broute\('|\bres\.|\breq\./.test(a.codigo));

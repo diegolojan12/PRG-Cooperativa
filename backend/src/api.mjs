@@ -39,15 +39,10 @@ import { crearReportesAprendizaje } from './modulos/aprendizaje/repositorios/rep
 import { crearTalleres } from './modulos/aprendizaje/talleres.mjs';
 import { crearTrivia } from './modulos/aprendizaje/trivia.mjs';
 import { crearValoraciones } from './modulos/aprendizaje/valoraciones.mjs';
-import { crearModeracionPrevia } from './modulos/comunidad/moderacion-previa.mjs';
-import { crearMuro } from './modulos/comunidad/muro.mjs';
-import { crearReportesComunidad } from './modulos/comunidad/repositorios/reportes-pg.mjs';
+import { crearModuloComunidad } from './modulos/comunidad/modulo.mjs';
 import { crearModuloPuntos } from './modulos/puntos/modulo.mjs';
 import { crearModuloReferidos } from './modulos/referidos/modulo.mjs';
-import { crearArchivos } from './modulos/sistema/archivos.mjs';
-import { crearEntregaCorreos } from './modulos/sistema/correos.mjs';
-import { rutasInicio } from './modulos/sistema/inicio.mjs';
-import { rutasNotificaciones } from './modulos/sistema/notificaciones.mjs';
+import { crearModuloSistema } from './modulos/sistema/modulo.mjs';
 
 const PROCESO_MS = 60_000; // revisión de reintentos vencidos; el intervalo real es reintentoValidacionMinutos
 const HORA_MS = 3_600_000;
@@ -81,12 +76,14 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   const base = { db, personas, route, rate, demo, ...registro, ...crearCifrado({ db }), ...correo, ...crearParametros({ db }), ...sesiones };
 
   /* ---------- Servicios que usan varios módulos ---------- */
-  const archivos = crearArchivos({ ...base, almacenamiento });
-  const puntos = crearModuloPuntos({ ...base, ...archivos });
+  const sistema = crearModuloSistema({ ...base, almacenamiento, bandeja, avisosEnVivo });
+  const { imagenPropia, guardarArchivo, entregaCorreos } = sistema;
+  const puntos = crearModuloPuntos({ ...base, imagenPropia });
   const referidos = crearModuloReferidos({
     ...base, acreditarReferido: puntos.acreditarReferido, fuente: fuenteInstitucional, baseClientes, cooperativa,
   });
   const { validacion } = referidos;
+  const comunidad = crearModuloComunidad({ ...base, imagenPropia, guardarArchivo });
 
   /* ---------- Cifras que cada módulo entrega para la portada y el tablero ---------- */
   const fuentes = {
@@ -94,13 +91,11 @@ export async function createApi(database = undefined, { fuente = undefined, coop
     puntos: puntos.reportes,
     referidos: referidos.reportes,
     aprendizaje: crearReportesAprendizaje(db),
-    comunidad: crearReportesComunidad(db),
+    comunidad: comunidad.reportes,
   };
 
   /* ---------- Sistema ---------- */
-  rutasInicio({ ...base, puntos, referidos: fuentes.referidos });
-  rutasNotificaciones({ ...base, avisosEnVivo });
-  const entregaCorreos = crearEntregaCorreos({ ...base, bandeja });
+  sistema.publicarRutas({ puntos, referidos: fuentes.referidos });
 
   /* ---------- Accesos ---------- */
   const confirmacionCorreo = new ConfirmacionCorreo(db);
@@ -127,7 +122,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   rutasBorradoresIA({ ...base, ia, cargarCapacitacion });
 
   /* ---------- Comunidad ---------- */
-  const muro = crearMuro({ ...base, ...archivos, ...crearModeracionPrevia(base) });
+  comunidad.publicarRutas();
 
   /* ---------- Administración ---------- */
   rutasConfiguracion(base);
@@ -138,7 +133,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   cerrarRutas();
 
   /* ---------- Contenido de partida: cada módulo inserta el suyo una sola vez ---------- */
-  for (const modulo of [puntos, trivia, asesoria, juegos, muro]) await modulo.sembrar();
+  for (const modulo of [puntos, trivia, asesoria, juegos, comunidad]) await modulo.sembrar();
 
   /* ---------- Tareas programadas ---------- */
   /** RF-40: recordatorios y cierres de retos, talleres y campañas de premios. */
