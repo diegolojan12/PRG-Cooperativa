@@ -9,6 +9,8 @@ import { Database } from '../src/database.mjs';
 import { createApi } from '../src/api.mjs';
 import { actualizarCorreoAdmin } from '../scripts/admin-email.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
+import { crearCorreo } from '../src/infraestructura/correo.mjs';
+import { iniciarWorkerCorreo } from '../src/infraestructura/worker-correo.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { CooperativaApi } from '../src/infraestructura/cooperativa-api.mjs';
 import { cedulaDePrueba } from './cedulas.mjs';
@@ -46,10 +48,12 @@ async function buzonLocal() {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return { port: server.address().port, mensajes,
-    async recibir(numero) {
+    /** El worker envía varios a la vez: el mensaje se busca por su contenido, no por su orden. */
+    async recibir(texto) {
       for (let i = 0; i < 100; i++) {
-        if (mensajes.length > numero) return mensajes[numero];
-        await esperar(20);
+        const mensaje = mensajes.find((m) => texto.test(m.cuerpo));
+        if (mensaje) return mensaje;
+        await esperar(50);
       }
       assert.fail('No llego el mensaje al SMTP local.');
     },
@@ -63,7 +67,7 @@ async function buzonLocal() {
 void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administrador cifrado', async () => {
   const anterior = { ...process.env };
   const buzon = await buzonLocal();
-  let aislada, db;
+  let aislada, db, detenerWorker;
   try {
     for (const clave of Object.keys(process.env).filter(c => c.startsWith('SMTP_'))) delete process.env[clave];
     Object.assign(process.env, { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(buzon.port), SMTP_FROM: 'SUMA <remitente@example.test>',
@@ -79,19 +83,20 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     assert.match(guardado.correo, /^aes:v1:/);
     const app = express();
     app.use('/api', (await createApi(db, { baseClientes: new BaseClientesMemoria() })).router);
+    detenerWorker = await iniciarWorkerCorreo({ db, correo: crearCorreo(), revisarMs: 100 });
     const agent = request.agent(app);
     const acceso = await agent.post('/api/auth/login').send({ correo: 'administrador@gmail.com', clave: 'Suma2026!' });
     assert.equal(acceso.status, 200);
     assert.equal(acceso.body.requiere2fa, true);
     assert.equal(acceso.body.devCodigo, undefined);
     assert.equal(acceso.headers['set-cookie'], undefined);
-    const mail2fa = await buzon.recibir(0);
+    const mail2fa = await buzon.recibir(/verificaci/);
     assert.deepEqual(mail2fa.destinos, ['administrador@gmail.com']);
     const codigo = mail2fa.cuerpo.match(/\b\d{6}\b/)[0];
     assert.equal((await agent.post('/api/auth/2fa').send({ desafioId: acceso.body.desafioId, codigo })).status, 200);
     const recuperacion = await agent.post('/api/auth/forgot').send({ correo: 'administrador@gmail.com' });
     assert.equal(recuperacion.body.devResetUrl, undefined);
-    const mailReset = await buzon.recibir(1);
+    const mailReset = await buzon.recibir(/recuperar-contrasena/);
     assert.deepEqual(mailReset.destinos, ['administrador@gmail.com']);
     // MIME quoted-printable puede partir lineas o codificar '='.
     const textoReset = mailReset.cuerpo.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
@@ -101,9 +106,10 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     const alta = await request(app).post('/api/auth/register').send({ nombre: 'Maria Correo', correo: 'socia@outlook.com', celular: '0997777777', cedula: cedulaDePrueba('0997777777'), provincia: 'Loja', clave: 'Suma2026!', confirmacionClave: 'Suma2026!', aceptaTerminos: true, versionAviso: '0.1' });
     assert.equal(alta.status, 201, JSON.stringify(alta.body));
     assert.equal(alta.body.devCodigo, undefined);
-    const mailRegistro = await buzon.recibir(2);
+    const mailRegistro = await buzon.recibir(/confirmaci/);
     assert.deepEqual(mailRegistro.destinos, ['socia@outlook.com']);
-    assert.equal((await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: mailRegistro.cuerpo.match(/\b\d{6}\b/)[0] })).status, 200);
+    const codigoRegistro = mailRegistro.cuerpo.match(/\b\d{6}\b/)[0];
+    assert.equal((await request(app).post('/api/auth/confirmar-correo').send({ token: alta.body.token, codigo: codigoRegistro })).status, 200);
     delete process.env.SMTP_HOST;
     process.env.NODE_ENV = 'production';
     const sinSMTP = express();
@@ -115,6 +121,7 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     assert.deepEqual(existente.body, inexistente.body);
     assert.equal((await db.query('SELECT * FROM "Recuperacion"')).length, 0);
   } finally {
+    await detenerWorker?.();
     await buzon.cerrar();
     if (db) await db.close();
     if (aislada) await aislada.limpiar();

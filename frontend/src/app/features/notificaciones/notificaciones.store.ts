@@ -45,28 +45,71 @@ export class NotificacionesStore {
     await this.cargar();
   }
   /**
-   * HU-020 / RF-39: consulta la bandeja cada 3 s mientras la pestaña está visible, para que el
-   * cambio de estado de un referido o de la cuenta vinculada llegue en máximo 5 s.
-   * La consulta no renueva la sesión (el servidor la atiende sin extender la inactividad).
+   * HU-020 / RF-39: el servidor avisa por SSE cuando cambia la bandeja y solo entonces se consulta.
+   * La conexión se cierra con la pestaña oculta. Cada minuto se consulta como respaldo, por si el
+   * navegador no pudo conectarse. Nada de esto renueva la sesión.
    */
-  sondear(destruccion: DestroyRef, cadaMs = 3_000): void {
+  escuchar(destruccion: DestroyRef): void {
+    let fuente: EventSource | null = null;
+    let espera: ReturnType<typeof setTimeout> | undefined;
     let disponible = true;
     let cargando = false;
+    let pendiente = false;
+    const cerrar = () => {
+      fuente?.close();
+      fuente = null;
+      clearTimeout(espera);
+      espera = undefined;
+    };
     const actualizar = () => {
-      if (!disponible || cargando || document.hidden) return;
+      if (!disponible || document.hidden) return;
+      if (cargando) {
+        pendiente = true;
+        return;
+      }
       cargando = true;
       void this.cargar()
         .catch((error: unknown) => {
-          if ([401, 403].includes(leerError(error).status)) disponible = false;
+          if (![401, 403].includes(leerError(error).status)) return;
+          disponible = false;
+          cerrar();
         })
-        .finally(() => (cargando = false));
+        .finally(() => {
+          cargando = false;
+          if (!pendiente) return;
+          pendiente = false;
+          actualizar();
+        });
     };
-    actualizar();
-    const refresco = setInterval(actualizar, cadaMs);
-    document.addEventListener('visibilitychange', actualizar);
+    const abrir = () => {
+      if (!disponible || document.hidden) return;
+      if (fuente && fuente.readyState !== EventSource.CLOSED) return;
+      const nueva = new EventSource('/api/notificaciones/eventos?ngsw-bypass=1');
+      fuente = nueva;
+      nueva.onopen = actualizar;
+      nueva.onmessage = () => {
+        // Un aviso para muchas personas no debe hacer que todas consulten en el mismo instante.
+        espera ??= setTimeout(() => {
+          espera = undefined;
+          actualizar();
+        }, Math.random() * 1_000);
+      };
+      nueva.onerror = () => {
+        if (nueva.readyState === EventSource.CLOSED) actualizar();
+      };
+    };
+    const alCambiarVisibilidad = () => (document.hidden ? cerrar() : abrir());
+    abrir();
+    const respaldo = setInterval(() => {
+      abrir();
+      actualizar();
+    }, 60_000);
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
     destruccion.onDestroy(() => {
-      clearInterval(refresco);
-      document.removeEventListener('visibilitychange', actualizar);
+      disponible = false;
+      cerrar();
+      clearInterval(respaldo);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
       this.limpiar();
     });
   }

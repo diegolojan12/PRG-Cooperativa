@@ -173,7 +173,7 @@ export class ValidacionAutomatica {
    * @param deps.claveCorreo   (correo) => string
    * @param deps.baseClientes  BaseClientes (consulta a la Cooperativa por cédula)
    * @param deps.turnos        TurnosVerificacion: horas del día en que se consulta a la Cooperativa
-   * @param deps.enviarEnlaceApertura ({ persona, socio, referido }) => Promise  — correo con el enlace
+   * @param deps.enviarEnlaceApertura ({ persona, socio }, client) => Promise  — correo con el enlace
    */
   constructor(deps) {
     Object.assign(this, deps);
@@ -506,11 +506,10 @@ export class ValidacionAutomatica {
           client,
           'referido:' + ref.id + ':' + resultado.estado,
         );
-      return { resultado, enviarEnlace, persona, socio, referido: ref };
+      if (enviarEnlace && this.enviarEnlaceApertura) await this.enviarEnlaceApertura({ persona, socio }, client);
+      return { resultado, persona };
     });
     if (!efecto) return null;
-    if (efecto.enviarEnlace && this.enviarEnlaceApertura)
-      await this.enviarEnlaceApertura({ persona: efecto.persona, socio: efecto.socio, referido: efecto.referido });
     // Al abrir su cuenta, la persona referida también queda como socia verificada.
     if (efecto.resultado.estado === ESTADOS_REFERIDO.EXITOSO && efecto.persona)
       await this.reconocer(efecto.persona.id, ahora, consulta);

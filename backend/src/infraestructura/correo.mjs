@@ -53,37 +53,14 @@ export function opcionesCorreo(env = process.env) {
   };
 }
 
-/** Cola en memoria: nunca persiste codigos/enlaces; los reintentos se pierden al reiniciar. */
-export function crearCorreo(env = process.env, {
-  crearTransporte = nodemailer.createTransport,
-  programar = (fn, ms) => setTimeout(() => { void fn(); }, ms).unref(),
-  ahora = Date.now,
-  error = mensaje => console.error(mensaje),
-} = {}) {
+/** Adaptador del proveedor SMTP: hace un solo intento. La bandeja guarda el correo y el worker reintenta. */
+export function crearCorreo(env = process.env, { crearTransporte = nodemailer.createTransport } = {}) {
   const opciones = opcionesCorreo(env);
   const transporte = opciones ? crearTransporte(opciones) : null;
   const from = env.SMTP_FROM?.trim() || (env.SMTP_USER ? `SUMA <${env.SMTP_USER.trim()}>` : 'SUMA <no-reply@suma.ec>');
-  async function sendMail(message, intento = 0, vence, sigueVigente) {
-    if (!transporte || (vence && Date.parse(vence) <= ahora())) return;
-    try {
-      if (sigueVigente && !await sigueVigente()) return;
-    } catch {
-      error('No se pudo comprobar la vigencia del correo.');
-      return;
-    }
-    try {
-      await transporte.sendMail({ from, ...message });
-    } catch {
-      if (intento >= 3) {
-        error('No se pudo entregar un correo tras 4 intentos. Revisa la configuracion SMTP.');
-        return;
-      }
-      programar(() => sendMail(message, intento + 1, vence, sigueVigente), 300000);
-    }
-  }
   return {
     disponible: !!transporte,
-    sendMail,
+    sendMail: (message) => transporte.sendMail({ from, ...message }),
     async verificar() {
       if (!transporte) throw new Error('Configura SMTP_SERVICE o SMTP_HOST.');
       return transporte.verify();

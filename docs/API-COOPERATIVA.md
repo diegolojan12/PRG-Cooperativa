@@ -1,4 +1,4 @@
-# API de la Cooperativa (simulada)
+# Core financiero de la Cooperativa (FitCoop simulado)
 
 SUMA pregunta a la Cooperativa Padre Julián Lorente si una persona ya tiene cuenta de ahorro. Como la Cooperativa aún no entrega su API, el proyecto incluye una **simulada**: un programa aparte, con su propia base de datos, que se carga con los CSV de `backend/datos/`. SUMA solo la conoce por HTTP, así que cambiarla por la real consiste en cambiar la dirección, la clave y, si el contrato es distinto, un solo archivo.
 
@@ -14,6 +14,28 @@ SUMA pregunta a la Cooperativa Padre Julián Lorente si una persona ya tiene cue
 | Adaptador de SUMA | `backend/src/infraestructura/cooperativa-api.mjs` |
 | Reglas de referido a socio | `backend/src/dominio/validacion.mjs` |
 | Horario de las consultas | `backend/src/dominio/turnos.mjs` |
+
+## Qué se simula de FitCoop
+
+La Cooperativa trabaja con el core financiero **FitCoop**, según su [calificación de riesgo](https://globalratings.com.ec/wp-content/uploads/038-COAC-2025-INFORMEFINAL-COAC-PADRE_JULIAN_LORENTE-DIC.pdf). Su proveedor no publica las tablas ni una API, así que aquí **no se copia FitCoop**: se simula lo único que SUMA necesita, saber si una persona tiene una cuenta activa.
+
+Para que los datos se parezcan a los reales, las tablas usan campos y códigos que la Superintendencia de Economía Popular y Solidaria (SEPS) obliga a reportar a toda cooperativa:
+
+| Tabla simulada | Columna | Campo oficial | Valores |
+| --- | --- | --- | --- |
+| `socio` | `tipo_identificacion` | S01 · Tipo de identificación | `C` cédula |
+| `socio` | `identificacion` | S01 · Identificación del sujeto | 10 dígitos |
+| `socio` | `nombres`, `apellidos` | S01 · Apellidos y nombres (un solo campo) | — |
+| `deposito` | `numero_cuenta` | D01 · Número de cuenta – documento | 10 dígitos |
+| `deposito` | `tipo_cuenta` | D01 · Tipo de cuenta | `V` depósitos a la vista |
+| `deposito` | `tipo_deposito` | D01 · Tipo de depósito | `DA` depósitos de ahorro |
+| `deposito` | `estado_cuenta` | D01 · Estado de la cuenta | `1` activa, `2` inactiva, `3` cancelada; vacío si aún está en trámite |
+| `deposito` | `oficina` | D01 · Código de oficina | Nombre de la agencia |
+| `deposito` | `fecha_apertura` | D01 · Fecha de emisión o apertura de depósitos | Fecha |
+
+Son propios de la simulación el correo y el celular (datos de contacto), el producto comercial, el origen y las solicitudes virtuales. Los saldos y movimientos, que D01 sí incluye, se omiten a propósito: SUMA no debe conocerlos (RNF-23).
+
+Fuentes: manuales de la SEPS de [socios, S01 v4.0](https://www.seps.gob.ec/wp-content/uploads/Manual-de-socios-Version-V4-0-23ago2024.pdf), [depósitos, D01 v10.0](https://www.seps.gob.ec/wp-content/uploads/01.-Manual-de-Depositos_V10.0_17jul2026.pdf) y [tablas de información v30.0](https://www.seps.gob.ec/wp-content/uploads/Manual-Te%CC%81cnico-de-Tablas-de-Informacio%CC%81n-V30-0_14ago2025.pdf).
 
 ## Cómo pasa una persona de referido a socio
 
@@ -83,6 +105,7 @@ Content-Type: application/json
 | --- | --- |
 | `SOCIO` | Tiene una cuenta activa |
 | `EN_TRAMITE` | La cuenta está por crear |
+| `SIN_CUENTA_ACTIVA` | Tuvo una cuenta, hoy inactiva o cancelada |
 | `NO_REGISTRADO` | No consta en la Cooperativa |
 | `DATOS_NO_COINCIDEN` | La cédula existe, pero no el correo ni el celular |
 

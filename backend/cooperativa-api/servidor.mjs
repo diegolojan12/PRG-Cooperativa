@@ -22,7 +22,7 @@ if (process.argv.includes('--reiniciar')) {
   // Solo este equipo: el backend de SUMA corre al lado y la ventanilla muestra datos personales.
   const servidor = crearAppCooperativa(base, { clave: env.COOPERATIVA_API_KEY || CLAVE_DEMO }).listen(puerto, '127.0.0.1', (error) => {
     if (error) throw error;
-    console.log(`API simulada de la Cooperativa en http://localhost:${puerto} (${registros} registros en los CSV).`);
+    console.log(`Core FitCoop simulado de la Cooperativa en http://localhost:${puerto} (${registros} registros en los CSV).`);
     console.log(`Ventanilla de la agencia: http://localhost:${puerto}/ventanilla/`);
   });
   for (const evento of ['SIGINT', 'SIGTERM']) process.once(evento, () => servidor.close(() => void base.cerrar()));

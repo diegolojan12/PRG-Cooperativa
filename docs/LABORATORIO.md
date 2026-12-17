@@ -19,6 +19,9 @@ npm run start:local          # http://localhost:3000
 # 2b) En otra terminal, dentro de backend: la API simulada de la Cooperativa
 npm run cooperativa:api      # http://localhost:4100/ventanilla/
 
+# 2c) Con correo configurado, en otra terminal: el worker que entrega los correos
+npm run worker
+
 # 3) En otra terminal: la web
 cd ../frontend
 npm ci
@@ -66,6 +69,8 @@ npm ci && npm run db:crear && npm run db:init && npm run build
 npm run start:local
 ```
 
+Si hay correo configurado, deja también `npm run worker` en otra terminal de la PC A.
+
 En otra terminal de la PC A, `npm run cooperativa:api` arranca la API simulada de la Cooperativa (puerto 4100, solo local:
 no lo abras en el firewall; la ventanilla se usa en la propia PC A).
 
@@ -92,7 +97,7 @@ Problemas típicos:
 | --- | --- |
 | "Origen no permitido" al iniciar sesión | `FRONTEND_URL` del backend no coincide con la dirección que escribe la PC C (incluye protocolo y puerto). |
 | "No se pudo conectar con el servidor de SUMA" | La PC A está apagada, `BACKEND_URL` es incorrecto o el firewall bloquea el 3000. |
-| El administrador no recibe el código de 2 pasos | No hay SMTP configurado. Con `ENABLE_DEV_RESET_LINK=true` el código aparece en pantalla (solo laboratorio). Para correo real, configura `SMTP_*`. |
+| El administrador no recibe el código de 2 pasos | El worker está apagado (`npm run worker`) o no hay SMTP configurado. Con `ENABLE_DEV_RESET_LINK=true` el código aparece en pantalla (solo laboratorio). Para correo real, configura `SMTP_*`. |
 | Los registros nuevos no persisten tras reiniciar | Se usó otra `DATABASE_URL`; verifica que sea la base `suma`. |
 
 ## 3. Para quien continúa el proyecto (otra PC, Sprint 2 en adelante)

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { opcionesCorreo, crearCorreo } from '../src/infraestructura/correo.mjs';
+import { esperaReintento } from '../src/infraestructura/worker-correo.mjs';
 
 void test('RNF-14 / CA-01 a CA-03: proveedores, TLS, autenticacion y validacion sin secretos', () => {
   const gmail = opcionesCorreo({ SMTP_SERVICE: 'gmail', SMTP_USER: 'suma@gmail.com', SMTP_PASSWORD: 'secreto' });
@@ -27,30 +28,10 @@ void test('RNF-14 / CA-01 a CA-03: proveedores, TLS, autenticacion y validacion 
   ]) assert.throws(() => opcionesCorreo(env), error => !error.message.includes('no-imprimir-esto'));
 });
 
-void test('RNF-14 / CA-04: tres reintentos cada cinco minutos, sin reenviar tokens vencidos o sustituidos', async () => {
-  const agenda = [], errores = [], enviados = [];
-  let reloj = 1000, vigente = true;
-  const correo = crearCorreo({ SMTP_HOST: 'localhost' }, {
-    crearTransporte: () => ({ sendMail: async m => { enviados.push(m); throw new Error('secreto-del-proveedor'); }, verify: async () => true }),
-    programar: (fn, ms) => { assert.equal(ms, 300000); agenda.push(fn); },
-    ahora: () => reloj,
-    error: mensaje => errores.push(mensaje),
-  });
-  await correo.sendMail({ to: 'destino@outlook.com', subject: 'Prueba', text: 'codigo' }, 0, new Date(2000000).toISOString(), () => vigente);
-  while (agenda.length) await agenda.shift()();
-  assert.equal(enviados.length, 4);
-  assert.equal(errores.length, 1);
-  assert.ok(!errores[0].includes('secreto-del-proveedor'));
-  await correo.sendMail({ to: 'otro@gmail.com' }, 0, new Date(2000).toISOString(), () => vigente);
-  reloj = 3000;
-  await agenda.shift()();
-  assert.equal(enviados.length, 5);
-  reloj = 1000;
-  await correo.sendMail({ to: 'otro@gmail.com' }, 0, new Date(2000).toISOString(), () => vigente);
-  vigente = false;
-  await agenda.shift()();
-  assert.equal(enviados.length, 6);
-  assert.equal(agenda.length, 0);
+void test('RNF-14 / CA-04: tres reintentos; un código se repite dentro del primer minuto y un aviso cada 5 minutos', () => {
+  assert.deepEqual([1, 2, 3].map((n) => esperaReintento(n, { codigo: false })), [300_000, 300_000, 300_000]);
+  const codigo = [1, 2, 3].map((n) => esperaReintento(n, { codigo: true }));
+  assert.ok(codigo.reduce((a, b) => a + b) <= 60_000);
 });
 
 void test('RNF-14 / CA-06: verificar no envia mensajes y usa el remitente configurado', async () => {

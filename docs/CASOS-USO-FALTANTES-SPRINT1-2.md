@@ -372,7 +372,7 @@ Hoy estos sub-casos están unidos directamente al actor. Deben colgar de su caso
 | UR-12 Invitar a distancia | **CU-05.3** | HU-018 | `invitacion.component` | ✔ con CU nuevo · falta prueba de 15 s |
 | UR-13 Quedar asociado a quien invitó | CU-01.3, **CU-06.6** | HU-019, HU-011 | registro con `ref`, `/referidos/asociar` | ✔ con CU nuevo |
 | UR-14 Evitar registros repetidos | **CU-01.4**, CU-04.1 | HU-013, HU-015 | unicidad de correo, celular y cuenta | ✔ con CU nuevo |
-| UR-15 Conocer el estado de los referidos | CU-06 | HU-020 | `GET /referidos` (10 por página) · sondeo de 3 s | ✔ |
+| UR-15 Conocer el estado de los referidos | CU-06 | HU-020 | `GET /referidos` (10 por página) · avisos en vivo por SSE | ✔ |
 | UR-16 Aprobar o rechazar referidos | CU-06.2 | HU-021 | `PATCH /referidos/:id/dictamen` | ✔ |
 | UR-17 Atender los referidos pendientes | CU-06, CU-06.1 | HU-012 | filtros y días hábiles | ✔ |
 | UR-18 Entregar la lista al equipo comercial | CU-06.3 | HU-024 (Sprint 3) | `/referidos/exportar` | ✔ adelantado |

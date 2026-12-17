@@ -46,7 +46,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); contrato de la 
 ## Fase 4 · Frontend
 
 - [x] T13 — Lista del socio con nombre de pila, fecha y estado (CA-01)
-- [x] T14 — Bandeja con contador sin leer y sondeo cada 3 s en los shells Comunidad y Panel (CA-03)
+- [x] T14 — Bandeja con contador sin leer y avisos en vivo (SSE, antes sondeo cada 3 s) en los shells Comunidad y Panel (CA-03)
 - [x] T15 — Configuración de puntos por acción y valor del punto (CA-12)
 
 ## Fase 5 · Cierre

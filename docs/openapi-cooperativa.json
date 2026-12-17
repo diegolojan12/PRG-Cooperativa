@@ -1,0 +1,495 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API de la Cooperativa (core FitCoop simulado)",
+    "version": "1.0.0",
+    "description": "Contrato que SUMA necesita del core financiero de la Cooperativa. Es una simulación académica: FitCoop no publica una API. Si la Cooperativa ofreciera la suya con otro formato, en SUMA cambiaría solo el adaptador `cooperativa-api.mjs` (RNF-24).\n\nNo incluye saldos ni movimientos (RNF-23)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4100/v1",
+      "description": "Simulación local"
+    }
+  ],
+  "security": [
+    {
+      "clave": []
+    }
+  ],
+  "paths": {
+    "/salud": {
+      "get": {
+        "operationId": "salud",
+        "summary": "Comprueba que el core responde",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "const": "ok"
+                    },
+                    "servicio": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/socios/verificacion": {
+      "post": {
+        "operationId": "verificarSocio",
+        "summary": "Consulta si una persona es socia",
+        "description": "Es POST para que la cédula viaje en el cuerpo y no quede en direcciones ni registros.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Persona"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verificacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "401": {
+            "$ref": "#/components/responses/SinClave"
+          }
+        }
+      }
+    },
+    "/socios/verificacion-lote": {
+      "post": {
+        "operationId": "verificarLote",
+        "summary": "Consulta de 1 a 200 personas",
+        "description": "Los resultados llegan en el mismo orden que las personas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "personas"
+                ],
+                "properties": {
+                  "personas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "$ref": "#/components/schemas/Persona"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resultados": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Verificacion"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "401": {
+            "$ref": "#/components/responses/SinClave"
+          }
+        }
+      }
+    },
+    "/catalogo": {
+      "get": {
+        "operationId": "catalogo",
+        "summary": "Agencias y productos de ahorro",
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "agencias": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "productos": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "esperaSegundos": {
+                      "type": "integer",
+                      "description": "Espera simulada antes de aprobar una solicitud"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SinClave"
+          }
+        }
+      }
+    },
+    "/solicitudes": {
+      "post": {
+        "operationId": "crearSolicitud",
+        "summary": "Solicita abrir una cuenta de ahorro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "apellidos",
+                  "cedula",
+                  "correo",
+                  "telefono",
+                  "agencia",
+                  "productoAhorro",
+                  "comentarios",
+                  "tratamientoDatos",
+                  "noSoyRobot"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "apellidos": {
+                    "type": "string"
+                  },
+                  "cedula": {
+                    "type": "string",
+                    "description": "Cédula ecuatoriana válida",
+                    "pattern": "^\\d{10}$"
+                  },
+                  "correo": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "description": "Celular",
+                    "pattern": "^09\\d{8}$"
+                  },
+                  "agencia": {
+                    "type": "string",
+                    "description": "Una de las agencias del catálogo"
+                  },
+                  "producto": {
+                    "type": "string",
+                    "default": "Ahorro"
+                  },
+                  "productoAhorro": {
+                    "type": "string",
+                    "description": "Uno de los productos del catálogo"
+                  },
+                  "comentarios": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  },
+                  "tratamientoDatos": {
+                    "description": "Autorización: `true` o «SI»",
+                    "type": [
+                      "boolean",
+                      "string"
+                    ]
+                  },
+                  "noSoyRobot": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Solicitud recibida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Solicitud"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "401": {
+            "$ref": "#/components/responses/SinClave"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          }
+        }
+      }
+    },
+    "/solicitudes/{id}": {
+      "get": {
+        "operationId": "consultarSolicitud",
+        "summary": "Estado de una solicitud",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Solicitud"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SinClave"
+          },
+          "404": {
+            "$ref": "#/components/responses/NoEncontrada"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "clave": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    },
+    "schemas": {
+      "Persona": {
+        "type": "object",
+        "description": "La cédula se confirma con el correo o el celular.",
+        "properties": {
+          "cedula": {
+            "type": "string",
+            "description": "10 dígitos",
+            "pattern": "^\\d{10}$"
+          },
+          "correo": {
+            "type": "string"
+          },
+          "celular": {
+            "type": "string"
+          }
+        }
+      },
+      "Verificacion": {
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "SOCIO",
+              "EN_TRAMITE",
+              "SIN_CUENTA_ACTIVA",
+              "NO_REGISTRADO",
+              "DATOS_NO_COINCIDEN"
+            ],
+            "description": "SOCIO: tiene una cuenta activa. EN_TRAMITE: la cuenta está por crear. SIN_CUENTA_ACTIVA: su cuenta está inactiva o cancelada. NO_REGISTRADO: no figura. DATOS_NO_COINCIDEN: la cédula existe, pero el correo y el celular son de otra persona."
+          },
+          "coincidencia": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Dato con el que se confirmó a la persona"
+          },
+          "abiertaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Apertura de la cuenta activa más antigua"
+          }
+        }
+      },
+      "Solicitud": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "agencia": {
+            "type": "string"
+          },
+          "producto": {
+            "type": "string"
+          },
+          "productoAhorro": {
+            "type": "string"
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verificacionEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aprobarEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resueltaEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "segundosRestantes": {
+            "type": "integer"
+          },
+          "numeroCuenta": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Enmascarado: solo los últimos cuatro dígitos"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "mensaje"
+        ],
+        "properties": {
+          "mensaje": {
+            "type": "string"
+          },
+          "campos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "DatosInvalidos": {
+        "description": "Datos inválidos",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "SinClave": {
+        "description": "Cabecera X-Api-Key ausente o incorrecta",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflicto": {
+        "description": "La persona ya tiene una cuenta o una solicitud",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NoEncontrada": {
+        "description": "No existe",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

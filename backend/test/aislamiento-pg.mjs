@@ -17,6 +17,7 @@ export async function baseAislada() {
     esquema,
     async limpiar() {
       await admin.query(`DROP SCHEMA ${esquema} CASCADE`);
+      await admin.query(`DROP SCHEMA IF EXISTS ${esquema}_cola CASCADE`);
       await admin.end();
     },
   };

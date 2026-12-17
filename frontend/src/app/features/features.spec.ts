@@ -11,10 +11,73 @@ import { CampoComponent } from '../shared/campo/campo.component';
 import { ConfiguracionPage } from './administracion/configuracion.page';
 import { CampaniasPage } from './campanias/campanias.page';
 import { MuroComponent } from './comunidad/muro.component';
+import { NotificacionesStore } from './notificaciones/notificaciones.store';
 import { PuntosPage } from './puntos/puntos.page';
 import { RecompensasPage } from './recompensas/recompensas.page';
 import { ReferidosPage } from './referidos/referidos.page';
 import { GestorPage } from './resumen/gestor.page';
+
+/** jsdom no incluye EventSource: este doble permite simular lo que envía el servidor. */
+class FuenteFalsa {
+  static readonly CLOSED = 2;
+  static actual: FuenteFalsa;
+  readyState = 1;
+  onopen?: () => void;
+  onmessage?: () => void;
+  onerror?: () => void;
+  constructor() {
+    FuenteFalsa.actual = this;
+  }
+  close(): void {
+    this.readyState = FuenteFalsa.CLOSED;
+  }
+}
+beforeEach(() => vi.stubGlobal('EventSource', FuenteFalsa));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('Avisos en vivo (RF-39)', () => {
+  const bandeja = (sinLeer: number) => ({ items: [], total: sinLeer, pagina: 1, porPagina: 20, sinLeer });
+  const url = '/api/notificaciones/bandeja?pagina=1';
+
+  it('consulta la bandeja solo cuando el servidor avisa y cierra la conexión al salir', async () => {
+    vi.useFakeTimers();
+    const http = setup('ADMIN');
+    const fixture = TestBed.createComponent(ShellComponent);
+    const store = TestBed.inject(NotificacionesStore);
+    const fuente = FuenteFalsa.actual;
+    fuente.onopen?.();
+    http.expectOne(url).flush(bandeja(0));
+    await vi.advanceTimersByTimeAsync(30_000);
+    http.expectNone(url);
+
+    fuente.onmessage?.();
+    fuente.onmessage?.();
+    await vi.advanceTimersByTimeAsync(1_000);
+    http.expectOne(url).flush(bandeja(2));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.sinLeer()).toBe(2);
+
+    fixture.destroy();
+    expect(fuente.readyState).toBe(FuenteFalsa.CLOSED);
+  });
+
+  it('sin conexión en vivo, consulta cada minuto y se detiene si terminó la sesión', async () => {
+    vi.useFakeTimers();
+    const http = setup('ADMIN');
+    const fixture = TestBed.createComponent(ShellComponent);
+    FuenteFalsa.actual.close();
+    FuenteFalsa.actual.onerror?.();
+    http.expectOne(url).flush(bandeja(1));
+    await vi.advanceTimersByTimeAsync(60_000);
+    http.expectOne(url).flush({ message: 'Tu sesión terminó.' }, { status: 401, statusText: 'Unauthorized' });
+    await vi.advanceTimersByTimeAsync(120_000);
+    http.expectNone(url);
+    fixture.destroy();
+  });
+});
 
 describe('Inicio del gestor', () => {
   it('muestra sus contenidos reales y solamente accesos autorizados', async () => {

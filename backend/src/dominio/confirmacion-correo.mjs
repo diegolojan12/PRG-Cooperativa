@@ -162,15 +162,8 @@ export class ConfirmacionCorreo {
     return { correo: fila.correo, correoIndice: fila.correoIndice };
   }
 
-  async pendiente(huella) {
-    const [fila] = await this.db.query(
-      'SELECT 1 AS vigente FROM "ConfirmacionCorreo" WHERE huella=$1 AND vence>$2 AND intentos<5',
-      [huella, new Date().toISOString()],
-    );
-    return !!fila;
-  }
-
-  async reenviar(token) {
+  /** @param alEmitir (correo, codigo, client) guarda el correo en la misma transacción que el código */
+  async reenviar(token, alEmitir) {
     const ahora = Date.now();
     return this.db.transaction(async (client) => {
       const fila = await this.leerVigente(token, ahora, client);
@@ -189,10 +182,8 @@ export class ConfirmacionCorreo {
         [fila.usuarioId, codigo.huella, codigo.vence, JSON.stringify(reenvios)],
         client,
       );
-      return {
-        correo: fila.correo,
-        ...codigo,
-      };
+      await alEmitir(fila.correo, codigo, client);
+      return codigo;
     });
   }
 }

@@ -10,6 +10,8 @@ import { Campania } from './dominio/campanias.mjs';
 import { ValidacionAutomatica, hoyEcuador } from './dominio/validacion.mjs';
 import { FiltroContenido, LIMITE_TEXTO, MENSAJE_BLOQUEO } from './dominio/moderacion.mjs';
 import { crearCorreo } from './infraestructura/correo.mjs';
+import { AvisosEnVivo } from './infraestructura/avisos-en-vivo.mjs';
+import { BandejaCorreo } from './infraestructura/bandeja-correo.mjs';
 import { crearFuenteInstitucional } from './infraestructura/fuente-institucional.mjs';
 import { crearCooperativaApi } from './infraestructura/cooperativa-api.mjs';
 import { cedulaEnmascarada, cedulaValida } from './dominio/cedula.mjs';
@@ -154,12 +156,12 @@ const mask = (correo) => correo.replace(/^(.).*(@.*)$/, '$1***$2');
 
 /**
  * @param {Database} [database]  base de datos; por defecto, la de DATABASE_URL
- * @param {{ fuente?: { consultar: Function }, cooperativa?: import('./infraestructura/cooperativa-api.mjs').CooperativaApi, baseClientes?: import('./infraestructura/base-clientes.mjs').BaseClientes, programar?: boolean }} [opciones]
+ * @param {{ fuente?: { consultar: Function }, cooperativa?: import('./infraestructura/cooperativa-api.mjs').CooperativaApi, baseClientes?: import('./infraestructura/base-clientes.mjs').BaseClientes, programar?: boolean, avisos?: { latidoMs?: number, reintentoMs?: number } }} [opciones]
  *   fuente: fuente institucional (RNF-24), por defecto la réplica autorizada;
  *   cooperativa: cliente de la API de la Cooperativa; baseClientes lo sustituye solo para consultar socios;
  *   programar: ejecuta los reintentos automáticos cada minuto (falso en pruebas)
  */
-export async function createApi(database = undefined, { fuente = undefined, cooperativa = crearCooperativaApi(), baseClientes = cooperativa, programar = process.env.NODE_ENV !== 'test' } = {}) {
+export async function createApi(database = undefined, { fuente = undefined, cooperativa = crearCooperativaApi(), baseClientes = cooperativa, programar = process.env.NODE_ENV !== 'test', avisos = {} } = {}) {
   const db = database || new Database();
   await db.init();
   const cifrar = (campo, valor) => db.datos.cifrar(campo, valor);
@@ -168,6 +170,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   const cedulaIndice = (cedula) => db.datos.huella('cedula:' + cedula) ?? null;
   const celularIndice = (celular) => db.datos.huella('celular:' + celular) ?? null;
   const claveCorreo = (correo) => correoIndice(correo) ?? correo;
+  const avisosEnVivo = new AvisosEnVivo(db, avisos);
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
   router.use((req, res, next) => {
@@ -231,7 +234,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
     db,
     fuente: fuenteInstitucional,
     baseClientes,
-    enviarEnlaceApertura: (datos) => enviarEnlaceApertura(datos),
+    enviarEnlaceApertura: (datos, client) => enviarEnlaceApertura(datos, client),
     notificar: notify,
     auditar,
     acreditacion,
@@ -270,24 +273,28 @@ export async function createApi(database = undefined, { fuente = undefined, coop
     }
   };
 
-  /* ---------- Correo con reintentos (RNF-14: 3 reintentos cada 5 min) ---------- */
+  /* ---------- Correo (RNF-14): se guarda con la operación; el worker lo envía y reintenta ---------- */
   const correoTransaccional = crearCorreo();
-  const { sendMail } = correoTransaccional;
+  const bandeja = new BandejaCorreo(db);
+  /** Sin SMTP configurado (desarrollo) no se guarda nada: el código se muestra en la respuesta. */
+  const guardarCorreo = async (mensaje, opciones, client) => {
+    if (correoTransaccional.disponible) await bandeja.guardar(mensaje, opciones, client);
+  };
   /** Beneficios que se anuncian en el correo: la campaña vigente de la provincia o los puntos base. */
-  async function beneficiosReferido(provinciaSocio) {
-    const campania = await validacion.campaniaVigente(provinciaSocio, new Date());
+  async function beneficiosReferido(provinciaSocio, client) {
+    const campania = await validacion.campaniaVigente(provinciaSocio, new Date(), client);
     if (campania)
       return { puntos: campania.puntosReferido, campania: campania.titulo };
-    const [fila] = await db.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['puntosReferido']);
+    const [fila] = await db.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['puntosReferido'], client);
     return { puntos: Number(fila?.valor) || 0, campania: null };
   }
   /** Correo que invita a abrir la cuenta de ahorro en una agencia, con los beneficios de SUMA. */
-  async function enviarEnlaceApertura({ persona, socio }) {
+  async function enviarEnlaceApertura({ persona, socio }, client) {
     if (!persona?.correo) return;
-    const beneficios = await beneficiosReferido(socio?.provincia);
+    const beneficios = await beneficiosReferido(socio?.provincia, client);
     const nombre = new Referido({ nombre: persona.nombre || 'Hola' }).nombreDePila;
     const invitador = socio?.nombre ? new Referido({ nombre: socio.nombre }).nombreDePila : null;
-    void sendMail({
+    await guardarCorreo({
       to: persona.correo,
       subject: 'Abre tu cuenta de ahorro en la Cooperativa y activa tus beneficios',
       text: [
@@ -307,7 +314,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         '',
         'Consultamos a la Cooperativa varias veces al día: así reconocemos tu cuenta sola y tu invitación queda como exitosa, sin trámites extra.',
       ].join('\n'),
-    });
+    }, {}, client);
   }
   /** Un referido no puede ser cliente de la Cooperativa. Si la base no responde, se deja continuar. */
   async function exigirNoCliente(persona, campo, mensajeCampo) {
@@ -317,11 +324,6 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         [campo]: mensajeCampo,
       });
   }
-  const recuperacionVigente = async (url) => {
-    const token = new URL(url).searchParams.get('token');
-    const [fila] = await db.query('SELECT 1 FROM "Recuperacion" WHERE token=$1 AND expira>$2', [digest(token), now()]);
-    return !!fila;
-  };
 
   /* ---------- Sesión ---------- */
   const readToken = (req) =>
@@ -491,12 +493,18 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       );
       if (!actual) fail('No se pudo iniciar sesión. Intenta de nuevo más tarde.', 401);
       if (requiereSegundoFactor) {
+        const vence = new Date(Date.now() + CODIGO_2FA_MS).toISOString();
         await db.query('DELETE FROM "DosFactor" WHERE "usuarioId"=$1 OR expira<$2', [user.id, now()], client);
         await db.query(
           'INSERT INTO "DosFactor" (id,"usuarioId",codigo,expira) VALUES ($1,$2,$3,$4)',
-          [digest(desafioId), user.id, digest(codigo), new Date(Date.now() + CODIGO_2FA_MS).toISOString()],
+          [digest(desafioId), user.id, digest(codigo), vence],
           client,
         );
+        await guardarCorreo({
+          to: user.correo,
+          subject: 'Tu código de acceso a SUMA',
+          text: `Tu código de verificación es ${codigo}. Vence en 5 minutos y solo funciona una vez.`,
+        }, { vence, vigencia: ['DOS_FACTOR', digest(desafioId)] }, client);
       }
     });
     if (!user.correoVerificado) {
@@ -505,14 +513,6 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       fail('Vuelve a intentar iniciar sesión.', 409);
     }
     if (requiereSegundoFactor) {
-      void sendMail({
-        to: user.correo,
-        subject: 'Tu código de acceso a SUMA',
-        text: `Tu código de verificación es ${codigo}. Vence en 5 minutos y solo funciona una vez.`,
-      }, 0, new Date(Date.now() + CODIGO_2FA_MS).toISOString(), async () => {
-        const [vigente] = await db.query('SELECT 1 FROM "DosFactor" WHERE id=$1 AND codigo=$2 AND expira>$3 AND intentos<5', [digest(desafioId), digest(codigo), now()]);
-        return !!vigente;
-      });
       return res.json({
         requiere2fa: true,
         desafioId,
@@ -620,15 +620,13 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         'SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [claveCorreo(correo)], client,
       );
       if (duplicado) fail('Ese correo ya está registrado.', 409, { correo: 'Usa otro correo.' });
-      return confirmacionCorreo.iniciarCambio(usuario.id, cifrar('correo', correo), correoIndice(correo), client);
-    });
-    void sendMail({
-      to: correo,
-      subject: 'Confirma tu nuevo correo en SUMA',
-      text: 'Tu código para cambiar el correo es ' + codigo.codigo + '. Vence en 10 minutos y es de un solo uso.',
-    }, 0, codigo.vence, async () => {
-      const [vigente] = await db.query('SELECT 1 FROM "CambioCorreo" WHERE "usuarioId"=$1 AND huella=$2 AND vence>$3 AND intentos<5', [usuario.id, codigo.huella, now()]);
-      return !!vigente;
+      const emitido = await confirmacionCorreo.iniciarCambio(usuario.id, cifrar('correo', correo), correoIndice(correo), client);
+      await guardarCorreo({
+        to: correo,
+        subject: 'Confirma tu nuevo correo en SUMA',
+        text: 'Tu código para cambiar el correo es ' + emitido.codigo + '. Vence en 10 minutos y es de un solo uso.',
+      }, { vence: emitido.vence, vigencia: ['CAMBIO_CORREO', emitido.huella] }, client);
+      return emitido;
     });
     res.json({ ok: true, destino: mask(correo), ...(devExpose() ? { devCodigo: codigo.codigo } : {}) });
   });
@@ -647,17 +645,17 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         [usuario.id, nuevo.correo, nuevo.correoIndice], client);
       await log(req, usuario, 'Correo actualizado', 'Correo del perfil cambiado y confirmado', client, { objetivoId: usuario.id });
       await notify(usuario.id, 'Correo actualizado', 'Desde ahora inicias sesión con tu correo nuevo.', client);
+      await guardarCorreo({
+        to: usuario.correo,
+        subject: 'Tu correo de SUMA cambió',
+        text: 'El correo de tu cuenta SUMA se cambió. Si no fuiste tú, contacta a soporte de inmediato.',
+      }, {}, client);
       return nuevo;
     });
     if (!cambio)
       fail('El código no es correcto, venció o agotó sus intentos. Solicita otro.', 400, {
         codigo: 'Verifica los seis dígitos o solicita un código nuevo.',
       });
-    void sendMail({
-      to: usuario.correo,
-      subject: 'Tu correo de SUMA cambió',
-      text: 'El correo de tu cuenta SUMA se cambió. Si no fuiste tú, contacta a soporte de inmediato.',
-    });
     res.json(await perfilActualizado(usuario.id));
   });
   /** HU-055 / RF-03-2: cambio de contraseña; cierra las demás sesiones abiertas. */
@@ -674,11 +672,11 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       await db.query('UPDATE "Usuario" SET "passwordHash"=$2 WHERE id=$1', [usuario.id, hashPassword(nueva)], client);
       await db.query('DELETE FROM "Sesion" WHERE "usuarioId"=$1 AND token<>$2', [usuario.id, digest(readToken(req))], client);
       await log(req, usuario, 'Contraseña cambiada', 'Desde el perfil; se cerraron las demás sesiones', client, { objetivoId: usuario.id });
-    });
-    void sendMail({
-      to: usuario.correo,
-      subject: 'Tu contraseña de SUMA cambió',
-      text: 'La contraseña de tu cuenta SUMA se cambió. Si no fuiste tú, recupera tu acceso y contacta a soporte.',
+      await guardarCorreo({
+        to: usuario.correo,
+        subject: 'Tu contraseña de SUMA cambió',
+        text: 'La contraseña de tu cuenta SUMA se cambió. Si no fuiste tú, recupera tu acceso y contacta a soporte.',
+      }, {}, client);
     });
     res.json({ ok: true });
   });
@@ -849,11 +847,11 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       tipoCausa: resultado?.tipoCausa ?? null,
     });
   });
-  const enviarConfirmacion = (correo, prueba) => void sendMail({
+  const enviarConfirmacion = (correo, prueba, client) => guardarCorreo({
     to: correo,
     subject: 'Confirma tu correo en SUMA',
     text: 'Tu código de confirmación es ' + prueba.codigo + '. Vence en 10 minutos y es de un solo uso.',
-  }, 0, prueba.vence, () => confirmacionCorreo.pendiente(prueba.huella));
+  }, { vence: prueba.vence, vigencia: ['CONFIRMACION', prueba.huella] }, client);
   const exigirCorreoDisponible = () => {
     if (!correoTransaccional.disponible && !devExpose()) fail('El servicio de correo no está disponible en este momento.', 503);
   };
@@ -946,8 +944,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   route('post', '/auth/reenviar-confirmacion', async (req, res) => {
     rate(req, 'reenviar-confirmacion', 15);
     exigirCorreoDisponible();
-    const prueba = await confirmacionCorreo.reenviar(req.body.token);
-    enviarConfirmacion(prueba.correo, prueba);
+    const prueba = await confirmacionCorreo.reenviar(req.body.token, enviarConfirmacion);
     res.json({ ok: true, ...(devExpose() ? { devCodigo: prueba.codigo } : {}) });
   });
 
@@ -1056,12 +1053,12 @@ export async function createApi(database = undefined, { fuente = undefined, coop
           : 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da el mismo correo o celular que usas aquí y la reconoceremos por tu cédula.',
         client,
       );
-      return { ...(await confirmacionCorreo.iniciar(user.id, client)), usuarioId: user.id, validacionId, referido: !!socio };
+      const emitida = await confirmacionCorreo.iniciar(user.id, client);
+      await enviarConfirmacion(p.correo, emitida, client);
+      return { ...emitida, usuarioId: user.id, validacionId, referido: !!socio };
     });
     // Registra la causa inicial (correo sin confirmar) y el estado del referido asociado.
     // El referido recibe el enlace de apertura al pasar a En revisión de cuenta.
-    // Primero el código de confirmación; después, el enlace de apertura con beneficios.
-    enviarConfirmacion(p.correo, prueba);
     await despues(() => validacion.alCambiarUsuario(prueba.usuarioId));
     // Sin código y sin cuenta: también recibe el enlace, salvo que ya sea cliente.
     if (!cuenta && !prueba.referido)
@@ -1076,13 +1073,16 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   });
   const resetUrl = (token) =>
     `${process.env.FRONTEND_URL || 'http://localhost:4200'}/recuperar-contrasena?token=${token}`;
-  async function createResetLink(userId, ms, client) {
+  /** Crea el enlace de un solo uso y guarda, en la misma transacción, el correo que lo entrega. */
+  async function createResetLink(userId, ms, client, mensaje) {
     const token = CodigoVerificacion.token();
+    const vence = new Date(Date.now() + ms).toISOString();
     await db.query('SELECT id FROM "Usuario" WHERE id=$1' + ' FOR UPDATE', [userId], client);
     await db.query('DELETE FROM "Recuperacion" WHERE "usuarioId"=$1', [userId], client);
     await db.query('INSERT INTO "Recuperacion" (token,"usuarioId",expira) VALUES ($1,$2,$3)', [
-      digest(token), userId, new Date(Date.now() + ms).toISOString(),
+      digest(token), userId, vence,
     ], client);
+    await guardarCorreo(mensaje(resetUrl(token)), { vence, vigencia: ['RECUPERACION', digest(token)] }, client);
     return resetUrl(token);
   }
   route('post', '/auth/forgot', async (req, res) => {
@@ -1093,12 +1093,11 @@ export async function createApi(database = undefined, { fuente = undefined, coop
       message: 'Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.',
     };
     if (user?.activo && (correoTransaccional.disponible || devExpose())) {
-      const url = await db.transaction((client) => createResetLink(user.id, RECUPERACION_MS, client));
-      void sendMail({
+      const url = await db.transaction((client) => createResetLink(user.id, RECUPERACION_MS, client, (enlace) => ({
         to: correo,
         subject: 'Recupera tu acceso a SUMA',
-        text: `Crea una nueva contraseña: ${url}\nEl enlace vence en 30 minutos. Si no lo solicitaste, ignora este mensaje.`,
-      }, 0, new Date(Date.now() + RECUPERACION_MS).toISOString(), () => recuperacionVigente(url));
+        text: `Crea una nueva contraseña: ${enlace}\nEl enlace vence en 30 minutos. Si no lo solicitaste, ignora este mensaje.`,
+      })));
       if (devExpose()) result.devResetUrl = url;
       await log(req, user, 'Recuperación solicitada', 'Se generó un enlace temporal');
     }
@@ -1710,13 +1709,13 @@ export async function createApi(database = undefined, { fuente = undefined, coop
         objetivoId: nuevo.id,
         datos: { rolNuevo: rol },
       });
-      return { created: nuevo, url: await createResetLink(nuevo.id, ACTIVACION_MS, client) };
+      const enlace = await createResetLink(nuevo.id, ACTIVACION_MS, client, (destino) => ({
+        to: correo,
+        subject: 'Activa tu cuenta en SUMA',
+        text: `Se creó tu cuenta de ${nuevoRol.nombre.toLowerCase()}. Define tu contraseña: ${destino}\nEl enlace vence en 24 horas.`,
+      }));
+      return { created: nuevo, url: enlace };
     });
-    void sendMail({
-      to: correo,
-      subject: 'Activa tu cuenta en SUMA',
-      text: `Se creó tu cuenta de ${nuevoRol.nombre.toLowerCase()}. Define tu contraseña: ${url}\nEl enlace vence en 24 horas.`,
-    }, 0, new Date(Date.now() + ACTIVACION_MS).toISOString(), () => recuperacionVigente(url));
     res.status(201).json({ ...publicUser(created), ...(devExpose() ? { devResetUrl: url } : {}) });
   });
   route('patch', '/usuarios/:id', async (req, res) => {
@@ -2248,6 +2247,12 @@ export async function createApi(database = undefined, { fuente = undefined, coop
     const { cuentaEstado, cuentaVerificada } = publicUser(user);
     res.json({ items, pagina: actual, porPagina: 20, total: Number(conteos.total), sinLeer: Number(conteos.sinLeer), cuentaEstado, cuentaVerificada });
   });
+  /** RF-39: conexión abierta (SSE) que avisa cuando cambia la bandeja; tampoco renueva la sesión. */
+  route('get', '/notificaciones/eventos', async (req, res) => {
+    const user = await current(req, 'notificaciones', false);
+    if (!(await avisosEnVivo.abrir(user.id, digest(readToken(req)), res)))
+      fail('Tienes SUMA abierta en demasiadas pestañas.', 429);
+  });
   route('patch', '/notificaciones/:id/leer', async (req, res) => {
     const user = await current(req, 'notificaciones');
     const id = Number(req.params.id);
@@ -2298,12 +2303,17 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   // RNF-09: al iniciar se reanudan los reintentos persistidos y luego se revisan cada minuto.
   if (programar) {
     void despues(() => procesar());
-    temporizador = setInterval(() => void despues(() => procesar()), PROCESO_MS);
+    temporizador = setInterval(() => void despues(async () => {
+      await procesar();
+      const atrasados = correoTransaccional.disponible ? await bandeja.atrasados() : 0;
+      if (atrasados) console.error(`Hay ${atrasados} correos sin enviar. Comprueba que el worker esté encendido (npm run worker).`);
+    }), PROCESO_MS);
     temporizador.unref?.();
   }
   const detener = () => {
     if (temporizador) clearInterval(temporizador);
     temporizador = null;
+    return avisosEnVivo.detener();
   };
-  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sprint4 };
+  return { router, db, validacion, fuente: fuenteInstitucional, procesar, detener, sprint4, avisosEnVivo };
 }

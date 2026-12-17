@@ -25,7 +25,7 @@ export function verifyPassword(value, stored) {
 export const STATES = Referido.estados;
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos'];
 
 export class Database {
   /**
@@ -42,6 +42,7 @@ export class Database {
     if (esquema && !/^[a-z_][a-z0-9_]{0,62}$/.test(esquema))
       throw new Error('DATABASE_SCHEMA solo admite minúsculas, números y guion bajo.');
     this.datos = new ProteccionDatos();
+    this.url = url;
     this.esquema = esquema;
     this.pool = new pg.Pool({
       connectionString: url,

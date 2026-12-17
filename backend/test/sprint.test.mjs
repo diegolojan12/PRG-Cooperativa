@@ -44,6 +44,8 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
   process.env.ENABLE_DEV_RESET_LINK = 'true';
   const aislada = await baseAislada();
   const db = new Database(aislada.url, { esquema: aislada.esquema });
+  /** Con SUMA_DATA_KEY el correo se guarda cifrado y se busca por su índice; sin ella, tal cual. */
+  const porCorreo = (correo) => db.datos.correoIndice(correo) ?? correo;
   // Fuente institucional de prueba: la réplica real, con un interruptor para simular su caída.
   const replica = new ReplicaInstitucional(db);
   let fuenteCaida = false;
@@ -498,7 +500,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const duplicado = await alta(datosAlta({ ...datos, correo: 'otro-s2@ejemplo.ec' }));
       assert.equal(duplicado.status, 409);
       assert.ok(duplicado.body.campos.celular);
-      const [aceptacion] = await db.query('SELECT a.version,a.fecha FROM "AceptacionTerminos" a JOIN "Usuario" u ON u.id=a."usuarioId" WHERE u.correo=$1', [datos.correo]);
+      const [aceptacion] = await db.query('SELECT a.version,a.fecha FROM "AceptacionTerminos" a JOIN "Usuario" u ON u.id=a."usuarioId" WHERE COALESCE(u."correoIndice",u.correo)=$1', [porCorreo(datos.correo)]);
       assert.equal(aceptacion.version, '0.1');
       assert.ok(aceptacion.fecha);
       const pendiente = await login(usuario, datos.correo, datos.clave);
@@ -524,7 +526,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
     });
 
     await t.test('HU-022: acreditar una actividad interna es idempotente y usa su parámetro', async () => {
-      const [usuario] = await db.query('SELECT id FROM "Usuario" WHERE correo=$1', ['eva-s2@ejemplo.ec']);
+      const [usuario] = await db.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('eva-s2@ejemplo.ec')]);
       await db.query('UPDATE "Configuracion" SET valor=$2 WHERE clave=$1', ['puntosTrivia', '27']);
       const avisos = [];
       const servicio = new AcreditacionPuntos(db, (...args) => avisos.push(args));
@@ -547,7 +549,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       const id = bandeja.body.items.find((x) => !x.leida).id;
       assert.equal((await gestor.patch('/api/notificaciones/' + id + '/leer').send({})).status, 404);
       assert.equal((await socio.patch('/api/notificaciones/' + id + '/leer').send({})).status, 200);
-      const [usuario] = await db.query('SELECT id FROM "Usuario" WHERE correo=$1', ['socio@suma.ec']);
+      const [usuario] = await db.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('socio@suma.ec')]);
       const [antes] = await db.query('SELECT expira FROM "Sesion" WHERE "usuarioId"=$1', [usuario.id]);
       const actual = await socio.get('/api/notificaciones/bandeja');
       assert.equal(actual.body.sinLeer, bandeja.body.sinLeer - 1);
@@ -624,7 +626,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
     await t.test('RF-07: recuperación de un solo uso que revoca sesiones', async () => {
       const expired = 'a'.repeat(64);
       const { createHash } = await import('node:crypto');
-      const [user] = await db.query('SELECT id FROM "Usuario" WHERE correo=$1', ['otro@ejemplo.ec']);
+      const [user] = await db.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('otro@ejemplo.ec')]);
       await db.query('INSERT INTO "Recuperacion" (token,"usuarioId",expira) VALUES ($1,$2,$3)', [
         createHash('sha256').update(expired).digest('hex'),
         user.id,
@@ -651,12 +653,12 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
 
     await t.test('RF-04-3: la sesión se renueva con cada acción y vence tras 15 min sin acciones', async () => {
       const [before] = await db.query(
-        'SELECT s.expira FROM "Sesion" s JOIN "Usuario" u ON u.id=s."usuarioId" WHERE u.correo=$1',
-        ['otro@ejemplo.ec'],
+        'SELECT s.expira FROM "Sesion" s JOIN "Usuario" u ON u.id=s."usuarioId" WHERE COALESCE(u."correoIndice",u.correo)=$1',
+        [porCorreo('otro@ejemplo.ec')],
       );
       assert.ok(new Date(before.expira) - Date.now() <= 15 * 60_000 + 1000);
       assert.equal((await other.get('/api/auth/me')).status, 200);
-      const [user] = await db.query('SELECT id FROM "Usuario" WHERE correo=$1', ['otro@ejemplo.ec']);
+      const [user] = await db.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('otro@ejemplo.ec')]);
       await db.query('UPDATE "Sesion" SET expira=$2 WHERE "usuarioId"=$1', [
         user.id,
         new Date(Date.now() - 1000).toISOString(),
@@ -671,12 +673,12 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
       assert.equal(blocked.status, 423);
       assert.ok(blocked.body.bloqueadoHasta);
       assert.equal((await login(other, 'otro@ejemplo.ec', 'Otra2026!')).status, 423);
-      await db.query('UPDATE "Usuario" SET "bloqueadoHasta"=NULL WHERE correo=$1', ['otro@ejemplo.ec']);
+      await db.query('UPDATE "Usuario" SET "bloqueadoHasta"=NULL WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('otro@ejemplo.ec')]);
       assert.equal((await login(other, 'otro@ejemplo.ec', 'Otra2026!')).status, 200);
     });
 
     await t.test('RF-04-4: desactivar cuenta y cerrar sesión', async () => {
-      const [user] = await db.query('SELECT id FROM "Usuario" WHERE correo=$1', ['otro@ejemplo.ec']);
+      const [user] = await db.query('SELECT id FROM "Usuario" WHERE COALESCE("correoIndice",correo)=$1', [porCorreo('otro@ejemplo.ec')]);
       assert.equal(
         (await admin.patch('/api/usuarios/' + user.id).send({ rol: 'SOCIO', activo: false })).status,
         200,

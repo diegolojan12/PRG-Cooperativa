@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor P as Persona
+    participant A as API
+    participant B as Bandeja de salida<br/>(tabla CorreoPendiente)
+    participant W as Worker de correo
+    participant C as Cola BullMQ<br/>(en PostgreSQL)
+    participant S as Proveedor SMTP
+
+    P->>A: Se registra o pide un código
+    A->>B: En una transacción: operación<br/>y correo cifrado (PENDIENTE)
+    A-->>P: Respuesta, sin esperar el envío
+
+    loop Cada segundo
+        W->>B: Toma hasta 100 PENDIENTES
+        W->>C: Publica solo el identificador
+        W->>B: Los marca como ENCOLADOS
+    end
+
+    C->>W: Entrega un trabajo<br/>(hasta 5 a la vez por worker)
+    W->>B: Lee el correo y<br/>comprueba su vigencia
+    alt El código o enlace ya no sirve
+        W->>B: VENCIDO, no se envía
+    else Sigue vigente
+        W->>S: Envía el correo
+        alt El proveedor lo acepta
+            S-->>W: Aceptado
+            W->>B: ENVIADO, borra<br/>destinatario y texto
+        else El proveedor falla
+            S-->>W: Error
+            W->>B: Anota la causa,<br/>al cuarto intento FALLIDO
+            W->>C: Pide otro intento si quedan
+            Note over W,C: Códigos: tras esperar 5, 15 y 30 s.<br/>Los demás: cada 5 min.
+        end
+    end
+    Note over W,C: Si un worker se apaga a mitad<br/>de un envío, otro lo retoma.

@@ -25,12 +25,52 @@ Documentación de las decisiones de arquitectura de la plataforma, organizada se
 | RNF-13 · RF-42 | Bitácora inmutable con conservación de 5 años | Exige restricciones en la base de datos, no solo en la aplicación |
 | RNF-20 | El saldo de puntos es siempre la suma de sus movimientos; los créditos a ambas partes son atómicos | Condiciona las transacciones y el modelo de datos |
 | RNF-04 · RNF-06 · RNF-12 | Contraseñas con hash y sal, segundo factor para el administrador, validación de entradas en el servidor | La autorización se decide en el servidor, nunca solo en la interfaz |
-| RNF-14 · RF-39 | Los correos se entregan en 60 s con reintentos y un fallo del correo no bloquea la operación | Separa el envío de la operación principal |
+| RNF-14 | Los correos se entregan en 60 s, con reintentos, y un fallo del correo no bloquea la operación | Separa el envío de la operación principal |
+| RF-38 · RF-39 | Los avisos de puntos, cuenta y referidos llegan en 5 s como máximo | Condiciona cómo se entera el navegador y la carga sobre la base |
 | RNF-25 · RNF-27 · RNF-28 | Agregar un juego, un tipo de reto o un proveedor de IA debe tocar un solo módulo; si la IA falla, la creación manual sigue | Exige módulos con fronteras claras y proveedores en cadena |
 | RNF-15 · RNF-17 · RNF-18 | WCAG 2.2 AA, 4 navegadores y anchos de 360 a 1 920 px | Condiciona la presentación (PWA responsiva) |
-| Restricción (por validar) | Equipo pequeño y sin presupuesto de infraestructura | Favorece un despliegue único y sin contenedores |
+| RNF-01 · RNF-02 · RNF-11 | 95 % de las consultas en 3 s o menos con 500 usuarios a la vez; 1 000 usuarios a la vez con menos del 1 % de fallos internos; CPU promedio bajo el 75 % | Condiciona los procesos, el pool de conexiones, los índices y la posibilidad de ejecutar varias copias |
+| RNF-07 | Disponibilidad del 99,5 % al mes: unas 3 h 36 min de caída en 30 días, sin contar mantenimientos avisados | Condiciona el reinicio automático, la redundancia y la ubicación |
+| RNF-08 · RNF-09 | Respaldo cada 24 horas y recuperación en 4 horas como máximo, sin duplicar puntos ni avisos | Condiciona los respaldos, la restauración y la persistencia de los reintentos |
+| RES-01 · Restricción | Equipo de tres personas y sin presupuesto de infraestructura | Apoya las decisiones de operación sencilla; no basta por sí sola para elegir la estructura |
 
 No son ASR, por ejemplo, el color de un botón o el texto de un aviso: se resuelven en la presentación sin afectar la arquitectura.
+
+### Supuestos por validar
+
+Lo que no pudo confirmarse con la Cooperativa se registra como supuesto, con lo que cambiaría si resultara falso.
+
+| ID | Supuesto | En qué se apoya | Si resulta falso |
+| -- | -------- | --------------- | ---------------- |
+| SUP-01 | El core financiero de la Cooperativa (FitCoop) permite una consulta de solo lectura para saber si una persona es socia | El producto tiene una capa de canales externos; no se encontró una API pública documentada | Se recibe un archivo periódico; cambia solo el adaptador |
+| SUP-02 | SUMA y sus datos se instalan en el centro de datos de la Cooperativa | La Cooperativa renovó su centro de datos, servidores y respaldos en 2024 ([IT ahora](https://itahora.com/2024/12/19/cooperativa-padre-julian-lorente-proyecto-it-fortalecimiento-de-la-infraestructura-tecnologica-de-la-institucion/)) | Se usa una nube que cumpla la [norma de riesgo operativo de la SEPS](https://www.seps.gob.ec/wp-content/uploads/NORMA-DE-RIESGO-OPERATIVO.pdf): TIER III, ISO 27017 e ISO 27018 |
+| SUP-03 | Habrá hasta 500 usuarios a la vez en uso normal y 1 000 en los picos | Estimación de la tabla siguiente | Se ejecutan más copias de la aplicación |
+| SUP-04 | Las 400 a 800 cuentas que la Cooperativa abre en persona son mensuales | Sus socios crecieron en 1 106 entre diciembre de 2025 y marzo de 2026, unos 370 netos al mes | Se recalcula la estimación |
+
+**Estimación de usuarios.** La Cooperativa tenía 100 920 socios en marzo de 2026 y 20 agencias en 8 provincias ([Global Ratings](https://globalratings.com.ec/wp-content/uploads/022-SEPS-COAC-2026-INFORME-FINAL-PADRE-JULIAN-LORENTE-JUN.pdf)); en 2024, el 50,1 % eran socios activos ([Balance Social 2024](https://lorente.fin.ec/wp-content/uploads/2025/04/Ano-2024.pdf)). Se parte de unos 50 000 socios activos. Los porcentajes de la tabla son supuestos propios.
+
+| Escenario | Se registra | Entra cada día | Usuarios a la vez (10 % de los del día) |
+| --------- | ----------- | -------------- | --------------------------------------- |
+| Bajo | 10 % · 5 000 | 10 % · 500 | 50 |
+| Medio | 30 % · 15 000 | 20 % · 3 000 | 300 |
+| Alto | 60 % · 30 000 | 30 % · 9 000 | 900 |
+
+### Escenarios de calidad
+
+Cada escenario usa una característica de ISO/IEC 25010:2023 y se comprueba con una medida observable. *Ejecutada*: la prueba existe y se corrió. *Parcial*: cubre una parte. *Planificada*: tiene criterio de aceptación y aún no se ejecuta.
+
+| ID | Atributo | Requisito | Estímulo y entorno | Respuesta | Medida | Evidencia |
+| -- | -------- | --------- | ------------------ | --------- | ------ | --------- |
+| EC-01 | Adecuación funcional (corrección) | RNF-20 | El mismo referido se reevalúa varias veces a la vez | Se aprueba y acredita a ambas partes una sola vez | 0 créditos duplicados | Ejecutada: `sprint3.test.mjs` |
+| EC-02 | Adecuación funcional (corrección) | RF-33 | Dos socios canjean a la vez la última unidad de un premio | Uno la obtiene y el otro recibe un conflicto | El stock nunca queda bajo cero | Ejecutada: `comunidad-recompensas.test.mjs` |
+| EC-03 | Fiabilidad (tolerancia a fallos) | RF-50 · RNF-07 | El core de la Cooperativa deja de responder durante una revisión | Nadie cambia de estado y la consulta se repite a los 5 minutos | 0 aprobaciones o rechazos sin evidencia | Ejecutada: `cooperativa.test.mjs` |
+| EC-04 | Seguridad | RNF-12 | Un socio autenticado intenta una acción reservada al administrador | El servidor la rechaza | Respuesta 403 en las pruebas negativas | Ejecutada: `sprint.test.mjs`, `sprint3.test.mjs` |
+| EC-05 | Fiabilidad (tolerancia a fallos) | RNF-14 | El servicio de correo falla, o el worker se apaga a mitad de un envío | Otro intento u otro worker lo retoma, sin bloquear la operación | 95 % entregado en 60 s; ningún correo pendiente perdido | Parcial: `cola-correo.test.mjs` prueba reintentos, apagado y pérdida de la cola; falta medir la entrega real |
+| EC-06 | Mantenibilidad | RNF-24 | La Cooperativa cambia el formato de su respuesta | Se modifica solo el adaptador | Como máximo 1 módulo modificado y pruebas de contrato superadas | Parcial: `cooperativa.test.mjs` contra el core simulado; falta el contrato real |
+| EC-07 | Eficiencia de desempeño | RNF-01 · RNF-02 | 500 y luego 1 000 usuarios a la vez consultan e inician sesión en el entorno de prueba | Responde dentro de los límites | p95 de 3 s o menos con 500; menos del 1 % de fallos con 1 000 | Planificada: [protocolo](PROTOCOLO-PRUEBAS-USUARIOS.md), prueba 9 |
+| EC-08 | Fiabilidad (recuperabilidad) | RNF-08 · RNF-09 | Se daña el servidor y se restaura el último respaldo | Vuelve el servicio y se reanudan los reintentos | 4 horas como máximo, sin duplicados | Planificada: prueba de restauración |
+| EC-09 | Capacidad de interacción | RNF-15 | Una persona usa SUMA solo con el teclado en un navegador de escritorio | Alcanza todas las acciones con el foco visible | Tarea completada sin ratón; WCAG 2.2, criterios 2.1.1, 2.4.3 y 2.4.7 | Planificada: revisión manual de accesibilidad |
+| EC-10 | Eficiencia de desempeño | RF-38 · RF-39 | Cambia el estado de un referido con 1 000 personas conectadas | El servidor avisa solo a su destinatario | 5 s como máximo | Parcial: `avisos-en-vivo.test.mjs` y medición local del 17 de diciembre de 2026 (ADR-09); falta en el servidor definitivo |
 
 ## 3. Matriz de decisiones
 
@@ -38,18 +78,18 @@ Las trece dimensiones del mapa de decisiones de la guía, con las mismas columna
 
 | Dimensión | ID | Alternativas | Decisión | Justificación | Compromiso | Evidencia |
 | --------- | -- | ------------ | -------- | ------------- | ---------- | --------- |
-| **Estructura** | Restricción · RNF-25 | Monolito modular · microservicios | **Monolito modular** (un solo backend desplegable) | Equipo pequeño, dominio acotado y una sola base de datos; los módulos (`dominio/`) ya aíslan responsabilidades | Escalado conjunto; hay que proteger las fronteras entre módulos | Ejecutada: la suite de API recorre todos los módulos sobre un solo proceso. Planificada: revisión de dependencias entre módulos |
-| **Organización** | RNF-25 | Capas · módulos sin capas | **Capas dentro del backend**: rutas (`api.mjs`) → dominio (`dominio/`) → infraestructura (`infraestructura/`, `database.mjs`) | El dominio no depende de la infraestructura (constitución VII.3); cada capa se prueba por separado | Más archivos y traducción entre capas | Ejecutada: pruebas de dominio y de API (`backend/test`) |
-| **Interacción** | RNF-14 · RF-39 | Todo síncrono · eventos y colas externas | **Petición/respuesta** para las operaciones del usuario y **tareas programadas** internas (cada minuto) para reintentos y avisos | Un fallo del correo o de la fuente institucional no debe bloquear la operación; sin broker externo que operar | La cola de correo está en memoria: los reintentos pendientes se pierden al reiniciar | Ejecutada: `correo.test.mjs` (reintentos y fallo del proveedor). Planificada: prueba de reinicio con cola persistida |
-| **Integración** | RNF-24 · RF-50 | Acceso directo a la base de la Cooperativa · réplica autorizada · API externa | **REST** con el navegador y **adaptadores** hacia fuera: API de la Cooperativa (simulada), réplica institucional, SMTP, proveedores de IA | Una interfaz única y documentada; solo se guardan huellas, nunca saldos (RNF-23) | El contrato definitivo de la fuente con la Cooperativa sigue pendiente | Ejecutada: `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica institucional y `cooperativa.test.mjs` contra la API simulada. Pendiente: contrato real |
-| **Partición** | RNF-17 · RNF-18 | Servidor renderiza vistas · cliente liviano · SPA | **SPA/PWA en Angular** con API REST (cliente y servidor desacoplados) | Una sola API sirve a computador y celular; la PWA permite instalar y usar sin tienda de aplicaciones | Dos proyectos que versionar; la autorización se repite (el servidor manda) | Ejecutada: 24 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
+| **Estructura** | RNF-20 · RNF-25 · RES-01 | Monolito modular · microservicios | **Monolito modular**: una API y un worker que comparten código y base de datos | Aprobar un referido, acreditar puntos y avisar ocurre en una sola transacción; con microservicios habría que coordinarla entre servicios. No hay partes que necesiten desplegarse por separado | Todo se publica junto y hay que proteger las fronteras entre módulos | Ejecutada: la suite de API recorre todos los módulos. Planificada: revisión de dependencias entre módulos |
+| **Organización** | RNF-25 | Capas · módulos sin capas | **Módulos de negocio con capas**: rutas → dominio (`dominio/`) → infraestructura (`infraestructura/`, `database.mjs`). Módulos: accesos, referidos, puntos y premios, aprendizaje, comunidad y administración | Cada cambio se ubica por lo que hace y cada capa se prueba por separado | Parte de las rutas sigue en archivos por sprint (`api`, `sprint4`, `sprint5`); se moverán sin cambiar la API | Ejecutada: pruebas de dominio y de API (`backend/test`). Planificada: mover las rutas |
+| **Interacción** | RNF-14 · RF-38 · RF-39 | Todo síncrono · cola y worker · sondeo, SSE o WebSocket para los avisos | **Petición/respuesta** para las operaciones; **cola con worker** para el correo (ADR-06); **SSE** para avisar al navegador (ADR-09) y tareas programadas cada minuto para los reintentos de validación | Un proveedor lento o caído no bloquea a la persona, y la base se consulta solo cuando hay novedades | Un proceso más que mantener encendido y una conexión abierta por persona activa | Ejecutada: `cola-correo.test.mjs` y `avisos-en-vivo.test.mjs`. Planificada: carga en el servidor definitivo |
+| **Integración** | RNF-24 · RF-50 | REST, GraphQL o gRPC hacia el cliente · base directa, archivo o API hacia la Cooperativa | **REST con contrato OpenAPI** ([SUMA](openapi.json), [Cooperativa](openapi-cooperativa.json)) y **adaptadores** hacia fuera: Cooperativa (simulada), réplica institucional, SMTP e IA | Hay un solo cliente con consultas conocidas: GraphQL no aporta y REST es más simple de probar; solo se guardan huellas, nunca saldos (RNF-23) | El contrato debe actualizarse con cada ruta; el de la Cooperativa es una propuesta hasta que ella lo confirme | Ejecutada: `contrato.test.mjs` compara rutas y sesión con el código; `cooperativa.test.mjs` usa la API simulada. Pendiente: contrato real |
+| **Partición** | RNF-17 · RNF-18 | Vistas en el servidor (SSR) · SPA · una API por cliente (BFF) | **SPA/PWA en Angular** con una sola API REST | El mismo cliente sirve a computador y celular y se instala sin tienda. Casi todo se usa con sesión iniciada, así que SSR aporta poco; con un solo cliente, un BFF sobra | Primera carga más pesada y peor lectura de las páginas públicas por los buscadores; la autorización se repite (el servidor manda) | Ejecutada: 26 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
 | **Persistencia** | RNF-20 · RNF-13 | PostgreSQL · base documental · varias bases | **PostgreSQL 16** como único motor, con restricciones, índices únicos y triggers (bitácora inmutable) | Integridad transaccional para puntos y referidos; reglas que se cumplen en toda ruta de escritura | Dependencia del motor; el esquema crece por migraciones | Ejecutada: pruebas sobre PostgreSQL real con esquema aislado; saldo = suma de movimientos; trigger de inmutabilidad |
 | **Diseño interno** | RNF-25 | MVC · hexagonal · clean | **Dominio aislado con adaptadores** (estilo hexagonal ligero): reglas en clases propias, puertos en `infraestructura/` | Cambiar la fuente institucional, el correo o el proveedor de IA toca un solo adaptador | Disciplina para no filtrar SQL ni HTTP al dominio | Ejecutada: pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
 | **Patrones** | RNF-24 · RNF-28 | Ninguno · varios | **Adapter** (fuente, correo, IA, almacenamiento) y **cadena de responsabilidad** simple entre proveedores de IA; Repository no aplica: se usa SQL parametrizado directo | Hay varios sistemas externos intercambiables; no hay problema recurrente de acceso a datos que justifique otra capa | Cada adaptador tiene su propia prueba | Ejecutada: pruebas de generación con IA y de correo |
 | **Ubicación** | Supuesto por validar | Nube pública · propio de la Cooperativa · híbrido | **Servidor propio** (on-premise): backend y datos en infraestructura controlada | Los datos personales permanecen en la institución mientras no se evalúe su transferencia (LOPDP) | La operación, el respaldo y la disponibilidad son responsabilidad del equipo | Planificada: revisión de protección de datos |
 | **Topología** | Restricción | Un nivel · tres niveles · más | **Tres niveles**: cliente (navegador/PWA), aplicación (Node.js) y datos (PostgreSQL). En laboratorio: 3 PC (backend + BD, servidor web, usuario) | Separa lo que se expone de lo que se protege; el servidor web de la PC B reenvía `/api` y evita CORS | Más piezas que montar que en un solo equipo | Ejecutada: arranque con `INICIAR-SUMA.cmd` y guía de laboratorio. Planificada: prueba del laboratorio de 3 PC |
 | **Infraestructura** | Restricción | Contenedores · máquinas virtuales · instalación directa | **Instalación directa** de Node.js 24 y PostgreSQL 16, sin Docker | El equipo no necesita aprender ni operar contenedores; menos piezas | Menos portabilidad que una imagen de contenedor | Ejecutada: instalación y arranque documentados en `docs/LABORATORIO.md` |
-| **Ejecución** | RNF-02 · RNF-11 | Un proceso · varios procesos · serverless | **Un proceso Node.js** (NestJS sobre Express) con pool de conexiones a PostgreSQL y un planificador interno | Menos complejidad operativa; suficiente para la carga esperada | Una caída detiene todo; escalar exige replicar el proceso | Planificada: prueba de carga con 500 usuarios (RNF-01, RNF-11) |
+| **Ejecución** | RNF-02 · RNF-11 · RNF-14 | Un proceso · varios procesos · serverless | **Dos procesos Node.js**: la API (NestJS sobre Express) y el worker de correo. Pueden ejecutarse varias copias del worker | El envío de correo no compite con las consultas; si el worker se apaga, los correos esperan guardados | Hay que vigilar dos procesos. Varias copias de la API exigen antes compartir los archivos, el límite de intentos y las tareas programadas | Ejecutada: dos workers sin envíos repetidos y avisos entre dos copias de la API. Planificada: prueba de carga con 500 usuarios (RNF-01, RNF-11) |
 | **Servicio** | RNF-07 · RNF-08 · RNF-09 | Sin respaldo · respaldo diario programado | **Respaldo diario** con `npm run db:respaldo` (`pg_dump`, 35 diarios y 1 mensual por 5 años) | Recuperar en 4 horas y conservar la bitácora | Hay que programar la tarea en el servidor | Ejecutada: el script existe. Planificada: programación diaria y prueba de restauración |
 | **Seguridad** (transversal) | RNF-03 · RNF-04 · RNF-05 · RNF-06 · RNF-12 | Autorización en la interfaz · en el servidor | **Autorización en el servidor** por módulo en cada petición; sesión en cookie `httpOnly` y `sameSite=lax`; hash con sal; cifrado AES-256-GCM con índices HMAC; segundo factor por correo para el administrador; `helmet` y límites de intentos | La interfaz solo oculta lo que el servidor ya niega | La clave `SUMA_DATA_KEY` debe custodiarse fuera del repositorio | Ejecutada: pruebas de roles, sesión, 2FA, cifrado y bitácora. Planificada: TLS 1.2+ en el servidor de producción (RNF-03) |
 
@@ -60,12 +100,13 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 ### ADR-01 · Monolito modular
 
 - **Estado:** aceptado.
-- **Contexto:** equipo pequeño, dominio acotado, una sola base de datos y sin presupuesto de operación (restricción por validar con el docente).
+- **Contexto:** las reglas principales cruzan áreas en una sola transacción: aprobar un referido acredita puntos a dos personas, registra la bitácora y avisa (RNF-20). Lo mantienen tres personas.
 - **Alternativas:** monolito modular; microservicios.
-- **Decisión:** monolito modular con módulos de dominio separados.
-- **Consecuencias:** menor complejidad operativa; escalado conjunto; hay que cuidar las fronteras entre módulos.
-- **Vistas afectadas:** desarrollo (módulos) y física (despliegue único).
-- **Validación:** suite de API sobre un solo proceso (ejecutada); revisión de dependencias y carga (planificada).
+- **Decisión:** monolito modular con módulos por área de negocio. El worker es otro proceso del mismo código y la misma base, no un microservicio.
+- **Consecuencias:** transacciones simples y una sola versión que publicar; todo se despliega junto y hay que cuidar las fronteras entre módulos.
+- **Cuándo revisarlo:** si un área necesita desplegarse o escalar por separado, con mediciones que lo demuestren.
+- **Vistas afectadas:** desarrollo (módulos) y física (despliegue).
+- **Validación:** suite de API (ejecutada); revisión de dependencias y carga (planificada).
 
 ### ADR-02 · PostgreSQL como único motor
 
@@ -105,14 +146,16 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Consecuencias:** sin la clave `SUMA_DATA_KEY` los datos no se recuperan; las búsquedas son por igualdad.
 - **Validación:** pruebas de migración y de arranque sin clave en producción (ejecutada).
 
-### ADR-06 · Correo con cola en memoria y reintentos
+### ADR-06 · Correo con cola persistente y worker
 
-- **Estado:** aceptado con riesgo conocido.
-- **Contexto:** un fallo del proveedor no debe impedir registrarse o confirmar (RNF-14).
-- **Alternativas:** envío síncrono; cola en memoria con reintentos; cola persistida o broker.
-- **Decisión:** cola en memoria con hasta 3 reintentos, sin persistir códigos ni enlaces.
-- **Consecuencias:** los reintentos pendientes se pierden al reiniciar; no se guardan secretos en la base.
-- **Validación:** `correo.test.mjs` (ejecutada); prueba de reinicio (planificada).
+- **Estado:** aceptado. Sustituye a la cola en memoria, que perdía los correos pendientes al reiniciar.
+- **Contexto:** un fallo del proveedor no debe impedir registrarse ni perder el mensaje (RNF-14), y los códigos vencen en minutos.
+- **Alternativas:** envío síncrono; cola en memoria; BullMQ sobre PostgreSQL; BullMQ sobre Redis; RabbitMQ; Amazon SQS.
+- **Decisión:** la API guarda el correo, cifrado, en la misma transacción que la operación (patrón *outbox*, tabla `CorreoPendiente`). Un worker lo pasa a una cola BullMQ sobre PostgreSQL y lo envía. Los códigos se reintentan tras esperar 5, 15 y 30 segundos; los demás, cada 5 minutos. Son 4 intentos en total.
+- **Por qué PostgreSQL:** ya está en uso y se respalda; Redis y RabbitMQ añaden un servidor que operar, y SQS, una dependencia externa. Cambiar a Redis afecta un solo archivo (`infraestructura/cola.mjs`).
+- **Consecuencias:** hay que mantener encendido el worker. La entrega es «al menos una vez»: si el worker se apaga después de enviar y antes de registrarlo, el correo puede repetirse. El soporte de PostgreSQL en BullMQ es reciente (v6, 2026).
+- **Vistas afectadas:** procesos y física.
+- **Validación:** `cola-correo.test.mjs`: operación revertida, worker apagado, interrupción a mitad de envío, reintentos, códigos vencidos, dos workers y pérdida de la cola (ejecutada). Entrega a una cuenta real de Gmail, comprobada a mano (ejecutada); medición del plazo de 60 s (planificada).
 
 ### ADR-07 · Proveedores de IA en cadena, sin datos personales
 
@@ -130,23 +173,60 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Alternativas:** aplicaciones nativas; vistas renderizadas en el servidor; SPA/PWA.
 - **Decisión:** Angular 22 con `loadComponent` por ruta, guards por rol y service worker.
 - **Consecuencias:** la interfaz y el servidor versionan por separado.
-- **Validación:** 24 pruebas de la web, lint y build (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
+- **Validación:** 26 pruebas de la web, lint y build (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
+
+### ADR-09 · Avisos en vivo con SSE
+
+- **Estado:** aceptado. Sustituye la consulta de la bandeja cada 3 segundos.
+- **Contexto:** los avisos deben llegar en 5 s como máximo (RF-38, RF-39). La consulta periódica lo intentaba a costa de 5 consultas a la base por persona cada 3 s, aunque no hubiera novedades.
+- **Alternativas:** mantener el sondeo; espaciarlo a 30 o 60 s, que incumple el requisito; WebSocket, pensado para comunicación en ambos sentidos; SSE.
+- **Decisión:** un trigger de PostgreSQL avisa (`NOTIFY`) cuando se confirma la transacción y la API lo reenvía por SSE a esa persona. El aviso no lleva datos: el navegador consulta la bandeja, donde se comprueban sesión y permisos.
+- **Consecuencias:** una conexión abierta por pestaña visible (5 por persona como máximo); se cierra al ocultar la pestaña y, en segundos, al terminar la sesión. Como respaldo, el navegador consulta cada minuto. Un proxy no debe retener la respuesta (`X-Accel-Buffering: no`).
+- **Vistas afectadas:** procesos y física.
+- **Validación:** `avisos-en-vivo.test.mjs`: solo al destinatario, entre dos copias de la API, operación revertida, corte de PostgreSQL y fin de la sesión (ejecutada). Medición local en un Intel i3-2100, con la API, la base y los clientes en el mismo equipo:
+
+| Personas conectadas | Sondeo cada 3 s: consultas a la base | Sondeo: respuesta p95 | SSE: consultas sin novedades | SSE: aviso individual p95 |
+| ------------------- | ------------------------------------ | --------------------- | ---------------------------- | ------------------------- |
+| 500 | 780 por segundo | 2,5 s | 0 | 8 ms |
+| 1 000 | 742 por segundo (saturado) | 6,4 s | 0 | 6 ms |
+
+Con SSE no se cuenta la consulta de respaldo, de una por persona cada minuto. Un aviso para las 1 000 personas a la vez llegó en 0,3 s, y el 95 % tuvo la bandeja al día en 8,5 s; las campañas admiten 60 s (RF-37).
+
+### ADR-10 · Contrato OpenAPI comprobado por pruebas
+
+- **Estado:** aceptado; el de la Cooperativa es una propuesta hasta que ella lo confirme.
+- **Contexto:** la web y la API se publican por separado y la integración con la Cooperativa necesita un acuerdo escrito (RNF-24).
+- **Alternativas:** documentación manual; contrato sin comprobar; contrato comprobado en las pruebas.
+- **Decisión:** dos contratos OpenAPI 3.1: [SUMA](openapi.json), con 170 operaciones, y la [API de la Cooperativa](openapi-cooperativa.json), con 6.
+- **Consecuencias:** agregar o quitar una ruta obliga a actualizar el contrato. Los campos se obtuvieron del tráfico de las pruebas y del código, y no se comparan automáticamente.
+- **Validación:** `contrato.test.mjs` compara las rutas y cuáles exigen sesión (ejecutada).
 
 ## 5. Vistas 4+1
 
 | Vista | Qué muestra | Dónde está |
 | ----- | ----------- | ---------- |
-| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 55 tablas | [Modelo de datos](base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](../entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
+| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 56 tablas | [Modelo de datos](base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](../entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
 | **De desarrollo** | Módulos, paquetes e interfaces: `backend/src/{api,sprint4,sprint5,recompensas,comunidad,reportes}.mjs`, `dominio/`, `infraestructura/`; `frontend/src/app/{core,shared,layout,features}` | Sección 6 de este documento |
-| **De procesos** | Concurrencia y flujos: validación automática de referidos, reintentos, crédito de puntos, correo | Diagramas de secuencia y de actividades del modelo `.eapx` |
+| **De procesos** | Concurrencia y flujos: validación automática de referidos, reintentos, crédito de puntos, cola de correo y avisos en vivo | [Entrega de correos](arquitectura/procesos-correo.png) y [avisos en vivo](arquitectura/procesos-avisos.png), abajo · los demás flujos, en los diagramas de secuencia y de actividades del modelo `.eapx` |
 | **Física** | Nodos y despliegue: navegador, servidor de aplicación, PostgreSQL, SMTP, fuente institucional | Figura 1 y la sección 7 |
 | **Escenarios (+1)** | Casos de uso y escenarios de calidad que justifican las demás vistas | Diagramas de casos de uso y la [trazabilidad](../specs/TRAZABILIDAD.md) |
+
+### Vista de procesos: entrega de correos
+
+![Secuencia de la entrega de correos: la API guarda el correo, el worker lo pasa a la cola y lo envía, con reintentos](arquitectura/procesos-correo.png)
+
+### Vista de procesos: avisos en vivo
+
+![Secuencia de los avisos en vivo: PostgreSQL avisa a la API, la API avisa al navegador y este consulta su bandeja](arquitectura/procesos-avisos.png)
+
+Los originales editables, en Mermaid, son [procesos-correo.mmd](arquitectura/procesos-correo.mmd) y [procesos-avisos.mmd](arquitectura/procesos-avisos.mmd).
 
 ## 6. Estructura del código
 
 ```text
 backend/
   src/main.ts            arranque (NestJS): helmet, CORS, montaje de /api
+  src/worker.mjs         proceso aparte que entrega los correos
   src/api.mjs            rutas REST y orquestación de casos de uso
   src/sprint4.mjs        gamificación, aprendizaje, asesor comercial
   src/sprint5.mjs        juegos interactivos y borradores con IA
@@ -155,8 +235,8 @@ backend/
   src/reportes.mjs       indicadores, portadas y CSV
   src/database.mjs       acceso a PostgreSQL, cifrado y migraciones
   src/dominio/           reglas de negocio (sin framework ni SQL)
-  src/infraestructura/   adaptadores: correo, fuente institucional, IA, archivos
-  migraciones/           16 migraciones por sprint
+  src/infraestructura/   adaptadores: correo, cola, avisos en vivo, fuente institucional, IA, archivos
+  migraciones/           18 migraciones por sprint
   cooperativa-api/       API simulada de la Cooperativa (proceso aparte, puerto 4100)
   scripts/               base de datos, cuentas de prueba, respaldo, correo
   test/                  pruebas de integración sobre PostgreSQL
@@ -177,8 +257,9 @@ docs/                    guías, auditorías y esta documentación
 | ---- | --------- | ------ |
 | Equipo del usuario | Navegador o PWA instalada | — |
 | Servidor web (PC B en laboratorio) | Sirve la web y reenvía `/api` al backend | 4200 |
-| Servidor de aplicación (PC A) | Node.js 24 con NestJS 12 | 3000 |
-| Servidor de datos (PC A) | PostgreSQL 16, base `suma` | 5432 (solo local) |
+| Servidor de aplicación (PC A) | API: Node.js 24 con NestJS 12 | 3000 |
+| Servidor de aplicación (PC A) | Worker de correo: Node.js 24 con BullMQ | — |
+| Servidor de datos (PC A) | PostgreSQL 16, base `suma`; la cola usa el esquema `cola` | 5432 (solo local) |
 | API de la Cooperativa, simulada (PC A) | Node.js, esquema `cooperativa` ([detalle](API-COOPERATIVA.md)) | 4100 (solo local) |
 | Externos | SMTP, base institucional de la Cooperativa, proveedores de IA | — |
 
@@ -193,15 +274,19 @@ Las instrucciones paso a paso están en [LABORATORIO.md](LABORATORIO.md).
 | RNF-13, RF-42 | Persistencia: trigger de inmutabilidad en `Actividad` | pruebas de bitácora (`sprint.test.mjs`) |
 | RNF-20 | Persistencia: movimientos atómicos | `sprint3.test.mjs`, `sprint4.test.mjs` |
 | RNF-04, RNF-06, RNF-12 | ADR-04: sesión y autorización en el servidor | pruebas de roles, sesión y 2FA |
-| RNF-14, RF-39 | ADR-06: correo con cola y reintentos | `correo.test.mjs` |
+| RNF-14 | ADR-06: cola persistente y worker | `cola-correo.test.mjs`, `correo.test.mjs`, `correo-integracion.test.mjs`; medición de 60 s planificada |
+| RF-38, RF-39 | ADR-09: avisos en vivo con SSE | `avisos-en-vivo.test.mjs` y medición local |
+| RNF-24 | ADR-10: contratos OpenAPI | `contrato.test.mjs` |
 | RNF-25, RNF-27, RNF-28 | ADR-07: proveedores de IA en cadena | `sprint5.test.mjs` |
 | RNF-15, RNF-17, RNF-18 | ADR-08: PWA responsiva | pruebas de la web; accesibilidad planificada |
-| RNF-01, RNF-02, RNF-11 | Ejecución: un proceso con pool de conexiones | planificada (carga con 500 usuarios) |
+| RNF-01, RNF-02, RNF-11 | Ejecución: API y worker separados, con pool de conexiones | planificada (carga con 500 usuarios) |
 | RNF-07, RNF-08, RNF-09 | Servicio: respaldo diario | script disponible; programación y restauración planificadas |
 
 ## 9. Riesgos y deuda conocida
 
-- La cola de correo está en memoria: los reintentos pendientes se pierden al reiniciar el servidor.
+- Si el worker de correo está apagado, los correos quedan guardados pero no salen; la API lo advierte en su registro cada minuto.
+- Para ejecutar varias copias de la API falta compartir los archivos subidos, el límite de intentos (hoy en memoria) y las tareas programadas.
+- En la medición local, la consulta de la bandeja llegó a unas 150 peticiones por segundo; la capacidad real se conocerá con la prueba de carga.
 - Los archivos de capacitaciones se guardan en disco local; la interfaz de almacenamiento permite cambiarlos a un servicio compatible con S3 sin tocar las rutas.
 - La API de la Cooperativa es simulada; el contrato definitivo sigue pendiente.
 - La custodia de `SUMA_DATA_KEY` en producción está abierta (specs Sprint 1, protección de datos).

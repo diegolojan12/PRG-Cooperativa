@@ -68,11 +68,40 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
   const v1 = (ruta, cuerpo, clave = CLAVE) => request(appCoop).post('/v1' + ruta).set('X-Api-Key', clave).send(cuerpo);
 
   await t.test('carga los CSV una sola vez y conserva lo registrado', async () => {
-    const contar = async () => (await coop.filas('SELECT count(*)::int AS n FROM cuenta'))[0].n;
+    const contar = async () => (await coop.filas('SELECT count(*)::int AS n FROM deposito'))[0].n;
     const antes = await contar();
     assert.ok(antes >= 60);
     await coop.iniciar();
     assert.equal(await contar(), antes);
+  });
+
+  await t.test('convierte las tablas de la primera versión sin perder lo registrado', async () => {
+    const vieja = new BaseCooperativa(aislada.url, { esquema: coop.esquema + '_v1' });
+    try {
+      await vieja.pool.query(`CREATE SCHEMA ${vieja.esquema}`);
+      await vieja.pool.query(`
+        CREATE TABLE cliente (cedula TEXT PRIMARY KEY, nombre TEXT NOT NULL, apellidos TEXT NOT NULL DEFAULT '', correo TEXT, telefono TEXT,
+          creado_en TIMESTAMPTZ NOT NULL DEFAULT now());
+        CREATE INDEX cliente_correo ON cliente (lower(correo));
+        CREATE TABLE cuenta (numero TEXT PRIMARY KEY, cedula TEXT NOT NULL REFERENCES cliente (cedula), agencia TEXT, producto TEXT,
+          producto_ahorro TEXT, estado TEXT NOT NULL CHECK (estado IN ('EN_TRAMITE', 'ACTIVA')), fecha_apertura DATE,
+          origen TEXT NOT NULL DEFAULT 'CORTE', creada_en TIMESTAMPTZ NOT NULL DEFAULT now());
+        CREATE INDEX cuenta_cedula ON cuenta (cedula);
+        INSERT INTO cliente VALUES ('1710034065','Rosa','Vega','rosa@example.com','0990000009'),('1104680135','Luis','Paz','luis@example.com','0990000008');
+        INSERT INTO cuenta VALUES ('4000000001','1710034065','MATRIZ','Ahorro','Ahorro Futuro','ACTIVA','2026-12-01','VENTANILLA'),
+          ('4000000002','1104680135','MATRIZ','Ahorro','Ahorro Futuro','EN_TRAMITE',NULL,'CORTE');`);
+      await vieja.iniciar();
+      await vieja.iniciar();
+      const r = await vieja.verificar([{ cedula: '1710034065', celular: '0990000009' }, { cedula: '1104680135', correo: 'luis@example.com' }], 'LOTE');
+      assert.deepEqual(r.map((x) => [x.estado, x.abiertaEn]), [['SOCIO', '2026-12-01'], ['EN_TRAMITE', null]]);
+      await vieja.pool.query("UPDATE deposito SET estado_cuenta=3 WHERE numero_cuenta='4000000001'");
+      const [cancelada] = await vieja.verificar([{ cedula: '1710034065', celular: '0990000009' }], 'INDIVIDUAL');
+      assert.equal(cancelada.estado, 'SIN_CUENTA_ACTIVA');
+      assert.equal(CooperativaApi.aConsulta(cancelada).cliente, null, 'para SUMA no hay cuenta activa');
+    } finally {
+      await vieja.pool.query(`DROP SCHEMA IF EXISTS ${vieja.esquema} CASCADE`);
+      await vieja.cerrar();
+    }
   });
 
   await t.test('exige la clave y responde sin datos personales', async () => {

@@ -25,17 +25,20 @@
     "db:respaldo": "node --env-file=.env scripts/respaldo.mjs",
     "db:replica": "node --env-file=.env scripts/cargar-replica.mjs",
     "start:local": "node --env-file=.env dist/main.js",
-    "test:sprint": "node --env-file-if-exists=.env --test test/sprint.test.mjs test/sprint3.test.mjs test/sprint4.test.mjs test/sprint5.test.mjs test/cooperativa.test.mjs test/comunidad-recompensas.test.mjs",
+    "worker": "node --env-file=.env src/worker.mjs",
+    "correo:reprocesar": "node --env-file=.env scripts/reprocesar-correos.mjs",
+    "test:sprint": "node --env-file-if-exists=.env --test test/sprint.test.mjs test/sprint3.test.mjs test/sprint4.test.mjs test/sprint5.test.mjs test/cooperativa.test.mjs test/comunidad-recompensas.test.mjs test/contrato.test.mjs test/avisos-en-vivo.test.mjs",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.mjs",
     "admin:email": "node --env-file-if-exists=.env scripts/admin-email.mjs",
     "mail:verify": "node --env-file-if-exists=.env scripts/verificar-correo.mjs",
-    "test:correo": "node --env-file-if-exists=.env --test test/correo.test.mjs test/correo-integracion.test.mjs"
+    "test:correo": "node --env-file-if-exists=.env --test test/correo.test.mjs test/cola-correo.test.mjs test/correo-integracion.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/observe": "^0.3.0",
     "@nestjs/platform-express": "^12.0.1",
+    "bullmq": "^6.7.15",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "mammoth": "^1.13.1",

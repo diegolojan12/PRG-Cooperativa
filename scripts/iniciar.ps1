@@ -115,6 +115,9 @@ try {
             if ($CorreoReal) { $env:ENABLE_DEV_RESET_LINK = 'false' }
             $procesos += Start-Process -FilePath $node -ArgumentList '--env-file=.env', 'dist/main.js' -WorkingDirectory (Join-Path $raiz 'backend') `
                 -RedirectStandardOutput (Join-Path $logs 'api.log') -RedirectStandardError (Join-Path $logs 'api-error.log') -WindowStyle Hidden -PassThru
+            # Worker: proceso aparte que entrega los correos guardados por la API.
+            $procesos += Start-Process -FilePath $node -ArgumentList '--env-file=.env', 'dist/worker.mjs' -WorkingDirectory (Join-Path $raiz 'backend') `
+                -RedirectStandardOutput (Join-Path $logs 'worker.log') -RedirectStandardError (Join-Path $logs 'worker-error.log') -WindowStyle Hidden -PassThru
         } finally {
             [Environment]::SetEnvironmentVariable('ENABLE_DEV_RESET_LINK', $modoCorreoAnterior, 'Process')
         }

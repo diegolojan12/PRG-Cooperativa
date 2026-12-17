@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant N as Navegador<br/>(pestaña visible)
+    participant A as API
+    participant D as PostgreSQL
+    participant O as Otra operación<br/>(cualquier copia de la API)
+
+    N->>A: Abre GET /api/notificaciones/eventos
+    Note over A: Comprueba la sesión y que la persona<br/>no pase de 5 conexiones
+    A->>D: LISTEN, una sola conexión<br/>por copia de la API
+    A-->>N: Conexión SSE abierta
+    N->>A: Consulta su bandeja
+
+    O->>D: En una transacción: guarda la notificación
+    D-->>A: NOTIFY con el id de la persona,<br/>solo si se confirma
+    A-->>N: Aviso SSE «nuevo», sin datos
+    Note over N: Espera al azar hasta 1 s para<br/>no consultar todos a la vez
+    N->>A: GET /api/notificaciones/bandeja
+    A->>D: Comprueba sesión y permisos,<br/>lee la bandeja
+    D-->>A: Notificaciones
+    A-->>N: La campana se actualiza
+
+    loop Cada 25 s
+        A->>D: ¿Qué sesiones siguen activas?
+        A-->>N: Latido, o cierre si la sesión terminó
+    end
+    loop Cada 60 s, de respaldo
+        N->>A: Consulta su bandeja
+    end

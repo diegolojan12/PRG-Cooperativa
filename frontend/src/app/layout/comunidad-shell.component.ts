@@ -85,7 +85,7 @@ export class ComunidadShellComponent {
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.masAbierto.set(false));
     gestionarFocoAlNavegar(this.router, () => this.contenido().nativeElement);
-    if (this.session.puede('notificaciones')) this.notificaciones.sondear(destruccion);
+    if (this.session.puede('notificaciones')) this.notificaciones.escuchar(destruccion);
   }
 
   /** Abre o cierra el menú "Más"; al abrirlo, el foco entra a su primera opción. */

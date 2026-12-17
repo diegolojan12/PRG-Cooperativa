@@ -11,6 +11,7 @@
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { createReadStream, existsSync, statSync } from 'node:fs';
+import { pipeline } from 'node:stream';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,10 +44,16 @@ function reenviar(req, res) {
     },
     (respuesta) => {
       res.writeHead(respuesta.statusCode ?? 502, respuesta.headers);
-      respuesta.pipe(res);
+      pipeline(respuesta, res, () => {}); // si el backend se corta, también se cierra el navegador
     },
   );
+  // Los avisos en vivo dejan la conexión abierta: al cerrar la pestaña se libera también en el backend.
+  res.on('close', () => salida.destroy());
   salida.on('error', () => {
+    if (res.headersSent || res.destroyed) {
+      res.destroy();
+      return;
+    }
     res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ message: 'No se pudo conectar con el servidor de SUMA (backend). Verifica que esté encendido.' }));
   });

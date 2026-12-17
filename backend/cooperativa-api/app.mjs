@@ -16,7 +16,7 @@ function persona(p) {
 }
 
 /**
- * API REST simulada de la Cooperativa Padre Julián Lorente.
+ * API REST simulada sobre el core financiero (FitCoop) de la Cooperativa Padre Julián Lorente.
  *   /v1/*          para sistemas autorizados (SUMA), con la cabecera X-Api-Key
  *   /ventanilla/*  pantalla del personal de la agencia, solo desde este mismo equipo
  * @param {import('./base.mjs').BaseCooperativa} base
@@ -34,7 +34,7 @@ export function crearAppCooperativa(base, { clave = CLAVE_DEMO } = {}) {
   const v1 = express.Router();
   v1.get('/salud', async (_req, res) => {
     await base.filas('SELECT 1');
-    res.json({ estado: 'ok', servicio: 'Cooperativa Padre Julián Lorente (simulada)', version: '1' });
+    res.json({ estado: 'ok', servicio: 'Core FitCoop de la Cooperativa Padre Julián Lorente (simulado)', version: '1' });
   });
   v1.use((req, _res, next) => {
     if (!timingSafeEqual(huella(req.get('x-api-key')), huella(clave)))

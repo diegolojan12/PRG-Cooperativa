@@ -17,8 +17,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
   for (const event of ['SIGINT', 'SIGTERM'])
     process.once(event, () => {
-      detener();
-      void db.close();
+      void detener().finally(() => db.close());
     });
   // La validación de entrada la hace cada ruta de api.mjs (campos, formatos y código incrustado).
 

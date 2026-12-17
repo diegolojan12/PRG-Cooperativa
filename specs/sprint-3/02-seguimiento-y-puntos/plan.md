@@ -39,7 +39,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `MovimientoPuntos.clave` como nueva clave primaria (`actividad:evento:usuario`) | Varios destinatarios por referido e idempotencia (CA-07, CA-11) |
 | `MovimientoPuntos.actividad` (obligatoria) y `referidoId` opcional | Actividades que no son referidos (CA-09) |
 | Datos anteriores migrados a `referido:<id>:<usuario>` con actividad `REFERIDO` | Conservar los créditos del Sprint 1 (CA-13) |
-| Índice `notificacion_destinatario (usuarioId, id)` | Bandeja rápida para el sondeo |
+| Índice `notificacion_destinatario (usuarioId, id)` | Bandeja rápida al consultarla |
 | Parámetros `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto` (0) y `valorPunto` (0.00) | RF-14-3, RF-14-4 (sembrados en `Database.init()`) |
 
 ## 3. API
@@ -67,7 +67,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | -------- | ---- | -------- |
 | Mis referidos (10 por página, nombre de pila, fecha, estado) | `/panel/referidos` | `features/referidos/referidos.page.*` |
 | Dictamen | `/panel/referidos` (administración) | `features/referidos/referidos.page.*` |
-| Bandeja de notificaciones con «sin leer» y sondeo cada 3 s | `/panel/notificaciones` + ambos shells | `features/notificaciones/notificaciones.page.ts`, `notificaciones.store.ts` (`sondear()`) |
+| Bandeja de notificaciones con «sin leer» y avisos en vivo por SSE | `/panel/notificaciones` + ambos shells | `features/notificaciones/notificaciones.page.ts`, `notificaciones.store.ts` (`escuchar()`) |
 | Puntos por acción y valor del punto | `/panel/configuracion` | `features/administracion/configuracion.page.*` |
 
 ## 6. Bitácora

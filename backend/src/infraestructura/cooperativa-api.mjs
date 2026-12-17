@@ -41,7 +41,7 @@ export class CooperativaApi extends BaseClientes {
   }
 
   static aConsulta({ estado, coincidencia, abiertaEn }) {
-    // EN_TRAMITE, NO_REGISTRADO y DATOS_NO_COINCIDEN: aún no hay una cuenta activa atribuible.
+    // EN_TRAMITE, SIN_CUENTA_ACTIVA, NO_REGISTRADO y DATOS_NO_COINCIDEN: aún no hay una cuenta activa atribuible.
     const cliente = estado === 'SOCIO'
       ? { activa: true, titularConfirmado: coincidencia === 'CEDULA', abiertaEn: abiertaEn ?? null }
       : null;

@@ -65,14 +65,27 @@ Conserva la contraseña y el estado de confirmación, actualiza el cifrado y los
 y revoca sesiones y desafíos previos. Exige que la cuenta actual tenga alcance global y no ocupa un correo
 de otra persona. Es una herramienta de administración local, no un endpoint público ni un atajo al 2FA.
 
+## Worker y reintentos
+
+La API no envía correos: los guarda junto con la operación y el **worker** los entrega. `INICIAR-SUMA.cmd` lo
+enciende; a mano, ejecuta `npm run worker` en `backend`. Sin él, los correos esperan guardados.
+
+| Mensaje | Reintentos si falla |
+| --- | --- |
+| Códigos de acceso, confirmación y cambio de correo | tras esperar 5, 15 y 30 segundos |
+| Los demás | cada 5 minutos, hasta 3 |
+
+Un código vencido, usado o sustituido no se envía. Al enviarse o vencer se borran el destinatario y el contenido. Los
+agotados quedan como `FALLIDO`: se reenvían con `npm run correo:reprocesar`. La entrega es «al menos una vez»,
+así que un apagado justo después de enviar puede repetir un correo.
+
 ## Evidencia de cierre
 
-- `npm run test:correo`: configuración/TLS/reintentos y protocolo SMTP local con API y PostgreSQL aislado.
+- `npm run test:correo`: configuración, TLS, cola, reintentos, interrupciones y protocolo SMTP local con API y PostgreSQL aislado.
 - Verificar después con el proveedor real: 2FA (5 min), recuperación (30 min), confirmación (10 min),
   activación de cuenta interna (24 h) y cambio de correo; comprobar destinatario y un solo uso.
 - Anotar hora de solicitud y recepción en bandeja, sin registrar códigos o enlaces. RNF-14 exige 60 segundos.
-- Los reintentos son en memoria: hasta tres cada cinco minutos mientras el mensaje siga vigente;
-  se pierden si se reinicia el backend. Un código de 2FA de cinco minutos no se reenvía vencido.
+- Los correos se guardan cifrados en `CorreoPendiente` y los entrega el worker; un reinicio no los pierde.
 
 Fuentes técnicas: [SMTP de Nodemailer](https://nodemailer.com/smtp),
 [OAuth2 de Nodemailer](https://nodemailer.com/smtp/oauth2),

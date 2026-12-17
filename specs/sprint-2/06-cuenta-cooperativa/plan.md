@@ -63,7 +63,7 @@ Helpers en `api.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIP
 | Paso 2 del registro | `/registro` | `features/publico/registro.page.html` |
 | Cola de cuentas pendientes (resaltado > 2 días hábiles) | `/panel/usuarios` | `features/administracion/usuarios.page.*` |
 | Aviso «Vincular mi cuenta» | `/panel`, `/panel/referidos` | `features/comunidad/feed.page.html`, `features/referidos/referidos.page.html` |
-| Estado de la cuenta en vivo | — | `NotificacionesStore.sondear()` actualiza `cuentaEstado` cada 3 s |
+| Estado de la cuenta en vivo | — | `NotificacionesStore.escuchar()` actualiza `cuentaEstado` cuando el servidor avisa por SSE |
 
 ## 6. Bitácora
 
