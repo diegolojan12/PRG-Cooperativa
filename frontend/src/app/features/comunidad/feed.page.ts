@@ -1,17 +1,19 @@
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { CampaniaVigente, Resumen } from '../../core/models/domain';
-import { GuayacanArbolComponent, etapaDeNivel } from '../sprint4/guayacan-arbol.component';
-import { Inicio, Nivel, Sprint4Api, Taller } from '../sprint4/sprint4.api';
+import { GuayacanArbolComponent, etapaDeNivel } from '../puntos/guayacan-arbol.component';
+import { Inicio, Nivel, PuntosApi } from '../puntos/puntos.api';
+import { AprendizajeApi, Taller } from '../aprendizaje/aprendizaje.api';
 import { ContarDirective } from '../../shared/contador/contar.directive';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ComunidadApi, ETIQUETA_CATEGORIA, Publicacion, haceCuanto } from './comunidad.api';
 import { MuroComponent } from './muro.component';
 import { MiInvitacionEstadoComponent } from '../referidos/mi-invitacion-estado.component';
+import { ReferidosApi } from '../referidos/referidos.api';
+import { ResumenApi } from '../resumen/resumen.api';
 
 /**
  * Inicio de la comunidad (rol con experiencia COMUNIDAD): el muro (HU-047), las tendencias
@@ -23,7 +25,8 @@ import { MiInvitacionEstadoComponent } from '../referidos/mi-invitacion-estado.c
   templateUrl: './feed.page.html',
 })
 export class FeedPage implements OnInit {
-  private http = inject(HttpClient);
+  private resumenApi = inject(ResumenApi);
+  private referidos = inject(ReferidosApi);
   private comunidad = inject(ComunidadApi);
   protected session = inject(SessionStore);
   /** Hasta 1100 px la columna derecha baja al final: su resumen se muestra arriba, plegable. */
@@ -45,7 +48,8 @@ export class FeedPage implements OnInit {
     if (!this.veMuro) return;
     this.tendencias.set(await firstValueFrom(this.comunidad.tendencias()).catch(() => this.tendencias()));
   }
-  private sprint4 = inject(Sprint4Api);
+  private puntos = inject(PuntosApi);
+  private aprendizaje = inject(AprendizajeApi);
   readonly inicio = signal<Inicio | null>(null);
   private readonly niveles = signal<Nivel[]>([]);
   /** Etapa del guayacán según el nivel del socio (la misma ilustración de Mis puntos). */
@@ -77,23 +81,21 @@ export class FeedPage implements OnInit {
     this.consultaCompacta.addEventListener('change', this.alCambiarAncho);
     this.destroyRef.onDestroy(() => this.consultaCompacta.removeEventListener('change', this.alCambiarAncho));
     void this.cargarTendencias();
-    firstValueFrom(this.http.get<Resumen>('/api/overview'))
+    firstValueFrom(this.resumenApi.resumen())
       .then((r) => this.resumen.set(r))
       .catch(() => null);
     if (this.session.puede('referidos'))
-      firstValueFrom(
-        this.http.get<{ items: CampaniaVigente[] }>('/api/campanias/vigentes'),
-      )
+      firstValueFrom(this.referidos.campaniasVigentes())
         .then((r) => this.campanias.set(r.items))
         .catch(() => null);
-    firstValueFrom(this.sprint4.niveles())
+    firstValueFrom(this.puntos.niveles())
       .then((n) => this.niveles.set(n))
       .catch(() => null);
-    firstValueFrom(this.sprint4.inicio())
+    firstValueFrom(this.puntos.inicio())
       .then((r) => this.inicio.set(r))
       .catch(() => null);
     if (this.session.puede('aprende'))
-      firstValueFrom(this.sprint4.talleres())
+      firstValueFrom(this.aprendizaje.talleres())
         .then((r) => this.talleres.set(r.items.filter((t) => t.estado === 'PUBLICADO' && Date.parse(t.fecha) > Date.now()).slice(0, 3)))
         .catch(() => null);
   }

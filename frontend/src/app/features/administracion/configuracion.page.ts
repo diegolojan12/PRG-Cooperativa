@@ -8,7 +8,7 @@ import { CampoComponent } from '../../shared/campo/campo.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { MENSAJE_SIN_CODIGO, emailPattern, sinCodigo } from '../../shared/validacion';
 import { AdministracionApi } from './administracion.api';
-import { GamificacionAdminComponent } from '../sprint4/gamificacion-admin.component';
+import { GamificacionAdminComponent } from '../puntos/gamificacion-admin.component';
 import { AvisoPrivacidadAdminComponent } from './aviso-privacidad.component';
 
 /** RF-14-1: numéricos solo enteros; textos hasta 500 caracteres. */

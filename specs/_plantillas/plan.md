@@ -25,7 +25,7 @@ Tablas o columnas nuevas, migración `backend/migraciones/sprintN-<tema>.sql`, �
 
 ## 4. Dominio
 
-Reglas que van en `backend/src/dominio/<archivo>.mjs`.
+Reglas que van en `backend/src/modulos/<módulo>/dominio/<archivo>.mjs`.
 
 ## 5. Frontend
 

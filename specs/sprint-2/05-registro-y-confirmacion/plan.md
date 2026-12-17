@@ -43,7 +43,7 @@ En desarrollo (`ENABLE_DEV_RESET_LINK=true`) las respuestas traen `devCodigo`; e
 
 ## 4. Dominio
 
-- `avisoVigente(client)` en `api.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
+- `avisoVigente(client)` en `modulos/accesos/aviso-privacidad.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
   `AvisoPrivacidad.vigente()` (variables `SUMA_AVISO_VERSION`, `SUMA_TERMINOS`, `SUMA_PRIVACIDAD`, o la versión `0.1` de
   prueba en desarrollo) y la primera aceptación la deja fijada. El registro bloquea la tabla y compara la versión
   aceptada con la vigente.

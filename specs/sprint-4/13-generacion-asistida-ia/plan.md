@@ -21,7 +21,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `FuenteIA` (id, nombre, texto, creadoPor, creadoEn) | CA-01 a CA-04 |
 | `Juego.generadoIA` (en `sprint5-juegos.sql`) | CA-04, CA-06 |
 
-## 3. API (`backend/src/sprint5.mjs`)
+## 3. API (`backend/src/modulos/aprendizaje/borradores-ia.mjs`)
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
@@ -40,7 +40,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Archivos |
 | -------- | -------- |
-| Componente del asistente (temario, tema, nivel, estado) | `features/sprint4/ia-borrador.component.ts` |
+| Componente del asistente (temario, tema, nivel, estado) | `features/aprendizaje/ia-borrador.component.ts` |
 | «Generar con IA» en capacitaciones (solo archivo) y «Redactar» en talleres | `aprende-gestion.page.ts` |
 | Banda «IA · por revisar» y casilla «Revisé…» antes de publicar | `capacitacion-gestion.page.ts` |
 | Revisión de preguntas propuestas | `trivia.page.ts` |

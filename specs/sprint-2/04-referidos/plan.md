@@ -61,13 +61,13 @@ Unicidad del correo: solo entre filas con `eliminadoEn IS NULL`, comparando `cor
 `admin(req, modulo)` = sesión válida + módulo asignado + rol con `alcanceGlobal` (si no, 403).
 | GET | `/api/notificaciones` · PATCH `/api/notificaciones/leer` | módulo `notificaciones` | 200 |
 
-`diasHabiles(desde, hasta)` en `api.mjs` calcula el atraso (`diasHabilesPendiente`).
+`diasHabiles(desde, hasta)` en `comun/dominio/calendario.mjs` calcula el atraso (`diasHabilesPendiente`).
 
 ## 4. Dominio
 
-`backend/src/dominio/referidos.mjs` — `Referido.estados`, `aprobar(estadoCuenta, fecha)`, `rechazar(fecha)`;
+`backend/src/modulos/referidos/dominio/referidos.mjs` — `Referido.estados`, `aprobar(estadoCuenta, fecha)`, `rechazar(fecha)`;
 solo dictamina *Pendientes* y exige `CuentaCooperativa.estaAprobada`.
-`backend/src/dominio/administracion.mjs` — `MovimientoPuntos` (entero entre 0 y 10000), `Notificacion`.
+`backend/src/modulos/puntos/dominio/movimientos.mjs` y `backend/src/comun/dominio/registro.mjs` — `MovimientoPuntos` (entero entre 0 y 10000), `Notificacion`.
 
 ## 5. Frontend
 

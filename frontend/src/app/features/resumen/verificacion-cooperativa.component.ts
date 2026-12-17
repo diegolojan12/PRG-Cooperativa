@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
-import { EstadoVerificaciones, VerificacionCooperativa } from '../../core/models/domain';
+import { EstadoVerificaciones } from '../../core/models/domain';
+import { ResumenApi } from './resumen.api';
 
 /**
  * Consultas de SUMA a la API de la Cooperativa: conexión, próximo turno y últimas revisiones.
@@ -95,7 +95,7 @@ import { EstadoVerificaciones, VerificacionCooperativa } from '../../core/models
   `,
 })
 export class VerificacionCooperativaComponent implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ResumenApi);
   readonly verificada = output<void>();
   readonly estado = signal<EstadoVerificaciones | null>(null);
   readonly ocupado = signal(false);
@@ -109,7 +109,7 @@ export class VerificacionCooperativaComponent implements OnInit {
 
   private async cargar(): Promise<void> {
     try {
-      this.estado.set(await firstValueFrom(this.http.get<EstadoVerificaciones>('/api/cooperativa/verificaciones')));
+      this.estado.set(await firstValueFrom(this.api.verificaciones()));
     } catch (error) {
       this.mensaje.set(leerError(error).mensaje);
     }
@@ -119,9 +119,7 @@ export class VerificacionCooperativaComponent implements OnInit {
     this.ocupado.set(true);
     this.mensaje.set('');
     try {
-      const r = await firstValueFrom(
-        this.http.post<VerificacionCooperativa>('/api/cooperativa/verificaciones', {}),
-      );
+      const r = await firstValueFrom(this.api.verificarAhora());
       this.mensaje.set(
         !r.completa
           ? 'La Cooperativa no respondió por todas las personas. Nadie cambió de estado sin confirmación.'

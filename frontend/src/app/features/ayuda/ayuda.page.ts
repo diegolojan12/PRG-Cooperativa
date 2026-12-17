@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { ResumenApi } from '../resumen/resumen.api';
 
 interface Pregunta {
   pregunta: string;
@@ -78,7 +78,7 @@ const CUENTA: Pregunta[] = [
   templateUrl: './ayuda.page.html',
 })
 export class AyudaPage implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ResumenApi);
   private session = inject(SessionStore);
   readonly contacto = signal('');
 
@@ -93,7 +93,7 @@ export class AyudaPage implements OnInit {
   });
 
   ngOnInit(): void {
-    void firstValueFrom(this.http.get<{ contacto: string }>('/api/ayuda'))
+    void firstValueFrom(this.api.ayuda())
       .then((r) => this.contacto.set(r.contacto))
       .catch(() => null);
   }

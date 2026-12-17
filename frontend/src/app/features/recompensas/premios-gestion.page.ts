@@ -9,7 +9,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 import { ComunidadApi, revisarImagen } from '../comunidad/comunidad.api';
-import { EnvioFormulario } from '../sprint4/sprint4.util';
+import { EnvioFormulario } from '../../shared/envio-formulario';
 import { Canje, EstadoCanje, PaginaCanjes, Premio, RecompensasApi, SIGUIENTE, TONO_CANJE } from './recompensas.api';
 
 /** Administración de premios (HU-044) y entrega de canjes (HU-046). */

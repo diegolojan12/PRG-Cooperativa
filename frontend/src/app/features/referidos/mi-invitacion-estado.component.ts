@@ -1,19 +1,11 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
-import { EstadoReferido, EtapaReferido } from '../../core/models/domain';
+import { EtapaReferido } from '../../core/models/domain';
 import { AgenciasCercanasComponent } from '../../shared/agencias/agencias-cercanas.component';
 import { Etapa, LineaEtapasComponent } from '../../shared/etapas/linea-etapas.component';
-
-interface MiInvitacion {
-  /** null: se registró sin invitación y aún no tiene cuenta de ahorro. */
-  socio: string | null;
-  estado: EstadoReferido;
-  causa: string | null;
-  progreso: EtapaReferido[];
-}
+import { MiInvitacion, ReferidosApi } from './referidos.api';
 
 /** Textos de cada etapa vistos por la persona referida (en primera persona). */
 const TEXTOS: Record<EtapaReferido['clave'], { titulo: string; enCurso?: string; hecha: string }> = {
@@ -70,7 +62,7 @@ const SIN_INVITACION: Partial<typeof TEXTOS> = {
   `,
 })
 export class MiInvitacionEstadoComponent implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ReferidosApi);
   private sesion = inject(SessionStore);
   readonly correo = computed(() => this.sesion.usuario()?.correo ?? '');
   readonly cedula = computed(() => this.sesion.usuario()?.cedula ?? null);
@@ -109,7 +101,7 @@ export class MiInvitacionEstadoComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      this.datos.set(await firstValueFrom(this.http.get<MiInvitacion | null>('/api/mi-invitacion')));
+      this.datos.set(await firstValueFrom(this.api.miInvitacion()));
     } catch {
       this.datos.set(null); // sin invitación o sin conexión: la tarjeta simplemente no aparece
     }

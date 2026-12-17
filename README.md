@@ -109,13 +109,13 @@ Las trece dimensiones del mapa de decisiones de la guía, con las mismas columna
 
 | Dimensión | ID | Alternativas | Decisión | Justificación | Compromiso | Evidencia |
 | --------- | -- | ------------ | -------- | ------------- | ---------- | --------- |
-| **Estructura** | RNF-20 · RNF-25 · RES-01 | Monolito modular · microservicios | **Monolito modular**: una API y un worker que comparten código y base de datos | Aprobar un referido, acreditar puntos y avisar ocurre en una sola transacción; con microservicios habría que coordinarla entre servicios. No hay partes que necesiten desplegarse por separado | Todo se publica junto y hay que proteger las fronteras entre módulos | Ejecutada: la suite de API recorre todos los módulos. Planificada: revisión de dependencias entre módulos |
-| **Organización** | RNF-25 | Capas · módulos sin capas | **Módulos de negocio con capas**: rutas → dominio (`dominio/`) → infraestructura (`infraestructura/`, `database.mjs`). Módulos: accesos, referidos, puntos y premios, aprendizaje, comunidad y administración | Cada cambio se ubica por lo que hace y cada capa se prueba por separado | Parte de las rutas sigue en archivos por sprint (`api`, `sprint4`, `sprint5`); se moverán sin cambiar la API | Ejecutada: pruebas de dominio y de API (`backend/test`). Planificada: mover las rutas |
+| **Estructura** | RNF-20 · RNF-25 · RES-01 | Monolito modular · microservicios | **Monolito modular**: una API y un worker que comparten código y base de datos | Aprobar un referido, acreditar puntos y avisar ocurre en una sola transacción; con microservicios habría que coordinarla entre servicios. No hay partes que necesiten desplegarse por separado | Todo se publica junto y hay que proteger las fronteras entre módulos | Ejecutada: la suite de API recorre todos los módulos y `arquitectura.test.mjs` vigila sus fronteras |
+| **Organización** | RNF-25 | Capas para toda la aplicación · Clean u Onion completo · módulos por área | **Módulos por área de negocio** (ADR-11): accesos, referidos, puntos y premios, aprendizaje, comunidad y administración, más una parte común y otra de sistema. Cada uno reúne sus rutas, sus casos de uso y sus reglas | Cada cambio se ubica por lo que hace y toca un solo módulo | Los casos de uso consultan PostgreSQL directamente: cambiar de motor obligaría a reescribirlos. Algunas consultas leen tablas de otro módulo | Ejecutada: `arquitectura.test.mjs` falla si un módulo usa los servicios internos de otro o modifica sus tablas |
 | **Interacción** | RNF-14 · RF-38 · RF-39 | Todo síncrono · cola y worker · sondeo, SSE o WebSocket para los avisos | **Petición/respuesta** para las operaciones; **cola con worker** para el correo (ADR-06); **SSE** para avisar al navegador (ADR-09) y tareas programadas cada minuto para los reintentos de validación | Un proveedor lento o caído no bloquea a la persona, y la base se consulta solo cuando hay novedades | Un proceso más que mantener encendido y una conexión abierta por persona activa | Ejecutada: `cola-correo.test.mjs` y `avisos-en-vivo.test.mjs`. Planificada: carga en el servidor definitivo |
 | **Integración** | RNF-24 · RF-50 | REST, GraphQL o gRPC hacia el cliente · base directa, archivo o API hacia la Cooperativa | **REST con contrato OpenAPI** ([SUMA](docs/openapi.json), [Cooperativa](docs/openapi-cooperativa.json)) y **adaptadores** hacia fuera: Cooperativa (simulada), réplica institucional, SMTP e IA | Hay un solo cliente con consultas conocidas: GraphQL no aporta y REST es más simple de probar; solo se guardan huellas, nunca saldos (RNF-23) | El contrato debe actualizarse con cada ruta; el de la Cooperativa es una propuesta hasta que ella lo confirme | Ejecutada: `contrato.test.mjs` compara rutas y sesión con el código; `cooperativa.test.mjs` usa la API simulada. Pendiente: contrato real |
 | **Partición** | RNF-17 · RNF-18 | Vistas en el servidor (SSR) · SPA · una API por cliente (BFF) | **SPA/PWA en Angular** con una sola API REST | El mismo cliente sirve a computador y celular y se instala sin tienda. Casi todo se usa con sesión iniciada, así que SSR aporta poco; con un solo cliente, un BFF sobra | Primera carga más pesada y peor lectura de las páginas públicas por los buscadores; la autorización se repite (el servidor manda) | Ejecutada: 26 pruebas de la web y `ng build`. Planificada: pruebas de navegador en Android e iOS |
 | **Persistencia** | RNF-20 · RNF-13 | PostgreSQL · base documental · varias bases | **PostgreSQL 16** como único motor, con restricciones, índices únicos y triggers (bitácora inmutable) | Integridad transaccional para puntos y referidos; reglas que se cumplen en toda ruta de escritura | Dependencia del motor; el esquema crece por migraciones | Ejecutada: pruebas sobre PostgreSQL real con esquema aislado; saldo = suma de movimientos; trigger de inmutabilidad |
-| **Diseño interno** | RNF-25 | MVC · hexagonal · clean | **Dominio aislado con adaptadores** (estilo hexagonal ligero): reglas en clases propias, puertos en `infraestructura/` | Cambiar la fuente institucional, el correo o el proveedor de IA toca un solo adaptador | Disciplina para no filtrar SQL ni HTTP al dominio | Ejecutada: pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
+| **Diseño interno** | RNF-24 · RNF-25 | MVC · MVVM · hexagonal completo · Clean | **Hexagonal solo hacia los sistemas externos** (Cooperativa, correo, IA) y **reglas aisladas** en `dominio/`. En la web, **MVVM**: plantilla, clase con señales y archivo `*.api.ts` | Cambiar la Cooperativa, el correo o la IA toca un solo adaptador; las reglas se prueban sin base ni red | PostgreSQL no queda detrás de una interfaz, porque no se prevé cambiarlo (ADR-02) | Ejecutada: `arquitectura.test.mjs`, y pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
 | **Patrones** | RNF-24 · RNF-28 | Ninguno · varios | **Adapter** (fuente, correo, IA, almacenamiento) y **cadena de responsabilidad** simple entre proveedores de IA; Repository no aplica: se usa SQL parametrizado directo | Hay varios sistemas externos intercambiables; no hay problema recurrente de acceso a datos que justifique otra capa | Cada adaptador tiene su propia prueba | Ejecutada: pruebas de generación con IA y de correo |
 | **Ubicación** | Supuesto por validar | Nube pública · propio de la Cooperativa · híbrido | **Servidor propio** (on-premise): backend y datos en infraestructura controlada | Los datos personales permanecen en la institución mientras no se evalúe su transferencia (LOPDP) | La operación, el respaldo y la disponibilidad son responsabilidad del equipo | Planificada: revisión de protección de datos |
 | **Topología** | Restricción | Un nivel · tres niveles · más | **Tres niveles**: cliente (navegador/PWA), aplicación (Node.js) y datos (PostgreSQL). En laboratorio: 3 PC (backend + BD, servidor web, usuario) | Separa lo que se expone de lo que se protege; el servidor web de la PC B reenvía `/api` y evita CORS | Más piezas que montar que en un solo equipo | Ejecutada: arranque con `INICIAR-SUMA.cmd` y guía de laboratorio. Planificada: prueba del laboratorio de 3 PC |
@@ -137,7 +137,7 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Consecuencias:** transacciones simples y una sola versión que publicar; todo se despliega junto y hay que cuidar las fronteras entre módulos.
 - **Cuándo revisarlo:** si un área necesita desplegarse o escalar por separado, con mediciones que lo demuestren.
 - **Vistas afectadas:** desarrollo (módulos) y física (despliegue).
-- **Validación:** suite de API (ejecutada); revisión de dependencias y carga (planificada).
+- **Validación:** suite de API y `arquitectura.test.mjs` (ejecutadas); carga (planificada).
 
 #### ADR-02 · PostgreSQL como único motor
 
@@ -232,12 +232,23 @@ Con SSE no se cuenta la consulta de respaldo, de una por persona cada minuto. Un
 - **Consecuencias:** agregar o quitar una ruta obliga a actualizar el contrato. Los campos se obtuvieron del tráfico de las pruebas y del código, y no se comparan automáticamente.
 - **Validación:** `contrato.test.mjs` compara las rutas y cuáles exigen sesión (ejecutada).
 
-### 5. Vistas 4+1
+##### ADR-11 · Módulos por área de negocio y hexagonal hacia fuera
+
+- **Estado:** aceptado.
+- **Contexto:** el código estaba repartido por sprint (`api`, `sprint4`, `sprint5`) y tres archivos de reglas consultaban la base. Para cambiar algo había que saber en qué sprint se hizo (RNF-25).
+- **Alternativas:** seguir por sprint; Clean, Onion o hexagonal completo, con una interfaz por cada tabla; módulos por área con adaptadores solo para los sistemas externos.
+- **Decisión:** módulos por área. En cada uno, las rutas y los casos de uso consultan PostgreSQL directamente y las reglas viven en `dominio/`, sin base, red ni archivos. Solo lo externo queda detrás de un adaptador. Un módulo importa de otro únicamente sus reglas; sus servicios los recibe desde `api.mjs`.
+- **Consecuencias:** se ve de inmediato dónde va cada cambio, sin el peso de una capa de repositorios. A cambio, las consultas simples están en las rutas, algunas leen tablas de otro módulo y cambiar de motor costaría más. Referidos es el único que modifica una tabla ajena: guarda en `Usuario` el código para invitar y el resultado de validar la cuenta.
+- **Cuándo revisarlo:** si un área debe separarse como servicio o si se plantea otro motor de base de datos.
+- **Vistas afectadas:** lógica y desarrollo.
+- **Validación:** `arquitectura.test.mjs` (ejecutada). Las 170 rutas y los datos de partida son iguales antes y después del cambio.
+
+## 5. Vistas 4+1
 
 | Vista | Qué muestra | Dónde está |
 | ----- | ----------- | ---------- |
-| **Lógica** | Dominio y clases: módulos `dominio/`, clases del modelo y modelo de datos de 56 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
-| **De desarrollo** | Módulos, paquetes e interfaces: `backend/src/{api,sprint4,sprint5,recompensas,comunidad,reportes}.mjs`, `dominio/`, `infraestructura/`; `frontend/src/app/{core,shared,layout,features}` | Estructura del repositorio (más abajo) |
+| **Lógica** | Dominio y clases: carpeta `dominio/` de cada módulo, clases del modelo y modelo de datos de 56 tablas | [Modelo de datos](docs/base-de-datos/modelo-datos.png) · diagramas de clases en el [Documento de Visión](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx) y el modelo `SUMA-Diagramas_Actualizados_2026-12-07.eapx` |
+| **De desarrollo** | Módulos y sus fronteras: `backend/src/{modulos,comun,infraestructura}` y `frontend/src/app/{core,shared,layout,features}` | Estructura del repositorio (más abajo) |
 | **De procesos** | Concurrencia y flujos: validación automática de referidos, reintentos, crédito de puntos, cola de correo y avisos en vivo | [Entrega de correos](docs/arquitectura/procesos-correo.png) y [avisos en vivo](docs/arquitectura/procesos-avisos.png), abajo · los demás flujos, en los diagramas de secuencia y de actividades del modelo `.eapx` |
 | **Física** | Nodos y despliegue: navegador, servidor de aplicación, PostgreSQL, SMTP, fuente institucional | Imagen de arquitectura (arriba) y el apartado Despliegue |
 | **Escenarios (+1)** | Casos de uso y escenarios de calidad que justifican las demás vistas | Diagramas de casos de uso y la [trazabilidad](specs/TRAZABILIDAD.md) |
@@ -258,15 +269,18 @@ Los originales editables, en Mermaid, son [procesos-correo.mmd](docs/arquitectur
 backend/
   src/main.ts            arranque (NestJS): helmet, CORS, montaje de /api
   src/worker.mjs         proceso aparte que entrega los correos
-  src/api.mjs            rutas REST y orquestación de casos de uso
-  src/sprint4.mjs        gamificación, aprendizaje, asesor comercial
-  src/sprint5.mjs        juegos interactivos y borradores con IA
-  src/recompensas.mjs    premios, canjes, favoritos y meta
-  src/comunidad.mjs      muro, contenido oficial y moderación
-  src/reportes.mjs       indicadores, portadas y CSV
-  src/database.mjs       acceso a PostgreSQL, cifrado y migraciones
-  src/dominio/           reglas de negocio (sin framework ni SQL)
-  src/infraestructura/   adaptadores: correo, cola, avisos en vivo, fuente institucional, IA, archivos
+  src/api.mjs            arma la aplicación: crea cada módulo y le entrega lo que necesita
+  src/modulos/           un módulo por área: rutas, casos de uso y su carpeta dominio/ con las reglas
+    accesos/             registro, ingreso, perfil, cuenta, usuarios y roles
+    referidos/           invitaciones, validación automática, campañas y apertura de cuenta
+    puntos/              saldo, niveles, insignias, retos y recompensas
+    aprendizaje/         capacitaciones, talleres, trivia, juegos y borradores con IA
+    comunidad/           muro y moderación
+    administracion/      configuración, bitácora, indicadores y asesoría comercial
+    sistema/             estado del servicio, inicio, notificaciones y archivos
+  src/comun/             entrada HTTP, validación de campos, bitácora y avisos, cifrado, fechas
+  src/infraestructura/   adaptadores: Cooperativa, correo, cola, IA, archivos, avisos en vivo, PDF
+  src/database.mjs       conexión a PostgreSQL, migraciones y datos de partida
   migraciones/           18 migraciones por sprint
   cooperativa-api/       API simulada de la Cooperativa (proceso aparte, puerto 4100)
   scripts/               base de datos, cuentas de prueba, respaldo, correo
@@ -275,7 +289,7 @@ frontend/src/app/
   core/                  autenticación, HTTP, PWA, avisos
   shared/                componentes reutilizables
   layout/                estructuras de la interfaz (comunidad y administración)
-  features/              un módulo funcional por carpeta
+  features/              una carpeta por área: pantallas y su archivo *.api.ts
 specs/                   especificaciones por sprint (SDD)
 docs/                    guías, auditorías y esta documentación
 ```
@@ -308,6 +322,7 @@ Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md). L
 | RNF-14 | ADR-06: cola persistente y worker | `cola-correo.test.mjs`, `correo.test.mjs`, `correo-integracion.test.mjs`; medición de 60 s planificada |
 | RF-38, RF-39 | ADR-09: avisos en vivo con SSE | `avisos-en-vivo.test.mjs` y medición local |
 | RNF-24 | ADR-10: contratos OpenAPI | `contrato.test.mjs` |
+| RNF-25 | ADR-11: módulos por área y hexagonal hacia fuera | `arquitectura.test.mjs` |
 | RNF-25, RNF-27, RNF-28 | ADR-07: proveedores de IA en cadena | `sprint5.test.mjs` |
 | RNF-15, RNF-17, RNF-18 | ADR-08: PWA responsiva | pruebas de la web; accesibilidad planificada |
 | RNF-01, RNF-02, RNF-11 | Ejecución: API y worker separados, con pool de conexiones | planificada (carga con 500 usuarios) |

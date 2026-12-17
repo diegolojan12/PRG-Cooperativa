@@ -1,4 +1,5 @@
-import { Database, hashPassword } from '../src/database.mjs';
+import { Database } from '../src/database.mjs';
+import { hashPassword } from '../src/modulos/accesos/dominio/clave.mjs';
 const correo = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const nombre = (process.env.ADMIN_NAME || '').trim();
 const clave = process.env.ADMIN_PASSWORD || '';

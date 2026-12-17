@@ -123,41 +123,41 @@ export const routes: Routes = [
           import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
       },
       // Sprint 4: retos, trivia, capacitaciones y talleres, productos de la Cooperativa.
-      modulo('retos', 'Retos', () => import('./features/sprint4/retos.page').then((m) => m.RetosPage)),
-      modulo('juegos', 'Juegos', () => import('./features/sprint4/juegos.page').then((m) => m.JuegosPage)),
+      modulo('retos', 'Retos', () => import('./features/puntos/retos.page').then((m) => m.RetosPage)),
+      modulo('juegos', 'Juegos', () => import('./features/aprendizaje/juegos.page').then((m) => m.JuegosPage)),
       {
-        ...modulo('juegos', 'Trivia financiera', () => import('./features/sprint4/trivia.page').then((m) => m.TriviaPage)),
+        ...modulo('juegos', 'Trivia financiera', () => import('./features/aprendizaje/trivia.page').then((m) => m.TriviaPage)),
         path: 'juegos/trivia',
       },
       {
-        ...modulo('juegos', 'Juego', () => import('./features/sprint4/juego.page').then((m) => m.JuegoPage)),
+        ...modulo('juegos', 'Juego', () => import('./features/aprendizaje/juego.page').then((m) => m.JuegoPage)),
         path: 'juegos/:id',
       },
       modulo('aprende', 'Capacitaciones y talleres', () =>
-        import('./features/sprint4/aprende.page').then((m) => m.AprendePage),
+        import('./features/aprendizaje/aprende.page').then((m) => m.AprendePage),
       ),
       {
         ...modulo('aprende', 'Mis certificados', () =>
-          import('./features/sprint4/certificados.page').then((m) => m.CertificadosPage),
+          import('./features/aprendizaje/certificados.page').then((m) => m.CertificadosPage),
         ),
         path: 'aprende/certificados',
       },
       {
-        ...modulo('aprende', 'Taller', () => import('./features/sprint4/taller.page').then((m) => m.TallerPage)),
+        ...modulo('aprende', 'Taller', () => import('./features/aprendizaje/taller.page').then((m) => m.TallerPage)),
         path: 'aprende/taller/:id',
       },
       {
         ...modulo('aprende', 'Capacitación', () =>
-          import('./features/sprint4/capacitacion.page').then((m) => m.CapacitacionPage),
+          import('./features/aprendizaje/capacitacion.page').then((m) => m.CapacitacionPage),
         ),
         path: 'aprende/:id',
       },
       {
-        ...modulo('aprende', 'Capacitación en curso', () => import('./features/sprint4/curso.page').then((m) => m.CursoPage)),
+        ...modulo('aprende', 'Capacitación en curso', () => import('./features/aprendizaje/curso.page').then((m) => m.CursoPage)),
         path: 'aprende/:id/curso',
       },
       modulo('productos', 'Productos para ti', () =>
-        import('./features/sprint4/productos.page').then((m) => m.ProductosPage),
+        import('./features/asesoria/productos.page').then((m) => m.ProductosPage),
       ),
       // Sprint 5: muro de la comunidad y recompensas.
       modulo('comunidad', 'Comunidad', () => import('./features/comunidad/comunidad.page').then((m) => m.ComunidadPage)),
@@ -246,27 +246,27 @@ export const routes: Routes = [
         loadComponent: () => import('./features/perfil/perfil.page').then((m) => m.PerfilPage),
       },
       // Sprint 4: gestión de retos, trivia, capacitaciones y talleres; bandeja del asesor.
-      modulo('retos', 'Retos', () => import('./features/sprint4/retos.page').then((m) => m.RetosPage)),
-      modulo('juegos', 'Juegos', () => import('./features/sprint4/juegos.page').then((m) => m.JuegosPage)),
+      modulo('retos', 'Retos', () => import('./features/puntos/retos.page').then((m) => m.RetosPage)),
+      modulo('juegos', 'Juegos', () => import('./features/aprendizaje/juegos.page').then((m) => m.JuegosPage)),
       {
-        ...modulo('juegos', 'Banco de trivia', () => import('./features/sprint4/trivia.page').then((m) => m.TriviaPage)),
+        ...modulo('juegos', 'Banco de trivia', () => import('./features/aprendizaje/trivia.page').then((m) => m.TriviaPage)),
         path: 'juegos/trivia',
       },
       {
-        ...modulo('juegos', 'Editor de juego', () => import('./features/sprint4/juego-editor.page').then((m) => m.JuegoEditorPage)),
+        ...modulo('juegos', 'Editor de juego', () => import('./features/aprendizaje/juego-editor.page').then((m) => m.JuegoEditorPage)),
         path: 'juegos/:id',
       },
       modulo('aprende', 'Capacitaciones y talleres', () =>
-        import('./features/sprint4/aprende-gestion.page').then((m) => m.AprendeGestionPage),
+        import('./features/aprendizaje/aprende-gestion.page').then((m) => m.AprendeGestionPage),
       ),
       {
         ...modulo('aprende', 'Capacitación', () =>
-          import('./features/sprint4/capacitacion-gestion.page').then((m) => m.CapacitacionGestionPage),
+          import('./features/aprendizaje/capacitacion-gestion.page').then((m) => m.CapacitacionGestionPage),
         ),
         path: 'aprende/:id',
       },
       modulo('oportunidades', 'Solicitudes de contacto', () =>
-        import('./features/sprint4/oportunidades.page').then((m) => m.OportunidadesPage),
+        import('./features/asesoria/oportunidades.page').then((m) => m.OportunidadesPage),
       ),
       // Sprint 5: contenido oficial, moderación, premios y entregas.
       modulo('publicaciones', 'Publicaciones', () =>

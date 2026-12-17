@@ -1,5 +1,4 @@
 import { DecimalPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +7,7 @@ import { leerError } from '../../core/http/api-error';
 import { ESTADOS, ETIQUETAS_ESTADO, Referido, Resumen, enCurso } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ReferidosApi } from '../referidos/referidos.api';
+import { ResumenApi } from './resumen.api';
 
 /** Resumen del socio y del gestor de contenidos (el administrador usa TableroPage). */
 @Component({
@@ -16,7 +16,7 @@ import { ReferidosApi } from '../referidos/referidos.api';
   templateUrl: './resumen.page.html',
 })
 export class ResumenPage implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ResumenApi);
   private referidosApi = inject(ReferidosApi);
   protected session = inject(SessionStore);
 
@@ -48,7 +48,7 @@ export class ResumenPage implements OnInit {
     this.error.set('');
     try {
       const [resumen, refs] = await Promise.all([
-        firstValueFrom(this.http.get<Resumen>('/api/overview')),
+        firstValueFrom(this.api.resumen()),
         this.session.puede('referidos')
           ? firstValueFrom(this.referidosApi.listar({ pagina: 1 }))
           : Promise.resolve(null),

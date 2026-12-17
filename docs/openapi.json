@@ -4664,7 +4664,7 @@
       "get": {
         "operationId": "getCampanias",
         "tags": [
-          "Administración"
+          "Referidos"
         ],
         "summary": "Campañas",
         "security": [
@@ -4777,7 +4777,7 @@
       "post": {
         "operationId": "postCampanias",
         "tags": [
-          "Administración"
+          "Referidos"
         ],
         "summary": "Crea una campaña",
         "security": [
@@ -4896,7 +4896,7 @@
       "put": {
         "operationId": "putCampaniasId",
         "tags": [
-          "Administración"
+          "Referidos"
         ],
         "summary": "Cambia una campaña",
         "security": [
@@ -5032,7 +5032,7 @@
       "patch": {
         "operationId": "patchCampaniasIdEstado",
         "tags": [
-          "Administración"
+          "Referidos"
         ],
         "summary": "Cambia el estado de una campaña",
         "security": [
@@ -5157,7 +5157,7 @@
       "get": {
         "operationId": "getCampaniasVigentes",
         "tags": [
-          "Administración"
+          "Referidos"
         ],
         "summary": "Campañas vigentes en la provincia del socio",
         "security": [

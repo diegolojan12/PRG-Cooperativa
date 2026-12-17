@@ -1,4 +1,4 @@
-import { cedulaValida } from '../src/dominio/cedula.mjs';
+import { cedulaValida } from '../src/comun/dominio/cedula.mjs';
 
 /** Catálogo de la Cooperativa que se ofrece al abrir una cuenta. */
 export const AGENCIAS = Object.freeze(['MATRIZ', 'CATAMAYO', 'ZAMORA', 'SARAGURO', 'MACARÁ', 'CARIAMANGA', 'YANTZAZA']);

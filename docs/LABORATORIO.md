@@ -135,7 +135,7 @@ Cuentas de prueba: ver la sección 4.
    (`CREATE TABLE IF NOT EXISTS ...`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS ...`).
 2. Agregar su nombre (sin `.sql`) al final de la lista `MIGRACIONES` en `backend/src/database.mjs`.
 3. Al iniciar el backend (o con `npm run db:init`) se aplica una sola vez en cada PC. **No editar migraciones ya publicadas.**
-4. Si el módulo nuevo debe aparecer en el menú, agregar su fila en `backend/src/dominio/catalogo-inicial.mjs`
+4. Si el módulo nuevo debe aparecer en el menú, agregar su fila en `backend/src/modulos/accesos/dominio/catalogo-inicial.mjs`
    (el administrador lo asigna a los roles desde Roles y permisos).
 
 Si alguien quiere compartir datos reales entre PCs: `pg_dump -U suma -d suma -F c -f suma.dump` y en la otra PC

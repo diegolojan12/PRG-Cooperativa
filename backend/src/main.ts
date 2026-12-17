@@ -19,7 +19,7 @@ async function bootstrap() {
     process.once(event, () => {
       void detener().finally(() => db.close());
     });
-  // La validación de entrada la hace cada ruta de api.mjs (campos, formatos y código incrustado).
+  // La validación de entrada la hace cada ruta de los módulos (campos, formatos y código incrustado).
 
   await app.listen(process.env.PORT ?? 3000);
 }

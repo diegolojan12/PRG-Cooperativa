@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import express from 'express';
 import request from 'supertest';
-import { Database, hashPassword } from '../src/database.mjs';
+import { Database } from '../src/database.mjs';
+import { hashPassword } from '../src/modulos/accesos/dominio/clave.mjs';
 import { createApi } from '../src/api.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
-import { firma, tipoDeImagen } from '../src/dominio/muro.mjs';
+import { firma, tipoDeImagen } from '../src/modulos/comunidad/dominio/muro.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
 
 // Sprint 5: comunidad (HU-047 a 050), recompensas (HU-044 a 046 y 058) y reportes (HU-054).

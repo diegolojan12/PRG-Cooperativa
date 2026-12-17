@@ -1,32 +1,11 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
 import { AuthApi } from '../../core/auth/auth.api';
 import { SessionStore } from '../../core/auth/session.store';
+import { EstadoApertura, OpcionesApertura, ReferidosApi, SolicitudApertura } from '../referidos/referidos.api';
 
-type EstadoSolicitud = 'RECIBIDA' | 'EN_VERIFICACION' | 'APROBADA' | 'RECHAZADA';
-interface Opciones {
-  agencias: string[];
-  productos: Record<string, string[]>;
-  esperaSegundos: number;
-}
-interface Solicitud {
-  id: string;
-  estado: EstadoSolicitud;
-  nombre: string;
-  agencia: string;
-  producto: string;
-  productoAhorro: string;
-  creadaEn: string;
-  verificacionEn: string;
-  aprobarEn: string;
-  resueltaEn: string | null;
-  segundosRestantes: number;
-  numeroCuenta: string | null;
-  motivo: string | null;
-}
 type Campo =
   | 'nombre'
   | 'apellidos'
@@ -52,7 +31,7 @@ type Campo =
   styleUrl: './abrir-cuenta.page.css',
 })
 export class AbrirCuentaPage implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ReferidosApi);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private temporizador: ReturnType<typeof setInterval> | null = null;
@@ -68,20 +47,20 @@ export class AbrirCuentaPage implements OnInit {
   );
   readonly vinculada = signal(false);
 
-  readonly opciones = signal<Opciones | null>(null);
+  readonly opciones = signal<OpcionesApertura | null>(null);
   readonly producto = signal('Ahorro');
   readonly productosAhorro = computed(() => this.opciones()?.productos[this.producto()] ?? []);
   readonly errores = signal<Partial<Record<Campo, string>>>({});
   readonly mensaje = signal('');
   readonly enviando = signal(false);
   readonly robot = signal(false);
-  readonly solicitud = signal<Solicitud | null>(null);
+  readonly solicitud = signal<SolicitudApertura | null>(null);
   readonly restante = signal(0);
 
   readonly etapas = computed(() => {
     const s = this.solicitud();
     if (!s) return [];
-    const orden: EstadoSolicitud[] = ['RECIBIDA', 'EN_VERIFICACION', 'APROBADA'];
+    const orden: EstadoApertura[] = ['RECIBIDA', 'EN_VERIFICACION', 'APROBADA'];
     const actual = s.estado === 'RECHAZADA' ? 2 : orden.indexOf(s.estado);
     const final = s.estado === 'APROBADA' || s.estado === 'RECHAZADA';
     const estado = (i: number) => (i < actual || (final && i === actual) ? 'hecha' : i === actual ? 'curso' : 'pendiente');
@@ -110,7 +89,7 @@ export class AbrirCuentaPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      this.opciones.set(await firstValueFrom(this.http.get<Opciones>('/api/apertura/opciones')));
+      this.opciones.set(await firstValueFrom(this.api.opcionesApertura()));
     } catch (error) {
       this.mensaje.set(leerError(error).mensaje);
     }
@@ -145,7 +124,7 @@ export class AbrirCuentaPage implements OnInit {
     this.errores.set({});
     this.enviando.set(true);
     try {
-      const s = await firstValueFrom(this.http.post<Solicitud>('/api/apertura/solicitudes', datos));
+      const s = await firstValueFrom(this.api.solicitarApertura(datos));
       this.mostrar(s);
       await this.router.navigate([], { queryParams: { solicitud: s.id }, replaceUrl: true });
     } catch (error) {
@@ -159,14 +138,14 @@ export class AbrirCuentaPage implements OnInit {
 
   private async consultar(id: string): Promise<void> {
     try {
-      this.mostrar(await firstValueFrom(this.http.get<Solicitud>('/api/apertura/solicitudes/' + id)));
+      this.mostrar(await firstValueFrom(this.api.solicitudApertura(id)));
     } catch (error) {
       this.detener();
       this.mensaje.set(leerError(error).mensaje);
     }
   }
 
-  private mostrar(s: Solicitud): void {
+  private mostrar(s: SolicitudApertura): void {
     this.solicitud.set(s);
     this.restante.set(s.segundosRestantes);
     const final = s.estado === 'APROBADA' || s.estado === 'RECHAZADA';

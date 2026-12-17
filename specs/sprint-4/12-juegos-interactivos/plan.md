@@ -21,7 +21,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `PartidaJuego` (id, juegoId, usuarioId, aciertos, total, puntos, fecha) | CA-06, CA-07 |
 | `Configuracion.puntosJuego` y actividad `JUEGO` en el motor de puntos | CA-07, CA-10 |
 
-## 3. API (`backend/src/sprint5.mjs`)
+## 3. API (`backend/src/modulos/aprendizaje/juegos.mjs`)
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
@@ -39,7 +39,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Catálogo de juegos con portadas | `/panel/juegos` | `features/sprint4/juegos.page.ts` · `public/portadas/juego-*.svg` |
+| Catálogo de juegos con portadas | `/panel/juegos` | `features/aprendizaje/juegos.page.ts` · `public/portadas/juego-*.svg` |
 | Jugar | `/panel/juegos/:id` | `juego.page.ts`, `juego-clasifica`, `juego-parejas`, `juego-simulador` |
 | Editor del gestor (con «Probar» y borrador de IA) | `/panel/juegos/:id` (gestor) | `juego-editor.page.ts`, `ia-borrador.component.ts` |
 

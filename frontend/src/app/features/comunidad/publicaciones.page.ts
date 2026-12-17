@@ -4,7 +4,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { IconComponent } from '../../shared/icon/icon.component';
-import { EnvioFormulario } from '../sprint4/sprint4.util';
+import { EnvioFormulario } from '../../shared/envio-formulario';
 import { AccionModeracion, ComunidadApi, ContenidoReportado, haceCuanto } from './comunidad.api';
 import { MuroComponent } from './muro.component';
 

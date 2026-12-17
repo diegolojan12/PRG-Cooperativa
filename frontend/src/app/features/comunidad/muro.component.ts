@@ -9,7 +9,7 @@ import { AvisoService } from '../../core/ui/aviso.service';
 import { CampoComponent } from '../../shared/campo/campo.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
-import { EnvioFormulario } from '../sprint4/sprint4.util';
+import { EnvioFormulario } from '../../shared/envio-formulario';
 import { Categoria, Comentario, ComunidadApi, ETIQUETA_CATEGORIA, Muro, Publicacion, haceCuanto, revisarImagen } from './comunidad.api';
 
 /**

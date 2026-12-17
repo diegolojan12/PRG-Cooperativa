@@ -12,7 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IconComponent } from '../../shared/icon/icon.component';
-import { Sprint4Api } from '../sprint4/sprint4.api';
+import { AsesoriaApi } from '../asesoria/asesoria.api';
 import { InstalarAppComponent } from './instalar-app.component';
 
 /** La precarga se muestra una sola vez por sesión. */
@@ -224,7 +224,7 @@ export class LandingPage implements OnDestroy {
   protected readonly marcas = signal<readonly Marca[]>(LandingPage.MARCAS_RESPALDO);
 
   constructor() {
-    firstValueFrom(inject(Sprint4Api).convenios())
+    firstValueFrom(inject(AsesoriaApi).convenios())
       .then((lista) => {
         if (lista.length)
           this.marcas.set(

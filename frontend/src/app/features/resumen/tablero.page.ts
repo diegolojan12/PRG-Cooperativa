@@ -1,5 +1,4 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +7,7 @@ import { leerError } from '../../core/http/api-error';
 import { ESTADOS, ETIQUETAS_ESTADO, Tablero } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { VerificacionCooperativaComponent } from './verificacion-cooperativa.component';
+import { ResumenApi } from './resumen.api';
 
 const ICONOS: Record<string, string> = {
   referidos: 'referidos',
@@ -25,7 +25,7 @@ const ICONOS: Record<string, string> = {
   templateUrl: './tablero.page.html',
 })
 export class TableroPage implements OnInit {
-  private http = inject(HttpClient);
+  private api = inject(ResumenApi);
   protected session = inject(SessionStore);
   readonly cargando = signal(true);
   readonly error = signal('');
@@ -42,7 +42,7 @@ export class TableroPage implements OnInit {
     this.cargando.set(true);
     this.error.set('');
     try {
-      this.tablero.set(await firstValueFrom(this.http.get<Tablero>('/api/indicadores')));
+      this.tablero.set(await firstValueFrom(this.api.indicadores()));
     } catch (error) {
       this.error.set(leerError(error).mensaje);
     } finally {

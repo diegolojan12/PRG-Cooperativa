@@ -48,7 +48,7 @@ Sin tablas nuevas: usa las columnas del Sprint 1 (`Usuario.cuenta`, `tipoCuenta`
 | PATCH | `/api/usuarios/:id/cuenta` | `admin(req,'usuarios')` | 200 · 400 (estado inválido o rechazo sin motivo) · 404 · 409 (no pendiente o número aprobado en otra cuenta) |
 | GET | `/api/notificaciones/bandeja` | sesión | 200 con `cuentaEstado` y `cuentaVerificada` para refrescar la interfaz sin volver a entrar |
 
-Helpers en `api.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIPANTES` (subconsulta SQL).
+Helpers en `modulos/accesos/sesiones.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIPANTES` (subconsulta SQL).
 
 ## 4. Dominio
 

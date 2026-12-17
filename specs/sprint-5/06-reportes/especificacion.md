@@ -47,7 +47,7 @@ Parte del tablero y de las portadas mostraba ceros fijos o datos de ejemplo. Aho
 
 | Parte | Ubicación |
 | ----- | --------- |
-| API | `backend/src/reportes.mjs`, `GET /indicadores`, `GET /indicadores/exportar`, `GET /gestion/portada` |
+| API | `backend/src/modulos/administracion/reportes.mjs`, `GET /indicadores`, `GET /indicadores/exportar`, `GET /gestion/portada` |
 | Interfaz | `frontend/src/app/features/resumen/` |
 | Pruebas | `backend/test/comunidad-recompensas.test.mjs` y `frontend/src/app/features/features.spec.ts` |
 

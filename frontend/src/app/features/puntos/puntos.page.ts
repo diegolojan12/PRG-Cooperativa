@@ -1,5 +1,4 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,11 +7,11 @@ import { leerError } from '../../core/http/api-error';
 import { CampaniaVigente, PaginaPuntos } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
-import { GuayacanArbolComponent, etapaDeNivel } from '../sprint4/guayacan-arbol.component';
-import { NivelesGuayacanComponent } from '../sprint4/niveles-guayacan.component';
+import { GuayacanArbolComponent, etapaDeNivel } from './guayacan-arbol.component';
+import { NivelesGuayacanComponent } from './niveles-guayacan.component';
 import { PaginadorComponent } from '../../shared/paginador/paginador.component';
 import { ReferidosApi } from '../referidos/referidos.api';
-import { FilaRanking, Nivel, ResumenPuntos, Sprint4Api } from '../sprint4/sprint4.api';
+import { FilaRanking, Nivel, PuntosApi, ResumenPuntos } from './puntos.api';
 
 /**
  * Mis puntos (HU-028 · RF-12-3, RF-12-4): saldo disponible y acumulado por separado, e historial
@@ -235,11 +234,10 @@ import { FilaRanking, Nivel, ResumenPuntos, Sprint4Api } from '../sprint4/sprint
   `,
 })
 export class PuntosPage implements OnInit {
-  private http = inject(HttpClient);
   private referidos = inject(ReferidosApi);
   protected session = inject(SessionStore);
 
-  private sprint4 = inject(Sprint4Api);
+  private api = inject(PuntosApi);
   readonly datos = signal<PaginaPuntos | null>(null);
   readonly resumen = signal<ResumenPuntos | null>(null);
   readonly ranking = signal<FilaRanking[]>([]);
@@ -265,16 +263,16 @@ export class PuntosPage implements OnInit {
   }
 
   private async cargarNiveles(): Promise<void> {
-    this.niveles.set(await firstValueFrom(this.sprint4.niveles()).catch(() => []));
+    this.niveles.set(await firstValueFrom(this.api.niveles()).catch(() => []));
   }
 
   ngOnInit(): void {
     void this.cargar(1);
     void this.cargarNiveles();
-    firstValueFrom(this.sprint4.resumenPuntos())
+    firstValueFrom(this.api.resumenPuntos())
       .then((r) => this.resumen.set(r))
       .catch(() => this.resumen.set(null));
-    firstValueFrom(this.sprint4.ranking())
+    firstValueFrom(this.api.ranking())
       .then((r) => {
         this.ranking.set(r.items);
         this.perfilPublico.set(r.perfilPublico);
@@ -292,9 +290,7 @@ export class PuntosPage implements OnInit {
     this.error.set('');
     try {
       this.datos.set(
-        await firstValueFrom(
-          this.http.get<PaginaPuntos>('/api/puntos', { params: { pagina: String(pagina) } }),
-        ),
+        await firstValueFrom(this.api.historial(pagina)),
       );
     } catch (error) {
       this.error.set(leerError(error).mensaje);

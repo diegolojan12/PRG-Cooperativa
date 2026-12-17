@@ -1,4 +1,4 @@
-import { errorDeDominio } from '../dominio/acceso.mjs';
+import { errorDeDominio } from '../comun/dominio/errores.mjs';
 import { BaseClientes } from './base-clientes.mjs';
 
 const LOTE = 200; // máximo de personas por petición que acepta la Cooperativa

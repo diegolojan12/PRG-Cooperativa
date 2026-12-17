@@ -7,9 +7,10 @@ import express from 'express';
 import request from 'supertest';
 import { Database } from '../src/database.mjs';
 import { createApi } from '../src/api.mjs';
-import { EscalaNiveles, TemporadaPuntos } from '../src/dominio/gamificacion.mjs';
-import { Evaluacion, Certificado, Capacitacion } from '../src/dominio/aprendizaje.mjs';
-import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO } from '../src/dominio/contenido-inicial.mjs';
+import { EscalaNiveles, TemporadaPuntos } from '../src/modulos/puntos/dominio/gamificacion.mjs';
+import { Evaluacion, Capacitacion } from '../src/modulos/aprendizaje/dominio/aprendizaje.mjs';
+import { certificadoPdf } from '../src/infraestructura/certificado-pdf.mjs';
+import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO } from '../src/modulos/aprendizaje/dominio/contenido-inicial.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
@@ -282,7 +283,7 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
       const otraVez = (await evaluar(null, true)).body;
       assert.equal(otraVez.puntos, 0, 'RF-22-3: puntos solo la primera vez');
       assert.equal(otraVez.certificado.codigo, bien.certificado.codigo);
-      assert.equal(Certificado.pdf({ nombre: 'Ñandú Pérez', capacitacion: 'Ahorro', fecha: '1 de enero', codigo: 'SUMA-AAAAA-BBBBB', puntaje: 90, verificarEn: 'https://x.ec/verificar-certificado?c=SUMA-AAAAA-BBBBB' }).subarray(0, 5).toString(), '%PDF-');
+      assert.equal(certificadoPdf({ nombre: 'Ñandú Pérez', capacitacion: 'Ahorro', fecha: '1 de enero', codigo: 'SUMA-AAAAA-BBBBB', puntaje: 90, verificarEn: 'https://x.ec/verificar-certificado?c=SUMA-AAAAA-BBBBB' }).subarray(0, 5).toString(), '%PDF-');
       assert.deepEqual(Evaluacion.calificar([{ id: 1, tipo: 'MULTIPLE', correctas: [0, 2], tema: 'T' }], { 1: [2, 0] }, 70).aprobado, true);
     });
 
@@ -312,8 +313,8 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
       assert.equal((await inscribir()).status, 201);
       // RF-40-1: recordatorio único entre 24 y 25 h antes.
       await db.query('UPDATE "Taller" SET fecha=$2 WHERE id=$1', [taller.id, futuro(24.5)]);
-      await api.sprint4.procesarHorario();
-      await api.sprint4.procesarHorario();
+      await api.revisarRecordatorios();
+      await api.revisarRecordatorios();
       assert.equal((await notificaciones('Mañana es tu taller')).length, 1);
       await db.query('UPDATE "Taller" SET fecha=$2 WHERE id=$1', [taller.id, futuro(23)]);
       assert.equal((await socio.delete(`/api/talleres/${taller.id}/inscripcion`)).status, 409, 'menos de 24 h: no se anula');
@@ -353,8 +354,8 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
       // CA-04: faltan 5 días para el cierre.
       const fin = new Date(Date.parse(hoy() + 'T00:00:00Z') + 5 * 86_400_000).toISOString().slice(0, 10);
       await db.query(`UPDATE "TemporadaPuntos" SET fin=$1 WHERE estado='ABIERTA'`, [fin]);
-      await api.sprint4.procesarHorario();
-      await api.sprint4.procesarHorario();
+      await api.revisarRecordatorios();
+      await api.revisarRecordatorios();
       assert.equal((await notificaciones('Tus puntos vencen')).length, 1);
       // CA-02: la campaña llegó a su fin.
       await db.query(`UPDATE "TemporadaPuntos" SET inicio='2020-01-01', fin=$1 WHERE estado='ABIERTA'`, [hoy()]);

@@ -23,7 +23,7 @@ Migración `backend/migraciones/sprint1-roles.sql` (+ `RolPermiso` en `sprint1.s
 | `Modulo` | `clave` (PK), `etiqueta`, `grupo`, `icono`, `orden`, `ambito` (`ADMIN`/`COMUN`), `disponible` |
 | `RolPermiso` | `rol` (PK), `modulos` (JSON con los módulos asignados hoy) |
 
-Semilla: `backend/src/dominio/catalogo-inicial.mjs` (16 módulos, 3 roles).
+Semilla: `backend/src/modulos/accesos/dominio/catalogo-inicial.mjs` (16 módulos, 3 roles).
 
 ## 3. API
 
@@ -37,11 +37,11 @@ Semilla: `backend/src/dominio/catalogo-inicial.mjs` (16 módulos, 3 roles).
 | DELETE | `/api/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
 | GET | `/api/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
 
-Autorización: `admin(req, modulo)` / `current(req)` en `api.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
+Autorización: `admin(req, modulo)` / `current(req)` en `modulos/accesos/sesiones.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
 
 ## 4. Dominio
 
-`backend/src/dominio/acceso.mjs`:
+`backend/src/modulos/accesos/dominio/acceso.mjs`:
 
 - `Rol.crear({...}, catalogo)` — valida la clave (mayúsculas, sin espacios), fija `alcanceGlobal=false` y `sistema=false`.
 - `Rol#validarPermisos(modulos, catalogo)` — exige los obligatorios, limita a los disponibles y rechaza

@@ -1,5 +1,4 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -7,6 +6,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { Tablero } from '../../core/models/domain';
 import { diaMes, haceCuanto } from '../comunidad/comunidad.api';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { ResumenApi } from './resumen.api';
 
 /** Portada de administración: indicadores, actividad y pendientes reales (GET /api/indicadores). */
 @Component({
@@ -16,7 +16,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
   styleUrl: './admin-resumen.page.css',
 })
 export class AdminResumenPage implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ResumenApi);
   protected readonly session = inject(SessionStore);
   protected readonly nombre = computed(() => this.session.usuario()?.nombre.trim().split(/\s+/)[0]);
   protected readonly tablero = signal<Tablero | null>(null);
@@ -42,7 +42,7 @@ export class AdminResumenPage implements OnInit {
     this.cargando.set(true);
     this.error.set(false);
     try {
-      this.tablero.set(await firstValueFrom(this.http.get<Tablero>('/api/indicadores')));
+      this.tablero.set(await firstValueFrom(this.api.indicadores()));
     } catch {
       this.error.set(true);
     } finally {

@@ -16,7 +16,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | ----- | --------- | --- |
 | `Recuperacion` (`token` = huella, `usuarioId`, `expira`) | `sprint1.sql` | Enlace de un solo uso; también para activar cuentas creadas por el administrador |
 
-Constantes en `api.mjs`: `RECUPERACION_MS` 30 min · `ACTIVACION_MS` 24 h.
+Constantes en `modulos/accesos/`: `RECUPERACION_MS` 30 min (`recuperacion.mjs`) · `ACTIVACION_MS` 24 h (`usuarios.mjs`).
 
 ## 3. API
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Juego } from '../src/dominio/juegos.mjs';
-import { JUEGOS_INICIALES } from '../src/dominio/contenido-inicial.mjs';
+import { Juego } from '../src/modulos/aprendizaje/dominio/juegos.mjs';
+import { JUEGOS_INICIALES } from '../src/modulos/aprendizaje/dominio/contenido-inicial.mjs';
 import { ClienteIA, extraerJson } from '../src/infraestructura/ia.mjs';
 
 const clasifica = JUEGOS_INICIALES.find((j) => j.tipo === 'CLASIFICA');

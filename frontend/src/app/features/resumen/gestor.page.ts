@@ -1,5 +1,4 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -7,6 +6,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { PortadaGestor } from '../../core/models/domain';
 import { diaMes } from '../comunidad/comunidad.api';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { ResumenApi } from './resumen.api';
 
 const ESTADOS: Record<string, { texto: string; clase: string }> = {
   ACTIVA: { texto: 'Publicado', clase: 'publicado' },
@@ -27,7 +27,7 @@ const ESTADOS: Record<string, { texto: string; clase: string }> = {
   styleUrl: './gestor.page.css',
 })
 export class GestorPage implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ResumenApi);
   private readonly session = inject(SessionStore);
   readonly nombre = computed(() => this.session.usuario()?.nombre.split(' ')[0] ?? '');
   readonly accesos = computed(() =>
@@ -79,7 +79,7 @@ export class GestorPage implements OnInit {
   async cargar(): Promise<void> {
     this.error.set(false);
     try {
-      this.datos.set(await firstValueFrom(this.http.get<PortadaGestor>('/api/gestion/portada')));
+      this.datos.set(await firstValueFrom(this.api.portadaGestor()));
     } catch {
       this.error.set(true);
     }

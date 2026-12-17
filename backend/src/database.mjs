@@ -1,28 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import pg from 'pg';
-import { ProteccionDatos } from './dominio/proteccion-datos.mjs';
-import { MODULOS_INICIALES, ROLES_INICIALES } from './dominio/catalogo-inicial.mjs';
-import { Referido } from './dominio/referidos.mjs';
-import { PUNTOS_POR_ACCION } from './dominio/administracion.mjs';
-import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO, TALLERES_INICIALES } from './dominio/contenido-inicial.mjs';
-
-export function hashPassword(value) {
-  const salt = randomBytes(16).toString('hex');
-  return `${salt}:${scryptSync(value, salt, 64).toString('hex')}`;
-}
-export function verifyPassword(value, stored) {
-  if (!stored?.includes(':')) return false;
-  const [salt, hash] = stored.split(':');
-  const expected = Buffer.from(hash, 'hex');
-  const actual = scryptSync(value, salt, 64);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
-}
-
-/* ---------- Modelo de dominio (Documento de Visión v1.1.0, RF-08-1, RF-11-4) ----------
- * Los roles, módulos y permisos NO están en el código: viven en las tablas "Rol",
- * "Modulo" y "RolPermiso" (HU-001). Aquí solo se exportan los estados de referido. */
-export const STATES = Referido.estados;
+import { ProteccionDatos } from './comun/dominio/proteccion-datos.mjs';
+import { MODULOS_INICIALES, ROLES_INICIALES } from './modulos/accesos/dominio/catalogo-inicial.mjs';
+import { hashPassword } from './modulos/accesos/dominio/clave.mjs';
+import { PUNTOS_POR_ACCION } from './modulos/puntos/dominio/movimientos.mjs';
+import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO, TALLERES_INICIALES } from './modulos/aprendizaje/dominio/contenido-inicial.mjs';
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
 const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos'];

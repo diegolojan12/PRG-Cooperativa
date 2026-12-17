@@ -43,7 +43,7 @@ Claves internas de `Configuracion` que no se exponen: `verificadorCifrado`, `dem
 
 ## 4. Dominio
 
-`backend/src/dominio/administracion.mjs`:
+`backend/src/modulos/administracion/dominio/parametros.mjs`, `puntos/dominio/movimientos.mjs` y `backend/src/comun/dominio/registro.mjs`:
 
 - `ParametroGlobal#actualizar(valor)` — entero de 1 a 5 cifras, ≤ 10000.
 - `RegistroAuditoria` — objeto congelado con `usuarioId`, `actor`, `accion`, `detalle`, `ip`, `objetivoId`, `datos`, `fecha`.

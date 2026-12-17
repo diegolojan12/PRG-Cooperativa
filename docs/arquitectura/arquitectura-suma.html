@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Original editable de arquitectura-suma.png. Para regenerarla (PowerShell, desde esta carpeta):
+     & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --hide-scrollbars --force-device-scale-factor=2 --window-size=1400,1060 --screenshot="$PWD\arquitectura-suma.png" "file:///$PWD/arquitectura-suma.html" -->
+<html lang="es">
+<meta charset="utf-8">
+<title>Arquitectura de SUMA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1400px; height: 1060px; position: relative; padding: 32px 36px; background: #fff; color: #12315f; font: 15px/1.4 'Segoe UI', Arial, sans-serif; }
+  h1 { font-size: 27px; font-weight: 600; }
+  .sub { color: #4a5c73; margin: 2px 0 20px; }
+  .plano { display: grid; grid-template-columns: 190px 1fr 250px; column-gap: 34px; align-items: start; }
+  h2 { font-size: 16px; font-weight: 600; }
+  h3 { font-size: 15px; font-weight: 600; }
+  p { color: #4a5c73; font-size: 13.5px; }
+  .caja { border: 1.5px solid #b9c6d8; border-radius: 10px; background: #fff; padding: 10px 13px; }
+  .nivel { border: 2px solid #2b6cb5; border-radius: 14px; padding: 14px 16px; }
+  .nivel.app { border-color: #ffc400; }
+  .nivel > h2 { margin-bottom: 10px; }
+  .nivel h2 span { font-weight: 400; color: #4a5c73; font-size: 14px; }
+  .fila { display: grid; gap: 10px; margin-top: 10px; }
+  .f2 { grid-template-columns: 1fr 1fr; } .f3 { grid-template-columns: repeat(3, 1fr); }
+  .lado { display: grid; gap: 12px; }
+  .lado > h2 { color: #4a5c73; font-size: 14px; }
+  .une { position: relative; height: 54px; display: flex; align-items: center; padding-left: calc(50% + 18px); color: #12315f; font-size: 13.5px; }
+  .une svg { position: absolute; left: calc(50% - 8px); top: 3px; }
+  .regla { border-top: 1px dashed #b9c6d8; margin-top: 8px; padding-top: 6px; color: #12315f; font-size: 13px; }
+  .externo { border-style: dashed; border-color: #6b7c93; }
+  .lateral { position: absolute; }
+  .alto { margin-top: 250px; }
+</style>
+<h1>Arquitectura de SUMA</h1>
+<p class="sub" style="font-size:15px">Monolito modular en tres niveles: cliente, aplicación y datos</p>
+<div class="plano">
+  <div class="lado">
+    <h2>Personas</h2>
+    <div class="caja"><h3>Visitante y referido</h3><p>conoce SUMA, se registra y sigue su invitación</p></div>
+    <div class="caja"><h3>Socio</h3><p>invita, gana puntos, aprende, juega y canjea</p></div>
+    <div class="caja"><h3>Gestor de contenidos</h3><p>capacitaciones, talleres, juegos y publicaciones</p></div>
+    <div class="caja"><h3>Asesor comercial</h3><p>solicitudes de contacto</p></div>
+    <div class="caja"><h3>Administrador</h3><p>usuarios, roles, campañas, configuración y reportes</p></div>
+  </div>
+
+  <div>
+    <section class="nivel">
+      <h2>Cliente <span>· navegador o celular, instalable (PWA)</span></h2>
+      <div class="caja"><h3>Angular 22 · MVVM</h3><p>Cada pantalla: plantilla → clase con señales → archivo <b style="font-weight:600">*.api.ts</b>. Una carpeta por área dentro de features.</p></div>
+    </section>
+    <div class="une"><svg width="16" height="48" viewBox="0 0 16 48"><path d="M8 4v40M3 10l5-6 5 6M3 38l5 6 5-6" fill="none" stroke="#12315f" stroke-width="2"/></svg>HTTPS · REST (contrato OpenAPI) · avisos en vivo por SSE</div>
+    <section class="nivel app">
+      <h2>Aplicación <span>· Node.js 24, dos procesos del mismo código</span></h2>
+      <div class="caja">
+        <h3>API · NestJS 12 sobre Express 5</h3>
+        <p>api.mjs arma los módulos y les entrega lo que necesitan. Cada módulo: rutas, casos de uso y reglas (dominio).</p>
+        <div class="fila f3">
+          <div class="caja"><h3>Accesos</h3><p>registro, ingreso, perfil, usuarios y roles</p></div>
+          <div class="caja"><h3>Referidos</h3><p>invitaciones, validación automática y campañas</p></div>
+          <div class="caja"><h3>Puntos y premios</h3><p>saldo, niveles, insignias, retos y canjes</p></div>
+          <div class="caja"><h3>Aprendizaje</h3><p>capacitaciones, talleres, trivia, juegos e IA</p></div>
+          <div class="caja"><h3>Comunidad</h3><p>muro y moderación</p></div>
+          <div class="caja"><h3>Administración</h3><p>configuración, bitácora, indicadores y asesoría</p></div>
+        </div>
+        <div class="fila f2">
+          <div class="caja"><h3>Sistema y parte común</h3><p>inicio, notificaciones, archivos, seguridad de entrada, cifrado y bitácora</p></div>
+          <div class="caja"><h3>Adaptadores</h3><p>Cooperativa, correo, IA y archivos: lo externo se cambia sin tocar las reglas</p></div>
+        </div>
+        <p class="regla">Un módulo solo conoce las reglas de otro; una prueba automática vigila estas fronteras.</p>
+      </div>
+      <div class="fila"><div class="caja"><h3>Worker de correo · BullMQ</h3><p>entrega los correos guardados, con reintentos; puede haber varias copias</p></div></div>
+    </section>
+    <div class="une"><svg width="16" height="48" viewBox="0 0 16 48"><path d="M8 4v40M3 10l5-6 5 6M3 38l5 6 5-6" fill="none" stroke="#12315f" stroke-width="2"/></svg>SQL parametrizado · LISTEN/NOTIFY</div>
+    <section class="nivel">
+      <h2>Datos</h2>
+      <div class="fila f2" style="margin-top:0">
+        <div class="caja"><h3>PostgreSQL 16</h3><p>56 tablas, 67 relaciones y 18 migraciones; la cola de correo usa su propio esquema</p></div>
+        <div class="caja"><h3>Archivos en disco</h3><p>materiales e imágenes; la base guarda sus datos</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lado alto">
+    <h2>Sistemas externos</h2>
+    <div class="caja externo"><h3>API de la Cooperativa</h3><p>confirma quién abrió su cuenta. Simulada hasta tener la real</p></div>
+    <div class="caja externo"><h3>Réplica institucional</h3><p>corte autorizado para validar cuentas</p></div>
+    <div class="caja externo"><h3>Servidor de correo</h3><p>SMTP; lo usa el worker</p></div>
+    <div class="caja externo"><h3>Proveedores de IA</h3><p>OpenRouter, DeepSeek y Ollama; nunca reciben datos personales</p></div>
+  </div>
+</div>
+<svg class="lateral" style="left:228px;top:178px" width="30" height="14" viewBox="0 0 30 14"><path d="M1 7h27M22 2l6 5-6 5" fill="none" stroke="#12315f" stroke-width="2"/></svg>
+<svg class="lateral" style="left:1082px;top:560px" width="30" height="14" viewBox="0 0 30 14"><path d="M2 7h26M8 2L2 7l6 5M22 2l6 5-6 5" fill="none" stroke="#6b7c93" stroke-width="2"/></svg>
+</html>

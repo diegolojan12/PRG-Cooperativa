@@ -2,7 +2,7 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { leerError } from '../../core/http/api-error';
-import { Sprint4Api } from '../sprint4/sprint4.api';
+import { AprendizajeApi } from '../aprendizaje/aprendizaje.api';
 import { AuthPreviewComponent } from './auth-preview.component';
 
 /** Verificación pública de certificados de capacitación (RF-22-2) por su código único. */
@@ -52,7 +52,7 @@ import { AuthPreviewComponent } from './auth-preview.component';
   `,
 })
 export class VerificarCertificadoPage implements OnInit {
-  private api = inject(Sprint4Api);
+  private api = inject(AprendizajeApi);
   readonly c = input<string>('');
   readonly inicial = signal('');
   readonly ocupado = signal(false);

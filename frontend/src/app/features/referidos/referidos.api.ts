@@ -5,6 +5,7 @@ import {
   CampaniaVigente,
   DatosReferido,
   EstadoReferido,
+  EtapaReferido,
   NuevoReferido,
   PaginaReferidos,
   Referido,
@@ -27,6 +28,35 @@ const params = (f: Partial<FiltroReferidos>) => {
       result = result.set(clave, String(valor));
   return result;
 };
+
+export interface MiInvitacion {
+  /** null: se registró sin invitación y aún no tiene cuenta de ahorro. */
+  socio: string | null;
+  estado: EstadoReferido;
+  causa: string | null;
+  progreso: EtapaReferido[];
+}
+export type EstadoApertura = 'RECIBIDA' | 'EN_VERIFICACION' | 'APROBADA' | 'RECHAZADA';
+export interface OpcionesApertura {
+  agencias: string[];
+  productos: Record<string, string[]>;
+  esperaSegundos: number;
+}
+export interface SolicitudApertura {
+  id: string;
+  estado: EstadoApertura;
+  nombre: string;
+  agencia: string;
+  producto: string;
+  productoAhorro: string;
+  creadaEn: string;
+  verificacionEn: string;
+  aprobarEn: string;
+  resueltaEn: string | null;
+  segundosRestantes: number;
+  numeroCuenta: string | null;
+  motivo: string | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ReferidosApi {
@@ -82,5 +112,19 @@ export class ReferidosApi {
   }
   asociar(usuarioId: number, socioId: number) {
     return this.http.post<Referido>('/api/referidos/asociar', { usuarioId, socioId });
+  }
+  /** Camino de la persona referida hasta ser socia. */
+  miInvitacion() {
+    return this.http.get<MiInvitacion | null>('/api/mi-invitacion');
+  }
+  /* ---------- Simulador del formulario de apertura de la Cooperativa ---------- */
+  opcionesApertura() {
+    return this.http.get<OpcionesApertura>('/api/apertura/opciones');
+  }
+  solicitarApertura(datos: object) {
+    return this.http.post<SolicitudApertura>('/api/apertura/solicitudes', datos);
+  }
+  solicitudApertura(id: string) {
+    return this.http.get<SolicitudApertura>('/api/apertura/solicitudes/' + id);
   }
 }

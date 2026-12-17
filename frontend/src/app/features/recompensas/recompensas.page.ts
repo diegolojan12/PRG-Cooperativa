@@ -6,7 +6,7 @@ import { leerError } from '../../core/http/api-error';
 import { AvisoService } from '../../core/ui/aviso.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
-import { EnvioFormulario } from '../sprint4/sprint4.util';
+import { EnvioFormulario } from '../../shared/envio-formulario';
 import { Canje, Catalogo, Premio, RecompensasApi, TONO_CANJE } from './recompensas.api';
 
 /** Recompensas del socio: catálogo, canje con confirmación, favoritos, meta e historial (HU-044, 045, 058). */

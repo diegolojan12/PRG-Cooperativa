@@ -12,8 +12,8 @@ SUMA pregunta a la Cooperativa Padre Julián Lorente si una persona ya tiene cue
 | --- | --- |
 | API simulada | `backend/cooperativa-api/` |
 | Adaptador de SUMA | `backend/src/infraestructura/cooperativa-api.mjs` |
-| Reglas de referido a socio | `backend/src/dominio/validacion.mjs` |
-| Horario de las consultas | `backend/src/dominio/turnos.mjs` |
+| Reglas de referido a socio | `backend/src/modulos/referidos/dominio/validacion.mjs` |
+| Horario de las consultas | `backend/src/modulos/referidos/dominio/turnos.mjs` |
 
 ## Qué se simula de FitCoop
 

@@ -5,7 +5,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 /**
  * Módulo raíz de Nest. Por ahora solo activa la observabilidad (si hay claves);
- * las rutas de la API viven en src/api.mjs y se montan en main.ts.
+ * las rutas de la API viven en src/modulos, se arman en src/api.mjs y se montan en main.ts.
  */
 @Module({
   imports:
