@@ -1,0 +1,62 @@
+Número de cuenta,Nombre,Apellidos,Cédula,Dirección de correo electrónico,Teléfono,Agencia,Producto,Productos Ahorro,Comentarios / Preguntas,Tratamiento de datos personales,Fecha de apertura,Cuenta Activa
+4963523267,Franklin,Maldonado Toledo,1137863294,franklin.maldonado@example.com,0963521087,MACARÁ,Ahorro,Ahorro Infantil,Quiero ahorrar para mis estudios.,Sí,2023-01-17,Sí
+4542201771,Diego,Aguirre Celi,0157785973,diego.aguirre@example.com,0951601052,ZAMORA,Ahorro,Ahorro Infantil,Información sobre tasas de interés.,Sí,2023-05-15,Sí
+4676522722,Valeria,Ordóñez Cabrera,1747333340,valeria.ordonez@example.com,0984017419,MATRIZ,Ahorro,Ahorro Futuro,Quiero ahorrar para mis estudios.,Sí,2023-05-31,Sí
+4970971362,Karina,Montaño Guamán,1727954982,karina.montano@example.com,0963333272,YANTZAZA,Ahorro,Ahorro a la Vista,Quiero ahorrar para comprar una casa.,Sí,2023-06-06,Sí
+4882805435,Verónica,Merino Guamán,0134038975,veronica.merino@example.com,0923356115,MACARÁ,Ahorro,Mi Ahorro Programado,Me recomendaron la Cooperativa.,Sí,2023-07-20,Sí
+4490744664,Martín,Vélez Valarezo,1906825938,martin.velez@example.com,0929089713,MACARÁ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2023-07-22,Sí
+4167508545,Esteban,Zambrano Bravo,1130828005,esteban.zambrano@example.com,0989410711,SARAGURO,Ahorro,Ahorro a la Vista,Quiero ahorrar para mis estudios.,Sí,2023-09-14,Sí
+4742101981,Tatiana,Cabrera Riofrío,1138593783,tatiana.cabrera@example.com,0957664525,YANTZAZA,Ahorro,Mi Ahorro Programado,Me interesa el ahorro programado.,Sí,2023-11-10,Sí
+4417259004,Pablo,Sarango Burneo,0123670556,pablo.sarango@example.com,0965772426,MATRIZ,Ahorro,Ahorro a la Vista,Información sobre tasas de interés.,Sí,2023-11-15,Sí
+4691822793,Jessica,Cabrera Zambrano,1946058540,jessica.cabrera@example.com,0992794406,MATRIZ,Ahorro,Mi Ahorro Programado,Quiero ahorrar para mis estudios.,Sí,2023-11-17,Sí
+4409967070,Fernando,Celi Ochoa,1143689576,fernando.celi@example.com,0909506750,MACARÁ,Ahorro,Ahorro Futuro,Me interesa el ahorro programado.,Sí,2023-11-27,Sí
+4451597153,Paola,Merino Rojas,1748777859,paola.merino@example.com,0973923063,CARIAMANGA,Ahorro,Ahorro Futuro,Quiero ahorrar para mis estudios.,Sí,2023-12-20,Sí
+4581577217,Hugo,Burneo Rojas,0146592522,hugo.burneo@example.com,0962547838,CATAMAYO,Ahorro,Ahorro Futuro,Información sobre tasas de interés.,Sí,2024-01-12,Sí
+4422766196,Rosa,Guamán Maldonado,1130028069,rosa.guaman@example.com,0931497967,CATAMAYO,Ahorro,Ahorro a la Vista,Quiero ahorrar para mis estudios.,Sí,2024-03-07,Sí
+4861507462,Mónica,Jaramillo Burneo,1115886812,monica.jaramillo@example.com,0981185558,MATRIZ,Ahorro,Ahorro Infantil,Quiero ahorrar para comprar una casa.,Sí,2024-03-13,Sí
+4108574378,Daniela,Carrión Ordóñez,1716290844,daniela.carrion@example.com,0931481218,MACARÁ,Ahorro,Ahorro Infantil,Deseo abrir mi cuenta de ahorro.,Sí,2024-03-26,Sí
+4857888679,Pablo,Armijos Ochoa,1137667851,pablo.armijos@example.com,0903234517,ZAMORA,Ahorro,Mi Ahorro Programado,Deseo abrir mi cuenta de ahorro.,Sí,2024-04-25,Sí
+4487250256,Carolina,Maldonado Espinosa,1745222420,carolina.maldonado@example.com,0964651024,SARAGURO,Ahorro,Ahorro Futuro,Información sobre tasas de interés.,Sí,2024-04-27,Sí
+4907263051,Daniela,Armijos Rojas,1142265444,daniela.armijos@example.com,0941254091,MATRIZ,Ahorro,Mi Ahorro Programado,Me recomendaron la Cooperativa.,Sí,2024-05-03,Sí
+4370804297,Fernanda,Bravo Herrera,0151430311,fernanda.bravo@example.com,0960952344,MATRIZ,Ahorro,Mi Ahorro Programado,Información sobre tasas de interés.,Sí,2024-05-23,Sí
+4222551631,Elena,Herrera Espinosa,1941465773,elena.herrera@example.com,0940043950,CARIAMANGA,Ahorro,Mi Ahorro Programado,Información sobre tasas de interés.,Sí,2024-05-28,Sí
+4540464317,Sofía,Merino Maldonado,1139532624,sofia.merino@example.com,0979037666,MATRIZ,Ahorro,Ahorro a la Vista,Quiero ahorrar para mis estudios.,Sí,2024-06-06,Sí
+4741393207,Patricio,Espinosa Armijos,1114256512,patricio.espinosa@example.com,0925372245,SARAGURO,Ahorro,Ahorro a la Vista,Información sobre tasas de interés.,Sí,2024-07-10,Sí
+4642823743,Marco,Guamán Tapia,1916136391,marco.guaman@example.com,0969549965,MATRIZ,Ahorro,Ahorro Futuro,Me interesa el ahorro programado.,Sí,2024-08-07,Sí
+4889230560,Paola,Bravo León,1144437934,paola.bravo@example.com,0960054171,MATRIZ,Ahorro,Ahorro Infantil,Información sobre tasas de interés.,Sí,2024-08-08,Sí
+4407979285,Karina,Bravo Burneo,1134526001,karina.bravo@example.com,0908830088,CATAMAYO,Ahorro,Mi Ahorro Programado,Deseo abrir mi cuenta de ahorro.,Sí,2024-10-28,Sí
+4152707660,Paola,Armijos Ordóñez,0707690475,paola.armijos@example.com,0943081665,ZAMORA,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2025-01-07,Sí
+4895266067,Fernanda,Valarezo Valarezo,1139551509,fernanda.valarezo@example.com,0991635885,MATRIZ,Ahorro,Mi Ahorro Programado,Deseo abrir mi cuenta de ahorro.,Sí,2025-04-06,Sí
+4453857397,Joaquín,Celi Maldonado,1158751964,joaquin.celi@example.com,0946290040,ZAMORA,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2025-05-26,Sí
+4120850956,Marco,Tapia León,1942029909,marco.tapia@example.com,0964753082,CARIAMANGA,Ahorro,Ahorro Infantil,Deseo abrir mi cuenta de ahorro.,Sí,2025-06-26,Sí
+4506909667,Nicolás,Vélez Cueva,1101971289,nicolas.velez@example.com,0986565792,CARIAMANGA,Ahorro,Ahorro Infantil,Deseo abrir mi cuenta de ahorro.,Sí,2025-07-04,Sí
+4870808076,Martín,Zambrano Rojas,1110439799,martin.zambrano@example.com,0932649886,MATRIZ,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2025-07-18,Sí
+4845168196,Elena,Burneo Castillo,1940349887,elena.burneo@example.com,0917289590,MACARÁ,Ahorro,Ahorro a la Vista,Información sobre tasas de interés.,Sí,2025-08-05,Sí
+4154113244,Bryan,Jaramillo Burneo,0741681456,bryan.jaramillo@example.com,0902586805,SARAGURO,Ahorro,Ahorro a la Vista,Quiero ahorrar para comprar una casa.,Sí,2025-08-08,Sí
+4944020473,Mateo,Bravo Paredes,1714365986,mateo.bravo2@example.com,0941033041,MATRIZ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2025-09-21,Sí
+4689993070,Joaquín,Paredes Rojas,1152745517,joaquin.paredes@example.com,0915642049,CATAMAYO,Ahorro,Ahorro a la Vista,Me recomendaron la Cooperativa.,Sí,2025-10-07,Sí
+4321677279,Esteban,Cabrera Sarango,1110932256,esteban.cabrera@example.com,0967022371,MACARÁ,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2025-10-10,Sí
+4512617086,Wilson,Castillo Cabrera,0116804907,wilson.castillo@example.com,0958347418,MACARÁ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2025-10-18,Sí
+4100614118,Camila,Merino Guamán,1100547841,camila.merino@example.com,0968081784,MATRIZ,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2025-10-20,Sí
+4841038667,Joaquín,Paredes Burneo,1123250837,joaquin.paredes2@example.com,0935252714,YANTZAZA,Ahorro,Ahorro Futuro,Me recomendaron la Cooperativa.,Sí,2025-10-27,Sí
+4695502650,Diego,Herrera Castillo,1733011116,diego.herrera@example.com,0953015545,CATAMAYO,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2025-11-27,Sí
+4902320169,Patricio,León Ordóñez,1104405210,patricio.leon@example.com,0979806584,MATRIZ,Ahorro,Ahorro Futuro,Deseo abrir mi cuenta de ahorro.,Sí,2025-12-01,Sí
+4585110973,Bryan,Montaño Vélez,1753200177,bryan.montano@example.com,0929517853,MACARÁ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2025-12-16,Sí
+4774213468,Tatiana,Toledo Sarango,1115640540,tatiana.toledo@example.com,0936423242,MATRIZ,Ahorro,Ahorro a la Vista,Me recomendaron la Cooperativa.,Sí,2025-12-29,Sí
+4922745834,Daniela,Burneo Castillo,1100284148,daniela.burneo@example.com,0963853693,CARIAMANGA,Ahorro,Ahorro a la Vista,Me recomendaron la Cooperativa.,Sí,2026-01-22,Sí
+4625188004,Tatiana,Valarezo Guamán,1106938036,tatiana.valarezo@example.com,0969659614,MATRIZ,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2026-02-18,Sí
+4592985188,Gabriela,Ochoa León,1148153560,gabriela.ochoa@example.com,0901262927,SARAGURO,Ahorro,Mi Ahorro Programado,Deseo abrir mi cuenta de ahorro.,Sí,2026-02-27,Sí
+4878580688,Nicolás,Paredes Maldonado,1904875422,nicolas.paredes@example.com,0965690827,SARAGURO,Ahorro,Mi Ahorro Programado,Información sobre tasas de interés.,Sí,2026-03-19,Sí
+4722211980,Verónica,Vélez Aguirre,0143808053,veronica.velez@example.com,0924821400,MATRIZ,Ahorro,Ahorro a la Vista,Me interesa el ahorro programado.,Sí,2026-04-24,Sí
+4195748639,Lucía,Toledo Paredes,1134793601,lucia.toledo@example.com,0932679846,CATAMAYO,Ahorro,Ahorro Futuro,Me interesa el ahorro programado.,Sí,2026-04-30,Sí
+4797614883,Martín,Valarezo Toledo,0126263821,martin.valarezo@example.com,0997696700,MATRIZ,Ahorro,Ahorro a la Vista,Me interesa el ahorro programado.,Sí,2026-05-28,Sí
+4650556980,Mateo,Bravo Carrión,1152968705,mateo.bravo@example.com,0989055278,YANTZAZA,Ahorro,Ahorro Infantil,Me interesa el ahorro programado.,Sí,2026-05-29,Sí
+4242427658,Valeria,Valarezo Granda,0150883627,valeria.valarezo@example.com,0919191277,MACARÁ,Ahorro,Mi Ahorro Programado,Me interesa el ahorro programado.,Sí,2026-06-16,Sí
+4125454378,Franklin,Herrera León,1119739397,franklin.herrera@example.com,0957538890,MATRIZ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2026-06-16,Sí
+4377096438,Alejandra,Guamán Montaño,0723965554,alejandra.guaman@example.com,0923616766,ZAMORA,Ahorro,Mi Ahorro Programado,Me interesa el ahorro programado.,Sí,2026-06-22,Sí
+4295255481,Esteban,Montaño Bravo,0722097748,esteban.montano@example.com,0991352343,CARIAMANGA,Ahorro,Ahorro Futuro,Quiero ahorrar para comprar una casa.,Sí,2026-08-14,Sí
+4467652535,Santiago,León Rojas,1157552959,santiago.leon@example.com,0978464806,MATRIZ,Ahorro,Mi Ahorro Programado,Apertura de cuenta para mi negocio.,Sí,2026-08-19,Sí
+4563617360,Sofía,Aguirre Montaño,1150632154,sofia.aguirre@example.com,0987696099,CARIAMANGA,Ahorro,Mi Ahorro Programado,Me recomendaron la Cooperativa.,Sí,2026-08-25,Sí
+4631267928,Franklin,Herrera Granda,1747705265,franklin.herrera2@example.com,0908180654,SARAGURO,Ahorro,Mi Ahorro Programado,Me recomendaron la Cooperativa.,Sí,2026-09-05,Sí
+4611644458,Marco,Tapia Armijos,1952982344,marco.tapia2@example.com,0919882094,CARIAMANGA,Ahorro,Mi Ahorro Programado,Quiero ahorrar para comprar una casa.,Sí,2026-09-10,Sí
+4431337857,Mateo,Rivera,1150124951,hewaje8352@jobkeeping.com,0999287206,MATRIZ,Ahorro,Mi Ahorro Programado,Holi,Sí,2026-12-03,Sí

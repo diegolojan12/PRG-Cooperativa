@@ -1,6 +1,6 @@
 # Especificación · Estado y validación automática de referidos y puntos
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 | Campo | Valor |
 | ----- | ----- |
@@ -12,7 +12,7 @@
 | No funcionales | RNF-01 · RNF-02 · RNF-05 · RNF-07 · RNF-09 · RNF-12 · RNF-13 · RNF-16 · RNF-20 · RNF-23 · RNF-24 |
 | Casos de uso (EAPX) | CU-06 Consultar referidos · CU-06.2 Validar automáticamente un referido (revisado en auditoría 1) (extend) · CU-06.4 Acreditar los puntos al socio y al referido (extend de CU-06.2) · CU-36 Consultar notificaciones |
 | Clases de la implementación anterior | `Referido` (`consultaSocio`, `nombreDePila`, `aprobar`, `rechazar`) · `MovimientoPuntos` (`actividad`, `clave`, `usuarioId`, `cantidad`, `fecha`, `referidoId`) · `AcreditacionPuntos` (`registrar`) · `Notificacion` |
-| Estado | Requisitos revisados; automatización pendiente de implementación y verificación |
+| Estado | Implementada y verificada (2026-11-29) con validación automática contra la réplica institucional; contrato definitivo de la fuente y mediciones de carga pendientes |
 
 ## 1. Problema y objetivo
 

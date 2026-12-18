@@ -23,11 +23,11 @@ Plan: [`plan.md`](plan.md) · Estado: Implementación adelantada; aceptación de
 
 - [x] T10 — CU-03 con sus sub-casos en el EAPX; backlog Excel y Jira; matriz de trazabilidad
 
-La numeración de criterios y tareas se conserva para trazabilidad. T06 y CA-09 a CA-13 pasan al Sprint 5. No se cambió el estado de HU-023 ni de HU-055 en Jira.
+La numeración de criterios y tareas se conserva para trazabilidad. T06 y CA-09 a CA-13 pasan a `07-privacidad-y-acuerdos` (Sprint 3). No se cambió el estado de HU-023 ni de HU-055 en Jira.
 
 ## Correspondencia de la prueba histórica
 
-El nombre literal `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` se conserva porque así existe en `backend/test/sprint.test.mjs`. Su parte RF-03 se traza a HU-023 (Sprint 3, EPI-06; HU-055 duplicada) y su parte RF-46 a HU-056 (Sprint 5, EPI-20). El nombre de la prueba no reasigna las historias al Sprint 2.
+El nombre literal `HU-055 / HU-056 / RF-03 / RF-46: configuración del perfil` se conserva porque así existe en `backend/test/sprint.test.mjs`. Su parte RF-03 se traza a HU-023 (Sprint 3, EPI-06; HU-055 duplicada) y su parte RF-46 a HU-052 y HU-056 (Sprint 3, EPI-15 y EPI-20). El nombre de la prueba no reasigna las historias al Sprint 2.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad vigente al 22 de noviembre de 2026

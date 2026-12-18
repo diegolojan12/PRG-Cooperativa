@@ -127,7 +127,12 @@
           </button>
         </form>
 
-        <p class="pieAuth">¿Aún no eres parte? <a routerLink="/registro">Crear cuenta</a></p>
+        <p class="pieAuth">
+          ¿Aún no eres parte?
+          <a routerLink="/registro" [queryParams]="invitacion() ? { ref: invitacion() } : {}"
+            >Crear cuenta</a
+          >
+        </p>
       }
     </div>
   </section>

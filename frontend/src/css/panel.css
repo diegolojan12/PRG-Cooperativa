@@ -731,7 +731,12 @@
   border-radius: 50%;
   background: currentColor;
 }
-.s-status[data-state='APROBADO'] {
+.s-status[data-state='INICIAL'] {
+  background: #eef2f8;
+  color: #4a5d78;
+}
+.s-status[data-state='APROBADO'],
+.s-status[data-state='EXITOSO'] {
   background: #e9f7f0;
   color: #2c8166;
 }
@@ -764,8 +769,14 @@
   border-radius: 50%;
   background: #e5bb43;
 }
+.s-progress-row i[data-state='INICIAL'],
+.s-dot[data-state='INICIAL'] {
+  background: #8ea0ba;
+}
 .s-progress-row i[data-state='APROBADO'],
-.s-dot[data-state='APROBADO'] {
+.s-dot[data-state='APROBADO'],
+.s-progress-row i[data-state='EXITOSO'],
+.s-dot[data-state='EXITOSO'] {
   background: #5baa8c;
 }
 .s-progress-row i[data-state='RECHAZADO'],
@@ -785,8 +796,110 @@
   background: #e5bb43;
   border-radius: 20px;
 }
-.s-progress-track > span[data-state='APROBADO'] {
+.s-progress-track > span[data-state='INICIAL'] {
+  background: #8ea0ba;
+}
+.s-progress-track > span[data-state='APROBADO'],
+.s-progress-track > span[data-state='EXITOSO'] {
   background: #5baa8c;
+}
+
+/* ---------- Seguimiento del referido por etapas (como un pedido en camino) ---------- */
+.s-etapas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px 0 2px;
+  padding: 0;
+  min-width: 240px;
+  max-width: 340px;
+}
+.s-etapa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #8e99a9;
+}
+/* Línea que une cada etapa con la anterior. */
+.s-etapa + .s-etapa::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e4e9f0;
+  z-index: 0;
+}
+.s-etapa[data-estado='HECHA']::before,
+.s-etapa[data-estado='EN_CURSO']::before {
+  background: #5baa8c;
+}
+.s-etapa[data-clave='RECHAZADO']::before {
+  background: #d47c81;
+}
+.s-etapa-punto {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d7dee8;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.s-etapa[data-estado='HECHA'] .s-etapa-punto {
+  background: #5baa8c;
+  border-color: #5baa8c;
+}
+.s-etapa[data-estado='EN_CURSO'] .s-etapa-punto {
+  border-color: #e5bb43;
+  background: #fff5d5;
+  box-shadow: 0 0 0 4px rgba(229, 187, 67, 0.18);
+}
+.s-etapa[data-estado='EN_CURSO'] .s-etapa-punto::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e5bb43;
+  animation: s-etapa-pulso 1.6s ease-in-out infinite;
+}
+.s-etapa[data-clave='RECHAZADO'] .s-etapa-punto {
+  background: #d47c81;
+  border-color: #d47c81;
+}
+.s-etapa strong {
+  font-weight: 600;
+  color: #4a5668;
+}
+.s-etapa[data-estado='PENDIENTE'] strong {
+  color: #9ba6b5;
+  font-weight: 500;
+}
+.s-etapa small {
+  color: #8e99a9;
+  font-size: 10px;
+}
+@keyframes s-etapa-pulso {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-etapa[data-estado='EN_CURSO'] .s-etapa-punto::after {
+    animation: none;
+  }
 }
 .s-progress-track > span[data-state='RECHAZADO'] {
   background: #d47c81;
@@ -2369,4 +2482,123 @@ app-perfil-page .s-heading-actions {
 }
 .s-admin .s-footer-star {
   color: #745000;
+}
+
+/* ---------- Sprint 3: validación automática, campañas y puntos ---------- */
+/* HU-020 / RNF-16: causa del estado. Se distingue por texto, icono y color (WCAG 1.4.1). */
+.s-cause {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  max-width: 280px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #5b6b80;
+  white-space: normal;
+}
+.s-cause app-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.s-cause[data-causa='TECNICA'] {
+  color: #8a5300;
+}
+.s-cause[data-causa='INCUMPLIMIENTO'] {
+  color: #a3434b;
+}
+.s-campaign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.s-campaign-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.s-campaign-list p {
+  margin: 2px 0;
+  color: #5b6b80;
+}
+.s-campaign-list small {
+  color: #33475f;
+}
+.s-campaign-state[data-estado='ACTIVA'] {
+  background: #e9f7f0;
+  color: #2c8166;
+}
+.s-campaign-state[data-estado='PAUSADA'] {
+  background: #fff5d5;
+  color: #8a6510;
+}
+.s-campaign-state[data-estado='BORRADOR'] {
+  background: #eef2f7;
+  color: #46576d;
+}
+.s-campaign-state[data-estado='FINALIZADA'] {
+  background: #fceeee;
+  color: #a3434b;
+}
+.s-campaign-state:before {
+  background: currentColor;
+}
+.s-province-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+.s-province-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.s-points-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.s-points-summary > div {
+  background: #fff;
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.s-points-summary span {
+  display: block;
+  color: #5b6b80;
+  font-size: 12px;
+}
+.s-points-summary strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--navy, #12315a);
+}
+.s-points-summary small {
+  color: #5b6b80;
+}
+.s-amount-positive {
+  color: #2c8166;
+  font-weight: 650;
+}
+.s-amount-negative {
+  color: #a3434b;
+  font-weight: 650;
+}
+.s-source-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #46576d;
 }

@@ -7,6 +7,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import { Desafio2fa, Usuario, requiere2fa } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
+import { ReferidosApi } from '../referidos/referidos.api';
 import { emailPattern, toggle } from '../../shared/validacion';
 import { AuthPreviewComponent } from './auth-preview.component';
 
@@ -21,6 +22,26 @@ export class LoginPage {
   private router = inject(Router);
   private avisos = inject(AvisoService);
   private params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private referidos = inject(ReferidosApi);
+
+  /**
+   * HU-019 / RF-11-5: código de un enlace de invitación abierto por quien ya tiene cuenta.
+   * Se guarda en la pestaña para no perderlo si antes debe confirmar el correo o pasar el 2FA.
+   */
+  readonly invitacion = signal<string | null>(LoginPage.leerInvitacion(this.params.get('ref')));
+  private static readonly CLAVE_INVITACION = 'suma_invitacion';
+  private static leerInvitacion(ref: string | null): string | null {
+    try {
+      const codigo = (ref ?? '').trim().toUpperCase();
+      if (/^[A-Z0-9]{8}$/.test(codigo)) {
+        sessionStorage.setItem(LoginPage.CLAVE_INVITACION, codigo);
+        return codigo;
+      }
+      return sessionStorage.getItem(LoginPage.CLAVE_INVITACION);
+    } catch {
+      return /^[A-Z0-9]{8}$/i.test(ref ?? '') ? ref!.toUpperCase() : null;
+    }
+  }
 
   /** Solo se informa "inactividad" cuando realmente había una sesión (A3). */
   readonly inactividad = signal(this.params.get('motivo') === 'inactividad');
@@ -36,6 +57,8 @@ export class LoginPage {
   constructor() {
     if (this.params.has('registered'))
       this.avisos.exito('¡Cuenta creada! Ya puedes iniciar sesión.');
+    else if (this.invitacion())
+      this.avisos.exito('Inicia sesión con tu cuenta para aceptar la invitación.');
   }
 
   async submit(event: Event, email: string, clave: string): Promise<void> {
@@ -96,6 +119,26 @@ export class LoginPage {
 
   private async entrar(usuario: Usuario): Promise<void> {
     this.session.usuario.set(usuario);
+    await this.aceptarInvitacion(usuario);
     await this.router.navigate(['/panel']);
+  }
+
+  /** Asocia la cuenta al socio que invitó; el estado del referido lo decide la validación automática. */
+  private async aceptarInvitacion(usuario: Usuario): Promise<void> {
+    const codigo = this.invitacion();
+    if (!codigo) return;
+    try {
+      sessionStorage.removeItem(LoginPage.CLAVE_INVITACION);
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    this.invitacion.set(null);
+    if (usuario.esAdmin || usuario.interfaz !== 'COMUNIDAD') return;
+    try {
+      const r = await firstValueFrom(this.referidos.aceptarInvitacion(codigo));
+      this.avisos.exito(`Aceptaste la invitación de ${r.socio}. Tu estado como referido se valida automáticamente.`);
+    } catch (error) {
+      this.avisos.error(leerError(error).mensaje);
+    }
   }
 }

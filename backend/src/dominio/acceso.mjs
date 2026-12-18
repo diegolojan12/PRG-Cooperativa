@@ -184,22 +184,6 @@ export class CuentaCooperativa {
   static estaAprobada(estado) {
     return estado === 'APROBADA' || estado === 'APROBADO';
   }
-  aprobar(fechaRevision) {
-    this.#dictaminar('APROBADO', fechaRevision);
-  }
-  rechazar(motivo, fechaRevision) {
-    if (!motivo)
-      throw errorDeDominio('Indica el motivo del rechazo.', 400, {
-        motivo: 'Escribe el motivo del rechazo.',
-      });
-    this.#dictaminar('RECHAZADO', fechaRevision);
-    this.motivo = motivo;
-  }
-  #dictaminar(estado, fechaRevision) {
-    if (this.estado !== 'PENDIENTE')
-      throw errorDeDominio('Solo se pueden verificar cuentas pendientes.', 409);
-    Object.assign(this, { estado, fechaRevision });
-  }
   numeroEnmascarado() {
     return '******' + this.numeroCuenta.slice(-4);
   }

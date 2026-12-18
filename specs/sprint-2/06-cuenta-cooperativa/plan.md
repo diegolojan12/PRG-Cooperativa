@@ -1,6 +1,6 @@
 # Plan técnico · Vinculación y verificación de la cuenta de la Cooperativa
 
-> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. La implementación y las pruebas de esta revisión están pendientes; la evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
+> Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](../../validacion-automatica.md).
 
 ## Diseño vigente tras auditoría · 2026-11-26
 
@@ -20,7 +20,7 @@ Dependencias: acceso autorizado, diccionario de datos, vínculo de identidad ver
 
 El contenido siguiente conserva las decisiones y pruebas del código anterior. Sus rutas de aprobación, colas de revisión y decisiones manuales quedan sustituidas por el diseño vigente anterior.
 
-Especificación: [`especificacion.md`](especificacion.md) · Estado: Diseño revisado; implementación pendiente
+Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementado (2026-11-29); contrato de la fuente institucional pendiente
 
 ## 1. Chequeo contra la constitución
 

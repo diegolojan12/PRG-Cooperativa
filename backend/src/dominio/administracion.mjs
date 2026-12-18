@@ -73,6 +73,24 @@ export class Notificacion {
   }
 }
 
+export const ETIQUETAS_ACTIVIDAD = Object.freeze({
+  REFERIDO: 'Referido aprobado',
+  CAPACITACION: 'Capacitación aprobada',
+  TRIVIA: 'Partida de trivia',
+  TALLER: 'Asistencia a taller',
+  RETO: 'Reto cumplido',
+  AJUSTE: 'Ajuste de puntos',
+  CANJE: 'Canje de premio',
+});
+
+/** HU-028 / RF-12-4: saldo disponible (todo movimiento) y acumulado histórico (solo créditos). */
+export class SaldoPuntos {
+  constructor({ disponible, acumulado }) {
+    this.disponible = Number(disponible ?? 0);
+    this.acumulado = Number(acumulado ?? 0);
+  }
+}
+
 const PARAMETRO_ACTIVIDAD = {
   REFERIDO: 'puntosReferido',
   CAPACITACION: 'puntosCapacitacion',
@@ -111,6 +129,7 @@ export class AcreditacionPuntos {
     fecha,
     client,
     importes = new Map(),
+    { detalles = new Map(), campaniaId = null } = {},
   ) {
     const parametro = PARAMETRO_ACTIVIDAD[actividad];
     if (!Object.hasOwn(PARAMETRO_ACTIVIDAD, actividad) || !client)
@@ -131,16 +150,27 @@ export class AcreditacionPuntos {
         fecha,
       );
       const [creado] = await this.db.query(
-        'INSERT INTO "MovimientoPuntos" (clave,"usuarioId","referidoId",actividad,cantidad,fecha) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (clave) DO NOTHING RETURNING clave',
-        [m.clave, m.usuarioId, m.referidoId, m.actividad, m.cantidad, m.fecha],
+        'INSERT INTO "MovimientoPuntos" (clave,"usuarioId","referidoId",actividad,cantidad,fecha,detalle,"campaniaId") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (clave) DO NOTHING RETURNING clave',
+        [
+          m.clave,
+          m.usuarioId,
+          m.referidoId,
+          m.actividad,
+          m.cantidad,
+          m.fecha,
+          detalles.get(usuarioId) ?? ETIQUETAS_ACTIVIDAD[actividad],
+          campaniaId,
+        ],
         client,
       );
+      // RF-38-1 / RNF-20: un solo aviso por movimiento, también ante reintentos.
       if (creado)
         await this.notificar(
           usuarioId,
           'Puntos acreditados',
           'Ganaste ' + m.cantidad + ' puntos.',
           client,
+          'puntos:' + m.clave,
         );
     }
   }

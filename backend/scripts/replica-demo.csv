@@ -1,0 +1,5 @@
+identificador,tipoCuenta,numero,correo,habilitada
+DEMO-0001,ahorros,2100000001,invitado1@ejemplo.ec,si
+DEMO-0002,corriente,2100000002,invitado2@ejemplo.ec,si
+DEMO-0003,ahorros,2100000003,invitado3@ejemplo.ec,si
+DEMO-0004,ahorros,2100000004,inhabilitada@ejemplo.ec,no

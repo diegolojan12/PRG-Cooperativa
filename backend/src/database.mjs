@@ -24,7 +24,7 @@ export function verifyPassword(value, stored) {
 export const STATES = Referido.estados;
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos'];
 
 export class Database {
   /**
@@ -84,21 +84,24 @@ export class Database {
   async init() {
     await this.migrar();
     await this.protegerDatosExistentes();
-    // Estados documentados: Pendiente / Aprobado / Rechazado (G01).
-    await this.query('UPDATE "Referido" SET estado=$1 WHERE estado=$2', [
-      'PENDIENTE',
-      'CONTACTADO',
-    ]);
-    await this.query('UPDATE "Referido" SET estado=$1 WHERE estado=$2', [
-      'APROBADO',
-      'VALIDADO',
-    ]);
+    // Estados documentados: Inicial / En revisión de cuenta / Exitoso / Rechazado.
+    for (const [nuevo, anterior] of [['INICIAL', 'CONTACTADO'], ['INICIAL', 'PENDIENTE'], ['EXITOSO', 'VALIDADO'], ['EXITOSO', 'APROBADO']])
+      await this.query('UPDATE "Referido" SET estado=$1 WHERE estado=$2', [nuevo, anterior]);
     await this.sembrarAcceso();
     for (const [clave, valor] of Object.entries({
       contacto: 'soporte@suma.ec',
       puntosReferido: '100',
       ...Object.fromEntries(Object.keys(PUNTOS_POR_ACCION).map((clave) => [clave, '0'])),
       valorPunto: '0.00',
+      // RF-50-2 / RNF-24: reintento automático y vigencia máxima de la réplica institucional.
+      reintentoValidacionMinutos: '5',
+      fuenteVigenciaHoras: '24',
+      // Días que tiene un referido para abrir su cuenta después de recibir el enlace.
+      plazoAperturaDias: '30',
+      // Cada cuántos minutos se revisa la base de clientes para los referidos En revisión.
+      revisionCuentaMinutos: '1',
+      // Moderación previa de la comunidad: términos propios que el administrador añade al filtro base.
+      palabrasBloqueadas: '',
       registroAbierto: 'true',
       mensajeBienvenida: 'Cada conexión suma. Sigamos creciendo juntos.',
     })) {
@@ -191,8 +194,8 @@ export class Database {
       ['socio@suma.ec', 'Daniela Medina', 'SOCIO', '0991234503'],
     ]) {
       const rows = await this.query(
-        'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","cuentaEstado","celularIndice") VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id',
-        [this.datos.cifrar('correo', correo), nombre, rol, hashPassword('Suma2026!'), this.datos.cifrar('celular', celular), this.datos.correoIndice(correo), rol === 'SOCIO' ? 'APROBADO' : null, this.datos.huella('celular:' + celular) ?? null],
+        'INSERT INTO "Usuario" (correo,nombre,rol,"passwordHash",celular,"correoIndice","cuentaEstado","celularIndice",provincia) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id',
+        [this.datos.cifrar('correo', correo), nombre, rol, hashPassword('Suma2026!'), this.datos.cifrar('celular', celular), this.datos.correoIndice(correo), rol === 'SOCIO' ? 'APROBADO' : null, this.datos.huella('celular:' + celular) ?? null, 'Loja'],
       );
       if (rows.length)
         await this.query(
@@ -211,9 +214,9 @@ export class Database {
     );
     const fiveDaysAgo = new Date(Date.now() - 5 * 86400000).toISOString();
     for (const [nombre, correo, celular, estado, creadoEn] of [
-      ['Carlos Torres', 'carlos@ejemplo.ec', '0990000001', 'PENDIENTE', fiveDaysAgo],
-      ['María López', 'maria@ejemplo.ec', '0990000002', 'PENDIENTE', new Date().toISOString()],
-      ['Luis Ramírez', 'luis@ejemplo.ec', '0990000003', 'APROBADO', new Date().toISOString()],
+      ['Carlos Torres', 'carlos@ejemplo.ec', '0990000001', 'INICIAL', fiveDaysAgo],
+      ['María López', 'maria@ejemplo.ec', '0990000002', 'INICIAL', new Date().toISOString()],
+      ['Luis Ramírez', 'luis@ejemplo.ec', '0990000003', 'EXITOSO', new Date().toISOString()],
     ]) {
       const [exists] = await this.query(
         'SELECT id FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL',

@@ -30,8 +30,8 @@ export class AdminResumenPage implements OnInit {
     },
     {
       icono: 'referidos',
-      etiqueta: 'Referidos aprobados',
-      valor: this.tablero()?.estados.APROBADO,
+      etiqueta: 'Referidos exitosos',
+      valor: this.tablero()?.estados.EXITOSO,
       tono: 'marino',
       futuro: false,
     },
@@ -70,7 +70,7 @@ export class AdminResumenPage implements OnInit {
     { icono: 'post', texto: 'Contenido por moderar', cantidad: 5 },
     { icono: 'campania', texto: 'Campañas por revisar', cantidad: 2 },
     { icono: 'book', texto: 'Inscripciones a talleres', cantidad: 3 },
-    { icono: 'usuarios', texto: 'Referidos por aprobar', cantidad: 7 },
+    { icono: 'usuarios', texto: 'Validaciones en reintento', cantidad: 7 },
   ];
   protected readonly serie = [
     { fecha: '23 oct', referidos: 16, activos: 9 },

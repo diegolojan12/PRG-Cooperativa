@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
-import { ESTADOS, ETIQUETAS_ESTADO, Referido, Resumen } from '../../core/models/domain';
+import { ESTADOS, ETIQUETAS_ESTADO, Referido, Resumen, enCurso } from '../../core/models/domain';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { ReferidosApi } from '../referidos/referidos.api';
 
@@ -26,6 +26,7 @@ export class ResumenPage implements OnInit {
   readonly recientes = signal<Referido[]>([]);
   readonly estados = ESTADOS;
   readonly etiquetas = ETIQUETAS_ESTADO;
+  readonly enCurso = enCurso;
   readonly fecha = new Intl.DateTimeFormat('es-EC', {
     dateStyle: 'full',
     timeZone: 'America/Guayaquil',

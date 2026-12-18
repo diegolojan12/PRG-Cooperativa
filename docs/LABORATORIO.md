@@ -143,9 +143,29 @@ Clave de las tres: `Suma2026!`
 Para producción: `SEED_DEMO=false`, define `SUMA_DATA_KEY` y crea el primer administrador con
 `ADMIN_EMAIL=... ADMIN_NAME=... ADMIN_PASSWORD=... npm run admin:create`.
 
-## 5. Pruebas
+## 5. Validación automática de cuentas y referidos (Sprint 3)
+
+Las cuentas vinculadas y los referidos ya no se aprueban a mano: el sistema los valida contra la réplica autorizada
+de la base institucional (ver [validación automática](../specs/validacion-automatica.md)).
 
 ```bash
-cd backend && npm run test:sprint     # usa DATABASE_URL; cada prueba corre en un esquema aislado y lo elimina
+cd backend
+# Corte entregado por la Cooperativa: identificador,tipoCuenta,numero,correo,habilitada
+npm run db:replica -- ruta/al/corte.csv CORTE-2026-11-29
+# Para el laboratorio hay un corte FICTICIO con 4 cuentas (2100000001 a 2100000004):
+npm run db:replica -- scripts/replica-demo.csv DEMO-LAB
+```
+
+- Sin corte cargado, las solicitudes quedan **Pendientes** con causa técnica y se reintentan solas cada 5 minutos.
+- Un corte vence a las 24 h (`fuenteVigenciaHoras` en la tabla `Configuracion`); vencido, también queda Pendiente.
+- La titularidad se acepta cuando el correo del corte coincide con el correo de SUMA **ya confirmado**. Para probar
+  en el laboratorio, regístrate con `invitado1@ejemplo.ec` y la cuenta de ahorros `2100000001`.
+- El administrador consulta las validaciones en *Usuarios → Validaciones en curso* y la bitácora filtrando por
+  *Sistema*. Las campañas se gestionan en *Campañas*; el socio ve su saldo en *Mis puntos*.
+
+## 6. Pruebas
+
+```bash
+cd backend && npm run test:sprint     # Sprints 1 a 3; usa DATABASE_URL; cada prueba corre en un esquema aislado y lo elimina
 cd frontend && npx ng test --watch=false && npx ng lint
 ```

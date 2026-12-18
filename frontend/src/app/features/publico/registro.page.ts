@@ -50,6 +50,11 @@ export class RegistroPage {
   readonly provincias = signal<string[]>([]);
   readonly errorAviso = signal('');
   readonly codigoReferido = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('ref') ?? '');
+  /**
+   * Quien llega con un código es referido: por definición no tiene cuenta en la Cooperativa,
+   * así que no se le pregunta. Al registrarse recibe por correo el enlace para abrirla.
+   */
+  readonly esReferido = computed(() => /^[A-Z0-9]{8}$/.test(this.codigoReferido().trim().toUpperCase()));
   readonly steps = ['Tus datos', 'Tu cuenta', 'Crea tu acceso'];
   readonly step = signal(1);
   readonly progress = computed(() => Math.round((this.step() / this.steps.length) * 100));
@@ -113,6 +118,7 @@ export class RegistroPage {
 
   /** La Visión v1.1.0 no pide cédula; la cuenta vinculada tiene 10 dígitos (HU-015). */
   continueAccount(account: string): void {
+    if (this.esReferido()) return this.goTo(3);
     if (this.linked() === null) return this.showErrors(['account']);
     if (this.linked()) {
       const cuenta = account.trim();
@@ -145,7 +151,7 @@ export class RegistroPage {
     this.errors.set([]);
     this.busy.set(true);
     try {
-      const cuenta = this.linked()
+      const cuenta = this.linked() && !codigo
         ? { cuenta: this.cuenta, tipoCuenta: tipoCuenta as 'ahorros' | 'corriente' }
         : {};
       const confirmacion = await firstValueFrom(

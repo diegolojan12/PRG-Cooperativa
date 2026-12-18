@@ -35,6 +35,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/publico/registro.page').then((m) => m.RegistroPage),
   },
   {
+    // Simulador del formulario de apertura de cuentas de la Cooperativa (demostración de referidos).
+    path: 'abrir-cuenta',
+    title: 'Abrir cuenta de ahorro · Cooperativa',
+    loadComponent: () => import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
+  },
+  {
     path: 'confirmar-correo',
     title: 'Confirmar correo · SUMA',
     loadComponent: () =>
@@ -78,6 +84,10 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/referidos/referidos.routes').then((m) => m.REFERIDOS_ROUTES),
       },
+      // HU-028: saldo disponible, acumulado e historial de puntos.
+      modulo('puntos', 'Mis puntos', () =>
+        import('./features/puntos/puntos.page').then((m) => m.PuntosPage),
+      ),
       modulo('notificaciones', 'Notificaciones', () =>
         import('./features/notificaciones/notificaciones.page').then((m) => m.NotificacionesPage),
       ),
@@ -96,6 +106,14 @@ export const routes: Routes = [
         title: 'Mi cuenta · SUMA',
         loadComponent: () =>
           import('./features/resumen/mi-cuenta.page').then((m) => m.MiCuentaPage),
+      },
+      {
+        // Abrir la cuenta de ahorro desde SUMA (simulador): al aprobarse queda vinculada al perfil.
+        path: 'abrir-cuenta',
+        title: 'Crear cuenta de ahorro · SUMA',
+        data: { enPanel: true },
+        loadComponent: () =>
+          import('./features/publico/abrir-cuenta.page').then((m) => m.AbrirCuentaPage),
       },
       {
         path: 'acceso-denegado',
@@ -154,6 +172,10 @@ export const routes: Routes = [
       ),
       modulo('roles', 'Roles y permisos', () =>
         import('./features/administracion/roles.page').then((m) => m.RolesPage),
+      ),
+      // HU-025 / HU-026: campañas de referidos.
+      modulo('campanias', 'Campañas', () =>
+        import('./features/campanias/campanias.page').then((m) => m.CampaniasPage),
       ),
       modulo('configuracion', 'Configuración', () =>
         import('./features/administracion/configuracion.page').then((m) => m.ConfiguracionPage),

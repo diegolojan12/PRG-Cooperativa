@@ -13,6 +13,8 @@ import { AvisoPrivacidadAdminComponent } from './aviso-privacidad.component';
 /** RF-14-1: numéricos solo enteros; textos hasta 500 caracteres. */
 export const TEXTO_MAX = 500;
 export const PUNTOS_MAX = 10000;
+/** Lista de términos bloqueados en la comunidad (separados por comas). */
+export const PALABRAS_MAX = 2000;
 const BONIFICACIONES = [
   { campo: 'puntosCapacitacion', titulo: 'Capacitación aprobada' },
   { campo: 'puntosTrivia', titulo: 'Partida de trivia' },
@@ -37,6 +39,7 @@ export class ConfiguracionPage implements OnInit {
   private fb = inject(FormBuilder).nonNullable;
   readonly textoMax = TEXTO_MAX;
   readonly puntosMax = PUNTOS_MAX;
+  readonly palabrasMax = PALABRAS_MAX;
   readonly bonificaciones = BONIFICACIONES;
   readonly cargando = signal(true);
   readonly error = signal('');
@@ -54,6 +57,7 @@ export class ConfiguracionPage implements OnInit {
     puntosReto: [0, VALIDADOR_PUNTOS],
     valorPunto: ['0.00', [Validators.required, Validators.pattern(/^\d{1,8}(?:\.\d{1,2})?$/)]],
     registroAbierto: ['true' as Configuracion['registroAbierto']],
+    palabrasBloqueadas: ['', [Validators.maxLength(PALABRAS_MAX), sinCodigo]],
   });
 
   ngOnInit(): void {
@@ -75,6 +79,7 @@ export class ConfiguracionPage implements OnInit {
         puntosReto: Number(config.puntosReto ?? '0'),
         valorPunto: config.valorPunto ?? '0.00',
         registroAbierto: config.registroAbierto,
+        palabrasBloqueadas: config.palabrasBloqueadas ?? '',
       });
     } catch (error) {
       this.error.set(leerError(error).mensaje);
@@ -96,6 +101,9 @@ export class ConfiguracionPage implements OnInit {
         return c.hasError('maxlength')
           ? `Acorta el mensaje a ${TEXTO_MAX} caracteres como máximo.`
           : 'Escribe un saludo para el panel de la comunidad.';
+      case 'palabrasBloqueadas':
+        if (c.hasError('codigo')) return MENSAJE_SIN_CODIGO;
+        return `Acorta la lista a ${PALABRAS_MAX} caracteres como máximo.`;
       case 'valorPunto':
         return 'Ingresa un valor en dólares con hasta dos decimales, por ejemplo 0.25.';
       default:

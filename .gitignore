@@ -14,3 +14,8 @@ backend/data/
 
 # Documentos corregidos para entregar (no forman parte del código)
 
+
+# Archivos temporales de bloqueo de Office/Access
+~$*
+*.ldb
+*.laccdb

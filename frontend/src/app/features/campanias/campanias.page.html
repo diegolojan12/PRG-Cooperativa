@@ -1,0 +1,311 @@
+<div class="s-page-heading">
+  <div>
+    <span class="s-eyebrow muted">ADMINISTRA TU COMUNIDAD</span>
+    <h1>Campañas de referidos</h1>
+    <p>Define cuándo, dónde y con qué premio funcionan las invitaciones.</p>
+  </div>
+  <div class="s-heading-actions">
+    <button type="button" class="s-primary" (click)="abrirFormulario()">
+      <app-icon name="plus" />Nueva campaña
+    </button>
+  </div>
+</div>
+
+<section class="s-card s-table-card">
+  <form class="s-filters" aria-label="Filtros de campañas" (submit)="$event.preventDefault()">
+    <app-campo para="filtroEstadoCampania" etiqueta="Estado" ayuda="Borrador, Activa, Pausada o Finalizada.">
+      <select
+        id="filtroEstadoCampania"
+        aria-describedby="filtroEstadoCampania-ayuda"
+        [value]="filtroEstado()"
+        (change)="filtrar($any($event.target).value)"
+      >
+        <option value="">Todos los estados</option>
+        @for (e of estados; track e) {
+          <option [value]="e" [selected]="filtroEstado() === e">{{ etiquetas[e] }}</option>
+        }
+      </select>
+    </app-campo>
+  </form>
+
+  @if (error()) {
+    <div class="s-inline-empty" role="alert">
+      {{ error() }}
+      <button type="button" class="s-secondary" (click)="cargar()">Volver a intentar</button>
+    </div>
+  } @else {
+    <div class="s-table-scroll" [attr.aria-busy]="cargando()">
+      <table>
+        <caption class="s-sr-only">
+          Campañas de referidos, 20 por página.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Campaña</th>
+            <th scope="col">Vigencia</th>
+            <th scope="col">Provincias</th>
+            <th scope="col">Puntos socio / referido</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="s-align-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of datos()?.items ?? []; track c.id) {
+            <tr>
+              <td>
+                <strong>{{ c.titulo }}</strong>
+                @if (c.descripcion) {
+                  <small class="s-cause">{{ c.descripcion }}</small>
+                }
+                <small class="s-cause">{{ c.aprobados ?? 0 }} referido(s) aprobados con esta campaña</small>
+              </td>
+              <td class="s-nowrap">
+                {{ c.inicio + 'T12:00:00' | date: 'dd/MM/yyyy' }} –
+                {{ c.fin + 'T12:00:00' | date: 'dd/MM/yyyy' }}
+              </td>
+              <td>{{ c.provincias.join(', ') }}</td>
+              <td class="s-nowrap">{{ c.puntosSocio }} / {{ c.puntosReferido }} pts</td>
+              <td>
+                <span class="s-status s-campaign-state" [attr.data-estado]="c.estado">{{
+                  etiquetas[c.estado]
+                }}</span>
+              </td>
+              <td class="s-align-right s-nowrap">
+                @if (c.estado !== 'FINALIZADA') {
+                  <button
+                    type="button"
+                    class="s-icon-button"
+                    [attr.aria-label]="'Editar ' + c.titulo"
+                    title="Editar"
+                    (click)="abrirFormulario(c)"
+                  >
+                    <app-icon name="edit" />
+                  </button>
+                }
+                @for (estado of transiciones(c); track estado) {
+                  <button type="button" class="s-secondary" (click)="confirmarEstado(c, estado)">
+                    {{ accion(estado, c.estado) }}
+                  </button>
+                } @empty {
+                  <span class="s-muted">Sin cambios: finalizada</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <div class="s-empty">
+                  <app-icon name="campania" />
+                  @if (cargando()) {
+                    <h3>Cargando campañas…</h3>
+                  } @else {
+                    <h3>No hay campañas {{ filtroEstado() ? 'en este estado' : 'todavía' }}</h3>
+                    <p>Sin campaña activa, cada referido aprobado suma los «Puntos por referido» de Configuración.</p>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (datos(); as d) {
+      <app-paginador [pagina]="d.pagina" [total]="d.total" [porPagina]="d.porPagina" (cambiar)="irA($event)" />
+    }
+  }
+</section>
+<div class="s-info-line">
+  <app-icon name="ayuda" />
+  <p>
+    Una campaña nace en Borrador. Al activarla se avisa a las personas de sus provincias. En
+    Pausada no se acreditan sus puntos y una Finalizada ya no se modifica. Dos campañas activas no
+    pueden compartir provincia en fechas superpuestas.
+  </p>
+</div>
+
+@switch (modal()) {
+  @case ('form') {
+    <app-modal [ocupado]="ocupado()" (cerrar)="cerrar()">
+      <span class="s-feature-icon yellow"><app-icon name="campania" /></span>
+      <h2 id="dialogTitle">{{ seleccionada() ? 'Editar campaña' : 'Nueva campaña' }}</h2>
+      <p>Los puntos de la campaña reemplazan a «Puntos por referido» mientras esté Activa.</p>
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <app-campo
+          para="campTitulo"
+          etiqueta="Título"
+          ayuda="Hasta 100 caracteres. Ej. Loja suma en diciembre"
+          [requerido]="true"
+          [error]="errorCampo('titulo')"
+        >
+          <input
+            id="campTitulo"
+            formControlName="titulo"
+            maxlength="100"
+            aria-describedby="campTitulo-ayuda campTitulo-error"
+            [attr.aria-invalid]="!!errorCampo('titulo')"
+          />
+        </app-campo>
+        <app-campo
+          para="campDescripcion"
+          etiqueta="Descripción"
+          ayuda="Lo que verán los socios. Máximo 500 caracteres."
+          [opcional]="true"
+          [error]="errorCampo('descripcion')"
+        >
+          <textarea
+            id="campDescripcion"
+            rows="2"
+            maxlength="500"
+            formControlName="descripcion"
+            aria-describedby="campDescripcion-ayuda campDescripcion-error"
+          ></textarea>
+        </app-campo>
+        <div class="s-form-row">
+          <app-campo
+            para="campInicio"
+            etiqueta="Inicio"
+            ayuda="Primer día de la campaña."
+            [requerido]="true"
+            [error]="errorCampo('inicio')"
+          >
+            <input
+              id="campInicio"
+              type="date"
+              formControlName="inicio"
+              aria-describedby="campInicio-ayuda campInicio-error"
+            />
+          </app-campo>
+          <app-campo
+            para="campFin"
+            etiqueta="Fin"
+            ayuda="Debe ser posterior al inicio."
+            [requerido]="true"
+            [error]="errorCampo('fin')"
+          >
+            <input
+              id="campFin"
+              type="date"
+              formControlName="fin"
+              [min]="form.controls.inicio.value"
+              aria-describedby="campFin-ayuda campFin-error"
+              [attr.aria-invalid]="!!errorCampo('fin')"
+            />
+          </app-campo>
+        </div>
+        <div class="s-form-row">
+          <app-campo
+            para="campPuntosSocio"
+            etiqueta="Puntos para el socio"
+            ayuda="Entero entre 1 y 10 000."
+            [requerido]="true"
+            [error]="errorCampo('puntosSocio')"
+          >
+            <input
+              id="campPuntosSocio"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              formControlName="puntosSocio"
+              aria-describedby="campPuntosSocio-ayuda campPuntosSocio-error"
+            />
+          </app-campo>
+          <app-campo
+            para="campPuntosReferido"
+            etiqueta="Puntos para el referido"
+            ayuda="Entero entre 1 y 10 000."
+            [requerido]="true"
+            [error]="errorCampo('puntosReferido')"
+          >
+            <input
+              id="campPuntosReferido"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              formControlName="puntosReferido"
+              aria-describedby="campPuntosReferido-ayuda campPuntosReferido-error"
+            />
+          </app-campo>
+        </div>
+        <fieldset class="s-field" [class.s-field-error]="!!errorCampo('provincias')">
+          <legend>
+            Provincias <span class="s-required" aria-hidden="true">*</span>
+            <span class="s-muted">({{ elegidas().length }} de máximo 8)</span>
+          </legend>
+          <div class="s-province-grid">
+            @for (p of provincias(); track p) {
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="elegidas().includes(p)"
+                  [disabled]="!elegidas().includes(p) && elegidas().length >= 8"
+                  (change)="alternarProvincia(p, $any($event.target).checked)"
+                  aria-describedby="campProvincias-ayuda"
+                />{{ p }}</label
+              >
+            }
+          </div>
+          <small class="s-help" id="campProvincias-ayuda"
+            >Elige entre 1 y 8 provincias donde regirá la campaña.</small
+          >
+          @if (errorCampo('provincias'); as e) {
+            <small class="s-error">{{ e }}</small>
+          }
+        </fieldset>
+        @if (errorModal()) {
+          <p class="s-form-error" role="alert">{{ errorModal() }}</p>
+        }
+        <div class="s-form-actions">
+          <button type="button" class="s-secondary" [disabled]="ocupado()" (click)="cerrar()">
+            Cancelar</button
+          ><button type="submit" class="s-primary" [disabled]="ocupado()">
+            {{ ocupado() ? 'Guardando…' : seleccionada() ? 'Guardar cambios' : 'Crear en Borrador' }}
+          </button>
+        </div>
+      </form>
+    </app-modal>
+  }
+  @case ('estado') {
+    <app-modal [ocupado]="ocupado()" (cerrar)="cerrar()">
+      <span class="s-feature-icon" [class.red]="destino() === 'FINALIZADA'"
+        ><app-icon name="campania"
+      /></span>
+      @if (seleccionada(); as c) {
+        <h2 id="dialogTitle">{{ accion(destino()!, c.estado) }} «{{ c.titulo }}»</h2>
+        @switch (destino()) {
+          @case ('ACTIVA') {
+            <p>
+              Desde ahora, cada referido aprobado de {{ c.provincias.join(', ') }} suma
+              {{ c.puntosSocio }} pts al socio y {{ c.puntosReferido }} pts al referido.
+              @if (!c.activadaEn) {
+                Avisaremos a las personas de esas provincias.
+              }
+            </p>
+          }
+          @case ('PAUSADA') {
+            <p>Mientras esté pausada no se acreditan sus puntos; rigen los «Puntos por referido».</p>
+          }
+          @case ('FINALIZADA') {
+            <p>La campaña deja de bonificar y ya no se podrá modificar ni reactivar.</p>
+          }
+        }
+      }
+      @if (errorModal()) {
+        <p class="s-form-error" role="alert">{{ errorModal() }}</p>
+      }
+      <div class="s-form-actions">
+        <button type="button" class="s-secondary" [disabled]="ocupado()" (click)="cerrar()">
+          Cancelar</button
+        ><button
+          type="button"
+          [class]="destino() === 'FINALIZADA' ? 's-danger' : 's-primary'"
+          [disabled]="ocupado()"
+          (click)="cambiarEstado()"
+        >
+          {{ ocupado() ? 'Aplicando…' : 'Confirmar' }}
+        </button>
+      </div>
+    </app-modal>
+  }
+}

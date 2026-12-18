@@ -15,9 +15,6 @@
           ><app-icon [name]="item.icono" /><span class="cm-nav-label">{{
             item.id === 'panel' ? 'Inicio' : item.etiqueta
           }}</span>
-          @if (!item.disponible) {
-            <span class="cm-soon">Pronto</span>
-          }
         </a>
       }
       @for (item of utilidades(); track item.id) {
@@ -86,33 +83,32 @@
       >
     }
     <button
+      #botonMas
       type="button"
       aria-controls="menu-mas"
       [attr.aria-expanded]="masAbierto()"
-      (click)="masAbierto.set(!masAbierto())"
+      (click)="alternarMas()"
     >
       <app-icon name="menu" />Más
     </button>
   </nav>
   @if (masAbierto()) {
-    <button type="button" class="cm-more-scrim" aria-label="Cerrar menú" (click)="masAbierto.set(false)"></button>
-    <div id="menu-mas" class="cm-more" role="menu" aria-label="Todas las secciones">
+    <button type="button" class="cm-more-scrim" aria-label="Cerrar menú" (click)="cerrarMas()"></button>
+    <!-- Lista de enlaces (patrón de despliegue): Tab la recorre y Escape la cierra (ver host en el .ts). -->
+    <nav id="menu-mas" class="cm-more" aria-label="Todas las secciones">
       @for (item of session.menu(); track item.id) {
         <a
-          role="menuitem"
           [routerLink]="ruta(item.id)"
           routerLinkActive="active"
+          ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{ exact: item.id === 'panel' }"
           ><app-icon [name]="item.icono" />{{ item.id === 'panel' ? 'Inicio' : item.etiqueta }}
-          @if (!item.disponible) {
-            <span class="cm-soon">Pronto</span>
-          }
         </a>
       }
-      <button type="button" role="menuitem" (click)="masAbierto.set(false); confirmarSalida.set(true)">
+      <button type="button" (click)="cerrarMas(false); confirmarSalida.set(true)">
         <app-icon name="logout" />Cerrar sesión
       </button>
-    </div>
+    </nav>
   }
 
   @if (confirmarSalida()) {

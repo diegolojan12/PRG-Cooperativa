@@ -1329,6 +1329,10 @@ app-login-page, app-registro-page, app-recuperar-page, app-confirmar-correo-page
     margin-bottom: 26px;
 }
 .cuentaBox.visible{ display: block; }
+#cuentaReferido .icono{ width: 48px; height: 48px; margin-bottom: 14px; }
+#cuentaReferido p{ color: var(--azul-oscuro); line-height: 1.5; margin: 0 0 14px; }
+#cuentaReferido p strong{ display: block; margin-bottom: 4px; }
+.etapasReferido{ margin: 0 0 16px; padding-left: 20px; color: var(--gris-texto); line-height: 1.7; }
 .codigoInput{ letter-spacing: 12px; text-align: left; }
 
 /* ---------- Contrasena ---------- */

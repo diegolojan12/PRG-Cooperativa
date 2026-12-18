@@ -6,7 +6,7 @@
   </div>
   <div class="s-heading-actions">
     <button type="button" class="s-secondary" (click)="abrirCuentas()">
-      Cuentas por verificar
+      Validaciones en curso
     </button>
     <button type="button" class="s-primary" (click)="abrirCrear()">
       <app-icon name="plus" />Crear cuenta
@@ -233,72 +233,85 @@
 
 @if (modal() === 'cuentas') {
   <app-modal [ocupado]="ocupado()" (cerrar)="cerrar()">
-    <h2 id="dialogTitle">Cuentas por verificar</h2>
-    @if (cuentaSeleccionada(); as cuenta) {
-      <p>{{ cuenta.nombre }} · {{ cuenta.tipo }} · {{ cuenta.numero }}</p>
-      <p>Confirma la titularidad en los registros de la Cooperativa antes de aprobar.</p>
-      <form [formGroup]="revisionForm" (ngSubmit)="revisarCuenta()" novalidate>
-        <app-campo
-          para="cuentaDecision"
-          etiqueta="Resultado"
-          ayuda="Elige el resultado de la revisión."
-        >
-          <select
-            id="cuentaDecision"
-            formControlName="estado"
-            aria-describedby="cuentaDecision-ayuda"
+    <h2 id="dialogTitle">Validaciones automáticas en curso</h2>
+    <p>
+      El sistema valida cada cuenta contra la base de la Cooperativa y decide Aprobado o Rechazado.
+      Aquí consultas las pendientes, de la más antigua a la más reciente; no se aprueban ni se
+      rechazan a mano (RF-05-3).
+    </p>
+    @if (cuentas(); as d) {
+      <p class="s-source-line">
+        @if (d.fuente; as f) {
+          <span
+            >Corte institucional <strong>{{ f.referencia }}</strong> del
+            {{ f.fechaCorte | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</span
           >
-            <option value="APROBADO">Aprobar</option>
-            <option value="RECHAZADO">Rechazar</option>
-          </select>
-        </app-campo>
-        @if (revisionForm.controls.estado.value === 'RECHAZADO') {
-          <app-campo
-            para="cuentaMotivo"
-            etiqueta="Motivo del rechazo"
-            ayuda="Escribe por qué no se pudo verificar la cuenta. Máximo 300 caracteres."
-            [requerido]="true"
-            [error]="errorCuentas() || null"
+          <span>{{ f.registros }} cuentas cargadas</span>
+        } @else {
+          <span
+            ><app-icon name="alert" /> Aún no hay un corte de la base institucional cargado: las
+            solicitudes quedan Pendientes con reintento automático.</span
           >
-            <textarea
-              id="cuentaMotivo"
-              formControlName="motivo"
-              maxlength="300"
-              aria-describedby="cuentaMotivo-ayuda cuentaMotivo-error"
-              [attr.aria-invalid]="!!errorCuentas()"
-            ></textarea>
-          </app-campo>
-        } @else if (errorCuentas()) {
-          <p role="alert">{{ errorCuentas() }}</p>
         }
-        <div class="s-form-actions">
-          <button
-            type="button"
-            class="s-secondary"
-            [disabled]="ocupado()"
-            (click)="cuentaSeleccionada.set(null); errorCuentas.set('')"
-          >
-            Volver al listado
-          </button>
-          <button type="submit" class="s-primary" [disabled]="ocupado()">Registrar revisión</button>
-        </div>
-      </form>
-    } @else if (cuentas(); as d) {
-      <ul>
-        @for (cuenta of d.items; track cuenta.id) {
-          <li>
-            <button type="button" class="s-secondary" (click)="seleccionarCuenta(cuenta)">
-              Revisar a {{ cuenta.nombre }}
-            </button>
-            {{ cuenta.numero }} · {{ cuenta.fecha | date: 'dd/MM/yyyy' : '-0500' }}
-            @if (cuenta.diasHabiles > 2) {
-              <span class="s-chip-alert">{{ cuenta.diasHabiles }} días hábiles</span>
+      </p>
+      <div class="s-table-scroll">
+        <table>
+          <caption class="s-sr-only">
+            Validaciones pendientes con causa, último intento y siguiente reintento.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Titular en SUMA</th>
+              <th scope="col">Cuenta</th>
+              <th scope="col">Causa</th>
+              <th scope="col">Último intento</th>
+              <th scope="col">Siguiente reintento</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cuenta of d.items; track cuenta.id) {
+              <tr>
+                <td>
+                  <strong>{{ cuenta.nombre }}</strong>
+                  <small class="s-cause"
+                    >Solicitada el {{ cuenta.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</small
+                  >
+                </td>
+                <td>{{ cuenta.tipo === 'ahorros' ? 'Ahorros' : 'Corriente' }} · {{ cuenta.numero }}</td>
+                <td>
+                  @if (cuenta.tipoCausa) {
+                    <span class="s-chip">{{ etiquetasCausa[cuenta.tipoCausa] }}</span>
+                  }
+                  <small class="s-cause" [attr.data-causa]="cuenta.tipoCausa">{{
+                    cuenta.causa ?? 'En espera de la primera validación.'
+                  }}</small>
+                </td>
+                <td>
+                  {{
+                    cuenta.ultimoIntento
+                      ? (cuenta.ultimoIntento | date: 'dd/MM/yyyy HH:mm' : '-0500')
+                      : '—'
+                  }}
+                  @if (cuenta.intentos) {
+                    <small class="s-cause">{{ cuenta.intentos }} intento(s)</small>
+                  }
+                </td>
+                <td>
+                  {{
+                    cuenta.siguienteReintento
+                      ? (cuenta.siguienteReintento | date: 'dd/MM/yyyy HH:mm' : '-0500')
+                      : 'Cuando la persona complete el requisito'
+                  }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">No hay validaciones pendientes.</td>
+              </tr>
             }
-          </li>
-        } @empty {
-          <li>Actualmente no hay cuentas pendientes.</li>
-        }
-      </ul>
+          </tbody>
+        </table>
+      </div>
       <app-paginador
         [pagina]="d.pagina"
         [total]="d.total"
@@ -309,7 +322,10 @@
       <p role="alert">{{ errorCuentas() }}</p>
       <button type="button" class="s-secondary" (click)="abrirCuentas()">Volver a intentar</button>
     } @else {
-      <p role="status">Cargando cuentas pendientes…</p>
+      <p role="status">Cargando validaciones…</p>
     }
+    <div class="s-form-actions">
+      <button type="button" class="s-secondary" (click)="cerrar()">Cerrar</button>
+    </div>
   </app-modal>
 }

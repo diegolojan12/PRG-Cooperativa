@@ -1,4 +1,6 @@
-# Guion de defensa · SUMA · Sprint 1 y 2
+# Guion de defensa · SUMA · Sprints 1, 2 y 3
+
+> Actualizado el 29/11/2026 con el backlog reorganizado: los Sprints 2 y 3 contienen solo historias construidas y probadas; lo pendiente está en los Sprints 4 y 5.
 
 Duración sugerida: 12–15 minutos más preguntas. Cada integrante debe poder dar cualquier bloque, porque la defensa es individual.
 
@@ -22,8 +24,9 @@ La API recibe la base por parámetro (`createApi(database)`) y el correo se crea
 ## 2. Introducción y avance (2 min) · diapositivas 5 a 7
 
 - **Sprint 1 (semanas 9–10):** HU-001 roles y permisos, HU-002 menú por rol, HU-003 sesión con 2FA, bloqueo a los 5 intentos y cierre a los 15 min. Transversal: cifrado AES-256-GCM (RNF-05) y hash con sal (RNF-04). Todo verificado.
-- **Sprint 2 (semanas 11–12):** HU-004 a HU-016 en seis funcionalidades: recuperación de acceso, administración (panel, configuración, bitácora), interfaz con avisos y ayuda, referidos, registro en 3 pasos con confirmación de correo, vinculación y verificación de la cuenta de la Cooperativa.
-- **Ser honestos con lo pendiente:** correo de bienvenida (HU-006), edición del socio en la interfaz (HU-011) y mediciones con usuarios (RNF-10, RNF-15, RNF-22).
+- **Sprint 2 (semanas 11–12):** HU-004 a HU-016 en seis funcionalidades: recuperación de acceso, administración (panel, configuración, bitácora), interfaz con avisos y ayuda, referidos, registro en 3 pasos con confirmación de correo, vinculación de la cuenta de la Cooperativa y su validación automática (sin aprobación del administrador).
+- **Sprint 3:** HU-017 a HU-029, HU-052, HU-056 y HU-057: invitación por código, enlace y QR (también para cuentas recién creadas), validación automática de referidos con puntos para ambas partes, perfil, lista comercial, campañas por provincia, saldo e historial de puntos, reglas de puntos, privacidad del perfil y versiones de términos. HU-055 es duplicada de HU-023.
+- **Ser honestos con lo pendiente:** la conexión con la base real de la Cooperativa (HU-062, Sprint 5; hoy se valida contra una réplica autorizada porque aún no entregan la estructura de sus tablas) y las mediciones de rendimiento, accesibilidad, QR y respaldo (HU-063, Sprint 5).
 
 ---
 
@@ -107,7 +110,7 @@ Decirlo de corrido, señalando cada fila de la diapositiva 13:
 | Gestión de usuarios y acceso | RF-01, RF-02, RF-05, RF-06 | EPI-06 | HU-013 a HU-015 |
 | Usuarios · Notificaciones | RF-05-3, RF-39 | EPI-08 | HU-016 |
 
-«Las historias de los Sprints 3 a 5 (HU-017 a HU-061) ya tienen épica, UR, RF y CU en `specs/TRAZABILIDAD.md`.»
+«Las historias del Sprint 3 están implementadas y probadas (`backend/test/sprint3.test.mjs`). Las de los Sprints 4 y 5 (HU-030 a HU-051, HU-053, HU-054 y HU-058 a HU-063) ya tienen épica, UR, RF y CU en `specs/TRAZABILIDAD.md`.»
 
 ---
 
@@ -118,8 +121,9 @@ Decirlo de corrido, señalando cada fila de la diapositiva 13:
 3. Iniciar sesión con el segundo factor.
 4. Mostrar que el menú del socio y el del administrador son distintos.
 5. Socio: código, enlace y QR de referido.
-6. Administrador: verificar una cuenta vinculada, dictaminar un referido, abrir configuración y bitácora (la acción recién hecha aparece registrada).
-7. Si hay tiempo: `npm run test:sprint` en `backend`.
+6. Socio: vincular la cuenta y ver cómo pasa sola a Aprobada o queda Pendiente con su causa; ver el referido y sus puntos en «Mis puntos».
+7. Administrador: ver «Validaciones en curso» (solo lectura), crear y activar una campaña, abrir configuración y bitácora (las validaciones aparecen con actor Sistema).
+8. Si hay tiempo: `npm run test:sprint` en `backend`.
 
 ---
 
@@ -129,7 +133,8 @@ Decirlo de corrido, señalando cada fila de la diapositiva 13:
 - **¿Por qué no `rol === 'ADMIN'`?** Porque la constitución prohíbe autorizar por nombre de rol: se pregunta por capacidades y los permisos viven en la tabla `RolPermiso`, así el administrador crea roles sin tocar código.
 - **¿Cómo prueban que un RF está hecho?** Cada criterio de aceptación tiene una prueba que cita su RF o HU en el nombre; está hecho cuando pasan las pruebas del backend y el lint, las pruebas y el build del frontend.
 - **¿Qué pasa con HU-055?** Es duplicada de HU-023 (perfil, Sprint 3); se conserva para no romper la numeración del backlog.
-- **¿Qué falta?** Lo declarado: correo de bienvenida, edición del socio en la interfaz y mediciones con usuarios reales (RNF-10, RNF-15, RNF-22).
+- **¿Qué falta?** Lo planificado en los Sprints 4 y 5: niveles, retos, juegos, capacitaciones y talleres (S4); premios, comunidad, salud, búsqueda, la conexión con la base real de la Cooperativa (HU-062) y las mediciones con usuarios reales (HU-063) (S5).
+- **¿El administrador aprueba cuentas o referidos?** No. La regla automática decide con la fuente institucional: Aprobado, Rechazado con causa, o Pendiente con reintento cada 5 minutos si la fuente falla. Las rutas de dictamen responden 403 y cada decisión queda en la bitácora con actor Sistema.
 - **¿Diferencia entre caso de uso e historia?** La historia es la unidad de planificación (quién, qué y para qué, con criterios); el caso de uso es la unidad de diseño (actor, flujo principal y alternos). Una HU puede usar varios CU.
 
 ---

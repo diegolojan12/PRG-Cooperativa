@@ -4,7 +4,10 @@
  */
 /** Clave de un rol (p. ej. ADMIN, SOCIO). Los roles se administran en la base de datos (HU-001). */
 export type Rol = string;
-export type EstadoReferido = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+/** Ciclo del referido: Inicial → En revisión de cuenta → Exitoso, o Rechazado. */
+export type EstadoReferido = 'INICIAL' | 'EN_REVISION' | 'EXITOSO' | 'RECHAZADO';
+/** Estado de la validación de la cuenta vinculada de un socio (no cambia con los referidos). */
+export type EstadoCuenta = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
 /** Clave de un módulo del catálogo (tabla Modulo). */
 export type Modulo = string;
 
@@ -24,12 +27,42 @@ export interface ModuloCatalogo extends ItemMenu {
   ambito: 'ADMIN' | 'COMUN';
 }
 
-export const ESTADOS: readonly EstadoReferido[] = ['PENDIENTE', 'APROBADO', 'RECHAZADO'];
+export const ESTADOS: readonly EstadoReferido[] = ['INICIAL', 'EN_REVISION', 'EXITOSO', 'RECHAZADO'];
+/** Estados que todavía avanzan solos (seguimiento en curso). */
+export const ESTADOS_EN_CURSO: readonly EstadoReferido[] = ['INICIAL', 'EN_REVISION'];
+export const enCurso = (estados: Record<EstadoReferido, number> | undefined | null): number =>
+  (estados?.INICIAL ?? 0) + (estados?.EN_REVISION ?? 0);
 
-export const ETIQUETAS_ESTADO: Record<EstadoReferido, string> = {
+/** Etapa del seguimiento de un referido, como la de un pedido en camino. */
+export interface EtapaReferido {
+  clave: 'INICIAL' | 'EN_REVISION' | 'EXITOSO' | 'RECHAZADO';
+  titulo: string;
+  estado: 'HECHA' | 'EN_CURSO' | 'PENDIENTE';
+  fecha: string | null;
+}
+
+export const ETIQUETAS_ESTADO_CUENTA: Record<EstadoCuenta, string> = {
   PENDIENTE: 'Pendiente',
   APROBADO: 'Aprobado',
   RECHAZADO: 'Rechazado',
+};
+
+export const ETIQUETAS_ESTADO: Record<EstadoReferido, string> = {
+  INICIAL: 'Inicial',
+  EN_REVISION: 'En revisión de cuenta',
+  EXITOSO: 'Exitoso',
+  RECHAZADO: 'Rechazado',
+};
+
+/**
+ * Causa de la validación automática (RNF-16): requisito que falta completar, falla técnica
+ * con reintento automático o incumplimiento confirmado por la base institucional.
+ */
+export type TipoCausa = 'REQUISITO' | 'TECNICA' | 'INCUMPLIMIENTO';
+export const ETIQUETAS_CAUSA: Record<TipoCausa, string> = {
+  REQUISITO: 'Requisito pendiente',
+  TECNICA: 'Reintento automático',
+  INCUMPLIMIENTO: 'Incumplimiento confirmado',
 };
 
 export interface Usuario {
@@ -47,7 +80,7 @@ export interface Usuario {
   interfaz: Interfaz;
   rolNombre: string;
   cuentaVerificada?: boolean;
-  cuentaEstado?: EstadoReferido | null;
+  cuentaEstado?: EstadoCuenta | null;
   provincia?: string | null;
   /** HU-056 / RF-46-1: perfil Público o Privado (Privado por defecto). */
   perfilPublico?: boolean;
@@ -85,8 +118,28 @@ export interface Referido {
   fechaDecision?: string | null;
   notas?: string | null;
   creadoEn: string;
-  /** Calculado en el servidor sin fines de semana ni feriados de Ecuador. */
-  diasHabilesPendiente?: number;
+  provincia?: string | null;
+  campania?: string | null;
+  /** Resultado de la validación automática (HU-020, RF-11-3). */
+  causa?: string | null;
+  tipoCausa?: TipoCausa | null;
+  intentos?: number;
+  ultimoIntento?: string | null;
+  /** Inicial cargado a mano y sin cuenta en SUMA: el socio puede corregir sus datos (HU-011). */
+  editable?: boolean;
+  /** Fecha en que se envió el enlace para abrir la cuenta en la Cooperativa. */
+  linkEnviadoEn?: string | null;
+  progreso?: EtapaReferido[];
+}
+/** Datos que el socio cargó de un referido Pendiente sin cuenta (HU-011). */
+export interface DatosReferido {
+  id: number;
+  nombre: string;
+  correo: string;
+  celular: string;
+  notas: string;
+  provincia: string | null;
+  estado: EstadoReferido;
 }
 export interface NuevoReferido {
   nombre: string;
@@ -127,7 +180,8 @@ export interface Tablero {
   generadoEn: string;
   usuariosRegistrados: number;
   sociosActivos: number;
-  pendientesAtrasados: number;
+  /** Validaciones de cuentas y referidos en reintento técnico (RF-50-2). */
+  incidenciasTecnicas: number;
   estados: Record<EstadoReferido, number>;
   indicadores: Indicador[];
 }
@@ -164,6 +218,8 @@ export interface Configuracion {
   puntosTaller?: string;
   puntosReto?: string;
   valorPunto?: string;
+  /** Términos propios que bloquea la moderación previa de la comunidad, separados por comas. */
+  palabrasBloqueadas?: string;
 }
 
 export interface Actividad {
@@ -180,6 +236,8 @@ export interface Actividad {
 export interface OpcionesActividad {
   usuarios: { id: number; nombre: string }[];
   acciones: string[];
+  /** Permite filtrar las acciones de origen Sistema (validaciones automáticas). */
+  sistema?: boolean;
 }
 
 export interface Notificacion {
@@ -195,11 +253,94 @@ export interface Asociables {
   socios: { id: number; nombre: string; correo: string }[];
 }
 
+/** RF-05-3: validación automática en curso; la administración solo la consulta. */
 export interface CuentaPendiente {
   id: number;
   nombre: string;
   tipo: 'ahorros' | 'corriente';
   numero: string;
   fecha: string;
-  diasHabiles: number;
+  tipoCausa: TipoCausa | null;
+  causa: string | null;
+  intentos: number;
+  ultimoIntento: string | null;
+  siguienteReintento: string | null;
+}
+export interface FuenteInstitucional {
+  referencia: string;
+  fechaCorte: string;
+  cargadoEn: string;
+  registros: number;
+}
+export interface PaginaValidaciones extends Pagina<CuentaPendiente> {
+  fuente: FuenteInstitucional | null;
+}
+
+/** HU-015 / HU-016: cuenta vinculada del usuario con el resultado de su validación automática. */
+export interface CuentaVinculada {
+  numero: string;
+  tipo: 'ahorros' | 'corriente';
+  estado: EstadoCuenta;
+  causa: string | null;
+  tipoCausa: TipoCausa | null;
+  ultimoIntento: string | null;
+  siguienteReintento: string | null;
+}
+
+/* ---------- Campañas (HU-025 a HU-027) ---------- */
+export type EstadoCampania = 'BORRADOR' | 'ACTIVA' | 'PAUSADA' | 'FINALIZADA';
+export const ETIQUETAS_CAMPANIA: Record<EstadoCampania, string> = {
+  BORRADOR: 'Borrador',
+  ACTIVA: 'Activa',
+  PAUSADA: 'Pausada',
+  FINALIZADA: 'Finalizada',
+};
+/** RF-13-5: transiciones permitidas desde cada estado. */
+export const TRANSICIONES_CAMPANIA: Record<EstadoCampania, EstadoCampania[]> = {
+  BORRADOR: ['ACTIVA', 'FINALIZADA'],
+  ACTIVA: ['PAUSADA', 'FINALIZADA'],
+  PAUSADA: ['ACTIVA', 'FINALIZADA'],
+  FINALIZADA: [],
+};
+export interface DatosCampania {
+  titulo: string;
+  descripcion: string;
+  inicio: string;
+  fin: string;
+  provincias: string[];
+  puntosSocio: number;
+  puntosReferido: number;
+}
+export interface Campania extends DatosCampania {
+  id: number;
+  estado: EstadoCampania;
+  creadoEn: string;
+  actualizadoEn: string;
+  activadaEn: string | null;
+  finalizadaEn: string | null;
+  aprobados?: number;
+  avisados?: number;
+}
+/** RF-13-8: lo que el socio ve de una campaña vigente. */
+export interface CampaniaVigente {
+  id: number;
+  titulo: string;
+  descripcion: string;
+  fin: string;
+  puntosSocio: number;
+  puntosReferido: number;
+}
+
+/* ---------- Puntos (HU-028) ---------- */
+export interface MovimientoPuntos {
+  clave: string;
+  actividad: string;
+  cantidad: number;
+  fecha: string;
+  detalle: string;
+}
+export interface PaginaPuntos extends Pagina<MovimientoPuntos> {
+  disponible: number;
+  acumulado: number;
+  valorPunto: string;
 }
