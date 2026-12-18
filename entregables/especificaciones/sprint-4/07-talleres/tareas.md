@@ -22,7 +22,7 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 | -------- | ------ | ------ |
 | CA-01 a CA-10 | `backend/test/sprint4.test.mjs` · `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` | Sí |
 | CA-11 | — | Programado; sin prueba automatizada |
-| CA-02 (agrupación) | `frontend/src/app/features/sprint4/sprint4.util.spec.ts` y revisión en el navegador | Sí |
+| CA-02 (agrupación) | `frontend/src/app/features/aprendizaje/aprendizaje.util.spec.ts` y revisión en el navegador | Sí |
 | Pantallas | Revisión manual con teclado a 390 px y 1280 px (orden de tabulación, foco visible, contraste 4.5:1) | Sí |
 | Aceptación del PO | Demostración con la Cooperativa | Pendiente |
 

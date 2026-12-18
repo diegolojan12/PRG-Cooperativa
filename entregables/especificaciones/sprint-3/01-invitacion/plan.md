@@ -23,9 +23,9 @@ Sin migración nueva: `Usuario.codigoReferido` (Sprint 1, índice único) y `Ref
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| POST | `/api/referidos/mi-codigo` | módulo `referidos` + rol participante + cuenta Aprobada | 200 `{codigo, enlace, qr}` (`qr` = PNG 256 px en data URL) · 403 |
-| POST | `/api/referidos/aceptar-invitacion` | sesión + rol participante | 201 `{asociado, socio, estado, causa}` · 400 código inválido · 409 propio código, ya tiene referidor o cuenta de más de 30 días (CA-14) |
-| POST | `/api/auth/register` | público | `codigoReferido` opcional: 400 si no existe, es de un socio sin cuenta Aprobada o es el propio |
+| POST | `/api/v1/referidos/mi-codigo` | módulo `referidos` + rol participante + cuenta Aprobada | 200 `{codigo, enlace, qr}` (`qr` = PNG 256 px en data URL) · 403 |
+| POST | `/api/v1/referidos/aceptar-invitacion` | sesión + rol participante | 201 `{asociado, socio, estado, causa}` · 400 código inválido · 409 propio código, ya tiene referidor o cuenta de más de 30 días (CA-14) |
+| POST | `/api/v1/auth/register` | público | `codigoReferido` opcional: 400 si no existe, es de un socio sin cuenta Aprobada o es el propio |
 | Interno (por implementar) | Servicio de validación institucional | Sistema | tras aprobación automática persistida, asigna código de forma idempotente (CA-01) |
 
 ## 4. Dominio

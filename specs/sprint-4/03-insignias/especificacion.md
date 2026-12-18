@@ -34,7 +34,7 @@ Reconocer los logros del socio con insignias visibles en su perfil.
 | CA-01 | RF-17-1 | el administrador crea una insignia | omite el tipo de logro o la meta es menor a 1 | se rechaza |
 | CA-02 | RF-17 | un socio cumple la meta de una insignia activa | se registra la actividad | la insignia se otorga en máximo 5 s y llega una notificación |
 | CA-03 | RF-17-2 | el socio ya tiene la insignia | vuelve a cumplir la meta | no se otorga de nuevo |
-| CA-04 | RF-17-3 | el socio tiene insignias | abre su perfil | las ve de la más reciente a la más antigua |
+| CA-04 | RF-17-3 | el socio tiene insignias | abre «Mis puntos» (y en su perfil público, si es Público) | las ve de la más reciente a la más antigua |
 | CA-05 | RF-17-4 | se inactiva una insignia | otro socio cumple la meta | no se otorga, y quienes ya la tenían la conservan |
 
 ## 5. Reglas de negocio
@@ -61,6 +61,7 @@ Ninguna.
 | 2026-12-05 | Creación a partir de BKL-G1 y de la reunión con la Cooperativa | Equipo SUMA |
 | 2026-12-07 | Implementada y verificada; criterios ajustados a lo construido | Equipo SUMA |
 | 2026-12-07 | Corrección de CA-02: las insignias de referidos se otorgan al validarse el referido, no cuando el socio entra; solo cuentan para quien invita | Equipo SUMA |
+| 2026-12-17 | CA-04 alineado con la interfaz: las insignias se ven en «Mis puntos»; CA-05 pasa a tener prueba propia | Equipo SUMA |
 
 ## Referencias vigentes
 

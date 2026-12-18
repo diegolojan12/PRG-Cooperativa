@@ -25,8 +25,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/puntos` | módulo `puntos` | agrega `temporada {nombre, fin, diasRestantes}`, `disponible` de la campaña y `acumulado` histórico |
-| GET | `/api/temporadas` | administrador + `campanias` | campañas de premios con totales |
+| GET | `/api/v1/puntos` | módulo `puntos` | agrega `temporada {nombre, fin, diasRestantes}`, `disponible` de la campaña y `acumulado` histórico |
+| GET | `/api/v1/temporadas` | administrador + `campanias` | campañas de premios con totales |
 
 ## 4. Dominio
 

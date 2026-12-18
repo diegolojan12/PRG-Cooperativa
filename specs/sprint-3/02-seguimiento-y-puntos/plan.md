@@ -30,7 +30,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | III. Seguridad | Sí | El socio solo recibe la proyección `consultaSocio()`; dictamen bajo `FOR UPDATE` |
 | IV. Trazabilidad | Sí | `Dictamen de referido`, `Parámetro actualizado`; movimientos inmutables por clave |
 | V. Prueba por criterio | Sí | Ver §7 |
-| VII. Arquitectura | Sí | `AcreditacionPuntos` y `MovimientoPuntos` en `dominio/administracion.mjs`; `Referido.consultaSocio()` en `dominio/referidos.mjs` |
+| VII. Arquitectura | Sí | `crearAcreditacion` en `backend/src/modulos/puntos/aplicacion/acreditacion.mjs` y `MovimientoPuntos` en `backend/src/modulos/puntos/dominio/movimientos.mjs`; `Referido.consultaSocio()` en `dominio/referidos.mjs` |
 
 ## 2. Modelo de datos · `backend/migraciones/sprint2.sql`
 

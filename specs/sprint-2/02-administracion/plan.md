@@ -13,7 +13,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | IV. Trazabilidad | Sí | Trigger `actividad_inmutable`; `objetivoId` y `datos` estructurados |
 | V. Prueba por criterio | Sí | Ver §7 |
 | VI. Accesibilidad | Sí | `CampoComponent` en configuración y usuarios |
-| VII. Arquitectura | Sí | `ParametroGlobal` y `RegistroAuditoria` en `dominio/administracion.mjs` |
+| VII. Arquitectura | Sí | `ParametroGlobal` en `backend/src/modulos/administracion/dominio/parametros.mjs` y `RegistroAuditoria` en `backend/src/comun/dominio/registro.mjs` |
 
 ## 2. Modelo de datos
 

@@ -16,14 +16,14 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | ----- | --------- | --- |
 | `Recuperacion` (`token` = huella, `usuarioId`, `expira`) | `sprint1.sql` | Enlace de un solo uso; también para activar cuentas creadas por el administrador |
 
-Constantes en `api.mjs`: `RECUPERACION_MS` 30 min · `ACTIVACION_MS` 24 h.
+Constantes en `modulos/accesos/`: `RECUPERACION_MS` 30 min (`recuperacion.mjs`) · `ACTIVACION_MS` 24 h (`usuarios.mjs`).
 
 ## 3. API
 
 | Método | Ruta | Respuestas |
 | ------ | ---- | ---------- |
-| POST | `/api/auth/forgot` | 200 siempre (no revela si el correo existe) · 429 (límite por IP) |
-| POST | `/api/auth/reset` | 200 (revoca sesiones y 2FA) · 400 (token inválido, usado o vencido, o contraseña débil) |
+| POST | `/api/v1/auth/forgot` | 200 siempre (no revela si el correo existe) · 429 (límite por IP) |
+| POST | `/api/v1/auth/reset` | 200 (revoca sesiones y 2FA) · 400 (token inválido, usado o vencido, o contraseña débil) |
 
 `createResetLink()` borra el enlace anterior del usuario antes de crear el nuevo, dentro de una transacción.
 

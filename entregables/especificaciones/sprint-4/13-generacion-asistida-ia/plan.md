@@ -21,16 +21,16 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `FuenteIA` (id, nombre, texto, creadoPor, creadoEn) | CA-01 a CA-04 |
 | `Juego.generadoIA` (en `sprint5-juegos.sql`) | CA-04, CA-06 |
 
-## 3. API (`backend/src/sprint5.mjs`)
+## 3. API (`backend/src/modulos/aprendizaje/rutas/borradores-ia.mjs`)
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/ia/estado` | gestor | si hay proveedores configurados |
-| POST / GET | `/api/ia/fuentes` | gestor | sube un temario (máx. 10 MB) · 413 · 415 |
-| POST | `/api/ia/borradores/juego` | gestor | borrador de juego |
-| POST | `/api/ia/borradores/trivia` | gestor | preguntas propuestas |
-| POST | `/api/ia/borradores/taller` | gestor | descripción y agenda |
-| POST | `/api/ia/capacitaciones` | gestor | crea la capacitación en borrador · 400 sin `fuenteId` · 409 sin proveedor · 424 si falla |
+| GET | `/api/v1/ia/estado` | gestor | si hay proveedores configurados |
+| POST / GET | `/api/v1/ia/fuentes` | gestor | sube un temario (máx. 10 MB) · 413 · 415 |
+| POST | `/api/v1/ia/borradores/juego` | gestor | borrador de juego |
+| POST | `/api/v1/ia/borradores/trivia` | gestor | preguntas propuestas |
+| POST | `/api/v1/ia/borradores/taller` | gestor | descripción y agenda |
+| POST | `/api/v1/ia/capacitaciones` | gestor | crea la capacitación en borrador · 400 sin `fuenteId` · 409 sin proveedor · 424 si falla |
 
 ## 4. Infraestructura
 
@@ -40,7 +40,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Archivos |
 | -------- | -------- |
-| Componente del asistente (temario, tema, nivel, estado) | `features/sprint4/ia-borrador.component.ts` |
+| Componente del asistente (temario, tema, nivel, estado) | `features/aprendizaje/ia-borrador.component.ts` |
 | «Generar con IA» en capacitaciones (solo archivo) y «Redactar» en talleres | `aprende-gestion.page.ts` |
 | Banda «IA · por revisar» y casilla «Revisé…» antes de publicar | `capacitacion-gestion.page.ts` |
 | Revisión de preguntas propuestas | `trivia.page.ts` |

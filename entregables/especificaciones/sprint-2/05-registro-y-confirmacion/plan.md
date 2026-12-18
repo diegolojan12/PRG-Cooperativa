@@ -13,7 +13,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | IV. Trazabilidad | Sí | `Registro`, `Referido asociado por código` en `Actividad`; evidencia en `AceptacionTerminos` |
 | V. Prueba por criterio | Sí | Ver §7 |
 | VI. Accesibilidad | Sí | Barra de progreso con porcentaje, ayuda y error por campo, foco en el primer error |
-| VII. Arquitectura | Sí | `ConfirmacionCorreo` en `dominio/confirmacion-correo.mjs`; `AvisoPrivacidad`/`AceptacionTerminos` en `dominio/acceso.mjs` |
+| VII. Arquitectura | Sí | `ConfirmacionCorreo` en `backend/src/modulos/accesos/aplicacion/confirmacion-correo.mjs`; `AvisoPrivacidad`/`AceptacionTerminos` en `dominio/acceso.mjs` |
 
 ## 2. Modelo de datos · `backend/migraciones/sprint2.sql`
 
@@ -32,18 +32,18 @@ La migración se registra en `SumaMigracion` y se aplica una sola vez desde `Dat
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/auth/aviso-privacidad` | público | 200 `{version, terminos, privacidad}` de la versión vigente · 503 si no hay aviso publicado en producción |
-| GET | `/api/auth/provincias` | público | 200 lista de las 24 provincias |
-| POST | `/api/auth/register` | público | 201 `{requiereConfirmacion, token, destino}` · 400 (`campos`) · 403 (registro cerrado) · 409 (correo, celular o cuenta ya usados) · 503 |
-| POST | `/api/auth/confirmar-correo` | `token` de reanudación | 200 · 400 |
-| POST | `/api/auth/reenviar-confirmacion` | `token` de reanudación | 200 · 429 (3 reenvíos por hora) |
-| POST | `/api/auth/login` | público | además de lo del Sprint 1: 200 `{requiereConfirmacion, token}` sin cookie si el correo no está confirmado |
+| GET | `/api/v1/auth/aviso-privacidad` | público | 200 `{version, terminos, privacidad}` de la versión vigente · 503 si no hay aviso publicado en producción |
+| GET | `/api/v1/auth/provincias` | público | 200 lista de las 24 provincias |
+| POST | `/api/v1/auth/register` | público | 201 `{requiereConfirmacion, token, destino}` · 400 (`campos`) · 403 (registro cerrado) · 409 (correo, celular o cuenta ya usados) · 503 |
+| POST | `/api/v1/auth/confirmar-correo` | `token` de reanudación | 200 · 400 |
+| POST | `/api/v1/auth/reenviar-confirmacion` | `token` de reanudación | 200 · 429 (3 reenvíos por hora) |
+| POST | `/api/v1/auth/login` | público | además de lo del Sprint 1: 200 `{requiereConfirmacion, token}` sin cookie si el correo no está confirmado |
 
 En desarrollo (`ENABLE_DEV_RESET_LINK=true`) las respuestas traen `devCodigo`; en producción nunca.
 
 ## 4. Dominio
 
-- `avisoVigente(client)` en `api.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
+- `avisoVigente(client)` en `modulos/accesos/aplicacion/aviso.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
   `AvisoPrivacidad.vigente()` (variables `SUMA_AVISO_VERSION`, `SUMA_TERMINOS`, `SUMA_PRIVACIDAD`, o la versión `0.1` de
   prueba en desarrollo) y la primera aceptación la deja fijada. El registro bloquea la tabla y compara la versión
   aceptada con la vigente.

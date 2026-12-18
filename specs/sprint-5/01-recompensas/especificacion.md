@@ -60,7 +60,7 @@ Los puntos no tenían en qué usarse. El socio cambia sus puntos por premios y l
 | Parte | Ubicación |
 | ----- | --------- |
 | Dominio | `backend/src/modulos/puntos/dominio/recompensas.mjs` |
-| API | `backend/src/modulos/puntos/recompensas.mjs` (`/premios`, `/canjes`, `/recompensas`) |
+| API | `backend/src/modulos/puntos/rutas/recompensas.mjs`; casos de uso en `aplicacion/premios.mjs` y SQL en `repositorios/premios-pg.mjs` (`/premios`, `/canjes`, `/recompensas`) |
 | Datos | `backend/migraciones/sprint5-recompensas.sql`: Premio, Canje, PremioFavorito, MetaCanje |
 | Interfaz | `frontend/src/app/features/recompensas/` |
 | Pruebas | `backend/test/comunidad-recompensas.test.mjs` y `frontend/src/app/features/features.spec.ts` |

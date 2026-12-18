@@ -28,7 +28,7 @@ La recuperación usa un **enlace** (30 minutos); la confirmación de registro us
 | CA-01 | Un remitente autorizado | se configura Gmail, Microsoft 365, Yahoo o un host SMTP | los flujos usan el mismo adaptador y pueden dirigirse a cualquier dominio de correo |
 | CA-02 | Configuración incompleta, puerto o TLS inválidos | se inicia el adaptador | se informa qué variable corregir sin imprimir contraseñas ni tokens |
 | CA-03 | Un servidor remoto | se conecta | usa TLS implícito en 465 o STARTTLS obligatorio; no se deshabilita la validación de certificados |
-| CA-04 | Un código o enlace vigente cuyo envío falla | se reintenta | como máximo hay 3 reintentos cada 5 minutos; no se reenvía si venció o fue sustituido/usado |
+| CA-04 | Un código o enlace vigente cuyo envío falla | se reintenta | como máximo hay 3 reintentos: los códigos, tras esperar 5, 15 y 30 segundos; los demás, cada 5 minutos. No se reenvía si venció o fue sustituido/usado |
 | CA-05 | Un administrador configurado con su correo real | solicita acceso o recuperación | el mensaje se dirige al correo de su cuenta y las demás cuentas conservan sus destinatarios |
 | CA-06 | Credenciales del proveedor | se verifica SMTP | se comprueba conexión/autenticación sin enviar correos ni mostrar secretos |
 | CA-07 | Flujos de 2FA, recuperación y confirmación | se prueban con servidor SMTP local | se comprueban destinatario, contenido y uso del código/enlace recibido |
@@ -39,7 +39,7 @@ La recuperación usa un **enlace** (30 minutos); la confirmación de registro us
 - Las credenciales del remitente las proporciona el titular en su equipo; no se inventan cuentas ni contraseñas del proveedor.
 - No se implementa un inicio de sesión social ni el consentimiento OAuth de Google/Microsoft.
 - SMTP admite contraseña de aplicación o token OAuth2 emitido externamente; la renovación de tokens genéricos es externa.
-- Cola en memoria: se pierden reintentos al reiniciar el proceso (limitación heredada).
+- Los correos pendientes se guardan cifrados y los entrega un worker; un reinicio no los pierde. La entrega es «al menos una vez».
 - RNF-14 (entrega real en 60 segundos) requiere credenciales reales y medición en la bandeja; un SMTP simulado o `verify()` no la demuestra.
 
 ## Historial
@@ -47,6 +47,7 @@ La recuperación usa un **enlace** (30 minutos); la confirmación de registro us
 | Fecha | Cambio |
 | --- | --- |
 | 2026-11-19 | Ampliación transversal de historias existentes, elección de Gmail para desarrollo y destinatario del administrador solicitados en el chat. |
+| 2026-12-17 | Cola persistente con worker (ADR-06); los códigos se reintentan en el primer minuto porque antes vencían sin llegar. |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad vigente al 22 de noviembre de 2026

@@ -1,0 +1,2661 @@
+{
+ "accesos": {
+  "aplicacion": [
+   {
+    "archivo": "aviso.mjs",
+    "nombre": "crearAviso",
+    "clase": false,
+    "linea": 15,
+    "entradas": [
+     "aviso",
+     "transaccion",
+     "registrar"
+    ],
+    "operaciones": [
+     "vigente",
+     "fijarInicial",
+     "bloquear",
+     "aceptar",
+     "panel",
+     "publicar"
+    ]
+   },
+   {
+    "archivo": "confirmacion-correo.mjs",
+    "nombre": "crearConfirmacionCorreo",
+    "clase": false,
+    "linea": 18,
+    "entradas": [
+     "confirmaciones",
+     "transaccion",
+     "huellaDato"
+    ],
+    "operaciones": [
+     "iniciar",
+     "reanudar",
+     "confirmar",
+     "reenviar",
+     "iniciarCambio",
+     "confirmarCambio"
+    ]
+   },
+   {
+    "archivo": "cuenta.mjs",
+    "nombre": "crearCuenta",
+    "clase": false,
+    "linea": 12,
+    "entradas": [
+     "cuentas",
+     "sesion",
+     "unicidad",
+     "transaccion",
+     "registrar",
+     "cifrado",
+     "validacion",
+     "baseClientes"
+    ],
+    "operaciones": [
+     "ver",
+     "reconocer",
+     "cambiarCedula",
+     "vincular"
+    ]
+   },
+   {
+    "archivo": "ingreso.mjs",
+    "nombre": "crearIngreso",
+    "clase": false,
+    "linea": 18,
+    "entradas": [
+     "cuentas",
+     "sesiones",
+     "sesion",
+     "confirmacion",
+     "transaccion",
+     "registrar",
+     "correo"
+    ],
+    "operaciones": [
+     "entrar",
+     "segundoFactor"
+    ]
+   },
+   {
+    "archivo": "perfil.mjs",
+    "nombre": "crearPerfil",
+    "clase": false,
+    "linea": 21,
+    "entradas": [
+     "cuentas",
+     "sesiones",
+     "sesion",
+     "confirmacion",
+     "confirmaciones",
+     "unicidad",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "correo",
+     "cifrado",
+     "validacion"
+    ],
+    "operaciones": [
+     "actualizar",
+     "pedirCambioCorreo",
+     "confirmarCambioCorreo",
+     "cambiarClave",
+     "privacidad",
+     "verPublico",
+     "darDeBaja"
+    ]
+   },
+   {
+    "archivo": "recuperacion.mjs",
+    "nombre": "crearRecuperacion",
+    "clase": false,
+    "linea": 14,
+    "entradas": [
+     "recuperaciones",
+     "cuentas",
+     "sesiones",
+     "transaccion",
+     "registrar",
+     "correo",
+     "sitio"
+    ],
+    "operaciones": [
+     "crearEnlace",
+     "solicitar",
+     "restablecer"
+    ]
+   },
+   {
+    "archivo": "registro.mjs",
+    "nombre": "crearRegistro",
+    "clase": false,
+    "linea": 17,
+    "entradas": [
+     "cuentas",
+     "personas",
+     "aviso",
+     "confirmacion",
+     "unicidad",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "parametros",
+     "correo",
+     "cifrado",
+     "validacion",
+     "baseClientes",
+     "invitaciones"
+    ],
+    "operaciones": [
+     "confirmarCorreo",
+     "reenviarConfirmacion",
+     "registrarse"
+    ]
+   },
+   {
+    "archivo": "roles.mjs",
+    "nombre": "crearRoles",
+    "clase": false,
+    "linea": 15,
+    "entradas": [
+     "roles",
+     "sesion",
+     "transaccion",
+     "registrar"
+    ],
+    "operaciones": [
+     "modulos",
+     "listar",
+     "opciones",
+     "crear",
+     "editar",
+     "eliminar"
+    ]
+   },
+   {
+    "archivo": "sesiones.mjs",
+    "nombre": "crearSesiones",
+    "clase": false,
+    "linea": 13,
+    "entradas": [
+     "sesiones",
+     "roles",
+     "cuentas",
+     "transaccion",
+     "registrar"
+    ],
+    "operaciones": [
+     "listarModulos",
+     "cargarRol",
+     "esParticipante",
+     "conPermisos",
+     "nombreVisible",
+     "perfil",
+     "esGestion",
+     "participa",
+     "permisosDe",
+     "perfilActualizado",
+     "autenticar",
+     "exigirAdmin",
+     "exigirGestor",
+     "exigirParticipante",
+     "abrir",
+     "cerrar"
+    ]
+   },
+   {
+    "archivo": "unicidad.mjs",
+    "nombre": "crearUnicidad",
+    "clase": false,
+    "linea": 5,
+    "entradas": [
+     "cuentas",
+     "cifrado"
+    ],
+    "operaciones": [
+     "validarCuentaDisponible",
+     "exigirCedulaLibre",
+     "exigirCelularLibre"
+    ]
+   },
+   {
+    "archivo": "usuarios.mjs",
+    "nombre": "crearUsuarios",
+    "clase": false,
+    "linea": 15,
+    "entradas": [
+     "cuentas",
+     "sesiones",
+     "sesion",
+     "recuperacion",
+     "transaccion",
+     "registrar",
+     "correo",
+     "cifrado",
+     "validacion"
+    ],
+    "operaciones": [
+     "listar",
+     "pendientes",
+     "crear",
+     "cambiar"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "aviso-pg.mjs",
+    "nombre": "crearAvisoPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "vigente",
+     "fijarInicial",
+     "historial",
+     "aceptaciones",
+     "bloquear",
+     "existe",
+     "publicar",
+     "aceptar"
+    ]
+   },
+   {
+    "archivo": "confirmaciones-pg.mjs",
+    "nombre": "crearConfirmacionesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "crear",
+     "nuevoToken",
+     "vigente",
+     "fallar",
+     "confirmar",
+     "reemitir",
+     "pedirCambio",
+     "cambio",
+     "fallarCambio",
+     "olvidarCambio"
+    ]
+   },
+   {
+    "archivo": "cuentas-pg.mjs",
+    "nombre": "crearCuentasPg",
+    "clase": false,
+    "linea": 7,
+    "entradas": [],
+    "operaciones": [
+     "porId",
+     "porCorreo",
+     "fallarIngreso",
+     "ingresoCorrecto",
+     "nuevaClave",
+     "celularEnUso",
+     "cedulaEnUso",
+     "cuentaEnUso",
+     "correoEnUso",
+     "registrar",
+     "actualizar",
+     "publico",
+     "estadoCuenta",
+     "cambiarCedula",
+     "vincularCuenta",
+     "darDeBaja",
+     "buscar",
+     "numerosDeCuenta",
+     "crearDelEquipo",
+     "otrosAdministradoresActivos"
+    ]
+   },
+   {
+    "archivo": "personas-pg.mjs",
+    "nombre": "crearPersonasPg",
+    "clase": false,
+    "linea": 9,
+    "entradas": [],
+    "operaciones": [
+     "bloquear",
+     "porId",
+     "porCorreoClave",
+     "participante",
+     "participantePorCodigo",
+     "claves",
+     "cuentaEnUso",
+     "guardarResultadoCuenta",
+     "reconocerCuenta",
+     "asignarCodigo",
+     "conCuentaVerificada",
+     "registradosDesde",
+     "porVerificar",
+     "conModulo",
+     "resumen",
+     "conActividad"
+    ]
+   },
+   {
+    "archivo": "recuperacion-pg.mjs",
+    "nombre": "crearRecuperacionPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "crear",
+     "consumir"
+    ]
+   },
+   {
+    "archivo": "roles-pg.mjs",
+    "nombre": "crearRolesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "modulos",
+     "rol",
+     "todos",
+     "permisosDe",
+     "resumen",
+     "crear",
+     "guardarPermisos",
+     "renombrar",
+     "personasCon",
+     "eliminar"
+    ]
+   },
+   {
+    "archivo": "sesiones-pg.mjs",
+    "nombre": "crearSesionesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "usuarioDe",
+     "renovar",
+     "abrir",
+     "cerrar",
+     "cerrarDe",
+     "nuevoDesafio",
+     "desafio",
+     "fallarDesafio",
+     "consumirDesafio",
+     "olvidarDesafios"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "aviso.mjs",
+    "nombre": "rutasAviso",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "admin",
+     "actorDe",
+     "aviso"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /auth/aviso-privacidad",
+     "GET /configuracion/aviso",
+     "POST /configuracion/aviso"
+    ]
+   },
+   {
+    "archivo": "cuenta.mjs",
+    "nombre": "rutasCuenta",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "rate",
+     "current",
+     "actorDe",
+     "cuenta"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /auth/cuenta",
+     "POST /auth/cuenta/reconocer",
+     "PUT /auth/cedula",
+     "POST /auth/cuenta"
+    ]
+   },
+   {
+    "archivo": "ingreso.mjs",
+    "nombre": "rutasIngreso",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "rate",
+     "current",
+     "readToken",
+     "actorDe",
+     "entregar",
+     "olvidar",
+     "ingreso",
+     "sesion",
+     "recuperacion"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "POST /auth/login",
+     "POST /auth/2fa",
+     "POST /auth/logout",
+     "GET /auth/me",
+     "POST /auth/forgot",
+     "POST /auth/reset"
+    ]
+   },
+   {
+    "archivo": "perfil.mjs",
+    "nombre": "rutasPerfil",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "rate",
+     "current",
+     "readToken",
+     "actorDe",
+     "olvidar",
+     "perfil"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "PATCH /auth/perfil",
+     "POST /auth/perfil/correo",
+     "POST /auth/perfil/correo/confirmar",
+     "POST /auth/perfil/clave",
+     "PATCH /auth/perfil/privacidad",
+     "GET /perfiles/:id",
+     "POST /auth/perfil/baja"
+    ]
+   },
+   {
+    "archivo": "registro.mjs",
+    "nombre": "rutasRegistro",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "rate",
+     "registro"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /auth/provincias",
+     "POST /auth/confirmar-correo",
+     "POST /auth/reenviar-confirmacion",
+     "POST /auth/register"
+    ]
+   },
+   {
+    "archivo": "roles.mjs",
+    "nombre": "rutasRoles",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "admin",
+     "actorDe",
+     "roles"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /modulos",
+     "GET /roles",
+     "GET /roles/opciones",
+     "POST /roles",
+     "PUT /roles/:rol",
+     "DELETE /roles/:rol"
+    ]
+   },
+   {
+    "archivo": "sesion.mjs",
+    "nombre": "crearGuardias",
+    "clase": false,
+    "linea": 4,
+    "entradas": [],
+    "operaciones": [
+     "readToken",
+     "current",
+     "esGestion",
+     "esParticipante",
+     "participa",
+     "admin",
+     "gestor",
+     "participante",
+     "entregar",
+     "olvidar"
+    ]
+   },
+   {
+    "archivo": "usuarios.mjs",
+    "nombre": "rutasUsuarios",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "current",
+     "admin",
+     "actorDe",
+     "usuarios"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /usuarios",
+     "GET /usuarios/cuentas-pendientes",
+     "PATCH /usuarios/:id/cuenta",
+     "POST /usuarios",
+     "PATCH /usuarios/:id"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "AceptacionTerminos",
+    "clase": true,
+    "linea": 223,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "AvisoPrivacidad",
+    "clase": true,
+    "linea": 188,
+    "entradas": [],
+    "operaciones": [
+     "vigente"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "CodigoVerificacion",
+    "clase": true,
+    "linea": 144,
+    "entradas": [],
+    "operaciones": [
+     "huella",
+     "segundoFactor",
+     "token",
+     "esValido"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "CuentaCooperativa",
+    "clase": true,
+    "linea": 122,
+    "entradas": [],
+    "operaciones": [
+     "estaAprobada",
+     "numeroEnmascarado"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "Modulo",
+    "clase": true,
+    "linea": 85,
+    "entradas": [],
+    "operaciones": [
+     "esDeAdministracion"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "Rol",
+    "clase": true,
+    "linea": 15,
+    "entradas": [
+     "clave",
+     "nombre",
+     "descripcion",
+     "sistema",
+     "requiereSegundoFactor",
+     "alcanceGlobal",
+     "interfaz",
+     "disponibles",
+     "obligatorios"
+    ],
+    "operaciones": [
+     "crear",
+     "validarPermisos",
+     "asignarA"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "Sesion",
+    "clase": true,
+    "linea": 95,
+    "entradas": [],
+    "operaciones": [
+     "vencimiento",
+     "estaVigente"
+    ]
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "Usuario",
+    "clase": true,
+    "linea": 109,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "acceso.mjs",
+    "nombre": "publicUser",
+    "clase": false,
+    "linea": 240,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "clave.mjs",
+    "nombre": "hashPassword",
+    "clase": false,
+    "linea": 3,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "clave.mjs",
+    "nombre": "verifyPassword",
+    "clase": false,
+    "linea": 7,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "perfil.mjs",
+    "nombre": "PerfilPublico",
+    "clase": true,
+    "linea": 10,
+    "entradas": [],
+    "operaciones": [
+     "desde"
+    ]
+   }
+  ]
+ },
+ "administracion": {
+  "aplicacion": [
+   {
+    "archivo": "asesoria.mjs",
+    "nombre": "crearAsesoria",
+    "clase": false,
+    "linea": 14,
+    "entradas": [
+     "asesoria",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "parametros",
+     "saldo",
+     "personas"
+    ],
+    "operaciones": [
+     "catalogo",
+     "solicitar",
+     "bandeja",
+     "actualizar",
+     "convenios",
+     "sembrar"
+    ]
+   },
+   {
+    "archivo": "bitacora.mjs",
+    "nombre": "crearBitacora",
+    "clase": false,
+    "linea": 8,
+    "entradas": [
+     "bitacora"
+    ],
+    "operaciones": [
+     "buscar",
+     "opciones"
+    ]
+   },
+   {
+    "archivo": "configuracion.mjs",
+    "nombre": "crearConfiguracion",
+    "clase": false,
+    "linea": 17,
+    "entradas": [
+     "configuracion",
+     "transaccion",
+     "registrar"
+    ],
+    "operaciones": [
+     "leer",
+     "guardar"
+    ]
+   },
+   {
+    "archivo": "reportes.mjs",
+    "nombre": "crearReportes",
+    "clase": false,
+    "linea": 15,
+    "entradas": [
+     "fuentes",
+     "parametros",
+     "bitacora",
+     "asesoria",
+     "registrar"
+    ],
+    "operaciones": [
+     "indicadores",
+     "exportar",
+     "portadaGestor"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "asesoria-pg.mjs",
+    "nombre": "crearAsesoriaPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "productosActivos",
+     "productos",
+     "productoActivo",
+     "solicitudesDe",
+     "abierta",
+     "crear",
+     "buscar",
+     "conteos",
+     "nuevas",
+     "bloquear",
+     "actualizar",
+     "convenios",
+     "sembrarProducto",
+     "sembrarConvenio"
+    ]
+   },
+   {
+    "archivo": "bitacora-pg.mjs",
+    "nombre": "crearBitacoraPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "buscar",
+     "personas",
+     "acciones",
+     "recientes"
+    ]
+   },
+   {
+    "archivo": "configuracion-pg.mjs",
+    "nombre": "crearConfiguracionPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "visibles",
+     "bloquear",
+     "cambiar"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "asesoria.mjs",
+    "nombre": "rutasAsesoria",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "participante",
+     "current",
+     "esGestion",
+     "actorDe",
+     "asesoria"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /productos",
+     "POST /productos/solicitudes",
+     "GET /oportunidades",
+     "PATCH /oportunidades/:id",
+     "GET /convenios"
+    ]
+   },
+   {
+    "archivo": "bitacora.mjs",
+    "nombre": "rutasBitacora",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "admin",
+     "bitacora"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /actividad",
+     "GET /actividad/opciones"
+    ]
+   },
+   {
+    "archivo": "configuracion.mjs",
+    "nombre": "rutasConfiguracion",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "admin",
+     "actorDe",
+     "configuracion"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /configuracion",
+     "PUT /configuracion"
+    ]
+   },
+   {
+    "archivo": "indicadores.mjs",
+    "nombre": "rutasIndicadores",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "current",
+     "admin",
+     "actorDe",
+     "reportes"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /indicadores",
+     "GET /indicadores/exportar",
+     "GET /gestion/portada"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "oportunidades.mjs",
+    "nombre": "SolicitudContacto",
+    "clase": true,
+    "linea": 44,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "cambiarEstado"
+    ]
+   },
+   {
+    "archivo": "parametros.mjs",
+    "nombre": "ParametroGlobal",
+    "clase": true,
+    "linea": 3,
+    "entradas": [],
+    "operaciones": [
+     "actualizar"
+    ]
+   }
+  ]
+ },
+ "aprendizaje": {
+  "aplicacion": [
+   {
+    "archivo": "borradores-ia.mjs",
+    "nombre": "crearBorradoresIA",
+    "clase": false,
+    "linea": 57,
+    "entradas": [
+     "ia",
+     "fuentes",
+     "capacitaciones",
+     "cargarCapacitacion",
+     "leerArchivo",
+     "registrar"
+    ],
+    "operaciones": [
+     "estado",
+     "subirFuente",
+     "juego",
+     "trivia",
+     "taller",
+     "capacitacion"
+    ]
+   },
+   {
+    "archivo": "capacitaciones.mjs",
+    "nombre": "crearCapacitaciones",
+    "clase": false,
+    "linea": 42,
+    "entradas": [
+     "capacitaciones",
+     "transaccion",
+     "registrar",
+     "parametros",
+     "acreditar",
+     "personas",
+     "valoracionDe",
+     "certificadoPdf",
+     "codigoQr",
+     "sitio"
+    ],
+    "operaciones": [
+     "cargar",
+     "catalogo",
+     "ver",
+     "inscribirse",
+     "completarLeccion",
+     "crear",
+     "editar",
+     "cambiarEstado",
+     "agregarModulo",
+     "editarModulo",
+     "quitarModulo",
+     "agregarLeccion",
+     "quitarLeccion",
+     "agregarPregunta",
+     "quitarPregunta",
+     "intentar",
+     "certificados",
+     "pdf",
+     "qr",
+     "verificar"
+    ]
+   },
+   {
+    "archivo": "juegos.mjs",
+    "nombre": "crearJuegos",
+    "clase": false,
+    "linea": 15,
+    "entradas": [
+     "juegos",
+     "transaccion",
+     "registrar",
+     "parametros",
+     "acreditar",
+     "personas"
+    ],
+    "operaciones": [
+     "listar",
+     "ver",
+     "crear",
+     "editar",
+     "cambiarEstado",
+     "jugar",
+     "sembrar"
+    ]
+   },
+   {
+    "archivo": "talleres.mjs",
+    "nombre": "crearTalleres",
+    "clase": false,
+    "linea": 11,
+    "entradas": [
+     "talleres",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "acreditar",
+     "valoracionDe"
+    ],
+    "operaciones": [
+     "listar",
+     "ver",
+     "crear",
+     "editar",
+     "cancelar",
+     "inscribirse",
+     "anular",
+     "inscritos",
+     "asistencia",
+     "recordar"
+    ]
+   },
+   {
+    "archivo": "trivia.mjs",
+    "nombre": "crearTrivia",
+    "clase": false,
+    "linea": 16,
+    "entradas": [
+     "trivia",
+     "transaccion",
+     "registrar",
+     "parametros",
+     "acreditar",
+     "personas"
+    ],
+    "operaciones": [
+     "preguntas",
+     "guardarPregunta",
+     "activarPregunta",
+     "estado",
+     "empezar",
+     "responder",
+     "terminar",
+     "sembrar"
+    ]
+   },
+   {
+    "archivo": "valoraciones.mjs",
+    "nombre": "crearValoraciones",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "valoraciones"
+    ],
+    "operaciones": [
+     "responder",
+     "resumen",
+     "valoracionDe"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "capacitaciones-pg.mjs",
+    "nombre": "crearCapacitacionesPg",
+    "clase": false,
+    "linea": 4,
+    "entradas": [],
+    "operaciones": [
+     "completa",
+     "publicada",
+     "todas",
+     "catalogo",
+     "estudiantes",
+     "valorada",
+     "crear",
+     "editar",
+     "cambiarEstado",
+     "guardarGenerada",
+     "modulo",
+     "agregarModulo",
+     "editarModulo",
+     "quitarModulo",
+     "archivoExiste",
+     "agregarLeccion",
+     "quitarLeccion",
+     "agregarPregunta",
+     "quitarPregunta",
+     "inscripcion",
+     "inscribir",
+     "guardarAvance",
+     "registrarIntento",
+     "certificado",
+     "certificar",
+     "certificadosDe",
+     "certificadoDe",
+     "porCodigo"
+    ]
+   },
+   {
+    "archivo": "fuentes-ia-pg.mjs",
+    "nombre": "crearFuentesIAPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "olvidarAnteriores",
+     "guardar",
+     "de"
+    ]
+   },
+   {
+    "archivo": "juegos-pg.mjs",
+    "nombre": "crearJuegosPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "porId",
+     "todos",
+     "publicados",
+     "yaGano",
+     "crear",
+     "editar",
+     "cambiarEstado",
+     "sembrado",
+     "marcarSembrado",
+     "registrarPartida"
+    ]
+   },
+   {
+    "archivo": "reportes-pg.mjs",
+    "nombre": "crearReportesAprendizaje",
+    "clase": false,
+    "linea": 4,
+    "entradas": [],
+    "operaciones": [
+     "inscripcionesTaller",
+     "participacion",
+     "contenidos",
+     "recientes",
+     "proximosTalleres",
+     "participacionSemanal"
+    ]
+   },
+   {
+    "archivo": "talleres-pg.mjs",
+    "nombre": "crearTalleresPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "porId",
+     "inscritos",
+     "todos",
+     "delSocio",
+     "inscripcion",
+     "valoro",
+     "crear",
+     "editar",
+     "cancelar",
+     "inscribir",
+     "anular",
+     "listaDeInscritos",
+     "marcarAsistencia",
+     "publicadosEntre",
+     "inscritosIds"
+    ]
+   },
+   {
+    "archivo": "trivia-pg.mjs",
+    "nombre": "crearTriviaPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "preguntas",
+     "crearPregunta",
+     "editarPregunta",
+     "activarPregunta",
+     "activas",
+     "cuantasActivas",
+     "solucion",
+     "hayPreguntas",
+     "partidasDesde",
+     "historial",
+     "crearPartida",
+     "bloquearPartida",
+     "guardarRespuestas",
+     "terminar"
+    ]
+   },
+   {
+    "archivo": "valoraciones-pg.mjs",
+    "nombre": "crearValoracionesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "completoCapacitacion",
+     "asistioTaller",
+     "crear",
+     "todas",
+     "de"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "borradores-ia.mjs",
+    "nombre": "rutasBorradoresIA",
+    "clase": false,
+    "linea": 7,
+    "entradas": [
+     "route",
+     "gestor",
+     "actorDe",
+     "borradores",
+     "tiposFuente"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /ia/estado",
+     "POST /ia/fuentes",
+     "POST /ia/borradores/juego",
+     "POST /ia/borradores/trivia",
+     "POST /ia/borradores/taller",
+     "POST /ia/capacitaciones"
+    ]
+   },
+   {
+    "archivo": "capacitaciones.mjs",
+    "nombre": "rutasCapacitaciones",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "current",
+     "participante",
+     "gestor",
+     "esGestion",
+     "actorDe",
+     "capacitaciones"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /capacitaciones",
+     "GET /capacitaciones/:id",
+     "POST /capacitaciones/:id/inscripcion",
+     "POST /capacitaciones/:id/lecciones/:lid/completar",
+     "POST /capacitaciones",
+     "PUT /capacitaciones/:id",
+     "PATCH /capacitaciones/:id/estado",
+     "POST /capacitaciones/:id/modulos",
+     "PUT /capacitaciones/:id/modulos/:mid",
+     "DELETE /capacitaciones/:id/modulos/:mid",
+     "POST /capacitaciones/:id/materiales",
+     "DELETE /capacitaciones/:id/materiales/:mid",
+     "POST /capacitaciones/:id/preguntas",
+     "DELETE /capacitaciones/:id/preguntas/:pid",
+     "POST /capacitaciones/:id/intentos",
+     "GET /certificados",
+     "GET /certificados/:codigo/pdf",
+     "GET /certificados/:codigo/qr",
+     "GET /certificados/verificar/:codigo"
+    ]
+   },
+   {
+    "archivo": "juegos.mjs",
+    "nombre": "rutasJuegos",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "participante",
+     "gestor",
+     "actorDe",
+     "juegos"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /juegos",
+     "GET /juegos/:id",
+     "POST /juegos",
+     "PUT /juegos/:id",
+     "PATCH /juegos/:id/estado",
+     "POST /juegos/:id/partidas"
+    ]
+   },
+   {
+    "archivo": "talleres.mjs",
+    "nombre": "rutasTalleres",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "current",
+     "participante",
+     "gestor",
+     "esGestion",
+     "actorDe",
+     "talleres"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /talleres",
+     "GET /talleres/:id",
+     "POST /talleres",
+     "PUT /talleres/:id",
+     "PATCH /talleres/:id/cancelar",
+     "POST /talleres/:id/inscripcion",
+     "DELETE /talleres/:id/inscripcion",
+     "GET /talleres/:id/inscritos",
+     "PUT /talleres/:id/asistencia"
+    ]
+   },
+   {
+    "archivo": "trivia.mjs",
+    "nombre": "rutasTrivia",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "participante",
+     "gestor",
+     "actorDe",
+     "trivia"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /trivia/preguntas",
+     "POST /trivia/preguntas",
+     "PUT /trivia/preguntas/:id",
+     "PATCH /trivia/preguntas/:id/estado",
+     "GET /trivia/estado",
+     "POST /trivia/partidas",
+     "POST /trivia/partidas/:id/respuestas",
+     "POST /trivia/partidas/:id/fin"
+    ]
+   },
+   {
+    "archivo": "valoraciones.mjs",
+    "nombre": "rutasValoraciones",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "participante",
+     "gestor",
+     "valoraciones"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "POST /valoraciones",
+     "GET /valoraciones/resumen"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "Capacitacion",
+    "clase": true,
+    "linea": 89,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "validarModulo",
+     "validarMaterial",
+     "validarPregunta",
+     "faltantesParaPublicar"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "Certificado",
+    "clase": true,
+    "linea": 206,
+    "entradas": [],
+    "operaciones": [
+     "codigo"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "Evaluacion",
+    "clase": true,
+    "linea": 182,
+    "entradas": [],
+    "operaciones": [
+     "calificar"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "PartidaTrivia",
+    "clase": true,
+    "linea": 41,
+    "entradas": [],
+    "operaciones": [
+     "puntos",
+     "aTiempo"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "PreguntaTrivia",
+    "clase": true,
+    "linea": 24,
+    "entradas": [],
+    "operaciones": [
+     "validar"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "Taller",
+    "clase": true,
+    "linea": 217,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "puedeAnular",
+     "puedeMarcarAsistencia"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "Valoracion",
+    "clase": true,
+    "linea": 265,
+    "entradas": [],
+    "operaciones": [
+     "validar"
+    ]
+   },
+   {
+    "archivo": "aprendizaje.mjs",
+    "nombre": "validarPortada",
+    "clase": false,
+    "linea": 74,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "barajar.mjs",
+    "nombre": "barajar",
+    "clase": false,
+    "linea": 3,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "juegos.mjs",
+    "nombre": "Juego",
+    "clase": true,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "validarPublicacion",
+     "corregir",
+     "puntos"
+    ]
+   }
+  ]
+ },
+ "comunidad": {
+  "aplicacion": [
+   {
+    "archivo": "moderacion-previa.mjs",
+    "nombre": "crearModeracionPrevia",
+    "clase": false,
+    "linea": 11,
+    "entradas": [
+     "parametros",
+     "registrar"
+    ],
+    "operaciones": [
+     "()"
+    ]
+   },
+   {
+    "archivo": "moderacion.mjs",
+    "nombre": "crearModeracion",
+    "clase": false,
+    "linea": 17,
+    "entradas": [
+     "muro",
+     "transaccion",
+     "registrar",
+     "auditar",
+     "notificar"
+    ],
+    "operaciones": [
+     "reportar",
+     "pendientes",
+     "decidir"
+    ]
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "crearLectura",
+    "clase": false,
+    "linea": 33,
+    "entradas": [],
+    "operaciones": [
+     "leer",
+     "activo"
+    ]
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "crearMuro",
+    "clase": false,
+    "linea": 50,
+    "entradas": [
+     "muro",
+     "moderar",
+     "transaccion",
+     "registrar",
+     "imagenPropia",
+     "guardarArchivo",
+     "esGestion"
+    ],
+    "operaciones": [
+     "listar",
+     "tendencias",
+     "publicar",
+     "subirImagen",
+     "editar",
+     "eliminar",
+     "fijar",
+     "comentarios",
+     "comentar",
+     "reaccionar",
+     "sembrar"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "muro-pg.mjs",
+    "nombre": "crearMuroPg",
+    "clase": false,
+    "linea": 8,
+    "entradas": [],
+    "operaciones": [
+     "listar",
+     "oficialesDesde",
+     "vista",
+     "crear",
+     "editar",
+     "otrasFijadas",
+     "fijar",
+     "hayPublicaciones",
+     "primerGestor",
+     "porId",
+     "cambiarEstado",
+     "comentarios",
+     "comentar",
+     "reaccionar",
+     "reportar",
+     "cerrarReportes",
+     "porModerar"
+    ]
+   },
+   {
+    "archivo": "reportes-pg.mjs",
+    "nombre": "crearReportesComunidad",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "publicacionesOficiales",
+     "porModerar",
+     "recientes"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "muro.mjs",
+    "nombre": "rutasMuro",
+    "clase": false,
+    "linea": 9,
+    "entradas": [
+     "route",
+     "rate",
+     "current",
+     "admin",
+     "actorDe",
+     "esGestion",
+     "moderar",
+     "muro",
+     "moderacion"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "POST /comunidad/validar",
+     "GET /muro",
+     "GET /muro/tendencias",
+     "POST /muro",
+     "POST /muro/imagenes",
+     "PUT /muro/:id",
+     "DELETE /muro/:id",
+     "PUT /muro/:id/fijar",
+     "GET /muro/:id/comentarios",
+     "POST /muro/:id/comentarios",
+     "DELETE /muro/comentarios/:id",
+     "PUT /muro/:id/reaccion",
+     "POST /muro/comentarios/:id/reportes",
+     "POST /muro/:id/reportes",
+     "GET /moderacion",
+     "PATCH /moderacion/:tipo/:id"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "moderacion.mjs",
+    "nombre": "FiltroContenido",
+    "clase": true,
+    "linea": 98,
+    "entradas": [],
+    "operaciones": [
+     "terminosDe",
+     "revisar"
+    ]
+   },
+   {
+    "archivo": "moderacion.mjs",
+    "nombre": "palabrasDe",
+    "clase": false,
+    "linea": 45,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "diasDeFijacion",
+    "clase": false,
+    "linea": 27,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "firma",
+    "clase": false,
+    "linea": 38,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "motivoDe",
+    "clase": false,
+    "linea": 33,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "muro.mjs",
+    "nombre": "tipoDeImagen",
+    "clase": false,
+    "linea": 19,
+    "entradas": [],
+    "operaciones": []
+   }
+  ]
+ },
+ "puntos": {
+  "aplicacion": [
+   {
+    "archivo": "acreditacion.mjs",
+    "nombre": "crearAcreditacion",
+    "clase": false,
+    "linea": 9,
+    "entradas": [
+     "movimientos",
+     "parametros",
+     "notificar",
+     "temporadaDe"
+    ],
+    "operaciones": [
+     "registrar"
+    ]
+   },
+   {
+    "archivo": "logros.mjs",
+    "nombre": "crearLogros",
+    "clase": false,
+    "linea": 11,
+    "entradas": [
+     "logros",
+     "movimientos",
+     "transaccion",
+     "registrar",
+     "evaluarRetos"
+    ],
+    "operaciones": [
+     "insignias",
+     "crearInsignia",
+     "activarInsignia",
+     "retosParaGestion",
+     "retosDe",
+     "crearReto",
+     "editarReto",
+     "finalizarReto",
+     "sembrar"
+    ]
+   },
+   {
+    "archivo": "premios.mjs",
+    "nombre": "crearPremios",
+    "clase": false,
+    "linea": 18,
+    "entradas": [
+     "premios",
+     "movimientos",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "personas",
+     "saldo",
+     "imagenPropia"
+    ],
+    "operaciones": [
+     "catalogoDeGestion",
+     "catalogoDe",
+     "crear",
+     "editar",
+     "activar",
+     "canjear",
+     "canjesDe",
+     "canjes",
+     "avanzarCanje",
+     "marcarFavorito",
+     "elegirMeta",
+     "avisarMetas",
+     "sembrar"
+    ]
+   },
+   {
+    "archivo": "puntos.mjs",
+    "nombre": "crearConsultaPuntos",
+    "clase": false,
+    "linea": 17,
+    "entradas": [
+     "movimientos",
+     "logros",
+     "parametros",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "personas",
+     "saldo",
+     "recalcular",
+     "temporadas"
+    ],
+    "operaciones": [
+     "historial",
+     "resumen",
+     "niveles",
+     "cambiarNiveles",
+     "ranking",
+     "temporadas",
+     "ajustar"
+    ]
+   },
+   {
+    "archivo": "saldo.mjs",
+    "nombre": "crearSaldo",
+    "clase": false,
+    "linea": 11,
+    "entradas": [
+     "movimientos",
+     "logros",
+     "notificar",
+     "acreditacion",
+     "temporadas"
+    ],
+    "operaciones": [
+     "saldo",
+     "evaluarRetos",
+     "acreditar",
+     "recalcular",
+     "acreditarReferido"
+    ]
+   },
+   {
+    "archivo": "tareas.mjs",
+    "nombre": "crearTareasPuntos",
+    "clase": false,
+    "linea": 10,
+    "entradas": [
+     "movimientos",
+     "logros",
+     "notificar",
+     "auditar",
+     "temporadas"
+    ],
+    "operaciones": [
+     "revisar"
+    ]
+   },
+   {
+    "archivo": "temporadas.mjs",
+    "nombre": "crearTemporadas",
+    "clase": false,
+    "linea": 9,
+    "entradas": [
+     "temporadas",
+     "movimientos",
+     "parametros",
+     "auditar"
+    ],
+    "operaciones": [
+     "vigente",
+     "listar"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "logros-pg.mjs",
+    "nombre": "crearLogrosPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "niveles",
+     "reemplazarNiveles",
+     "hayNiveles",
+     "hayInsignias",
+     "insignias",
+     "insigniasDe",
+     "crearInsignia",
+     "activarInsignia",
+     "insigniasPendientes",
+     "otorgarInsignia",
+     "retos",
+     "retosActivos",
+     "retosEnCurso",
+     "retosPorCumplir",
+     "crearReto",
+     "editarReto",
+     "finalizarReto",
+     "cumplirReto",
+     "participacion"
+    ]
+   },
+   {
+    "archivo": "movimientos-pg.mjs",
+    "nombre": "crearMovimientosPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "agregar",
+     "saldo",
+     "historial",
+     "contar",
+     "ranking",
+     "conSaldo",
+     "avanceDeReto",
+     "asignarTemporada",
+     "total",
+     "resumen"
+    ]
+   },
+   {
+    "archivo": "premios-pg.mjs",
+    "nombre": "crearPremiosPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "hayPremios",
+     "premio",
+     "catalogoCompleto",
+     "disponibles",
+     "crear",
+     "editar",
+     "activar",
+     "descontarStock",
+     "crearCanje",
+     "canjeParaCambiar",
+     "cambiarEstado",
+     "canjesDe",
+     "canjes",
+     "porEntregar",
+     "contarFavoritos",
+     "guardarFavorito",
+     "quitarFavorito",
+     "meta",
+     "elegirMeta",
+     "quitarMeta",
+     "metasSinAvisar",
+     "marcarMetaAvisada"
+    ]
+   },
+   {
+    "archivo": "temporadas-pg.mjs",
+    "nombre": "crearTemporadasPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "abierta",
+     "abrir",
+     "cerrar",
+     "listar"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "logros.mjs",
+    "nombre": "rutasLogros",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "logros",
+     "admin",
+     "gestor",
+     "current",
+     "esGestion",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /insignias",
+     "POST /insignias",
+     "PATCH /insignias/:id",
+     "GET /retos",
+     "POST /retos",
+     "PUT /retos/:id",
+     "PATCH /retos/:id/finalizar"
+    ]
+   },
+   {
+    "archivo": "puntos.mjs",
+    "nombre": "rutasPuntos",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "puntos",
+     "current",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /puntos",
+     "GET /puntos/resumen",
+     "GET /niveles",
+     "PUT /niveles",
+     "GET /ranking",
+     "GET /temporadas",
+     "POST /usuarios/:id/ajuste-puntos"
+    ]
+   },
+   {
+    "archivo": "recompensas.mjs",
+    "nombre": "rutasRecompensas",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "premios",
+     "participante",
+     "current",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /recompensas",
+     "POST /premios",
+     "PUT /premios/:id",
+     "PATCH /premios/:id/estado",
+     "POST /premios/:id/canje",
+     "GET /canjes/mios",
+     "GET /canjes",
+     "PATCH /canjes/:id",
+     "PUT /premios/:id/favorito",
+     "PUT /recompensas/meta"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "gamificacion.mjs",
+    "nombre": "AjustePuntos",
+    "clase": true,
+    "linea": 102,
+    "entradas": [],
+    "operaciones": [
+     "validar"
+    ]
+   },
+   {
+    "archivo": "gamificacion.mjs",
+    "nombre": "EscalaNiveles",
+    "clase": true,
+    "linea": 60,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "nivelDe"
+    ]
+   },
+   {
+    "archivo": "gamificacion.mjs",
+    "nombre": "Insignia",
+    "clase": true,
+    "linea": 132,
+    "entradas": [],
+    "operaciones": [
+     "validar"
+    ]
+   },
+   {
+    "archivo": "gamificacion.mjs",
+    "nombre": "Reto",
+    "clase": true,
+    "linea": 126,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "avance"
+    ]
+   },
+   {
+    "archivo": "gamificacion.mjs",
+    "nombre": "TemporadaPuntos",
+    "clase": true,
+    "linea": 27,
+    "entradas": [],
+    "operaciones": [
+     "validarMeses",
+     "sumarMeses",
+     "periodo",
+     "diasRestantes"
+    ]
+   },
+   {
+    "archivo": "movimientos.mjs",
+    "nombre": "MovimientoPuntos",
+    "clase": true,
+    "linea": 39,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "movimientos.mjs",
+    "nombre": "SaldoPuntos",
+    "clase": true,
+    "linea": 23,
+    "entradas": [],
+    "operaciones": []
+   },
+   {
+    "archivo": "recompensas.mjs",
+    "nombre": "Canje",
+    "clase": true,
+    "linea": 27,
+    "entradas": [],
+    "operaciones": [
+     "codigo",
+     "comprobar",
+     "avanzar"
+    ]
+   },
+   {
+    "archivo": "recompensas.mjs",
+    "nombre": "Premio",
+    "clase": true,
+    "linea": 1,
+    "entradas": [],
+    "operaciones": [
+     "validar"
+    ]
+   },
+   {
+    "archivo": "recompensas.mjs",
+    "nombre": "faltantes",
+    "clase": false,
+    "linea": 48,
+    "entradas": [],
+    "operaciones": []
+   }
+  ]
+ },
+ "referidos": {
+  "aplicacion": [
+   {
+    "archivo": "apertura.mjs",
+    "nombre": "crearApertura",
+    "clase": false,
+    "linea": 10,
+    "entradas": [
+     "cooperativa",
+     "validaciones",
+     "validacion",
+     "registrar",
+     "esParticipante"
+    ],
+    "operaciones": [
+     "opciones",
+     "consultar",
+     "solicitar",
+     "verificaciones",
+     "verificarAhora"
+    ]
+   },
+   {
+    "archivo": "campanias.mjs",
+    "nombre": "crearCampanias",
+    "clase": false,
+    "linea": 12,
+    "entradas": [
+     "campanias",
+     "transaccion",
+     "registrar",
+     "auditar"
+    ],
+    "operaciones": [
+     "listar",
+     "crear",
+     "actualizar",
+     "cambiarEstado",
+     "vigentes",
+     "vigenteEn",
+     "finalizarVencidas"
+    ]
+   },
+   {
+    "archivo": "invitaciones.mjs",
+    "nombre": "crearInvitaciones",
+    "clase": false,
+    "linea": 12,
+    "entradas": [
+     "referidos",
+     "personas",
+     "baseClientes",
+     "parametros",
+     "registrar",
+     "notificar",
+     "guardarCorreo",
+     "campaniaVigente",
+     "urlInfoApertura"
+    ],
+    "operaciones": [
+     "enviarEnlaceApertura",
+     "exigirNoCliente",
+     "generarCodigo",
+     "asociarAlRegistrarse"
+    ]
+   },
+   {
+    "archivo": "referidos.mjs",
+    "nombre": "crearReferidos",
+    "clase": false,
+    "linea": 23,
+    "entradas": [
+     "referidos",
+     "personas",
+     "validacion",
+     "transaccion",
+     "registrar",
+     "notificar",
+     "generarCodigo",
+     "exigirNoCliente",
+     "participa",
+     "esParticipante"
+    ],
+    "operaciones": [
+     "listar",
+     "exportar",
+     "codigoDe",
+     "registrar",
+     "corregir",
+     "darDeBaja",
+     "asociables",
+     "asociar",
+     "aceptarInvitacion",
+     "miInvitacion",
+     "detalle"
+    ]
+   },
+   {
+    "archivo": "validacion.mjs",
+    "nombre": "ValidacionAutomatica",
+    "clase": true,
+    "linea": 16,
+    "entradas": [],
+    "operaciones": [
+     "parametroNumero",
+     "solicitar",
+     "ultimaDe",
+     "pendienteDe",
+     "pendientes",
+     "validarCuenta",
+     "reconocer",
+     "aplicarConsulta",
+     "alCambiarUsuario",
+     "reevaluarReferidosDe",
+     "reevaluarReferido",
+     "procesarPendientes",
+     "verificarSiCorresponde",
+     "verificarConCooperativa"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "campanias-pg.mjs",
+    "nombre": "crearCampaniasPg",
+    "clase": false,
+    "linea": 4,
+    "entradas": [],
+    "operaciones": [
+     "listar",
+     "reservar",
+     "otrasActivas",
+     "vigentes",
+     "crear",
+     "guardarDatos",
+     "guardarEstado",
+     "finalizarVencidas",
+     "avisar"
+    ]
+   },
+   {
+    "archivo": "referidos-pg.mjs",
+    "nombre": "crearReferidosPg",
+    "clase": false,
+    "linea": 10,
+    "entradas": [
+     "cifrar",
+     "correoIndice",
+     "claveCorreo"
+    ],
+    "operaciones": [
+     "listar",
+     "paraContacto",
+     "porEstado",
+     "opciones",
+     "porId",
+     "deInvitado",
+     "previo",
+     "activoPorCorreo",
+     "yaReferidos",
+     "crear",
+     "asociar",
+     "corregir",
+     "darDeBaja",
+     "abierto",
+     "abiertosDe",
+     "porEvaluar",
+     "personasEnRevision",
+     "tieneOtroExitoso",
+     "guardarResultado"
+    ]
+   },
+   {
+    "archivo": "reportes-pg.mjs",
+    "nombre": "crearReportesReferidos",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "resumen",
+     "registradosEntre",
+     "incidenciasTecnicas",
+     "campaniasActivas"
+    ]
+   },
+   {
+    "archivo": "validaciones-pg.mjs",
+    "nombre": "crearValidacionesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "solicitar",
+     "ultimaDe",
+     "pendienteDe",
+     "pendiente",
+     "pendientes",
+     "porReintentar",
+     "guardarResultado",
+     "verificacionDesde",
+     "guardarVerificacion",
+     "ultimasVerificaciones"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "apertura.mjs",
+    "nombre": "rutasApertura",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "rate",
+     "apertura",
+     "current",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /apertura/opciones",
+     "POST /apertura/solicitudes",
+     "GET /apertura/solicitudes/:id",
+     "GET /cooperativa/verificaciones",
+     "POST /cooperativa/verificaciones"
+    ]
+   },
+   {
+    "archivo": "campanias.mjs",
+    "nombre": "rutasCampanias",
+    "clase": false,
+    "linea": 4,
+    "entradas": [
+     "route",
+     "campanias",
+     "current",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /campanias",
+     "POST /campanias",
+     "PUT /campanias/:id",
+     "PATCH /campanias/:id/estado",
+     "GET /campanias/vigentes"
+    ]
+   },
+   {
+    "archivo": "referidos.mjs",
+    "nombre": "rutasReferidos",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "rate",
+     "referidos",
+     "current",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /referidos",
+     "GET /referidos/exportar",
+     "POST /referidos/mi-codigo",
+     "POST /referidos",
+     "PATCH /referidos/:id",
+     "PATCH /referidos/:id/dictamen",
+     "PATCH /referidos/:id/baja",
+     "GET /referidos/asociables",
+     "POST /referidos/asociar",
+     "POST /referidos/aceptar-invitacion",
+     "GET /mi-invitacion",
+     "GET /referidos/:id"
+    ]
+   }
+  ],
+  "dominio": [
+   {
+    "archivo": "campanias.mjs",
+    "nombre": "Campania",
+    "clase": true,
+    "linea": 8,
+    "entradas": [],
+    "operaciones": [
+     "validar",
+     "exigirEditable",
+     "cambiarEstado",
+     "superponeCon",
+     "vistaSocio"
+    ]
+   },
+   {
+    "archivo": "referidos.mjs",
+    "nombre": "CodigoReferido",
+    "clase": true,
+    "linea": 4,
+    "entradas": [],
+    "operaciones": [
+     "generar",
+     "enlace"
+    ]
+   },
+   {
+    "archivo": "referidos.mjs",
+    "nombre": "Referido",
+    "clase": true,
+    "linea": 4,
+    "entradas": [
+     "nombre"
+    ],
+    "operaciones": [
+     "abierto",
+     "nombreDePila",
+     "editablePorSocio",
+     "progreso",
+     "consultaSocio",
+     "consultaInvitado",
+     "consultaAdmin"
+    ]
+   },
+   {
+    "archivo": "turnos.mjs",
+    "nombre": "TurnosVerificacion",
+    "clase": true,
+    "linea": 6,
+    "entradas": [],
+    "operaciones": [
+     "cercanos",
+     "ultimo",
+     "proximo"
+    ]
+   },
+   {
+    "archivo": "validacion.mjs",
+    "nombre": "ReglaCuentaInstitucional",
+    "clase": true,
+    "linea": 61,
+    "entradas": [],
+    "operaciones": [
+     "evaluar"
+    ]
+   },
+   {
+    "archivo": "validacion.mjs",
+    "nombre": "ReglaReferido",
+    "clase": true,
+    "linea": 102,
+    "entradas": [],
+    "operaciones": [
+     "evaluar"
+    ]
+   },
+   {
+    "archivo": "validacion.mjs",
+    "nombre": "ResultadoValidacion",
+    "clase": true,
+    "linea": 29,
+    "entradas": [],
+    "operaciones": [
+     "aprobado",
+     "pendiente",
+     "rechazado",
+     "referido",
+     "esFinal",
+     "reintentar"
+    ]
+   }
+  ]
+ },
+ "sistema": {
+  "aplicacion": [
+   {
+    "archivo": "archivos.mjs",
+    "nombre": "crearArchivos",
+    "clase": false,
+    "linea": 11,
+    "entradas": [
+     "archivos",
+     "almacenamiento",
+     "registrar"
+    ],
+    "operaciones": [
+     "guardar",
+     "imagenPropia",
+     "subir",
+     "abrir"
+    ]
+   },
+   {
+    "archivo": "correos.mjs",
+    "nombre": "crearEntregaCorreos",
+    "clase": false,
+    "linea": 17,
+    "entradas": [
+     "bandeja",
+     "personas",
+     "notificar",
+     "registrar",
+     "transaccion"
+    ],
+    "operaciones": [
+     "estado",
+     "reenviar",
+     "avisarFallos"
+    ]
+   },
+   {
+    "archivo": "inicio.mjs",
+    "nombre": "crearInicio",
+    "clase": false,
+    "linea": 10,
+    "entradas": [
+     "notificaciones",
+     "parametros",
+     "puntos",
+     "referidos",
+     "demo"
+    ],
+    "operaciones": [
+     "resumen",
+     "socio",
+     "ayuda"
+    ]
+   },
+   {
+    "archivo": "notificaciones.mjs",
+    "nombre": "crearNotificaciones",
+    "clase": false,
+    "linea": 8,
+    "entradas": [
+     "notificaciones"
+    ],
+    "operaciones": [
+     "ultimas",
+     "bandeja",
+     "leer",
+     "leerTodas"
+    ]
+   }
+  ],
+  "repositorios": [
+   {
+    "archivo": "archivos-pg.mjs",
+    "nombre": "crearArchivosPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "crear",
+     "porId"
+    ]
+   },
+   {
+    "archivo": "estado-pg.mjs",
+    "nombre": "crearEstadoPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "comprobar"
+    ]
+   },
+   {
+    "archivo": "notificaciones-pg.mjs",
+    "nombre": "crearNotificacionesPg",
+    "clase": false,
+    "linea": 2,
+    "entradas": [],
+    "operaciones": [
+     "ultimas",
+     "conteos",
+     "listar",
+     "marcarLeida",
+     "marcarTodas"
+    ]
+   }
+  ],
+  "rutas": [
+   {
+    "archivo": "archivos.mjs",
+    "nombre": "rutasArchivos",
+    "clase": false,
+    "linea": 6,
+    "entradas": [
+     "route",
+     "current",
+     "gestor",
+     "actorDe",
+     "archivos"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "POST /archivos",
+     "GET /archivos/:id"
+    ]
+   },
+   {
+    "archivo": "correos.mjs",
+    "nombre": "rutasCorreos",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "admin",
+     "actorDe",
+     "correos"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /correos/estado",
+     "POST /correos/reenviar"
+    ]
+   },
+   {
+    "archivo": "inicio.mjs",
+    "nombre": "rutasInicio",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "current",
+     "inicio",
+     "estado"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /health",
+     "GET /overview",
+     "GET /inicio",
+     "GET /ayuda"
+    ]
+   },
+   {
+    "archivo": "notificaciones.mjs",
+    "nombre": "rutasNotificaciones",
+    "clase": false,
+    "linea": 5,
+    "entradas": [
+     "route",
+     "current",
+     "readToken",
+     "avisosEnVivo",
+     "notificaciones"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /notificaciones",
+     "GET /notificaciones/bandeja",
+     "GET /notificaciones/eventos",
+     "PATCH /notificaciones/:id/leer",
+     "PATCH /notificaciones/leer"
+    ]
+   }
+  ],
+  "dominio": []
+ }
+}

@@ -23,12 +23,12 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/puntos?pagina` | módulo `puntos` | `{disponible, acumulado, valorPunto, items[20], total, pagina, porPagina}` |
-| PUT | `/api/configuracion` | administrador + `configuracion` | ya existente; acepta `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto`, `valorPunto` |
+| GET | `/api/v1/puntos?pagina` | módulo `puntos` | `{disponible, acumulado, valorPunto, items[20], total, pagina, porPagina}` |
+| PUT | `/api/v1/configuracion` | administrador + `configuracion` | ya existente; acepta `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto`, `valorPunto` |
 
 ## 4. Dominio
 
-`SaldoPuntos` y `ETIQUETAS_ACTIVIDAD` en `dominio/administracion.mjs`. `AcreditacionPuntos.registrar()` guarda el detalle
+`SaldoPuntos` y `ETIQUETAS_ACTIVIDAD` en `backend/src/modulos/puntos/dominio/movimientos.mjs`. `acreditacion.registrar()` (`backend/src/modulos/puntos/aplicacion/acreditacion.mjs`) guarda el detalle
 y la campaña y notifica con clave única (`puntos:<clave del movimiento>`).
 
 ## 5. Frontend

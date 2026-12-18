@@ -39,7 +39,7 @@ la cantidad. Los puntos tienen que cuadrar siempre con sus movimientos (RNF-20).
 
 | ID | Requisito | Dado | Cuando | Entonces |
 | -- | --------- | ---- | ------ | -------- |
-| CA-01 | HU-020 · RF-11-2 | un socio con referidos | abre Referidos | ve 10 por página con **nombre de pila**, fecha y estado (Pendiente, Aprobado o Rechazado) |
+| CA-01 | HU-020 · RF-11-2 | un socio con referidos | abre Referidos | ve 10 por página con **nombre de pila**, fecha y estado (Inicial, En revisión de cuenta, Exitoso o Rechazado; nombres vigentes desde el 2026-12-15) |
 | CA-02 | HU-020 · RF-39-1 | la lista o un aviso del socio | se muestra | nunca incluye apellidos, correo ni celular del referido |
 | CA-03 | HU-020 · RF-39 | un cambio automático de estado | se confirma | el socio recibe un solo aviso en máximo 5 s, sin datos personales ajenos |
 | CA-04 | HU-020 | la consulta periódica de avisos | se hace | no renueva la sesión (la inactividad de 15 min sigue contando) |

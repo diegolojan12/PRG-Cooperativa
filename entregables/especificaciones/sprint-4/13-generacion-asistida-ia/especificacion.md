@@ -5,7 +5,7 @@
 | Sprint | 4 (planificada para el 5; se adelantó) |
 | Historias | HU-070 |
 | Épicas | EPI-12 |
-| Casos de uso | Por asignar (apoya a CU-24, CU-25 y CU-26) |
+| Casos de uso | CU-43 Generar contenido con asistencia de IA (43.1, 43.2; apoya a CU-24, CU-25 y CU-26) |
 | Requisitos | UR-58 · RF-57, RF-57-1 a RF-57-5 · RF-19, RF-21, RF-23, RF-56 · RNF-27, RNF-28 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |

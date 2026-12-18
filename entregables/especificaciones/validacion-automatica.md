@@ -9,18 +9,20 @@ La revisión quedó implementada y probada contra PostgreSQL. Lo que falta depen
 | Pieza | Dónde | Requisitos |
 | --- | --- | --- |
 | Interfaz única de acceso a datos institucionales; réplica autorizada por corte con vigencia configurable (`fuenteVigenciaHoras`, 24 h) | `backend/src/infraestructura/fuente-institucional.mjs` · `npm run db:replica -- <corte.csv> <referencia> [fechaCorte]` | RF-50-1, RNF-23, RNF-24 |
-| Reglas de la cuenta (existencia, tipo, titular por correo confirmado, condición habilitada) y del referido (registro activo, correo confirmado, cuenta aprobada, relación única, sin autorreferencia por titular) | `backend/src/dominio/validacion.mjs` (`ReglaCuentaInstitucional`, `ReglaReferido`) | RF-05-4, RF-11-4, RF-50 |
+| Reglas de la cuenta (existencia, tipo, titular por correo confirmado, condición habilitada) y del referido (registro activo, correo confirmado, cuenta aprobada, relación única, sin autorreferencia por titular) | `backend/src/modulos/referidos/dominio/validacion.mjs` (`ReglaCuentaInstitucional`, `ReglaReferido`) | RF-05-4, RF-11-4, RF-50 |
 | Solicitudes, intentos, causa (requisito, técnica o incumplimiento), versión de regla, fuente y siguiente reintento; una pendiente por usuario | Tabla `ValidacionCuenta` (`backend/migraciones/sprint3.sql`) | RF-05-3, RF-05-6, RF-50-2, RNF-08 |
 | Reintento cada 5 minutos (`reintentoValidacionMinutos`) y reanudación al reiniciar | `ValidacionAutomatica.procesarPendientes()`, ejecutado al iniciar y cada minuto | RF-50-2, RNF-07, RNF-09 |
 | Aprobación del referido, créditos a ambas partes y avisos en una transacción, con claves únicas | `ValidacionAutomatica.reevaluarReferido()` · índices `referido_usuario_aprobado` y `notificacion_clave` | RF-12-2, RF-39-2, RNF-20 |
 | Bitácora con origen Sistema, estados, causa, intento, regla y referencia y fecha de la fuente, sin número de cuenta | `Actividad` (`Validación automática de cuenta` / `de referido`) | RF-42-1, RNF-13 |
-| Sin dictamen manual: `PATCH /api/usuarios/:id/cuenta` y `PATCH /api/referidos/:id/dictamen` responden 403 | `backend/src/api.mjs` · pantallas Usuarios y Referidos solo consultan | RNF-12, UR-08, UR-16 |
+| Sin dictamen manual: `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen` responden 403 | `backend/src/modulos/accesos/rutas/usuarios.mjs` y `backend/src/modulos/referidos/rutas/referidos.mjs` · pantallas Usuarios y Referidos solo consultan | RNF-12, UR-08, UR-16 |
 
-Decisión pendiente de confirmar (P-01 de la [cuenta de la Cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md)): como el registro no pide cédula, la titularidad se reconoce cuando el correo que la Cooperativa tiene registrado para la cuenta coincide con el correo de SUMA **ya confirmado**. No se usa el nombre ni el celular (que SUMA no verifica). Si la Cooperativa entrega otro identificador verificable, solo cambia `ReglaCuentaInstitucional` y el adaptador de la fuente.
+**Actualización · 2026-12-15 (P-01 de la [cuenta de la Cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md)).** El registro ahora pide la **cédula**. SUMA la consulta en la API de la Cooperativa (simulada) a las 8, 12, 16 y 20 horas y la persona pasa de referido a socio cuando tiene una cuenta activa. Además de la cédula debe coincidir el correo **ya confirmado** o el celular; el nombre no se usa. Sustituye el reconocimiento solo por correo. Las cuentas vinculadas a mano siguen validándose contra la réplica por correo confirmado. Contrato, reglas y demostración: [API-COOPERATIVA.md](../../docs/API-COOPERATIVA.md); pruebas: `backend/test/cooperativa.test.mjs`.
 
 Sin un corte cargado, toda solicitud queda Pendiente con causa técnica y reintento: el sistema nunca inventa registros ni aprueba sin evidencia. `backend/scripts/replica-demo.csv` es un corte ficticio solo para el laboratorio.
 
 Pruebas: `HU-015 / HU-016 / RF-06 / RF-50…`, `RF-11-4 / RF-12-2…` y `RF-11: vinculación…` en `backend/test/sprint.test.mjs`; `RF-11-4: autorreferencia…`, `RNF-20: una falla al acreditar revierte…` y `RF-50 / RNF-07 / RNF-09…` en `backend/test/sprint3.test.mjs`. Pendiente: mediciones con 500 y 1 000 usuarios (RNF-01, RNF-02) y adaptar secuencias y actividades del modelo EA.
+
+**Actualización · 2026-12-17.** La validación quedó en el módulo hexagonal `referidos`: reglas en `dominio/`, orquestación en `aplicacion/validacion.mjs`, SQL en `repositorios/validaciones-pg.mjs` y las fuentes (`CooperativaApi`, `FuenteInstitucional`) detrás de puertos en `backend/src/infraestructura/`. Los estados del referido son Inicial, En revisión de cuenta, Exitoso y Rechazado; donde este documento dice «Pendiente» se entienden los dos primeros.
 
 ## Alcance y fuente de datos
 

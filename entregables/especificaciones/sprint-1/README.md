@@ -61,7 +61,7 @@ CA-18 de sesión cuenta con prueba automatizada en `backend/test/correo.test.mjs
 
 - [`docs/SPRINT1-HU-001-002-003.md`](../../../docs/SPRINT1-HU-001-002-003.md) — análisis de HU-001 a HU-003 y del diagrama de clases.
 - [`docs/CORRECCIONES-AUDITORIA-SPRINT1.md`](../../../docs/CORRECCIONES-AUDITORIA-SPRINT1.md) — estado de las brechas G01–G24.
-- [`docs/LABORATORIO.md`](../../../docs/LABORATORIO.md) — cómo ejecutar la plataforma y montar el laboratorio de 3 PC.
+- [`docs/LABORATORIO.md`](../../../docs/LABORATORIO.md) — cómo ejecutar la plataforma y instalarla en varios equipos.
 
 ## Referencias vigentes
 

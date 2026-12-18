@@ -9,7 +9,7 @@ Aplicar [la revisión de validación automática](../../validacion-automatica.md
 1. Implementar un servicio interno de validación con acceso institucional de solo lectura o réplica autorizada y vigente. Comprobar identidad institucional, cuenta, condición habilitada y unicidad; no usar datos autodeclarados como prueba.
 2. Persistir solicitud, intentos, causa, resultado, fuente, versión de regla y próximo reintento. Las fallas técnicas conservan Pendiente y se reintentan cada 5 minutos; requisitos no completados disparan reevaluación al cambiar.
 3. Ejecutar reevaluación tras registro activo, vinculación aprobada y asociación corregida. Conservar alta manual, filtros y exportación comercial; no equivalen a aprobar.
-4. Sustituir los contratos de dictamen manual `PATCH /api/usuarios/:id/cuenta` y `PATCH /api/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
+4. Sustituir los contratos de dictamen manual `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
 5. Usar restricciones únicas e integridad referencial para cuentas y relaciones. Confirmar aprobación de referido, créditos a ambas partes y eventos de aviso en una transacción; deduplicar por evento y destinatario, con recuperación después de reinicio.
 6. Retirar botones de aprobar/rechazar y la cola de revisión humana. Mostrar resultado, requisito faltante o incidencia y reintento. La administración conserva consulta de resultados, configuración, reportes y bitácora.
 7. Verificar tiempos de RF-50 (5 s total), RF-11-4 (2 s), RF-12-2 (2 s), RF-39 (5 s), concurrencia, recuperación e imposibilidad de forzar aprobación desde cliente o administración. Los límites y sus puntos de medición figuran en la revisión general.
@@ -30,7 +30,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | III. Seguridad | Sí | El socio solo recibe la proyección `consultaSocio()`; dictamen bajo `FOR UPDATE` |
 | IV. Trazabilidad | Sí | `Dictamen de referido`, `Parámetro actualizado`; movimientos inmutables por clave |
 | V. Prueba por criterio | Sí | Ver §7 |
-| VII. Arquitectura | Sí | `AcreditacionPuntos` y `MovimientoPuntos` en `dominio/administracion.mjs`; `Referido.consultaSocio()` en `dominio/referidos.mjs` |
+| VII. Arquitectura | Sí | `crearAcreditacion` en `backend/src/modulos/puntos/aplicacion/acreditacion.mjs` y `MovimientoPuntos` en `backend/src/modulos/puntos/dominio/movimientos.mjs`; `Referido.consultaSocio()` en `dominio/referidos.mjs` |
 
 ## 2. Modelo de datos · `backend/migraciones/sprint2.sql`
 
@@ -39,18 +39,18 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `MovimientoPuntos.clave` como nueva clave primaria (`actividad:evento:usuario`) | Varios destinatarios por referido e idempotencia (CA-07, CA-11) |
 | `MovimientoPuntos.actividad` (obligatoria) y `referidoId` opcional | Actividades que no son referidos (CA-09) |
 | Datos anteriores migrados a `referido:<id>:<usuario>` con actividad `REFERIDO` | Conservar los créditos del Sprint 1 (CA-13) |
-| Índice `notificacion_destinatario (usuarioId, id)` | Bandeja rápida para el sondeo |
+| Índice `notificacion_destinatario (usuarioId, id)` | Bandeja rápida al consultarla |
 | Parámetros `puntosCapacitacion`, `puntosTrivia`, `puntosTaller`, `puntosReto` (0) y `valorPunto` (0.00) | RF-14-3, RF-14-4 (sembrados en `Database.init()`) |
 
 ## 3. API
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/referidos?pagina&estado&buscar` | módulo `referidos` | Socio: 10 por página con `{id, nombre (de pila), creadoEn, estado}`; administración: 20 con todos los datos |
-| PATCH | `/api/referidos/:id/dictamen` | `admin(req,'referidos')` | 200 · 409 (no pendiente o cuenta no Aprobada); acredita a socio y referido |
-| GET | `/api/notificaciones/bandeja?pagina` | módulo `notificaciones`, **sin renovar sesión** | 200 `{items, sinLeer, porPagina: 20, cuentaEstado, cuentaVerificada}` |
-| PATCH | `/api/notificaciones/:id/leer` · `/api/notificaciones/leer` | destinatario | 200 · 404 si no es suyo |
-| PUT | `/api/configuracion` | `admin(req,'configuracion')` | acepta los puntos por acción y `valorPunto` |
+| GET | `/api/v1/referidos?pagina&estado&buscar` | módulo `referidos` | Socio: 10 por página con `{id, nombre (de pila), creadoEn, estado}`; administración: 20 con todos los datos |
+| PATCH | `/api/v1/referidos/:id/dictamen` | `admin(req,'referidos')` | 200 · 409 (no pendiente o cuenta no Aprobada); acredita a socio y referido |
+| GET | `/api/v1/notificaciones/bandeja?pagina` | módulo `notificaciones`, **sin renovar sesión** | 200 `{items, sinLeer, porPagina: 20, cuentaEstado, cuentaVerificada}` |
+| PATCH | `/api/v1/notificaciones/:id/leer` · `/api/v1/notificaciones/leer` | destinatario | 200 · 404 si no es suyo |
+| PUT | `/api/v1/configuracion` | `admin(req,'configuracion')` | acepta los puntos por acción y `valorPunto` |
 
 ## 4. Dominio
 
@@ -67,7 +67,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | -------- | ---- | -------- |
 | Mis referidos (10 por página, nombre de pila, fecha, estado) | `/panel/referidos` | `features/referidos/referidos.page.*` |
 | Dictamen | `/panel/referidos` (administración) | `features/referidos/referidos.page.*` |
-| Bandeja de notificaciones con «sin leer» y sondeo cada 3 s | `/panel/notificaciones` + ambos shells | `features/notificaciones/notificaciones.page.ts`, `notificaciones.store.ts` (`sondear()`) |
+| Bandeja de notificaciones con «sin leer» y avisos en vivo por SSE | `/panel/notificaciones` + ambos shells | `features/notificaciones/notificaciones.page.ts`, `notificaciones.store.ts` (`escuchar()`) |
 | Puntos por acción y valor del punto | `/panel/configuracion` | `features/administracion/configuracion.page.*` |
 
 ## 6. Bitácora

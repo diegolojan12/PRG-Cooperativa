@@ -24,8 +24,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/retos` | módulo `retos` | retos activos con avance del socio |
-| POST/PATCH | `/api/retos` | administrador + `retos` | crear, editar, finalizar |
+| GET | `/api/v1/retos` | módulo `retos` | retos activos con avance del socio |
+| POST/PATCH | `/api/v1/retos` | administrador + `retos` | crear, editar, finalizar |
 
 ## 4. Dominio
 
@@ -35,8 +35,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Retos del socio | `/panel/retos` | `features/retos/retos.page.ts` |
-| Gestión de retos | `/panel/retos` (administración) | `features/retos/gestion-retos.page.ts` |
+| Retos del socio | `/panel/retos` | `features/puntos/retos.page.ts` |
+| Gestión de retos | `/panel/retos` (administración) | `features/puntos/retos.page.ts` |
 
 ## 6. Bitácora
 

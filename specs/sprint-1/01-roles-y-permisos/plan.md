@@ -37,7 +37,7 @@ Semilla: `backend/src/modulos/accesos/dominio/catalogo-inicial.mjs` (16 módulos
 | DELETE | `/api/v1/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
 | GET | `/api/v1/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
 
-Autorización: `admin(req, modulo)` / `current(req)` en `modulos/accesos/sesiones.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
+Autorización: `admin(req, modulo)` / `current(req)` en `modulos/accesos/aplicacion/sesiones.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
 
 ## 4. Dominio
 

@@ -23,7 +23,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/convenios` | público | marcas activas |
+| GET | `/api/v1/convenios` | público | marcas activas |
 
 ## 4. Dominio
 

@@ -5,7 +5,7 @@
 | Sprint | 4 |
 | Historias | HU-064 |
 | Épicas | EPI-09 · EPI-10 |
-| Casos de uso | CU-07 · CU-08 · CU-08.1 |
+| Casos de uso | CU-39 Gestionar campañas de premios · CU-08 · CU-08.1 |
 | Requisitos | UR-24, UR-55 · RF-51, RF-51-1 a RF-51-4 · RF-12, RF-14, RF-16-1, RF-37 · RNF-01, RNF-20 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |

@@ -5,7 +5,7 @@
 | Sprint | 4 |
 | Historias | HU-072 · HU-073 |
 | Épicas | EPI-11 |
-| Casos de uso | CU-09 (ampliado a juegos interactivos) · gestión de juegos por asignar |
+| Casos de uso | CU-09, CU-09.3 Jugar un juego interactivo · CU-44 Gestionar juegos interactivos (44.1, 44.2) |
 | Requisitos | UR-24, UR-29, UR-59 · RF-55, RF-55-1 a RF-55-5 · RF-56, RF-56-1 a RF-56-5 · RF-17-1 · RNF-12, RNF-15, RNF-20, RNF-25 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |

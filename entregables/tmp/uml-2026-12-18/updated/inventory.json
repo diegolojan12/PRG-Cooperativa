@@ -1,0 +1,57 @@
+{
+    "source":  "D:\\UTPL\\Quinto Ciclo\\PadreJulian\\PRG-Cooperativa\\entregables\\SUMA-Diagramas_Actualizados_2026-12-18.eapx",
+    "sha256":  "FA916C4DF67FDCD0CAD501A19D8D5956028C885C31A2D266208BA139CF970CEE",
+    "mode":  "Read",
+    "tables":  {
+                   "t_package":  196,
+                   "t_object":  4684,
+                   "t_diagram":  382,
+                   "t_connector":  5458,
+                   "t_diagramobjects":  3959,
+                   "t_diagramlinks":  4397,
+                   "t_xref":  835,
+                   "t_attribute":  409,
+                   "t_operation":  1195,
+                   "t_operationparams":  0,
+                   "t_objectproperties":  1609,
+                   "t_connectortag":  10
+               },
+    "maxIds":  {
+                   "Object_ID":  16794,
+                   "Package_ID":  1311,
+                   "Diagram_ID":  1408,
+                   "Connector_ID":  19019,
+                   "Attribute_ID":  769,
+                   "OperationID":  101882
+               },
+    "diagramTypes":  [
+                         {
+                             "type":  "Use Case",
+                             "count":  150
+                         },
+                         {
+                             "type":  "Analysis",
+                             "count":  1
+                         },
+                         {
+                             "type":  "Logical",
+                             "count":  15
+                         },
+                         {
+                             "type":  "Activity",
+                             "count":  60
+                         },
+                         {
+                             "type":  "Sequence",
+                             "count":  146
+                         },
+                         {
+                             "type":  "Component",
+                             "count":  9
+                         },
+                         {
+                             "type":  "Deployment",
+                             "count":  1
+                         }
+                     ]
+}

@@ -2,13 +2,13 @@
 
 > Revisión de auditoría 2026-11-26: la validación de cuentas y referidos es automática contra la base institucional autorizada. El administrador solo consulta. Implementada y probada el 2026-11-29 contra la réplica institucional (`backend/test/sprint.test.mjs` y `sprint3.test.mjs`); quedan pendientes el contrato definitivo de la fuente con la Cooperativa y las mediciones de carga. La evidencia del flujo manual es histórica. Véase [validación automática](validacion-automatica.md).
 
-Revisión 26 de noviembre de 2026. Fuente de planificación: `entregables/Backlog_del_producto (3).xlsx`, hoja BKL-G1. Fuente de requisitos: `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`. Modelo: `entregables/SUMA-Diagramas_Vistas.eapx`. Las rutas anteriores son relativas a la raíz del proyecto.
+Revisión 18 de diciembre de 2026. Fuente de planificación: `entregables/Backlog_del_producto (3).xlsx`, hoja BKL-G1. Fuente de requisitos: `entregables/DocumentacionResumenRequisitos (1) (1).xlsx`. Modelo: `entregables/SUMA-Diagramas_Actualizados_2026-12-18.eapx`. Las rutas anteriores son relativas a la raíz del proyecto.
 
 HU-055 se conserva como duplicada de HU-023; el perfil se planifica en Sprint 3 y EPI-06. HU-052, HU-056 y HU-057 pasaron al Sprint 3 el 2026-11-29 porque ya están construidas (EPI-15 y EPI-20). Los cuatro IDs nuevos corresponden a HU-058 (favoritos/meta), HU-059 (búsqueda), HU-060 (ajuste) y HU-061 (encuestas). «Usuario General» es una categoría que agrupa usuarios; las reglas de acceso de cada función se documentan por capacidad y propiedad.
 
 Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y en la revisión de trazabilidad. Para historias posteriores sin spec propia, la relación procede de la matriz UR del Excel y expresa contribución al RF padre, sin acreditar cada subrequisito ni su implementación. Los CU reproducen las etiquetas guardadas en EA; las historias transversales de interfaz no requieren un CU independiente.
 
-## Las historias del backlog (HU-001 a HU-074)
+## Las historias del backlog (HU-001 a HU-075)
 
 | Historia | Épica | Sprint | UR | RF asociados | CU etiquetados en EA | Especificación o planificación |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-012 | EPI-05 | 2 | UR-16, UR-17 | RF-11-3, RF-11-4 | CU-06, CU-06.1, CU-06.6 | [sprint-2/04-referidos](sprint-2/04-referidos/especificacion.md) |
 | HU-013 | EPI-06 | 2 | UR-01, UR-13, UR-14, UR-52 | RF-01, RF-01-1, RF-01-2, RF-01-3, RF-01-4, RF-01-5, RF-01-6, RF-47-1, RF-47-2, RF-08-2 | CU-01, CU-01.1, CU-01.4 | [sprint-2/05-registro-y-confirmacion](sprint-2/05-registro-y-confirmacion/especificacion.md) |
 | HU-014 | EPI-06 | 2 | UR-02 | RF-02, RF-02-1, RF-02-2, RF-02-3 | CU-01.2 | [sprint-2/05-registro-y-confirmacion](sprint-2/05-registro-y-confirmacion/especificacion.md); [sprint-2/08-correo-transaccional](sprint-2/08-correo-transaccional/especificacion.md) |
-| HU-015 | EPI-06 | 2 | UR-07, UR-09, UR-14 | RF-05-1, RF-05-2, RF-05-5, RF-05-6, RF-06, RF-06-1, RF-06-2, RF-06-3, RF-50 | CU-04, CU-04.1, CU-04.2, CU-05.4 | [sprint-2/06-cuenta-cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md) |
+| HU-015 | EPI-06 | 2 | UR-07, UR-09, UR-14 | RF-05-1, RF-05-2, RF-05-5, RF-05-6, RF-06, RF-06-1, RF-06-2, RF-06-3, RF-50, RF-50-3 | CU-04, CU-04.1, CU-04.2, CU-05.4 | [sprint-2/06-cuenta-cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md) |
 | HU-016 | EPI-08 | 2 | UR-08, UR-44 | RF-05-3, RF-05-4, RF-50, RF-39, RF-39-1, RF-39-2, RF-42 | CU-18 | [sprint-2/06-cuenta-cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md) |
 | HU-017 | EPI-07 | 3 | UR-09, UR-10, UR-11 | RF-06, RF-09 | CU-05, CU-05.1, CU-05.2, CU-05.4, CU-18.1 | [sprint-3/01-invitacion](sprint-3/01-invitacion/especificacion.md) |
 | HU-018 | EPI-07 | 3 | UR-12 | RF-10, RF-48 | CU-05, CU-05.3 | [sprint-3/01-invitacion](sprint-3/01-invitacion/especificacion.md) |
@@ -62,7 +62,7 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-048 | EPI-14 | 5 | UR-35 | RF-26, RF-27, RF-28 | CU-13.1, CU-13.2 | [Spec](sprint-5/02-comunidad/especificacion.md) |
 | HU-049 | EPI-14 | 5 | UR-36 | RF-26, RF-29 | CU-28 | [Spec](sprint-5/02-comunidad/especificacion.md) |
 | HU-050 | EPI-14 | 5 | UR-37 | RF-30 | CU-13.3, CU-29 | [Spec](sprint-5/02-comunidad/especificacion.md) |
-| HU-051 | EPI-15 | 5 | UR-38 | RF-31 | CU-30, CU-31 | [Backlog](backlog.md) |
+| HU-051 | EPI-15 | 5 | UR-38 | RF-31, RF-31-1, RF-31-3, RF-31-4 | CU-30, CU-30.1 a CU-30.4 | [Spec](sprint-5/03-bienestar/especificacion.md) |
 | HU-052 | EPI-15 | 3 | UR-51 | RF-46 | CU-03.2 (misma funcionalidad que HU-056) | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-053 | EPI-15 | 5 | UR-45 | RF-41 | CU-14, CU-14.1, CU-14.2 | [Backlog](backlog.md) |
 | HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Spec](sprint-5/06-reportes/especificacion.md) |
@@ -75,21 +75,34 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-061 | EPI-12 | 4 | UR-50 | RF-44, RF-44-1, RF-44-2 | CU-38 | [sprint-4/08-encuestas](sprint-4/08-encuestas/especificacion.md) |
 | HU-062 | EPI-08 | 5 | UR-07, UR-08, UR-16 | RF-50, RF-50-1 | CU-18, CU-06.2 | [Backlog](backlog.md) · bloqueada hasta recibir la estructura de la base de la Cooperativa |
 | HU-063 | EPI-03 | 5 | — | RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 | — | [Backlog](backlog.md) |
-| HU-064 | EPI-10 | 4 | UR-24, UR-55 | RF-51, RF-51-1 a RF-51-4, RF-16-1 | CU-07, CU-08.1 | [sprint-4/00-temporadas-y-puntos](sprint-4/00-temporadas-y-puntos/especificacion.md) |
-| HU-065 | EPI-21 | 4 | UR-56 | RF-52, RF-52-1 a RF-52-4 | Por asignar | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
-| HU-066 | EPI-21 | 4 | UR-56 | RF-53, RF-53-1 a RF-53-3 | Por asignar | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
-| HU-067 | EPI-13 | 4 | UR-57 | RF-54, RF-54-1 a RF-54-4 | Por asignar | [sprint-4/11-marcas-aliadas](sprint-4/11-marcas-aliadas/especificacion.md) |
-| HU-068 | EPI-13 | 5 | UR-60 | RF-58, RF-58-1 a RF-58-3 | Por asignar | [Backlog](backlog.md) |
-| HU-069 | EPI-21 | 5 | UR-61 | RF-59, RF-59-1 a RF-59-3 | Por asignar | [Backlog](backlog.md) |
-| HU-070 | EPI-12 | 4 | UR-58 | RF-57, RF-57-1 a RF-57-5 · RNF-27, RNF-28 | Por asignar | [sprint-4/13-generacion-asistida-ia](sprint-4/13-generacion-asistida-ia/especificacion.md) |
+| HU-064 | EPI-10 | 4 | UR-24, UR-55 | RF-51, RF-51-1 a RF-51-4, RF-16-1 | CU-39, CU-08.1 | [sprint-4/00-temporadas-y-puntos](sprint-4/00-temporadas-y-puntos/especificacion.md) |
+| HU-065 | EPI-21 | 4 | UR-56 | RF-52, RF-52-1 a RF-52-4 | CU-40, CU-40.1, CU-40.2 | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
+| HU-066 | EPI-21 | 4 | UR-56 | RF-53, RF-53-1 a RF-53-3 | CU-41, CU-41.1, CU-41.2 | [sprint-4/10-asesor-comercial](sprint-4/10-asesor-comercial/especificacion.md) |
+| HU-067 | EPI-13 | 4 | UR-57 | RF-54, RF-54-1 a RF-54-4 | CU-42 | [sprint-4/11-marcas-aliadas](sprint-4/11-marcas-aliadas/especificacion.md) |
+| HU-068 | EPI-13 | 5 | UR-60 | RF-58, RF-58-1 a RF-58-3 | CU-45, CU-45.1 | [Backlog](backlog.md) |
+| HU-069 | EPI-21 | 5 | UR-61 | RF-59, RF-59-1 a RF-59-3 | CU-46, CU-46.1 | [Backlog](backlog.md) |
+| HU-070 | EPI-12 | 4 | UR-58 | RF-57, RF-57-1 a RF-57-5 · RNF-27, RNF-28 | CU-43, CU-43.1, CU-43.2 | [sprint-4/13-generacion-asistida-ia](sprint-4/13-generacion-asistida-ia/especificacion.md) |
 | HU-071 | EPI-20 | 5 | UR-52 | RF-47-5 | CU-19.2 | [Backlog](backlog.md) |
-| HU-072 | EPI-11 | 4 | UR-24, UR-29 | RF-55, RF-55-1 a RF-55-5, RF-17-1 | CU-09 | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
-| HU-073 | EPI-11 | 4 | UR-59 | RF-56, RF-56-1 a RF-56-5 | Por asignar | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
-| HU-074 | EPI-06 | 5 (construida en 3) | UR-62 | RF-60, RF-60-1 a RF-60-5 · RNF-29 | Por asignar | [Backlog](backlog.md) · código en `frontend/src/app/shared/agencias/` |
+| HU-072 | EPI-11 | 4 | UR-24, UR-29 | RF-55, RF-55-1 a RF-55-5, RF-17-1 | CU-09, CU-09.3 | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
+| HU-073 | EPI-11 | 4 | UR-59 | RF-56, RF-56-1 a RF-56-5 | CU-44, CU-44.1, CU-44.2 | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
+| HU-074 | EPI-06 | 5 (construida en 3) | UR-62 | RF-60, RF-60-1 a RF-60-5 · RNF-29 | CU-47, CU-47.1, CU-47.2 | [Spec](sprint-5/13-agencias/especificacion.md) · código en `frontend/src/app/shared/agencias/` |
+| HU-075 | EPI-15 | 5 | UR-38, UR-56 | RF-31-2, RF-31-4 a RF-31-7, RF-52, RF-53 | CU-31, CU-31.1 a CU-31.5 | [Spec](sprint-5/03-bienestar/especificacion.md) |
 
 ## Uso del modelo UML
 
-El modelo contiene 137 diagramas (59 Use Case, 38 Sequence, 38 Activity, contexto y clases). Los 89 elementos UseCase anteriores tienen etiquetas UR/HU/RF/Sprint; 65 subcasos nuevos se relacionan mediante ParentID y todavía no tienen etiquetas propias. Los siete óvalos de navegación no representan requisitos nuevos. Las tablas de cada funcionalidad indican sus Diagram_ID. CU-15 y CU-20 no tienen pareja propia de secuencia/actividad.
+El modelo `SUMA-Diagramas_Actualizados_2026-12-18.eapx` contiene 382 diagramas:
+
+| Tipo | Cantidad | Qué muestra | Dónde está en el modelo |
+| ---- | -------- | ----------- | ----------------------- |
+| Casos de uso | 150 | CU-01 a CU-47 y los 60 RF con sus 227 subrequisitos | Vista de Escenarios |
+| Secuencia | 146 | Una por operación de cada RF | Vista de Procesos |
+| Actividad | 60 | Una por RF principal | Vista de Procesos |
+| Clases | 15 | 92 clases, interfaces y tablas, con su estado real en el código | Vista Lógica |
+| Componentes | 9 | Arquitectura hexagonal: visión general, contratos y los 7 módulos | Vista de Despliegue |
+| Despliegue | 1 | Las tres capas físicas | Vista Física |
+| Contexto | 1 | SUMA y los sistemas externos | Vista de Escenarios |
+
+Los componentes y las clases se leyeron de `backend/src`. Lo planificado (cupones, beneficios financieros, Salud y bienestar) está marcado como propuesta. La revisión de posiciones y la exportación de imágenes se harán una sola vez, al cerrar el proyecto.
 
 ## Convenciones de evidencia
 

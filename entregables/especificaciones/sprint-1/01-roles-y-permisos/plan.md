@@ -23,25 +23,25 @@ Migración `backend/migraciones/sprint1-roles.sql` (+ `RolPermiso` en `sprint1.s
 | `Modulo` | `clave` (PK), `etiqueta`, `grupo`, `icono`, `orden`, `ambito` (`ADMIN`/`COMUN`), `disponible` |
 | `RolPermiso` | `rol` (PK), `modulos` (JSON con los módulos asignados hoy) |
 
-Semilla: `backend/src/dominio/catalogo-inicial.mjs` (16 módulos, 3 roles).
+Semilla: `backend/src/modulos/accesos/dominio/catalogo-inicial.mjs` (16 módulos, 3 roles).
 
 ## 3. API
 
 | Método | Ruta | Módulo requerido | Respuestas |
 | ------ | ---- | ---------------- | ---------- |
-| GET | `/api/modulos` | `roles` | 200 |
-| GET | `/api/roles` | `roles` | 200 |
-| GET | `/api/roles/opciones` | `usuarios` | 200 |
-| POST | `/api/roles` | `roles` | 201 · 400 (clave inválida, módulo de administración) · 403 · 409 (duplicado) |
-| PUT | `/api/roles/:rol` | `roles` | 200 · 400 · 403 · 404 |
-| DELETE | `/api/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
-| GET | `/api/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
+| GET | `/api/v1/modulos` | `roles` | 200 |
+| GET | `/api/v1/roles` | `roles` | 200 |
+| GET | `/api/v1/roles/opciones` | `usuarios` | 200 |
+| POST | `/api/v1/roles` | `roles` | 201 · 400 (clave inválida, módulo de administración) · 403 · 409 (duplicado) |
+| PUT | `/api/v1/roles/:rol` | `roles` | 200 · 400 · 403 · 404 |
+| DELETE | `/api/v1/roles/:rol` | `roles` | 200 · 409 (rol del sistema o en uso) |
+| GET | `/api/v1/auth/me` | sesión | 200 con `rol`, `modulos`, `menu`, `interfaz`, `esAdmin` |
 
-Autorización: `admin(req, modulo)` / `current(req)` en `api.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
+Autorización: `admin(req, modulo)` / `current(req)` en `modulos/accesos/aplicacion/sesiones.mjs` consultan `RolPermiso` + `Rol.alcanceGlobal` en cada petición.
 
 ## 4. Dominio
 
-`backend/src/dominio/acceso.mjs`:
+`backend/src/modulos/accesos/dominio/acceso.mjs`:
 
 - `Rol.crear({...}, catalogo)` — valida la clave (mayúsculas, sin espacios), fija `alcanceGlobal=false` y `sistema=false`.
 - `Rol#validarPermisos(modulos, catalogo)` — exige los obligatorios, limita a los disponibles y rechaza

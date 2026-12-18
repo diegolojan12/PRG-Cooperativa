@@ -164,6 +164,14 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
       assert.ok(estado.proxima);
     });
 
+    await t.test('HU-034 / RF-17-4: al inactivar una insignia, quien ya la tiene la conserva', async () => {
+      const [primera] = await db.query('SELECT id FROM "Insignia" WHERE nombre=$1', ['Primera partida']);
+      assert.equal((await admin.patch(`/api/v1/insignias/${primera.id}`).send({ activa: false })).status, 200);
+      const mias = (await socio.get('/api/v1/puntos/resumen')).body.insignias;
+      assert.ok(mias.some((i) => i.id === primera.id), 'la insignia inactiva sigue en «Mis puntos»');
+      assert.equal((await admin.patch(`/api/v1/insignias/${primera.id}`).send({ activa: true })).status, 200);
+    });
+
     await t.test('HU-035 / HU-036 / RF-18-1 a RF-18-5: retos', async () => {
       const base = { titulo: 'Aprende en diciembre', actividad: 'CAPACITACION', meta: 1, puntos: 40, inicio: hoy(), fin: '2099-12-31' };
       assert.equal((await socio.post('/api/v1/retos').send(base)).status, 403);
@@ -370,7 +378,7 @@ void test('Sprint 4: campañas de premios, niveles, retos, aprendizaje y asesor 
       assert.equal((await db.query('SELECT 1 FROM "Actividad" WHERE accion=$1', ['Temporada cerrada'])).length, 1);
     });
 
-    await t.test('HU-032 / RF-48-1 a RF-48-3: inicio del socio', async () => {
+    await t.test('HU-032 / RF-48-1 y RF-48-2: datos del inicio del socio', async () => {
       const inicio = await socio.get('/api/v1/inicio');
       assert.equal(inicio.status, 200);
       for (const campo of ['saldo', 'nivel', 'faltan', 'sinLeer', 'verificada']) assert.ok(campo in inicio.body, campo);

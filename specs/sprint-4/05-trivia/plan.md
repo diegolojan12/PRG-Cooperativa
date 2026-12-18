@@ -37,8 +37,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Juegos: trivia | `/panel/juegos` | `features/juegos/trivia.page.ts` |
-| Banco de preguntas (gestor) | `/panel/juegos` | `features/juegos/banco.page.ts` |
+| Juegos: trivia | `/panel/juegos` | `features/aprendizaje/trivia.page.ts` |
+| Banco de preguntas (gestor) | `/panel/juegos` | `features/aprendizaje/aprende-gestion.page.ts` |
 
 ## 6. Bitácora
 

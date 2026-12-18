@@ -16,7 +16,7 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
-| CA-06 | `backend/test/sprint5.test.mjs` · `Juegos: un borrador de IA solo se publica si el gestor confirma la revisión` | Sí |
+| CA-06 | `backend/test/sprint5.test.mjs` · `HU-070 / HU-073 / RF-57: un borrador de IA solo se publica si el gestor confirma la revisión` | Sí |
 | CA-07, CA-08 | `IA: si el proveedor falla pasa al siguiente modelo; si el JSON no valida, reintenta una vez` · `IA: extrae el JSON…` | Sí |
 | CA-09 | `IA: sin proveedores configurados responde 409…` | Sí |
 | CA-01 a CA-05 | Generación real en el navegador con OpenRouter (capacitación completa en 116 s, trivia, juego y taller) | Sí |

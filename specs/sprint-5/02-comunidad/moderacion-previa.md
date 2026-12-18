@@ -23,7 +23,7 @@ Límites de longitud: 500 caracteres para publicaciones (RF-26-1) y 250 para com
 | Capa | Archivo |
 | --- | --- |
 | Dominio | `backend/src/modulos/comunidad/dominio/moderacion.mjs` (`FiltroContenido`, `MOTIVO_BLOQUEO`, `LIMITE_TEXTO`) |
-| API | `POST /api/v1/comunidad/validar` y la función `moderar()` en `backend/src/modulos/comunidad/moderacion-previa.mjs` |
+| API | `POST /api/v1/comunidad/validar` y la función `moderar()` en `backend/src/modulos/comunidad/aplicacion/moderacion-previa.mjs` |
 | Configuración | `palabrasBloqueadas` en `PUT /api/v1/configuracion` y en `configuracion.page` |
 | Interfaz | `frontend/src/app/features/comunidad/muro.component.ts` |
 | Pruebas | `backend/test/sprint3.test.mjs` · «RF-27-1 / RF-30 / RNF-12: moderación previa» |

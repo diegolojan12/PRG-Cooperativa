@@ -24,10 +24,10 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/talleres` | módulo `aprende` | activos por mes con mi inscripción |
-| POST/PATCH | `/api/talleres` | gestor | publicar, editar, cancelar |
-| POST/DELETE | `/api/talleres/:id/inscripcion` | módulo `aprende` | inscribir o anular · 409 |
-| PUT | `/api/talleres/:id/asistencia` | gestor | `[{usuarioId, asistio}]` |
+| GET | `/api/v1/talleres` | módulo `aprende` | activos por mes con mi inscripción |
+| POST/PATCH | `/api/v1/talleres` | gestor | publicar, editar, cancelar |
+| POST/DELETE | `/api/v1/talleres/:id/inscripcion` | módulo `aprende` | inscribir o anular · 409 |
+| PUT | `/api/v1/talleres/:id/asistencia` | gestor | `[{usuarioId, asistio}]` |
 
 ## 4. Dominio
 
@@ -49,7 +49,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | Criterio | Tipo de prueba | Archivo |
 | -------- | -------------- | ------- |
 | CA-01 a CA-10 | Integración API | `backend/test/sprint4.test.mjs` |
-| CA-11 | Sin prueba automatizada (pendiente); botón «Redactar descripción y agenda con IA» | `features/sprint4/aprende-gestion.page.ts` |
+| CA-11 | Sin prueba automatizada (pendiente); botón «Redactar descripción y agenda con IA» | `features/aprendizaje/aprende-gestion.page.ts` |
 
 ## 8. Decisiones y riesgos
 

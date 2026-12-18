@@ -24,7 +24,7 @@ Plan: [`plan.md`](plan.md) · Estado: Completado (pruebas en dispositivo pendien
 - [x] T10 — QR y código visibles en *Mi cuenta* (CA-03)
 - [x] T11 — Precargar `?ref=` en el paso 3 del registro (CA-09)
 
-- [x] T14 — Aceptar la invitación con una cuenta existente al iniciar sesión: `POST /api/referidos/aceptar-invitacion`, código conservado en el inicio de sesión (CA-14, 2026-11-29)
+- [x] T14 — Aceptar la invitación con una cuenta existente al iniciar sesión: `POST /api/v1/referidos/aceptar-invitacion`, código conservado en el inicio de sesión (CA-14, 2026-11-29)
 
 ## Fase 4 · Cierre
 

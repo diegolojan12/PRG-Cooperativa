@@ -10,7 +10,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado; aceptación del PO pendiente
 
 - [x] T02 — Migración `sprint3.sql`: tabla `Campania`, `campaniaId` en referidos y movimientos, clave única de avisos
 - [x] T03 — `dominio/campanias.mjs` (CA-01 a CA-07, CA-10)
-- [x] T04 — Rutas `/api/campanias` y `/api/campanias/vigentes` (CA-05 a CA-12, CA-14)
+- [x] T04 — Rutas `/api/v1/campanias` y `/api/v1/campanias/vigentes` (CA-05 a CA-12, CA-14)
 - [x] T05 — Puntos de campaña en la aprobación automática del referido (CA-09, CA-13)
 - [x] T06 — Finalización automática por fecha en el proceso de cada minuto (CA-11)
 

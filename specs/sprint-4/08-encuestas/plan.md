@@ -34,7 +34,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Encuesta al terminar la capacitación o tras el taller | `/panel/aprende` | `features/aprende/encuesta.component.ts` |
+| Encuesta al terminar la capacitación o tras el taller | `/panel/aprende` | `features/aprendizaje/encuesta.component.ts` |
 
 ## 6. Bitácora
 

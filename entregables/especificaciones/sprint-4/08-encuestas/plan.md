@@ -23,8 +23,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| POST | `/api/valoraciones` | sesión | `{actividad, actividadId, respuestas, comentario}` · 409 |
-| GET | `/api/valoraciones/resumen` | gestor | promedios por actividad |
+| POST | `/api/v1/valoraciones` | sesión | `{actividad, actividadId, respuestas, comentario}` · 409 |
+| GET | `/api/v1/valoraciones/resumen` | gestor | promedios por actividad |
 
 ## 4. Dominio
 
@@ -34,7 +34,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Encuesta al terminar la capacitación o tras el taller | `/panel/aprende` | `features/aprende/encuesta.component.ts` |
+| Encuesta al terminar la capacitación o tras el taller | `/panel/aprende` | `features/aprendizaje/encuesta.component.ts` |
 
 ## 6. Bitácora
 

@@ -21,7 +21,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `PartidaJuego` (id, juegoId, usuarioId, aciertos, total, puntos, fecha) | CA-06, CA-07 |
 | `Configuracion.puntosJuego` y actividad `JUEGO` en el motor de puntos | CA-07, CA-10 |
 
-## 3. API (`backend/src/modulos/aprendizaje/juegos.mjs`)
+## 3. API (`backend/src/modulos/aprendizaje/rutas/juegos.mjs`)
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |

@@ -8,7 +8,7 @@
 | Historias | HU-015 · HU-016 |
 | Épicas | EPI-06 (HU-015) · EPI-08 Verificar cuentas y referidos (HU-016) |
 | Requisitos de usuario | UR-07 · UR-08 · UR-09 · UR-14 · UR-44 |
-| Requisitos funcionales | RF-05 (RF-05-1 a RF-05-6) · RF-06 (RF-06-1 a RF-06-3) · RF-39 · RF-42 · RF-50 (RF-50-1, RF-50-2) |
+| Requisitos funcionales | RF-05 (RF-05-1 a RF-05-6) · RF-06 (RF-06-1 a RF-06-3) · RF-39 · RF-42 · RF-50 (RF-50-1 a RF-50-3) |
 | No funcionales | RNF-01 · RNF-02 · RNF-03 · RNF-05 · RNF-07 · RNF-08 · RNF-09 · RNF-11 · RNF-12 · RNF-13 · RNF-16 · RNF-20 · RNF-23 · RNF-24 |
 | Casos de uso (EAPX) | CU-04 Solicitar vinculación de cuenta cooperativa · CU-04.1 Validar los datos y la unicidad de la cuenta (include) · CU-04.2 Registrar solicitud para validación automática (revisado en auditoría 1) (include) · CU-05.4 Comprobar que la cuenta vinculada esté aprobada (include de CU-05 y CU-12) · CU-18 Validar automáticamente una cuenta vinculada (revisado en auditoría 1) · CU-18.1 Generar el código y el enlace de referido (extend) |
 | Clases de la implementación anterior | `CuentaCooperativa` (`numeroCuenta`, `tipoCuenta`, `estado`, `motivo`, `fechaRevision`; `aprobar`, `rechazar`, `numeroEnmascarado`, `estaAprobada`) · `Usuario 1 — 0..1 CuentaCooperativa` |
@@ -51,6 +51,8 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 | CA-14 | RF-06-3 | un usuario sin cuenta verificada | usa capacitaciones, juegos, retos o comunidad | no se le bloquea por la cuenta |
 | CA-15 | — | un rol sin experiencia Comunidad (Gestor, Administrador) | intenta vincular una cuenta | se rechaza |
 | CA-16 | RF-06 | una persona sin cuenta Aprobada (recién registrada) | aparece en su sesión o en la lista de Usuarios | figura como «Referido», no como «Socio»; al reconocerse su cuenta pasa a «Socio» |
+| CA-17 | RF-50-3 | una persona con cédula y sin cuenta reconocida | llega el turno de las 8, 12, 16 o 20 horas, o pulsa «Verificar ahora» | SUMA consulta a la Cooperativa; si hay una cuenta activa y coincide el correo confirmado o el celular, pasa a Socio y recibe un aviso |
+| CA-18 | RF-50-3 | la cédula pertenece a otra persona o no hay coincidencia de contacto | se consulta | no se confirma y la respuesta no revela de quién es |
 
 ## 5. Reglas de negocio
 
@@ -91,7 +93,7 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 | Historias | HU-015 · HU-016 |
 | Épicas de BKL-G1 | EPI-06 · EPI-08 |
 | Requisitos de usuario | UR-07 · UR-08 · UR-09 · UR-14 · UR-44 |
-| Requisitos funcionales | RF-05 (RF-05-1 a RF-05-6) · RF-06 (RF-06-1 a RF-06-3) · RF-39 · RF-42 · RF-50 (RF-50-1, RF-50-2) |
+| Requisitos funcionales | RF-05 (RF-05-1 a RF-05-6) · RF-06 (RF-06-1 a RF-06-3) · RF-39 · RF-42 · RF-50 (RF-50-1 a RF-50-3) |
 | Requisitos no funcionales | RNF-01 · RNF-02 · RNF-03 · RNF-05 · RNF-07 · RNF-08 · RNF-09 · RNF-11 · RNF-12 · RNF-13 · RNF-16 · RNF-20 · RNF-23 · RNF-24 |
 | Casos de uso | CU-04 Solicitar vinculación de cuenta cooperativa · CU-04.1 Validar los datos y la unicidad de la cuenta (include) · CU-04.2 Registrar solicitud para validación automática (revisado en auditoría 1) (include) · CU-05.4 Comprobar que la cuenta vinculada esté aprobada (include de CU-05 y CU-12) · CU-18 Validar automáticamente una cuenta vinculada (revisado en auditoría 1) · CU-18.1 Generar el código y el enlace de referido (extend) |
 | Diagram_ID de comportamiento | 43 Sequence; 44 Activity; 69 Sequence; 70 Activity; 101 Sequence; 102 Activity |

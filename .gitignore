@@ -19,3 +19,7 @@ backend/data/
 ~$*
 *.ldb
 *.laccdb
+
+# Modelo UML: volcados grandes que los scripts vuelven a generar
+entregables/tmp/uml-2026-12-18/**/snapshot.json
+entregables/tmp/uml-2026-12-18/update.sql.json

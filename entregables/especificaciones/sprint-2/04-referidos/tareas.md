@@ -71,7 +71,7 @@ Plan: [`plan.md`](plan.md) · Estado: Implementado (2026-11-29); contrato de la 
 
 ## Pendiente de integración de HU-011
 
-- [x] T20 — Completar edición de referidos propios Pendientes y no vinculados para el socio desde la interfaz (2026-11-29: `GET /api/referidos/:id`, prueba `HU-011: el socio corrige…`), con datos propios autorizados y prueba del recorrido completo (RF-11, CA-09). Conservar el listado privado y los permisos por propiedad.
+- [x] T20 — Completar edición de referidos propios Pendientes y no vinculados para el socio desde la interfaz (2026-11-29: `GET /api/v1/referidos/:id`, prueba `HU-011: el socio corrige…`), con datos propios autorizados y prueba del recorrido completo (RF-11, CA-09). Conservar el listado privado y los permisos por propiedad.
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

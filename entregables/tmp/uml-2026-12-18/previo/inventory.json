@@ -1,0 +1,49 @@
+{
+    "source":  "D:\\UTPL\\Quinto Ciclo\\PadreJulian\\PRG-Cooperativa\\entregables\\SUMA-Diagramas_Actualizados_2026-12-07.eapx",
+    "sha256":  "71D95ADF9A158A1BBFB36851F14A7A6F52AAFCF77B8380553CA438E106EB7598",
+    "mode":  "Read",
+    "tables":  {
+                   "t_package":  185,
+                   "t_object":  4229,
+                   "t_diagram":  358,
+                   "t_connector":  4990,
+                   "t_diagramobjects":  3494,
+                   "t_diagramlinks":  3955,
+                   "t_xref":  939,
+                   "t_attribute":  309,
+                   "t_operation":  211,
+                   "t_operationparams":  0,
+                   "t_objectproperties":  1544,
+                   "t_connectortag":  10
+               },
+    "maxIds":  {
+                   "Object_ID":  16339,
+                   "Package_ID":  1300,
+                   "Diagram_ID":  1384,
+                   "Connector_ID":  18551,
+                   "Attribute_ID":  514,
+                   "OperationID":  100772
+               },
+    "diagramTypes":  [
+                         {
+                             "type":  "Use Case",
+                             "count":  139
+                         },
+                         {
+                             "type":  "Analysis",
+                             "count":  1
+                         },
+                         {
+                             "type":  "Logical",
+                             "count":  15
+                         },
+                         {
+                             "type":  "Activity",
+                             "count":  60
+                         },
+                         {
+                             "type":  "Sequence",
+                             "count":  143
+                         }
+                     ]
+}

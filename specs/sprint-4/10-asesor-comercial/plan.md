@@ -32,14 +32,14 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 ## 4. Dominio
 
-`SolicitudesContacto.validar()` y transiciones de estado en `dominio/oportunidades.mjs`.
+`SolicitudContacto.validar()` y `SolicitudContacto.cambiarEstado()` en `backend/src/modulos/administracion/dominio/oportunidades.mjs`; casos de uso en `aplicacion/asesoria.mjs` y SQL en `repositorios/asesoria-pg.mjs`.
 
 ## 5. Frontend
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Productos para ti (socio) | `/panel/productos` | `features/productos/productos.page.ts` |
-| Bandeja del asesor | `/panel/oportunidades` | `features/productos/oportunidades.page.ts` |
+| Productos para ti (socio) | `/panel/productos` | `features/asesoria/productos.page.ts` |
+| Bandeja del asesor | `/panel/oportunidades` | `features/asesoria/oportunidades.page.ts` |
 
 ## 6. Bitácora
 

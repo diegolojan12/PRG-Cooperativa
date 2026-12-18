@@ -17,7 +17,7 @@ Reglas: una tarea es un cambio pequeño y revisable y cita el criterio (`CA-##`)
 
 | Criterio | Prueba | ¿Pasa? |
 | -------- | ------ | ------ |
-| CA-01 a CA-03, CA-06, CA-07, CA-11 | `backend/test/sprint5.test.mjs` · `Juegos: …` (6 pruebas) | Sí |
+| CA-01 a CA-03, CA-06, CA-07, CA-11 | `backend/test/sprint5.test.mjs` · `HU-072 / RF-55…` y `HU-073 / RF-56…` (6 pruebas) | Sí |
 | CA-08 | Simulador del mes en el navegador con «El mes de Rosa» | Sí |
 | CA-10 | Revisión de código: `TIPOS_LOGRO` y `ACTIVIDADES_RETO` incluyen `JUEGO` | Sin prueba automática |
 | CA-04, CA-05, CA-09 | Revisión manual con teclado a 390 px y 1280 px | Sí |

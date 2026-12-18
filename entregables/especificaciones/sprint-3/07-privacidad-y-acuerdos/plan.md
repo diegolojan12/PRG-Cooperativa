@@ -2,7 +2,7 @@
 
 Spec: [especificacion.md](especificacion.md). Estado: Implementado; textos oficiales y aceptación de la Cooperativa pendientes. Sprint 3.
 
-Reutilizar la implementación existente: privacidad en Mi perfil y PerfilPublico, PATCH /api/auth/perfil/privacidad, GET /api/perfiles/:id, y publicación versionada GET/POST /api/configuracion/aviso en Configuración. Conservar las migraciones ya aplicadas y las aceptaciones anteriores.
+Reutilizar la implementación existente: privacidad en Mi perfil y PerfilPublico, PATCH /api/v1/auth/perfil/privacidad, GET /api/v1/perfiles/:id, y publicación versionada GET/POST /api/v1/configuracion/aviso en Configuración. Conservar las migraciones ya aplicadas y las aceptaciones anteriores.
 
 La interfaz administrativa ya permite editar términos y aviso. No publicar documentos nuevos hasta acordar el contenido. Registro mantiene la aceptación del texto vigente de prueba en desarrollo.
 

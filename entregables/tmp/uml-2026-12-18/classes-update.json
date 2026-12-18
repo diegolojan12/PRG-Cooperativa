@@ -1,0 +1,7146 @@
+{
+  "cutoff": "2026-12-18",
+  "preserve_original_count": 56,
+  "updates": [
+    {
+      "name": "ProteccionDatos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RNF-05, RNF-23",
+      "source": {
+        "file": "backend/src/comun/dominio/proteccion-datos.mjs",
+        "line": 11
+      },
+      "attrs": [
+        {
+          "name": "cifrado",
+          "type": "Binary",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "indice",
+          "type": "Binary",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "huella",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "correoIndice",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "cifrar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "descifrar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "abrirFila",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 192,
+      "crc": "CRC-40",
+      "original_attributes": [
+        {
+          "name": "cifrado",
+          "type": "Binary",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "indice",
+          "type": "Binary",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "RegistroAuditoria",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-42",
+      "source": {
+        "file": "backend/src/comun/dominio/registro.mjs",
+        "line": 1
+      },
+      "attrs": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actor",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "accion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "detalle",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "objetivoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "datos",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 136,
+      "crc": "CRC-36",
+      "original_attributes": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actor",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "accion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "detalle",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "objetivoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "datos",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Notificacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-37",
+      "source": {
+        "file": "backend/src/comun/dominio/registro.mjs",
+        "line": 17
+      },
+      "attrs": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "mensaje",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "leida",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 134,
+      "crc": "CRC-34",
+      "original_attributes": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "mensaje",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "leida",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Rol",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-08",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 23
+      },
+      "attrs": [
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "sistema",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "requiereSegundoFactor",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "alcanceGlobal",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "interfaz",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "disponibles",
+          "type": "string[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "obligatorios",
+          "type": "string[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "crear",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "validarPermisos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "asignarA",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 102,
+      "crc": "CRC-02",
+      "original_attributes": [
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "sistema",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "requiereSegundoFactor",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "alcanceGlobal",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "interfaz",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "disponibles",
+          "type": "string[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "obligatorios",
+          "type": "string[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Modulo",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-08",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 85
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "etiqueta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "grupo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "icono",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ambito",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "disponible",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esDeAdministracion",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 190,
+      "crc": "CRC-38",
+      "original_attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "etiqueta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "grupo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "icono",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ambito",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "disponible",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esDeAdministracion",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        }
+      ]
+    },
+    {
+      "name": "Sesion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-04",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 95
+      },
+      "attrs": [
+        {
+          "name": "INACTIVIDAD_MS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "huella",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "expira",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "INACTIVIDAD_MS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "vencimiento",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "estaVigente",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 191,
+      "crc": "CRC-39",
+      "original_attributes": [
+        {
+          "name": "INACTIVIDAD_MS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "huella",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "expira",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Usuario",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-01, RF-03",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 109
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "rol",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "celular",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "perfilPublico",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cuentaVerificada",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cuentaEstado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 101,
+      "crc": "CRC-01",
+      "original_attributes": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "rol",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "celular",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "perfilPublico",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cuentaVerificada",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cuentaEstado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "CodigoVerificacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-02, RF-04, RF-07",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 144
+      },
+      "attrs": [
+        {
+          "name": "huella",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "expira",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usado",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "huella",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "segundoFactor",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "token",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "esValido",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 103,
+      "crc": "CRC-03",
+      "original_attributes": [
+        {
+          "name": "huella",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "expira",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usado",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "CuentaCooperativa",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-05",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 169
+      },
+      "attrs": [
+        {
+          "name": "numeroCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "motivo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fechaRevision",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "estaAprobada",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "numeroEnmascarado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "La administración no dictamina: el estado sale de la consulta a la Cooperativa. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 105,
+      "crc": "CRC-05",
+      "original_attributes": [
+        {
+          "name": "numeroCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "motivo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fechaRevision",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "AvisoPrivacidad",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-47",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 188
+      },
+      "attrs": [
+        {
+          "name": "version",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "terminos",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "privacidad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "vigente",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 107,
+      "crc": "CRC-07",
+      "original_attributes": [
+        {
+          "name": "version",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "terminos",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "privacidad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "AceptacionTerminos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-47",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
+        "line": 223
+      },
+      "attrs": [
+        {
+          "name": "version",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 106,
+      "crc": "CRC-06",
+      "original_attributes": [
+        {
+          "name": "version",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "PerfilPublico",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-46",
+      "source": {
+        "file": "backend/src/modulos/accesos/dominio/perfil.mjs",
+        "line": 10
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nivel",
+          "type": "unknown",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "insignias",
+          "type": "Array",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "desde",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 1550,
+      "crc": "CRC-41",
+      "original_attributes": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nivel",
+          "type": "unknown",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "insignias",
+          "type": "Array",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "ParametroGlobal",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-14",
+      "source": {
+        "file": "backend/src/modulos/administracion/dominio/parametros.mjs",
+        "line": 3
+      },
+      "attrs": [
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "valor",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "actualizar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 137,
+      "crc": "CRC-37",
+      "original_attributes": [
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "valor",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "PreguntaTrivia",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-19, RF-57",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 24
+      },
+      "attrs": [
+        {
+          "name": "tema",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "dificultad",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 127,
+      "crc": "CRC-27",
+      "original_attributes": [
+        {
+          "name": "tema",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "dificultad",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "PartidaTrivia",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-20",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 41
+      },
+      "attrs": [
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntaje",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "finalizada",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "PREGUNTAS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "SEGUNDOS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "GRACIA_MS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "MAX_DIA",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "puntos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "aTiempo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 126,
+      "crc": "CRC-26",
+      "original_attributes": [
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntaje",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "finalizada",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Capacitacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-21, RF-22, RF-57",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 89
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "material",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activa",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ESTADOS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "MIN_PREGUNTAS_FINAL",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "POR_PAGINA",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "validarModulo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "validarMaterial",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "validarPregunta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "faltantesParaPublicar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase de reglas estáticas real. Cursos por módulos; cada módulo requiere lección y pregunta calificable, y prueba final al menos 5 preguntas. Intentos ilimitados; crédito/certificado únicos en primera aprobación. La estructura de datos es persistente, no propiedades de una instancia JS. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 124,
+      "crc": "CRC-24",
+      "original_attributes": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "material",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activa",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Taller",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-23, RF-24, RF-25, RF-57",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 217
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lugar",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cupos",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ANULAR_HORAS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "ASISTENCIA_HORAS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "puedeAnular",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "puedeMarcarAsistencia",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase de reglas estáticas real: presencial/virtual, agenda, portada y facilitador; cancelar con más de 24 h y marcar asistencia hasta 48 h. RF-23-5 añade borrador IA revisado antes de publicar; no confundir con crédito único por asistencia de RF-25. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 122,
+      "crc": "CRC-22",
+      "original_attributes": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lugar",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cupos",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Insignia",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-17, RF-55",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/gamificacion.mjs",
+        "line": 132
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoLogro",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "meta",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Seis tipos de logro: REFERIDO, CAPACITACION, RETO, TRIVIA, JUEGO y TALLER. Regla estática real; los atributos de entidad se respaldan en la tabla Insignia. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 114,
+      "crc": "CRC-14",
+      "original_attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoLogro",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "meta",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Reto",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-18, RF-55",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/gamificacion.mjs",
+        "line": 154
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fin",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "meta",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntos",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ESTADOS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "avance",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Actividades incluyen JUEGO; progreso acotado al 100 %. Regla estática real y tabla Reto. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 120,
+      "crc": "CRC-20",
+      "original_attributes": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fin",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "meta",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntos",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "MovimientoPuntos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-12, RF-51",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/movimientos.mjs",
+        "line": 39
+      },
+      "attrs": [
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actividad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cantidad",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "referidoId",
+          "type": "number?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente.",
+      "oid": 115,
+      "crc": "CRC-15",
+      "original_attributes": [
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actividad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cantidad",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "referidoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Premio",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-32",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/recompensas.mjs",
+        "line": 10
+      },
+      "attrs": [
+        {
+          "name": "nombre",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "costo",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "stock",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Regla real: nombre de 3 a 80 caracteres, costo mayor a 0 y existencias. Tabla Premio. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 118,
+      "crc": "CRC-18",
+      "original_attributes": [
+        {
+          "name": "nombre",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "costo",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "stock",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Canje",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-33",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/recompensas.mjs",
+        "line": 27
+      },
+      "attrs": [
+        {
+          "name": "codigo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "costo",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "SECUENCIA",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "codigo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "comprobar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "avanzar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Regla real: comprueba saldo y existencias y solo avanza en orden Pendiente, Listo para retiro y Entregado. Tabla Canje. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 117,
+      "crc": "CRC-17",
+      "original_attributes": [
+        {
+          "name": "codigo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "costo",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Campania",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-13",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/campanias.mjs",
+        "line": 8
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fin",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntosSocio",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntosReferido",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincias",
+          "type": "String[]",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ESTADOS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "TRANSICIONES",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "ETIQUETAS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "exigirEditable",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "cambiarEstado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "superponeCon",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "vistaSocio",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 110,
+      "crc": "CRC-10",
+      "original_attributes": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "inicio",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fin",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntosSocio",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntosReferido",
+          "type": "Integer",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincias",
+          "type": "String[]",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "CodigoReferido",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-09",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/referidos.mjs",
+        "line": 4
+      },
+      "attrs": [
+        {
+          "name": "codigo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "generar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "enlace",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 108,
+      "crc": "CRC-08",
+      "original_attributes": [
+        {
+          "name": "codigo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Referido",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-11",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/referidos.mjs",
+        "line": 58
+      },
+      "attrs": [
+        {
+          "name": "estados",
+          "type": "string[]",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correoIndice",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "celular",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "socioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "notas",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "eliminadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fechaDecision",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "campania",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombreDePila",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        },
+        {
+          "name": "estados",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "abierto",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "progreso",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "consultaSocio",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "consultaInvitado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "consultaAdmin",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 109,
+      "crc": "CRC-09",
+      "original_attributes": [
+        {
+          "name": "estados",
+          "type": "string[]",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correoIndice",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "celular",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "socioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "notas",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "eliminadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fechaDecision",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "campania",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombreDePila",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        }
+      ]
+    },
+    {
+      "name": "ResultadoValidacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-05, RF-11, RF-50",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/validacion.mjs",
+        "line": 29
+      },
+      "attrs": [
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCausa",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "causa",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esFinal",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        },
+        {
+          "name": "reintentar",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "aprobado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "pendiente",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "rechazado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "referido",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase real implementada. Cuenta: APROBADO/PENDIENTE/RECHAZADO; referido: INICIAL/EN_REVISION/EXITOSO además de RECHAZADO. Causa técnica conserva estado abierto y permite reintento.",
+      "oid": 1182,
+      "crc": "CRC-50",
+      "original_attributes": [
+        {
+          "name": "estado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "causa",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "referenciaFuente",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "versionRegla",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "Database",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RNF-13, RNF-20",
+      "source": {
+        "file": "backend/src/database.mjs",
+        "line": 12
+      },
+      "attrs": [
+        {
+          "name": "datos",
+          "type": "ProteccionDatos",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esquema",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "pool",
+          "type": "Pool",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "query",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "queryRaw",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "transaction",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "migrar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "init",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "sembrarAcceso",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "protegerDatosExistentes",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "seed",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "sembrarReferidosDemo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "sembrarDemoSprint4",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "sembrarAprendeModulos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "recrearCapacitacionDemo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "sembrarCapacitacionesNuevas",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "close",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente. Los atributos conservados del diseño no implican propiedades de instancia de esta clase de reglas.",
+      "oid": 1551,
+      "crc": "CRC-42",
+      "original_attributes": [
+        {
+          "name": "datos",
+          "type": "ProteccionDatos",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esquema",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "pool",
+          "type": "Pool",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ]
+    },
+    {
+      "name": "FuenteInstitucional",
+      "kind": "Interface",
+      "status": "Código confirmado",
+      "rf": "RF-50, RNF-24",
+      "source": {
+        "file": "backend/src/infraestructura/fuente-institucional.mjs",
+        "line": 17
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "consultar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Contrato abstracto representado como interfaz UML, implementado por clase base JS. Consulta huellas y condición; nunca saldos/movimientos. Réplica autorizada implementada; conexión institucional real pendiente de contrato (HU-062).",
+      "oid": 1173,
+      "crc": "CRC-47",
+      "original_attributes": []
+    },
+    {
+      "name": "Nivel",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 112,
+      "crc": "CRC-12",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-16",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 23
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "umbral",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "orden",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla Nivel. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "ProgresoReto",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 119,
+      "crc": "CRC-19",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-18",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 62
+      },
+      "attrs": [
+        {
+          "name": "retoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla RetoCumplido. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Inscripcion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 121,
+      "crc": "CRC-21",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-24, RF-25",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 175
+      },
+      "attrs": [
+        {
+          "name": "tallerId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "asistencia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla InscripcionTaller. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "ResultadoCapacitacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 123,
+      "crc": "CRC-23",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-22",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 140
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "capacitacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "respuestas",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntaje",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "aprobado",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "temasRevisar",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla IntentoCapacitacion. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "PreguntaEvaluacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 125,
+      "crc": "CRC-25",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-21, RF-22",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 130
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "capacitacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "enunciado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "opciones",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correctas",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tema",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "orden",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla PreguntaCapacitacion. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Reaccion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 128,
+      "crc": "CRC-28",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-28",
+      "source": {
+        "file": "backend/migraciones/sprint5-comunidad.sql",
+        "line": 30
+      },
+      "attrs": [
+        {
+          "name": "publicacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla Reaccion. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Publicacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 129,
+      "crc": "CRC-29",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-26, RF-29",
+      "source": {
+        "file": "backend/migraciones/sprint5-comunidad.sql",
+        "line": 2
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "autorId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "oficial",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "categoria",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "texto",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "imagenId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "portada",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "enlace",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fijadaHasta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actualizadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla Publicacion. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Comentario",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 130,
+      "crc": "CRC-30",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-27",
+      "source": {
+        "file": "backend/migraciones/sprint5-comunidad.sql",
+        "line": 19
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "publicacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "autorId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "texto",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla Comentario. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Reporte",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 131,
+      "crc": "CRC-31",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-30",
+      "source": {
+        "file": "backend/migraciones/sprint5-comunidad.sql",
+        "line": 38
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "publicacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "comentarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "motivo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "resuelto",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla ReporteContenido. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "Favorito",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 1177,
+      "crc": "CRC-52",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-34",
+      "source": {
+        "file": "backend/migraciones/sprint5-recompensas.sql",
+        "line": 30
+      },
+      "attrs": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "premioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla PremioFavorito. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "MetaCanje",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 1178,
+      "crc": "CRC-53",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-35",
+      "source": {
+        "file": "backend/migraciones/sprint5-recompensas.sql",
+        "line": 37
+      },
+      "attrs": [
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "premioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "avisadaEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla MetaCanje. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "RespuestaEncuesta",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 1180,
+      "crc": "CRC-55",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-44",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 185
+      },
+      "attrs": [
+        {
+          "name": "actividad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actividadId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "respuestas",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "comentario",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla Valoracion. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "SolicitudValidacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 1171,
+      "crc": "CRC-45",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-05, RF-50",
+      "source": {
+        "file": "backend/migraciones/sprint3.sql",
+        "line": 24
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCausa",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "causa",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "intentos",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ultimoIntento",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "siguienteReintento",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "reglaVersion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fuenteReferencia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fuenteFecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "resueltoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla ValidacionCuenta. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "RegistroTitularidad",
+      "kind": "Class",
+      "stereotype": "entity",
+      "oid": 1175,
+      "crc": "CRC-49",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-50",
+      "source": {
+        "file": "backend/migraciones/sprint3.sql",
+        "line": 14
+      },
+      "attrs": [
+        {
+          "name": "cuentaIndice",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipoCuenta",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titularIndice",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "correoIndice",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "habilitada",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cargaId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Tabla RegistroInstitucional. Sus reglas están en los casos de uso del módulo; no hay una clase JavaScript con este nombre."
+    },
+    {
+      "name": "ConfirmacionCorreo",
+      "kind": "Class",
+      "stereotype": "servicio",
+      "oid": 104,
+      "crc": "CRC-04",
+      "status": "Código confirmado (caso de uso)",
+      "rf": "RF-02, RF-03",
+      "source": {
+        "file": "backend/src/modulos/accesos/aplicacion/confirmacion-correo.mjs",
+        "line": 18
+      },
+      "attrs": [
+        {
+          "name": "confirmaciones",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "transaccion",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "huellaDato",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "iniciar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reanudar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "confirmar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reenviar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "iniciarCambio",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "confirmarCambio",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "En el código es la función crearConfirmacionCorreo(): recibe sus puertos y devuelve las operaciones."
+    },
+    {
+      "name": "Campanias",
+      "kind": "Class",
+      "stereotype": "servicio",
+      "oid": 111,
+      "crc": "CRC-11",
+      "status": "Código confirmado (caso de uso)",
+      "rf": "RF-13",
+      "source": {
+        "file": "backend/src/modulos/referidos/aplicacion/campanias.mjs",
+        "line": 12
+      },
+      "attrs": [
+        {
+          "name": "campanias",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "transaccion",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "registrar",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "auditar",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "listar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "crear",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "actualizar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "cambiarEstado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "vigentes",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "vigenteEn",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "finalizarVencidas",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "En el código es la función crearCampanias(): recibe sus puertos y devuelve las operaciones."
+    },
+    {
+      "name": "Gamificacion",
+      "kind": "Class",
+      "stereotype": "servicio",
+      "oid": 113,
+      "crc": "CRC-13",
+      "status": "Código confirmado (caso de uso)",
+      "rf": "RF-12, RF-16",
+      "source": {
+        "file": "backend/src/modulos/puntos/aplicacion/saldo.mjs",
+        "line": 11
+      },
+      "attrs": [
+        {
+          "name": "movimientos",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "logros",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "notificar",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "acreditacion",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "temporadas",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "saldo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "evaluarRetos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "acreditar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "recalcular",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "acreditarReferido",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "En el código es la función crearSaldo(): recibe sus puertos y devuelve las operaciones."
+    },
+    {
+      "name": "AcreditacionPuntos",
+      "kind": "Class",
+      "stereotype": "servicio",
+      "oid": 116,
+      "crc": "CRC-16",
+      "status": "Código confirmado (caso de uso)",
+      "rf": "RF-12, RF-51, RF-55",
+      "source": {
+        "file": "backend/src/modulos/puntos/aplicacion/acreditacion.mjs",
+        "line": 9
+      },
+      "attrs": [
+        {
+          "name": "movimientos",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "parametros",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "notificar",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "temporadaDe",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "registrar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "En el código es la función crearAcreditacion(): recibe sus puertos y devuelve las operaciones."
+    },
+    {
+      "name": "ReportePrograma",
+      "kind": "Class",
+      "stereotype": "servicio",
+      "oid": 1181,
+      "crc": "CRC-56",
+      "status": "Código confirmado (caso de uso)",
+      "rf": "RF-43, RF-45",
+      "source": {
+        "file": "backend/src/modulos/administracion/aplicacion/reportes.mjs",
+        "line": 15
+      },
+      "attrs": [
+        {
+          "name": "fuentes",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "parametros",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "bitacora",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "asesoria",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "registrar",
+          "type": "puerto",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "indicadores",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "exportar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "portadaGestor",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "En el código es la función crearReportes(): recibe sus puertos y devuelve las operaciones."
+    },
+    {
+      "name": "ValidadorCuenta",
+      "kind": "Class",
+      "oid": 1169,
+      "crc": "CRC-43",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-05-4, RF-50",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "versionRegla",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validarCuenta",
+          "type": "ResultadoValidacion",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "programarReintento",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace ValidacionAutomatica y ReglaCuentaInstitucional."
+    },
+    {
+      "name": "ValidadorReferido",
+      "kind": "Class",
+      "oid": 1170,
+      "crc": "CRC-44",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-11-4, RF-12-2",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "evaluarRequisitos",
+          "type": "ResultadoValidacion",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "confirmarConversion",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace ValidacionAutomatica y ReglaReferido."
+    },
+    {
+      "name": "AdaptadorInstitucional",
+      "kind": "Class",
+      "oid": 1174,
+      "crc": "CRC-48",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-50-1",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "origen",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "vigenciaMaxima",
+          "type": "Duration",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "consultarTitularidad",
+          "type": "RegistroTitularidad",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "comprobarVigencia",
+          "type": "Boolean",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace ReplicaInstitucional y CooperativaApi."
+    },
+    {
+      "name": "IntentoValidacion",
+      "kind": "Class",
+      "oid": 1172,
+      "crc": "CRC-46",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-42, RF-50-2",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "fecha",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "resultado",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "causa",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "referenciaFuente",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "vigenciaFuente",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "versionRegla",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "registrarEvidencia",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace las columnas de intento de la tabla ValidacionCuenta."
+    },
+    {
+      "name": "EventoNotificacion",
+      "kind": "Class",
+      "oid": 1176,
+      "crc": "CRC-51",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-12-2, RF-39, RF-50-2",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "claveEvento",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "entregado",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "publicarUnaVez",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reintentarEntrega",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace la clave única de la tabla Notificacion."
+    },
+    {
+      "name": "Encuesta",
+      "kind": "Class",
+      "oid": 1179,
+      "crc": "CRC-54",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-44",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "preguntas",
+          "type": "String[]",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activa",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "publicar",
+          "type": "Void",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "calcularPromedio",
+          "type": "Real",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace la tabla Valoracion."
+    },
+    {
+      "name": "ContenidoComunidad",
+      "kind": "Class",
+      "oid": 132,
+      "crc": "CRC-32",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-26, RF-27, RF-30",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "texto",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "DateTime",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "visible",
+          "type": "Boolean",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "texto",
+          "type": "string",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace las tablas Publicacion y Comentario."
+    },
+    {
+      "name": "ContenidoSalud",
+      "kind": "Class",
+      "oid": 133,
+      "crc": "CRC-33",
+      "status": "Modelo anterior; sustituida",
+      "rf": "RF-31",
+      "source": {
+        "file": "modelo CRC",
+        "line": 0
+      },
+      "attrs": [
+        {
+          "name": "titulo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "categoria",
+          "type": "String",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Idea del diseño inicial. Hoy su trabajo lo hace ContenidoBienestar (por construir en el Sprint 5)."
+    }
+  ],
+  "new_classes": [
+    {
+      "name": "SolicitudContacto",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-52, RF-53",
+      "source": {
+        "file": "backend/src/modulos/administracion/dominio/oportunidades.mjs",
+        "line": 44
+      },
+      "attrs": [
+        {
+          "name": "ABIERTAS",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "cambiarEstado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Reglas reales para canal, horario, consentimiento comercial y cambio de estado. Tabla: duplicado abierto por socio/producto prohibido; estados NUEVA, CONTACTADA, EN_TRAMITE, CERRADA y NO_INTERESADO. Nota obligatoria al cerrar/no interesado. Asesor nunca aprueba ni precalifica créditos."
+    },
+    {
+      "name": "Evaluacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-22",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 182
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "calificar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "Certificado",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-22",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 206
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "codigo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "Valoracion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-44",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/aprendizaje.mjs",
+        "line": 265
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "Juego",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-55, RF-56, RF-57",
+      "source": {
+        "file": "backend/src/modulos/aprendizaje/dominio/juegos.mjs",
+        "line": 93
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "validarPublicacion",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "corregir",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "puntos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Reglas reales: CLASIFICA, PAREJAS y SIMULADOR; BORRADOR/PUBLICADO/INACTIVO; revisión de borrador IA obligatoria; corregir en servidor y puntos una sola vez por socio/juego. Los datos de entidad se respaldan en tabla Juego."
+    },
+    {
+      "name": "FiltroContenido",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-26, RF-27, RF-30 (moderación previa de la spec, sin RF nuevo)",
+      "source": {
+        "file": "backend/src/modulos/comunidad/dominio/moderacion.mjs",
+        "line": 98
+      },
+      "attrs": [
+        {
+          "name": "exactas",
+          "type": "Set<string>",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "raices",
+          "type": "string[]",
+          "scope": "Private",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "terminosDe",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "revisar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase implementada adelantada desde S5: rechaza contenido ofensivo, spam y datos personales antes de publicar. No se crea un RF-30-4 oficial: la spec solo lo recomienda."
+    },
+    {
+      "name": "TemporadaPuntos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-51",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/gamificacion.mjs",
+        "line": 27
+      },
+      "attrs": [
+        {
+          "name": "MESES_MIN",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "MESES_MAX",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "MESES_DEFECTO",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "AVISO_DIAS",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validarMeses",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "sumarMeses",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "periodo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "diasRestantes",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Reglas implementadas de campaña de premios de 1 a 12 meses (3 por defecto). Distinta de Campania de referidos. Al cerrar se abre la siguiente; disponible vuelve a cero y acumulado/nivel histórico se conservan. Entidad persistente homónima en sprint4-gamificacion.sql."
+    },
+    {
+      "name": "EscalaNiveles",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-16, RF-51",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/gamificacion.mjs",
+        "line": 60
+      },
+      "attrs": [
+        {
+          "name": "MIN",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        },
+        {
+          "name": "MAX",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "nivelDe",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "2 a 10 umbrales enteros únicos y crecientes; primero cero. El nivel y ranking se calculan sobre acumulado histórico, nunca sobre el disponible de la campaña."
+    },
+    {
+      "name": "AjustePuntos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-15",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/gamificacion.mjs",
+        "line": 102
+      },
+      "attrs": [
+        {
+          "name": "LIMITE",
+          "type": "number",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Validador estático implementado: entero no cero ±10000, motivo 10 a 200, sin dejar saldo negativo. Persistencia/auditoría en sprint4.mjs."
+    },
+    {
+      "name": "SaldoPuntos",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-12, RF-51",
+      "source": {
+        "file": "backend/src/modulos/puntos/dominio/movimientos.mjs",
+        "line": 23
+      },
+      "attrs": [
+        {
+          "name": "disponible",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "acumulado",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Valor real con disponible y acumulado. Disponible limitado a campaña de premios vigente; acumulado histórico para nivel/ranking."
+    },
+    {
+      "name": "TurnosVerificacion",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-50",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/turnos.mjs",
+        "line": 6
+      },
+      "attrs": [
+        {
+          "name": "horas",
+          "type": "number[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "cercanos",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "ultimo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "proximo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Horas de Ecuador en que SUMA consulta por cédula si la persona ya abrió su cuenta: 8, 12, 16 y 20 por defecto."
+    },
+    {
+      "name": "ReglaCuentaInstitucional",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-05, RF-50",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/validacion.mjs",
+        "line": 61
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "evaluar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "ReglaReferido",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-11, RF-50",
+      "source": {
+        "file": "backend/src/modulos/referidos/dominio/validacion.mjs",
+        "line": 102
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "evaluar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "ValidacionAutomatica",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-05, RF-11, RF-12, RF-39, RF-42, RF-50",
+      "source": {
+        "file": "backend/src/modulos/referidos/aplicacion/validacion.mjs",
+        "line": 16
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "parametroNumero",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "solicitar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "ultimaDe",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "pendienteDe",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "pendientes",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "validarCuenta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reconocer",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "aplicarConsulta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "alCambiarUsuario",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reevaluarReferidosDe",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reevaluarReferido",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "procesarPendientes",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "verificarSiCorresponde",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "verificarConCooperativa",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Orquestador real transaccional e idempotente. Usa ReglaCuentaInstitucional, ReglaReferido, fuente y base de clientes; confirma estados, puntos, avisos y bitácora. ValidadorCuenta/ValidadorReferido previos se conservan como propuestas de diseño, sin duplicar implementación."
+    },
+    {
+      "name": "AvisosEnVivo",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-38, RF-39",
+      "source": {
+        "file": "backend/src/infraestructura/avisos-en-vivo.mjs",
+        "line": 11
+      },
+      "attrs": [
+        {
+          "name": "db",
+          "type": "Database",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "latidoMs",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "reintentoMs",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "abrir",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "detener",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "todas",
+          "type": "Resultado",
+          "scope": "Private",
+          "static": false
+        },
+        {
+          "name": "avisar",
+          "type": "Resultado",
+          "scope": "Private",
+          "static": false
+        },
+        {
+          "name": "escuchar",
+          "type": "Resultado",
+          "scope": "Private",
+          "static": false
+        },
+        {
+          "name": "latir",
+          "type": "Resultado",
+          "scope": "Private",
+          "static": false
+        }
+      ],
+      "notes": "Entrega los avisos al navegador en vivo (SSE) cuando PostgreSQL los anuncia."
+    },
+    {
+      "name": "BandejaCorreo",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-02, RF-07, RNF-14",
+      "source": {
+        "file": "backend/src/infraestructura/bandeja-correo.mjs",
+        "line": 7
+      },
+      "attrs": [
+        {
+          "name": "db",
+          "type": "Database",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "guardar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "estado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "reprocesar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Guarda el correo en la misma transacción; el worker lo entrega desde la cola."
+    },
+    {
+      "name": "BaseClientes",
+      "kind": "Interface",
+      "status": "Código confirmado",
+      "rf": "RF-50, RNF-24",
+      "source": {
+        "file": "backend/src/infraestructura/base-clientes.mjs",
+        "line": 11
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "buscar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "buscarLote",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Contrato del puerto que responde si una persona es cliente de la Cooperativa."
+    },
+    {
+      "name": "BaseClientesMemoria",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-50 (pruebas)",
+      "source": {
+        "file": "backend/src/infraestructura/base-clientes.mjs",
+        "line": 24
+      },
+      "attrs": [
+        {
+          "name": "registros",
+          "type": "Map",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "abrir",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "buscar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Adaptador en memoria para las pruebas."
+    },
+    {
+      "name": "CooperativaApi",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-50, RNF-24",
+      "source": {
+        "file": "backend/src/infraestructura/cooperativa-api.mjs",
+        "line": 13
+      },
+      "attrs": [
+        {
+          "name": "url",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "esperaMs",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "persona",
+          "type": "object",
+          "scope": "Public",
+          "static": true,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "pedir",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "aConsulta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": true
+        },
+        {
+          "name": "buscar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "buscarLote",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "disponible",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "catalogo",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "solicitarCuenta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "consultarSolicitud",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Adaptador de salida hacia la API de la Cooperativa: buscar por cédula, uno o por lotes, y apertura virtual. Hoy se conecta a la API simulada; el contrato definitivo está pendiente."
+    },
+    {
+      "name": "FuenteNoConfigurada",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-50, RNF-24",
+      "source": {
+        "file": "backend/src/infraestructura/fuente-institucional.mjs",
+        "line": 24
+      },
+      "attrs": [],
+      "ops": [
+        {
+          "name": "consultar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "ReplicaInstitucional",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-50, RNF-24",
+      "source": {
+        "file": "backend/src/infraestructura/fuente-institucional.mjs",
+        "line": 35
+      },
+      "attrs": [
+        {
+          "name": "db",
+          "type": "Database",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "vigenciaHoras",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "consultar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "cargar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Clase declarada en el código; operaciones contrastadas con la fuente vigente."
+    },
+    {
+      "name": "ClienteIA",
+      "kind": "Class",
+      "status": "Código confirmado",
+      "rf": "RF-57, RNF-27, RNF-28",
+      "source": {
+        "file": "backend/src/infraestructura/ia.mjs",
+        "line": 61
+      },
+      "attrs": [
+        {
+          "name": "proveedores",
+          "type": "Proveedor[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "espera",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "buscar",
+          "type": "Function",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "registrar",
+          "type": "Function",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "disponible",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": true
+        }
+      ],
+      "ops": [
+        {
+          "name": "constructor",
+          "type": "",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "generarJson",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Cliente de infraestructura real con proveedores/modelos ordenados y fallback. Espera 90 s por defecto; segunda oportunidad solo cuando recibió respuesta y JSON inválido. Nunca recibe datos de socios; genera borrador, no publicación. No guarda claves en el UML."
+    },
+    {
+      "name": "ProductoCooperativa",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-52",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 196
+      },
+      "attrs": [
+        {
+          "name": "clave",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "AHORRO|INVERSION|CREDITO",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "resumen",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "condiciones",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "orden",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Catálogo implementado en persistencia y API; no existe una declaración JS de clase ProductoCooperativa."
+    },
+    {
+      "name": "Convenio",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-54, RF-58",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 224
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "marca",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "logo",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "categoria",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "beneficio",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ciudad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "vigente",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "activo",
+          "type": "boolean",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "orden",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Marcas implementadas: vigente distingue convenio real de marca etiquetada Ejemplo. Uso de cupones permanece planificado S5."
+    },
+    {
+      "name": "PartidaJuego",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-55",
+      "source": {
+        "file": "backend/migraciones/sprint5-juegos.sql",
+        "line": 20
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "juegoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "aciertos",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntos",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Entidad implementada como tabla y API. Se conserva cada intento; solo el primer juego completado acredita puntos."
+    },
+    {
+      "name": "FuenteIA",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-57",
+      "source": {
+        "file": "backend/migraciones/sprint5-ia.sql",
+        "line": 5
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "texto",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoPor",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Texto educativo extraído de PDF/DOCX/TXT <=10 MB; caducidad 24 h. No almacena datos de socios; puede ser fuente de temario."
+    },
+    {
+      "name": "ModuloCapacitacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-21, RF-22",
+      "source": {
+        "file": "backend/migraciones/sprint4-modulos.sql",
+        "line": 8
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "capacitacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "orden",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Entidad implementada. Cada módulo necesita al menos una lección y una pregunta calificable para publicar."
+    },
+    {
+      "name": "MaterialCapacitacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-21",
+      "source": {
+        "file": "backend/migraciones/sprint4-gamificacion.sql",
+        "line": 119
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "capacitacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "moduloId",
+          "type": "number?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "url",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "contenido",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "transcripcion",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "minutos",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Lecciones implementadas; vídeo requiere transcripción o subtítulos. Modulo/minutos añadidos en sprint4-modulos.sql."
+    },
+    {
+      "name": "InscripcionCapacitacion",
+      "kind": "Class",
+      "stereotype": "entity",
+      "status": "Persistencia implementada; clase de diseño",
+      "rf": "RF-21, RF-22",
+      "source": {
+        "file": "backend/migraciones/sprint4-modulos.sql",
+        "line": 25
+      },
+      "attrs": [
+        {
+          "name": "capacitacionId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "completadas",
+          "type": "number[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "modulosAprobados",
+          "type": "number[]",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "creadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "actualizadoEn",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Progreso de cada socio persistido y recuperable entre sesiones."
+    },
+    {
+      "name": "Agencia",
+      "kind": "Interface",
+      "status": "Código confirmado (interfaz TypeScript)",
+      "rf": "RF-60, RNF-29",
+      "source": {
+        "file": "frontend/src/app/shared/agencias/agencias.ts",
+        "line": 2
+      },
+      "attrs": [
+        {
+          "name": "nombre",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "direccion",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "ciudad",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "provincia",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "telefono",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tel",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lunesViernes",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "finDeSemana",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lat",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lng",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Contrato de las 14 agencias oficiales de la lista local. Geolocalización requiere permiso y solo se usa en memoria del navegador; nunca se persiste. distanciaKm es función de módulo, no operación de Agencia."
+    },
+    {
+      "name": "BuscadorAgencias",
+      "kind": "Class",
+      "stereotype": "boundary",
+      "status": "Diseño sobre componente implementado",
+      "rf": "RF-60, RNF-29",
+      "source": {
+        "file": "frontend/src/app/shared/agencias/agencias-cercanas.component.ts",
+        "line": 263
+      },
+      "attrs": [
+        {
+          "name": "distancias",
+          "type": "Signal<Map<string,number>?>",
+          "scope": "Protected",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "lista",
+          "type": "Computed<Agencia[]>",
+          "scope": "Protected",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "filtradas",
+          "type": "Computed<Agencia[]?>",
+          "scope": "Protected",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "ruta",
+          "type": "string",
+          "scope": "Protected",
+          "static": false
+        },
+        {
+          "name": "kilometros",
+          "type": "string",
+          "scope": "Protected",
+          "static": false
+        },
+        {
+          "name": "buscar",
+          "type": "void",
+          "scope": "Protected",
+          "static": false
+        },
+        {
+          "name": "cambiarOrden",
+          "type": "void",
+          "scope": "Protected",
+          "static": false
+        },
+        {
+          "name": "usarUbicacion",
+          "type": "void",
+          "scope": "Private",
+          "static": false
+        }
+      ],
+      "notes": "Nombre de análisis del componente real AgenciasCercanasComponent. Búsqueda con al menos 2 letras ignorando tildes/mayúsculas; provincia del perfil primero; orden opcional por distancia con permiso; enlaces mapa y llamada. Las operaciones corresponden a métodos TS reales; lista y filtradas son propiedades computed, no operaciones."
+    },
+    {
+      "name": "CuponConvenio",
+      "kind": "Class",
+      "status": "Propuesta del diseño; Sprint 5 planificado",
+      "rf": "RF-58",
+      "source": {
+        "file": "specs/backlog.md",
+        "line": 79
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "convenioId",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "venceEn",
+          "type": "FechaHora",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "Disponible|Usado|Vencido",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "verificarVigencia",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "confirmarDeslizado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "marcarUsado",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Propuesta S5: cupón de un uso con vigencia; socio desliza frente al cajero y el comercio no usa SUMA. No implementado en el código actual."
+    },
+    {
+      "name": "BeneficioFinanciero",
+      "kind": "Class",
+      "status": "Propuesta del diseño; Sprint 5 planificado",
+      "rf": "RF-59",
+      "source": {
+        "file": "specs/backlog.md",
+        "line": 80
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "producto",
+          "type": "Ahorro|Inversion",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "condiciones",
+          "type": "Texto",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "puntosRequeridos",
+          "type": "Entero",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "consultarCondiciones",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "verificarElegibilidad",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Propuesta S5: beneficio en ahorro o inversión sujeto a condiciones y evaluación por asesor; nunca aprobación o precalificación automática de crédito."
+    },
+    {
+      "name": "SolicitudBeneficio",
+      "kind": "Class",
+      "status": "Propuesta del diseño; Sprint 5 planificado",
+      "rf": "RF-59",
+      "source": {
+        "file": "specs/backlog.md",
+        "line": 80
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "beneficioId",
+          "type": "Identificador",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "asesorId",
+          "type": "Identificador?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "Solicitado|Aplicado|Rechazado",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "solicitar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "registrarEvaluacion",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "registrarAplicacion",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Propuesta S5: el asesor aplica el beneficio sujeto a evaluación. Estados/atributos son diseño propuesto y se afinan al especificar S5."
+    },
+    {
+      "name": "ContenidoBienestar",
+      "kind": "Class",
+      "status": "Propuesta del diseño; Sprint 5 planificado",
+      "rf": "RF-31",
+      "source": {
+        "file": "specs/backlog.md",
+        "line": 71
+      },
+      "attrs": [
+        {
+          "name": "id",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "tipo",
+          "type": "ARTICULO|BENEFICIO",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "titulo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "resumen",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cuerpo",
+          "type": "string",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "categoria",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "cobertura",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "dirigidoA",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "comoActivar",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "vigenteHasta",
+          "type": "fecha?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fuente",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "verificadoEn",
+          "type": "fecha?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "estado",
+          "type": "BORRADOR|PUBLICADO",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "producto",
+          "type": "string?",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [
+        {
+          "name": "validar",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "estaVigente",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        }
+      ],
+      "notes": "Propuesta S5, especificada en specs/sprint-5/03-bienestar. Un beneficio muestra la etiqueta Por confirmar mientras la Cooperativa no lo valide."
+    },
+    {
+      "name": "LecturaBienestar",
+      "kind": "Class",
+      "status": "Propuesta del diseño; Sprint 5 planificado",
+      "rf": "RF-31-7",
+      "source": {
+        "file": "specs/backlog.md",
+        "line": 71
+      },
+      "attrs": [
+        {
+          "name": "contenidoId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "usuarioId",
+          "type": "number",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        },
+        {
+          "name": "fecha",
+          "type": "fecha",
+          "scope": "Public",
+          "static": false,
+          "derived": false
+        }
+      ],
+      "ops": [],
+      "notes": "Propuesta S5: una lectura por artículo y usuario; suma al reto de bienestar una sola vez."
+    }
+  ],
+  "edges": [
+    {
+      "a": "MovimientoPuntos",
+      "b": "TemporadaPuntos",
+      "name": "pertenece a campaña de premios",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "0..1",
+      "aggregate": 0
+    },
+    {
+      "a": "AcreditacionPuntos",
+      "b": "TemporadaPuntos",
+      "name": "resuelve vigente",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "EscalaNiveles",
+      "b": "Nivel",
+      "name": "valida umbrales y calcula nivel",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "EscalaNiveles",
+      "b": "SaldoPuntos",
+      "name": "usa acumulado histórico",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "AjustePuntos",
+      "b": "SaldoPuntos",
+      "name": "valida saldo no negativo",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Usuario",
+      "b": "SolicitudContacto",
+      "name": "solicita",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "0..*",
+      "aggregate": 0
+    },
+    {
+      "a": "SolicitudContacto",
+      "b": "ProductoCooperativa",
+      "name": "interés en",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "SolicitudContacto",
+      "b": "Usuario",
+      "name": "atendida por asesor",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "0..1",
+      "aggregate": 0
+    },
+    {
+      "a": "SolicitudContacto",
+      "b": "AceptacionTerminos",
+      "name": "evidencia consentimiento",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "PartidaJuego",
+      "b": "Juego",
+      "name": "partida de",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "Usuario",
+      "b": "PartidaJuego",
+      "name": "juega",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "0..*",
+      "aggregate": 0
+    },
+    {
+      "a": "Juego",
+      "b": "AcreditacionPuntos",
+      "name": "primera finalización única",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Juego",
+      "b": "Insignia",
+      "name": "actividad JUEGO",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Juego",
+      "b": "Reto",
+      "name": "actualiza progreso JUEGO",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ClienteIA",
+      "b": "FuenteIA",
+      "name": "usa contenido educativo",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ClienteIA",
+      "b": "Juego",
+      "name": "genera borrador para revisión",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ClienteIA",
+      "b": "Capacitacion",
+      "name": "genera borrador para revisión",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ClienteIA",
+      "b": "PreguntaTrivia",
+      "name": "genera borrador para revisión",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ClienteIA",
+      "b": "Taller",
+      "name": "genera borrador para revisión",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Capacitacion",
+      "b": "ModuloCapacitacion",
+      "name": "contiene",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "1..*",
+      "aggregate": 2
+    },
+    {
+      "a": "ModuloCapacitacion",
+      "b": "MaterialCapacitacion",
+      "name": "lecciones",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "1..*",
+      "aggregate": 2
+    },
+    {
+      "a": "Usuario",
+      "b": "InscripcionCapacitacion",
+      "name": "progreso",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "0..*",
+      "aggregate": 0
+    },
+    {
+      "a": "InscripcionCapacitacion",
+      "b": "Capacitacion",
+      "name": "inscripción en",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "Evaluacion",
+      "b": "Capacitacion",
+      "name": "califica prueba",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Evaluacion",
+      "b": "Certificado",
+      "name": "primera aprobación",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "Valoracion",
+      "b": "Usuario",
+      "name": "por participante",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "FuenteNoConfigurada",
+      "b": "FuenteInstitucional",
+      "name": "implementa contrato",
+      "kind": "Realisation",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ReplicaInstitucional",
+      "b": "FuenteInstitucional",
+      "name": "implementa contrato",
+      "kind": "Realisation",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "FuenteInstitucional",
+      "name": "consulta autorizada",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "ReglaCuentaInstitucional",
+      "name": "coordina",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "ReglaReferido",
+      "name": "coordina",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "AcreditacionPuntos",
+      "name": "coordina",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "RegistroAuditoria",
+      "name": "coordina",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "Notificacion",
+      "name": "coordina",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ReglaCuentaInstitucional",
+      "b": "ResultadoValidacion",
+      "name": "produce",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ReglaReferido",
+      "b": "ResultadoValidacion",
+      "name": "produce",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "FiltroContenido",
+      "b": "Publicacion",
+      "name": "valida antes de publicar",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "FiltroContenido",
+      "b": "Comentario",
+      "name": "valida antes de publicar",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "BuscadorAgencias",
+      "b": "Agencia",
+      "name": "consulta lista oficial",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ContenidoBienestar",
+      "b": "ProductoCooperativa",
+      "name": "beneficio que admite contacto",
+      "kind": "Association",
+      "sc": "0..1",
+      "dc": "0..1",
+      "aggregate": 0
+    },
+    {
+      "a": "Usuario",
+      "b": "LecturaBienestar",
+      "name": "lee",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "0..*",
+      "aggregate": 0
+    },
+    {
+      "a": "LecturaBienestar",
+      "b": "ContenidoBienestar",
+      "name": "lectura de",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "LecturaBienestar",
+      "b": "Reto",
+      "name": "suma al reto de bienestar",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "CooperativaApi",
+      "b": "BaseClientes",
+      "name": "implementa contrato",
+      "kind": "Realisation",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "BaseClientesMemoria",
+      "b": "BaseClientes",
+      "name": "implementa contrato",
+      "kind": "Realisation",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "BaseClientes",
+      "name": "busca por cédula",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "ValidacionAutomatica",
+      "b": "TurnosVerificacion",
+      "name": "horario de consulta",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "AvisosEnVivo",
+      "b": "Notificacion",
+      "name": "entrega en vivo",
+      "kind": "Dependency",
+      "sc": null,
+      "dc": null,
+      "aggregate": 0
+    },
+    {
+      "a": "CuponConvenio",
+      "b": "Convenio",
+      "name": "beneficio del convenio",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "Usuario",
+      "b": "CuponConvenio",
+      "name": "titular",
+      "kind": "Association",
+      "sc": "1",
+      "dc": "0..*",
+      "aggregate": 0
+    },
+    {
+      "a": "SolicitudBeneficio",
+      "b": "BeneficioFinanciero",
+      "name": "solicita",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    },
+    {
+      "a": "SolicitudBeneficio",
+      "b": "Usuario",
+      "name": "solicitante",
+      "kind": "Association",
+      "sc": "0..*",
+      "dc": "1",
+      "aggregate": 0
+    }
+  ],
+  "layout": {
+    "general": "Conservar el general original como mapa ampliado, organizar clases por grupos sin borrar IDs. Añadir vistas parciales legibles por grupo; no hacer pasar relaciones a través de cajas.",
+    "groups": {
+      "Acceso y privacidad": [
+        "Usuario",
+        "Rol",
+        "CodigoVerificacion",
+        "ConfirmacionCorreo",
+        "CuentaCooperativa",
+        "AceptacionTerminos",
+        "AvisoPrivacidad",
+        "Modulo",
+        "Sesion",
+        "ProteccionDatos",
+        "PerfilPublico"
+      ],
+      "Referidos y validación": [
+        "CodigoReferido",
+        "Referido",
+        "Campania",
+        "Campanias",
+        "ValidadorCuenta",
+        "ValidadorReferido",
+        "SolicitudValidacion",
+        "IntentoValidacion",
+        "FuenteInstitucional",
+        "AdaptadorInstitucional",
+        "RegistroTitularidad",
+        "ResultadoValidacion",
+        "ReglaCuentaInstitucional",
+        "ReglaReferido",
+        "ValidacionAutomatica",
+        "ReplicaInstitucional",
+        "FuenteNoConfigurada",
+        "TurnosVerificacion",
+        "BaseClientes",
+        "CooperativaApi",
+        "BaseClientesMemoria"
+      ],
+      "Puntos y gamificación": [
+        "Nivel",
+        "Gamificacion",
+        "Insignia",
+        "MovimientoPuntos",
+        "AcreditacionPuntos",
+        "ProgresoReto",
+        "Reto",
+        "TemporadaPuntos",
+        "EscalaNiveles",
+        "AjustePuntos",
+        "SaldoPuntos"
+      ],
+      "Aprendizaje y talleres": [
+        "Inscripcion",
+        "Taller",
+        "ResultadoCapacitacion",
+        "Capacitacion",
+        "PreguntaEvaluacion",
+        "PartidaTrivia",
+        "PreguntaTrivia",
+        "Evaluacion",
+        "Certificado",
+        "Valoracion",
+        "ModuloCapacitacion",
+        "MaterialCapacitacion",
+        "InscripcionCapacitacion"
+      ],
+      "Juegos e IA": [
+        "Juego",
+        "PartidaJuego",
+        "ClienteIA",
+        "FuenteIA"
+      ],
+      "Productos convenios y agencias": [
+        "SolicitudContacto",
+        "ProductoCooperativa",
+        "Convenio",
+        "Agencia",
+        "BuscadorAgencias",
+        "CuponConvenio",
+        "BeneficioFinanciero",
+        "SolicitudBeneficio"
+      ],
+      "Comunidad y recompensas": [
+        "Canje",
+        "Premio",
+        "Reaccion",
+        "Publicacion",
+        "Comentario",
+        "Reporte",
+        "ContenidoComunidad",
+        "ContenidoSalud",
+        "ContenidoBienestar",
+        "LecturaBienestar",
+        "Favorito",
+        "MetaCanje",
+        "FiltroContenido"
+      ],
+      "Administración y reportes": [
+        "Notificacion",
+        "SolicitudSoporte",
+        "RegistroAuditoria",
+        "ParametroGlobal",
+        "Database",
+        "EventoNotificacion",
+        "Encuesta",
+        "RespuestaEncuesta",
+        "ReportePrograma",
+        "AvisosEnVivo",
+        "BandejaCorreo"
+      ]
+    }
+  },
+  "notes": [
+    "No se modifica la base EA ni el código.",
+    "Azul: declaración real; cian: entidad persistida de diseño; verde: propuesta S5; ámbar: original pendiente.",
+    "FuenteInstitucional y Agencia son interfaces UML; no confundir los objetos de datos con declaraciones JS.",
+    "Las 56 identidades originales deben conservarse; propuestas anteriores de validación se relacionan con la realización actual."
+  ]
+}

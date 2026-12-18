@@ -14,13 +14,15 @@ La revisión quedó implementada y probada contra PostgreSQL. Lo que falta depen
 | Reintento cada 5 minutos (`reintentoValidacionMinutos`) y reanudación al reiniciar | `ValidacionAutomatica.procesarPendientes()`, ejecutado al iniciar y cada minuto | RF-50-2, RNF-07, RNF-09 |
 | Aprobación del referido, créditos a ambas partes y avisos en una transacción, con claves únicas | `ValidacionAutomatica.reevaluarReferido()` · índices `referido_usuario_aprobado` y `notificacion_clave` | RF-12-2, RF-39-2, RNF-20 |
 | Bitácora con origen Sistema, estados, causa, intento, regla y referencia y fecha de la fuente, sin número de cuenta | `Actividad` (`Validación automática de cuenta` / `de referido`) | RF-42-1, RNF-13 |
-| Sin dictamen manual: `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen` responden 403 | `backend/src/modulos/accesos/usuarios.mjs` y `referidos/referidos.mjs` · pantallas Usuarios y Referidos solo consultan | RNF-12, UR-08, UR-16 |
+| Sin dictamen manual: `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen` responden 403 | `backend/src/modulos/accesos/rutas/usuarios.mjs` y `backend/src/modulos/referidos/rutas/referidos.mjs` · pantallas Usuarios y Referidos solo consultan | RNF-12, UR-08, UR-16 |
 
 **Actualización · 2026-12-15 (P-01 de la [cuenta de la Cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md)).** El registro ahora pide la **cédula**. SUMA la consulta en la API de la Cooperativa (simulada) a las 8, 12, 16 y 20 horas y la persona pasa de referido a socio cuando tiene una cuenta activa. Además de la cédula debe coincidir el correo **ya confirmado** o el celular; el nombre no se usa. Sustituye el reconocimiento solo por correo. Las cuentas vinculadas a mano siguen validándose contra la réplica por correo confirmado. Contrato, reglas y demostración: [API-COOPERATIVA.md](../docs/API-COOPERATIVA.md); pruebas: `backend/test/cooperativa.test.mjs`.
 
 Sin un corte cargado, toda solicitud queda Pendiente con causa técnica y reintento: el sistema nunca inventa registros ni aprueba sin evidencia. `backend/scripts/replica-demo.csv` es un corte ficticio solo para el laboratorio.
 
 Pruebas: `HU-015 / HU-016 / RF-06 / RF-50…`, `RF-11-4 / RF-12-2…` y `RF-11: vinculación…` en `backend/test/sprint.test.mjs`; `RF-11-4: autorreferencia…`, `RNF-20: una falla al acreditar revierte…` y `RF-50 / RNF-07 / RNF-09…` en `backend/test/sprint3.test.mjs`. Pendiente: mediciones con 500 y 1 000 usuarios (RNF-01, RNF-02) y adaptar secuencias y actividades del modelo EA.
+
+**Actualización · 2026-12-17.** La validación quedó en el módulo hexagonal `referidos`: reglas en `dominio/`, orquestación en `aplicacion/validacion.mjs`, SQL en `repositorios/validaciones-pg.mjs` y las fuentes (`CooperativaApi`, `FuenteInstitucional`) detrás de puertos en `backend/src/infraestructura/`. Los estados del referido son Inicial, En revisión de cuenta, Exitoso y Rechazado; donde este documento dice «Pendiente» se entienden los dos primeros.
 
 ## Alcance y fuente de datos
 

@@ -28,7 +28,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 ## 4. Puntos de uso
 
-`api.mjs` cifra al registrar (`/auth/register`), al crear o editar referidos, al asociar y al crear usuarios;
+La API cifra al registrar (`/auth/register`), al crear o editar referidos, al asociar y al crear usuarios;
 busca y valida duplicados por índice; descifra antes de responder y nunca devuelve `correoIndice`.
 
 ## 5. Estrategia de pruebas

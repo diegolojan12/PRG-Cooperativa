@@ -39,8 +39,8 @@ expresa del tratamiento de sus datos (UR-52).
 | -- | --------- | ---- | ------ | -------- |
 | CA-01 | HU-013 · RF-01 · RF-01-6 | un visitante en `/registro` | avanza por el formulario | ve 3 pasos (datos, cuenta, acceso) con su porcentaje y, al volver atrás, conserva lo escrito |
 | CA-02 | HU-013 · RF-01-1 | el paso 1 | escribe nombres y apellidos, correo, celular y provincia | se exigen nombres de 3 a 100 caracteres (nombre y apellido), correo válido, celular de 10 dígitos que empiece con 09 y 1 de las 24 provincias del Ecuador; desde el 2026-12-15 también se pide la cédula y se comprueba su dígito verificador ([por qué](../../../docs/API-COOPERATIVA.md)) |
-| CA-03 | HU-013 · RF-01-2 · UR-14 | un correo o un celular ya registrados | se intenta crear la cuenta | se rechaza indicando el campo |
-| CA-04 | HU-013 · RF-01-3 | el paso 2 | elige «No, aún no» | puede continuar sin vincular cuenta |
+| CA-03 | HU-013 · RF-01-2 · UR-14 | una cédula, un correo o un celular ya registrados | se intenta crear la cuenta | se rechaza indicando el campo |
+| CA-04 | HU-013 · RF-01-3 | el paso 2 | lo abre, tenga o no cuenta | se le explica que la Cooperativa la reconoce por la cédula, sin pedir el número, y puede continuar |
 | CA-05 | HU-013 · RF-01-4 | el paso 3 | escribe la contraseña | se exigen 8+ caracteres, 1 mayúscula, 1 número, y que la confirmación coincida |
 | CA-06 | HU-013 · RF-47-1 | la casilla de términos sin marcar o una versión de aviso distinta de la vigente | se envía | se rechaza y no se crea la cuenta |
 | CA-07 | RF-47-2 | una cuenta creada | se guarda | queda la evidencia: usuario, versión del aviso y fecha y hora |
@@ -90,6 +90,7 @@ Al declarar una cuenta se inicia RF-50. La creación del registro y la confirmac
 | 2026-11-10 | Primera implementación en la rama `sprint-2` | Equipo |
 | 2026-11-14 | Integrada en `main` sobre los roles dinámicos del Sprint 1; sin SQLite; spec SDD | Equipo |
 | 2026-11-16 | Provincia en el paso 1 (CA-16), publicación de versiones del aviso (CA-17 a CA-19, RF-47-4), criterios de registro traídos de la spec de sesión (CA-20, CA-21), CA-15 con prueba; carpeta renumerada a `05-registro-y-confirmacion`; casos de uso CU-01.4 y CU-19.2 | Equipo |
+| 2026-12-18 | CA-03 y CA-04 al día con el registro por cédula del 2026-12-15 | Equipo |
 
 ## Reprogramación · 2026-11-19
 

@@ -5,7 +5,7 @@
 | Sprint | 4 |
 | Historias | HU-067 |
 | Épicas | EPI-13 |
-| Casos de uso | Por asignar |
+| Casos de uso | CU-42 Consultar marcas aliadas |
 | Requisitos | UR-57 · RF-54, RF-54-1 a RF-54-4 · RNF-15 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |

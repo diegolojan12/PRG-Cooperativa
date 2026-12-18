@@ -22,25 +22,25 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `Sesion` (`token` = huella, `usuarioId`, `expira`) | `sprint1.sql` | Sesión con vencimiento deslizante |
 | `DosFactor` (`id`, `usuarioId`, huella del código, `expira`, `intentos`) | `sprint1-auditoria.sql` | Desafío de segundo factor |
 
-Constantes de tiempo en `api.mjs`: `BLOQUEO_MS` 15 min · `CODIGO_2FA_MS` 5 min; en `infraestructura/correo.mjs`, reintento cada 5 min ·
+Constantes de tiempo en `modulos/accesos/aplicacion/ingreso.mjs`: `BLOQUEO_MS` 15 min · `CODIGO_2FA_MS` 5 min; en `infraestructura/correo.mjs`, reintento cada 5 min ·
 `Sesion.INACTIVIDAD_MS` 15 min.
 
 ## 3. API
 
 | Método | Ruta | Respuestas |
 | ------ | ---- | ---------- |
-| POST | `/api/auth/login` | 200 (sesión, `{requiere2fa, desafioId}` o `{requiereConfirmacion}`) · 401 · 403 (origen) · 423 (`bloqueadoHasta`) |
-| POST | `/api/auth/2fa` | 200 + cookie `suma_session` · 401 |
-| POST | `/api/auth/logout` | 200 |
-| GET | `/api/auth/me` | 200 · 401 (vencida o cuenta inactiva) |
+| POST | `/api/v1/auth/login` | 200 (sesión, `{requiere2fa, desafioId}` o `{requiereConfirmacion}`) · 401 · 403 (origen) · 423 (`bloqueadoHasta`) |
+| POST | `/api/v1/auth/2fa` | 200 + cookie `suma_session` · 401 |
+| POST | `/api/v1/auth/logout` | 200 |
+| GET | `/api/v1/auth/me` | 200 · 401 (vencida o cuenta inactiva) |
 
 En desarrollo (`ENABLE_DEV_RESET_LINK=true`) la respuesta del login trae `devCodigo`; en producción nunca.
 
 ## 4. Dominio
 
-`backend/src/dominio/acceso.mjs`:
+`backend/src/modulos/accesos/dominio/acceso.mjs`:
 
-- `Sesion.vencimiento()`; `current()` en `api.mjs` renueva `expira` en cada petición.
+- `Sesion.vencimiento()`; `current()` en `modulos/accesos/aplicacion/sesiones.mjs` renueva `expira` en cada petición.
 - `CodigoVerificacion.huella()`, `.segundoFactor()`, `.token()`, `esValido(valor, ahora)` (un uso, vigencia).
 
 Correo: cola en memoria con 3 reintentos cada 5 min; no guarda códigos en texto plano.

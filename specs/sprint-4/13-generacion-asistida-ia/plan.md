@@ -21,7 +21,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | `FuenteIA` (id, nombre, texto, creadoPor, creadoEn) | CA-01 a CA-04 |
 | `Juego.generadoIA` (en `sprint5-juegos.sql`) | CA-04, CA-06 |
 
-## 3. API (`backend/src/modulos/aprendizaje/borradores-ia.mjs`)
+## 3. API (`backend/src/modulos/aprendizaje/rutas/borradores-ia.mjs`)
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |

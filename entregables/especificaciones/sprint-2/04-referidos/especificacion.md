@@ -23,14 +23,14 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
 
 | Actor | Qué puede hacer |
 | ----- | --------------- |
-| Socio | Registrar referidos, ver y editar los suyos mientras están *Pendientes*, darlos de baja con motivo. |
-| Administrador | Ver, filtrar y exportar referidos y asociar manualmente un usuario a un socio; esa asociación dispara validación automática y no equivale a aprobación. |
+| Socio | Invitar con su enlace o código QR y consultar el avance de sus referidos. No los registra a mano, no los edita ni los da de baja (corrección del 2026-12-14). |
+| Administrador | Ver, filtrar y exportar referidos; registrar uno a nombre de un socio con cuenta verificada cuando la persona no puede registrarse; corregir sus datos o darlo de baja con motivo; asociar manualmente un usuario a un socio. Ninguna de estas acciones equivale a aprobación. |
 | Gestor de contenidos | No accede a referidos. |
 
 ## 3. Historias de usuario
 
-- **HU-011 · Gestión de referidos** — Como Socio / Cliente o Administrador, quiero registrar, modificar o dar de baja
-  referidos para dar seguimiento a las personas invitadas. En el backlog se usa «Usuario General» como categoría de usuario. Esta especificación detalla los permisos y la propiedad de los registros; UR-54 cubre el alta manual.
+- **HU-011 · Gestión de referidos** — Como administrador, quiero registrar a nombre de un socio, corregir o dar de baja
+  referidos para mantener correcta la información de las personas invitadas. El socio solo invita con su enlace o QR y consulta el avance; si la persona no abre su cuenta dentro del plazo, el referido queda Rechazado automáticamente (RF-11-4). UR-54 cubre el alta manual por administración.
 - **HU-012 · Administración de referidos** — Como administrador, quiero administrar el listado completo de todos los
   referidos para tener control total del seguimiento: tabla global de 20 por página con filtros. El socio solo ve los suyos.
 - Como socio/cliente, quiero que el sistema valide mis referidos automáticamente para acreditar los puntos cuando cumplan los requisitos (HU-021 · Sprint 3; implementada el 2026-11-29).
@@ -41,7 +41,7 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
 
 | ID | Requisito | Dado | Cuando | Entonces |
 | -- | --------- | ---- | ------ | -------- |
-| CA-01 | RF-11 | un socio | registra un referido con nombre, correo, celular y consentimiento | el referido queda *Pendiente* y asociado a ese socio |
+| CA-01 | RF-11 | el administrador | registra un referido a nombre de un socio con cuenta verificada, con nombre, correo, celular y consentimiento | el referido queda *Pendiente* y asociado a ese socio; si lo intenta un socio, se le niega (403) y se le indica invitar con su enlace o QR |
 | CA-02 | RF-11 / RNF-12 | un formulario con celular inválido | se envía | se rechaza indicando el campo |
 | CA-03 | RF-11 | un referido sin consentimiento del tratamiento de datos | se envía | se rechaza |
 | CA-04 | RNF-12 | un texto con código HTML o script | se envía | se rechaza |
@@ -49,14 +49,14 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
 | CA-06 | RF-11-3 | un listado de referidos | se consulta | muestra 20 por página y el total por estado |
 | CA-07 | RF-11-3 | el listado del administrador | se filtra por estado, fechas, búsqueda, campaña o provincia | solo aparecen los que cumplen el filtro; un estado inexistente se rechaza |
 | CA-08 | RF-11-3 | un referido Pendiente | se consulta | muestra requisito faltante o causa técnica, fecha y último intento, sin cola de dictamen administrativo |
-| CA-09 | RF-11 | un socio | consulta o edita referidos de otro socio | no los ve ni los puede editar |
+| CA-09 | RF-11 | un socio | consulta referidos de otro socio, o intenta editar o leer los datos completos de los suyos | no ve los ajenos y se le niega la edición y la ficha completa (403); solo consulta el avance de los suyos |
 | CA-10 | RF-11-4 · RNF-12 | un socio o administrador | intenta fijar el resultado manualmente | se deniega; solo el servicio interno decide el estado |
 | CA-11 | RF-11-4 | un referido sin registro activo o cuenta validada | el sistema reevalúa | conserva Pendiente por requisito faltante y no acredita puntos |
 | CA-12 | RF-11-4 · RF-12-2 · RF-50 | registro activo, cuenta validada y relación válida y única | el sistema reevalúa | aprueba automáticamente y acredita a ambas partes una sola vez, con bitácora y avisos |
 | CA-13 | RF-11-4 · RNF-20 | un resultado ya confirmado | se repite o concurre el evento | no duplica cambios, créditos ni avisos; el socio no edita decisiones confirmadas |
-| CA-14 | RF-11-6 | un socio con un referido *Pendiente* | lo da de baja sin motivo | se rechaza; con motivo, deja de aparecer pero se conserva en la base |
+| CA-14 | RF-11-6 | el administrador con un referido *Pendiente* | lo da de baja sin motivo | se rechaza; con motivo, deja de aparecer pero se conserva en la base. Si lo intenta un socio, se le niega (403) |
 | CA-15 | RF-11-6 | un referido dado de baja | se registra otra vez el mismo correo | se acepta |
-| CA-16 | RF-11-6 | un referido *Aprobado* | el socio intenta darlo de baja | se le niega |
+| CA-16 | RF-11-6 · RF-11-4 | un referido que no abrió su cuenta dentro del plazo de apertura (30 días por defecto) | el sistema reevalúa | queda *Rechazado* con la causa «No abrió su cuenta en la Cooperativa dentro del plazo», sin que nadie lo borre ni lo cambie a mano |
 | CA-17 | RF-11-5 | usuario registrado hace 30 días o menos | el administrador lo asocia al referidor | se comprueba unicidad y se dispara validación automática; no se aprueba por la asociación manual |
 | CA-18 | RF-11-5 | un usuario | se intenta asociarlo consigo mismo o pasados 30 días | se rechaza; quien se registró hace más de 30 días ni siquiera aparece en la lista de asociables |
 | CA-19 | RF-11-3 · T-01 | una persona que se registró con código | se filtra el listado por su provincia | aparece, porque el referido hereda la provincia de su usuario |
@@ -87,7 +87,7 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
 
 | # | Pregunta | Para | Estado |
 | - | -------- | ---- | ------ |
-| P-01 | ¿El socio puede dar de baja sus referidos *Pendientes* o solo la administración? | PO | Confirmado: sí puede (HU-011 reescrita y UR-54). Confirmada por el usuario al autorizar la corrección de HU-011/HU-012 (2026-11-19) |
+| P-01 | ¿El socio puede dar de baja sus referidos *Pendientes* o solo la administración? | PO | Corregida el 2026-12-14: solo la administración registra a mano, corrige y da de baja. El socio invita con enlace o QR y consulta; el referido sin cuenta en el plazo queda Rechazado automáticamente. Antes (2026-11-19) se había permitido al socio |
 | P-02 | ¿Qué número de HU corresponde a cada criterio? | PO | Resuelta: CA-01 a CA-05, CA-09, CA-14 a CA-16 → HU-011; CA-06 a CA-08 → HU-012 |
 
 ## 9. Historial
@@ -99,6 +99,7 @@ registrar y seguir a sus referidos. El sistema los valida automáticamente contr
 | 2026-11 | Baja lógica (G06), listado de 20 con filtros y atraso (G08), dictamen con cuenta aprobada (G11), asociación manual (G12) | Equipo |
 | 2026-11-14 | Documentado como spec SDD a partir del código y las pruebas | Equipo |
 | 2026-11-14 | HU-011 y HU-012 identificadas en el backlog. Sprint 2: el socio necesita cuenta Aprobada para referir (RF-06-1) y ve 10 por página con nombre de pila (HU-020) | Equipo |
+| 2026-12-14 | HU-011, UR-54, RF-11-2, RF-11-4 y RF-11-6 corregidos: el socio ya no registra a mano, edita ni da de baja referidos; solo administración. CA-01, CA-09, CA-14 y CA-16 reescritos; P-01 corregida | Equipo |
 | 2026-11-16 | Pasa del Sprint 1 al 2 (HU-011 y HU-012 son del Sprint 2). HU-011 y HU-012 reescritas; UR-54; CA-18 con prueba de 30 días; CA-19 (provincia) y CA-20 (roles participantes) nuevos; casos de uso CU-06.5 y CU-06.6 | Equipo |
 
 <!-- TRAZABILIDAD-VIGENTE -->

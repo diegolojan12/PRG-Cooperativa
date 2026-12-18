@@ -28,17 +28,17 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET | `/api/capacitaciones?pagina` | módulo `aprende` | 10 por página |
-| GET | `/api/capacitaciones/:id` | módulo `aprende` | detalle sin respuestas correctas |
-| POST/PATCH | `/api/capacitaciones` | rol con `aprende` y sin interfaz de comunidad | crear, editar, publicar, desactivar |
-| POST | `/api/archivos` | gestor | subida binaria, máximo 50 MB · 413 |
-| POST | `/api/capacitaciones/:id/intentos` | módulo `aprende` | calificación |
-| GET | `/api/certificados/:codigo.pdf` | dueño | PDF |
-| GET | `/api/certificados/:codigo` | público | verificación |
+| GET | `/api/v1/capacitaciones?pagina` | módulo `aprende` | 10 por página |
+| GET | `/api/v1/capacitaciones/:id` | módulo `aprende` | detalle sin respuestas correctas |
+| POST/PATCH | `/api/v1/capacitaciones` | rol con `aprende` y sin interfaz de comunidad | crear, editar, publicar, desactivar |
+| POST | `/api/v1/archivos` | gestor | subida binaria, máximo 50 MB · 413 |
+| POST | `/api/v1/capacitaciones/:id/intentos` | módulo `aprende` | calificación |
+| GET | `/api/v1/certificados/:codigo.pdf` | dueño | PDF |
+| GET | `/api/v1/certificados/:codigo` | público | verificación |
 
 ## 4. Dominio
 
-`Evaluacion.calificar(preguntas, respuestas, minimo)` y `Certificado.pdf(datos)` (PDF generado sin dependencias) en `dominio/aprendizaje.mjs`; `Almacenamiento` en `src/almacenamiento.mjs` con adaptador de disco.
+`Evaluacion.calificar(preguntas, respuestas, minimo)` y `Certificado.pdf(datos)` (PDF generado sin dependencias) en `dominio/aprendizaje.mjs`; `Almacenamiento` en `backend/src/infraestructura/almacenamiento.mjs` con adaptador de disco.
 
 ## 5. Frontend
 

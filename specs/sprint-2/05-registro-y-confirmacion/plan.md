@@ -13,7 +13,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 | IV. Trazabilidad | Sí | `Registro`, `Referido asociado por código` en `Actividad`; evidencia en `AceptacionTerminos` |
 | V. Prueba por criterio | Sí | Ver §7 |
 | VI. Accesibilidad | Sí | Barra de progreso con porcentaje, ayuda y error por campo, foco en el primer error |
-| VII. Arquitectura | Sí | `ConfirmacionCorreo` en `dominio/confirmacion-correo.mjs`; `AvisoPrivacidad`/`AceptacionTerminos` en `dominio/acceso.mjs` |
+| VII. Arquitectura | Sí | `ConfirmacionCorreo` en `backend/src/modulos/accesos/aplicacion/confirmacion-correo.mjs`; `AvisoPrivacidad`/`AceptacionTerminos` en `dominio/acceso.mjs` |
 
 ## 2. Modelo de datos · `backend/migraciones/sprint2.sql`
 
@@ -43,7 +43,7 @@ En desarrollo (`ENABLE_DEV_RESET_LINK=true`) las respuestas traen `devCodigo`; e
 
 ## 4. Dominio
 
-- `avisoVigente(client)` en `modulos/accesos/aviso-privacidad.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
+- `avisoVigente(client)` en `modulos/accesos/aplicacion/aviso.mjs` — devuelve la fila con `vigente = TRUE`; si todavía no hay ninguna, usa
   `AvisoPrivacidad.vigente()` (variables `SUMA_AVISO_VERSION`, `SUMA_TERMINOS`, `SUMA_PRIVACIDAD`, o la versión `0.1` de
   prueba en desarrollo) y la primera aceptación la deja fijada. El registro bloquea la tabla y compara la versión
   aceptada con la vigente.

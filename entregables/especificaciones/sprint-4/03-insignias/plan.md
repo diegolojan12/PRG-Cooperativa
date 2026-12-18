@@ -24,8 +24,8 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 | Método | Ruta | Acceso | Respuesta |
 | ------ | ---- | ------ | --------- |
-| GET/POST/PATCH | `/api/insignias` | administrador + `configuracion` | crear, editar, activar o inactivar |
-| GET | `/api/mis-insignias` | sesión | insignias del socio |
+| GET/POST/PATCH | `/api/v1/insignias` | administrador + `configuracion` | crear, editar, activar o inactivar |
+| GET | `/api/v1/mis-insignias` | sesión | insignias del socio |
 
 ## 4. Dominio
 

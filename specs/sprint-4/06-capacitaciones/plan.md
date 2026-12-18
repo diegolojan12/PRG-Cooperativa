@@ -38,7 +38,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 ## 4. Dominio
 
-`Evaluacion.calificar(preguntas, respuestas, minimo)` y `Certificado.pdf(datos)` (PDF generado sin dependencias) en `dominio/aprendizaje.mjs`; `Almacenamiento` en `src/almacenamiento.mjs` con adaptador de disco.
+`Evaluacion.calificar(preguntas, respuestas, minimo)` y `Certificado.pdf(datos)` (PDF generado sin dependencias) en `dominio/aprendizaje.mjs`; `Almacenamiento` en `backend/src/infraestructura/almacenamiento.mjs` con adaptador de disco.
 
 ## 5. Frontend
 

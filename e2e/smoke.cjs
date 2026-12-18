@@ -149,6 +149,10 @@ const web = spawn(process.execPath, ["servidor.mjs"], {
     await entrar(socio, "socio@suma.ec");
     await recorrer(socio, "socio", ["", "referidos", "puntos", "mi-cuenta", "perfil", "retos", "juegos", "juegos/trivia", "aprende",
       "aprende/certificados", "productos", "comunidad", "recompensas", "notificaciones", "ayuda"]);
+    // HU-032 / RF-48-2: con la cuenta verificada, «Nuevo referido» está a 1 toque en la barra superior del celular.
+    await socio.goto(base + "/panel");
+    await expect(socio.getByRole("link", { name: "Nuevo referido" }).first()).toBeVisible();
+    console.log("PASS: inicio del socio verificado con «Nuevo referido» a 1 toque");
     await socio.goto(base + "/panel/usuarios");
     await expect(socio.getByRole("heading", { name: "Acceso denegado" })).toBeVisible();
     console.log("PASS: el socio no entra a pantallas de administración");
@@ -203,6 +207,10 @@ const web = spawn(process.execPath, ["servidor.mjs"], {
     await entrar(invitada, "registro-ui@ejemplo.ec", "Registro2026!");
     await recorrer(invitada, "referida", [""]);
     console.log("PASS: invitación, registro, confirmación del correo e ingreso");
+    // HU-032 / RF-48-2: sin cuenta verificada no puede referir y el inicio le indica abrir su cuenta en una agencia.
+    await expect(invitada.getByRole("link", { name: "Nuevo referido" })).toHaveCount(0);
+    await expect(invitada.locator("app-mi-invitacion-estado")).toContainText("agencia");
+    console.log("PASS: inicio sin cuenta verificada con el aviso de apertura en agencia");
 
     // La aplicación instalada abre sin conexión.
     await invitada.evaluate(() => navigator.serviceWorker.ready);

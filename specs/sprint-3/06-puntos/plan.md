@@ -28,7 +28,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementad
 
 ## 4. Dominio
 
-`SaldoPuntos` y `ETIQUETAS_ACTIVIDAD` en `dominio/administracion.mjs`. `AcreditacionPuntos.registrar()` guarda el detalle
+`SaldoPuntos` y `ETIQUETAS_ACTIVIDAD` en `backend/src/modulos/puntos/dominio/movimientos.mjs`. `acreditacion.registrar()` (`backend/src/modulos/puntos/aplicacion/acreditacion.mjs`) guarda el detalle
 y la campaña y notifica con clave única (`puntos:<clave del movimiento>`).
 
 ## 5. Frontend

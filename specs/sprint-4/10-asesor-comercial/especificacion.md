@@ -5,7 +5,7 @@
 | Sprint | 4 |
 | Historias | HU-065 · HU-066 |
 | Épicas | EPI-21 |
-| Casos de uso | Por asignar |
+| Casos de uso | CU-40 Consultar productos y pedir contacto (40.1, 40.2) · CU-41 Atender solicitudes de contacto (41.1, 41.2) |
 | Requisitos | UR-56 · RF-52, RF-52-1 a RF-52-4 · RF-53, RF-53-1 a RF-53-3 · RNF-05, RNF-12 |
 | Estado | Implementada y verificada (2026-12-07) · aceptación del PO pendiente |
 | Responsable | Equipo SUMA |

@@ -58,7 +58,7 @@ El muro era una vista previa con contenido inventado. Ahora guarda las publicaci
 | Parte | Ubicación |
 | ----- | --------- |
 | Dominio | `backend/src/modulos/comunidad/dominio/muro.mjs` y `moderacion.mjs` |
-| API | `backend/src/modulos/comunidad/muro.mjs` (`/muro`, `/moderacion`) |
+| API | `backend/src/modulos/comunidad/rutas/muro.mjs` (`/muro`, `/moderacion`); casos de uso en `aplicacion/` y SQL en `repositorios/` |
 | Datos | `backend/migraciones/sprint5-comunidad.sql`: Publicacion, Comentario, Reaccion, ReporteContenido |
 | Interfaz | `frontend/src/app/features/comunidad/` |
 | Pruebas | `backend/test/comunidad-recompensas.test.mjs` y `frontend/src/app/features/features.spec.ts` |

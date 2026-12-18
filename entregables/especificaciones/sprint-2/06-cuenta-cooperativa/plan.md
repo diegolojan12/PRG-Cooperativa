@@ -9,7 +9,7 @@ Aplicar [la revisión de validación automática](../../validacion-automatica.md
 1. Implementar un servicio interno de validación con acceso institucional de solo lectura o réplica autorizada y vigente. Comprobar identidad institucional, cuenta, condición habilitada y unicidad; no usar datos autodeclarados como prueba.
 2. Persistir solicitud, intentos, causa, resultado, fuente, versión de regla y próximo reintento. Las fallas técnicas conservan Pendiente y se reintentan cada 5 minutos; requisitos no completados disparan reevaluación al cambiar.
 3. Ejecutar reevaluación tras registro activo, vinculación aprobada y asociación corregida. Conservar alta manual, filtros y exportación comercial; no equivalen a aprobar.
-4. Sustituir los contratos de dictamen manual `PATCH /api/usuarios/:id/cuenta` y `PATCH /api/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
+4. Sustituir los contratos de dictamen manual `PATCH /api/v1/usuarios/:id/cuenta` y `PATCH /api/v1/referidos/:id/dictamen`: ningún usuario, incluido administrador, puede decidir estados. El servicio interno persiste el resultado. Las rutas de vinculación y consulta siguen autorizadas por sesión, capacidad y propiedad.
 5. Usar restricciones únicas e integridad referencial para cuentas y relaciones. Confirmar aprobación de referido, créditos a ambas partes y eventos de aviso en una transacción; deduplicar por evento y destinatario, con recuperación después de reinicio.
 6. Retirar botones de aprobar/rechazar y la cola de revisión humana. Mostrar resultado, requisito faltante o incidencia y reintento. La administración conserva consulta de resultados, configuración, reportes y bitácora.
 7. Verificar tiempos de RF-50 (5 s total), RF-11-4 (2 s), RF-12-2 (2 s), RF-39 (5 s), concurrencia, recuperación e imposibilidad de forzar aprobación desde cliente o administración. Los límites y sus puntos de medición figuran en la revisión general.
@@ -42,13 +42,13 @@ Sin tablas nuevas: usa las columnas del Sprint 1 (`Usuario.cuenta`, `tipoCuenta`
 
 | Método | Ruta | Acceso | Respuestas |
 | ------ | ---- | ------ | ---------- |
-| GET | `/api/auth/cuenta?mostrar=1` | sesión, rol participante | 200 `{numero, tipo, estado}` (enmascarado salvo `mostrar=1`) · 403 |
-| POST | `/api/auth/cuenta` | sesión, rol participante | 201 `{cuentaEstado: 'PENDIENTE'}` · 400 · 403 · 409 (pendiente propia o número ya vinculado) |
-| GET | `/api/usuarios/cuentas-pendientes?pagina` | `admin(req,'usuarios')` | 200 `{items:[{id,nombre,tipo,numero,fecha,diasHabiles}], porPagina: 20}` |
-| PATCH | `/api/usuarios/:id/cuenta` | `admin(req,'usuarios')` | 200 · 400 (estado inválido o rechazo sin motivo) · 404 · 409 (no pendiente o número aprobado en otra cuenta) |
-| GET | `/api/notificaciones/bandeja` | sesión | 200 con `cuentaEstado` y `cuentaVerificada` para refrescar la interfaz sin volver a entrar |
+| GET | `/api/v1/auth/cuenta?mostrar=1` | sesión, rol participante | 200 `{numero, tipo, estado}` (enmascarado salvo `mostrar=1`) · 403 |
+| POST | `/api/v1/auth/cuenta` | sesión, rol participante | 201 `{cuentaEstado: 'PENDIENTE'}` · 400 · 403 · 409 (pendiente propia o número ya vinculado) |
+| GET | `/api/v1/usuarios/cuentas-pendientes?pagina` | `admin(req,'usuarios')` | 200 `{items:[{id,nombre,tipo,numero,fecha,diasHabiles}], porPagina: 20}` |
+| PATCH | `/api/v1/usuarios/:id/cuenta` | `admin(req,'usuarios')` | 200 · 400 (estado inválido o rechazo sin motivo) · 404 · 409 (no pendiente o número aprobado en otra cuenta) |
+| GET | `/api/v1/notificaciones/bandeja` | sesión | 200 con `cuentaEstado` y `cuentaVerificada` para refrescar la interfaz sin volver a entrar |
 
-Helpers en `api.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIPANTES` (subconsulta SQL).
+Helpers en `modulos/accesos/aplicacion/sesiones.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIPANTES` (subconsulta SQL).
 
 ## 4. Dominio
 
@@ -63,7 +63,7 @@ Helpers en `api.mjs`: `esParticipante(rol)`, `participa(clave)`, `ROLES_PARTICIP
 | Paso 2 del registro | `/registro` | `features/publico/registro.page.html` |
 | Cola de cuentas pendientes (resaltado > 2 días hábiles) | `/panel/usuarios` | `features/administracion/usuarios.page.*` |
 | Aviso «Vincular mi cuenta» | `/panel`, `/panel/referidos` | `features/comunidad/feed.page.html`, `features/referidos/referidos.page.html` |
-| Estado de la cuenta en vivo | — | `NotificacionesStore.sondear()` actualiza `cuentaEstado` cada 3 s |
+| Estado de la cuenta en vivo | — | `NotificacionesStore.escuchar()` actualiza `cuentaEstado` cuando el servidor avisa por SSE |
 
 ## 6. Bitácora
 

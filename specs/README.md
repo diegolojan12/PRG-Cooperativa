@@ -46,7 +46,7 @@ specs/
 ## Convenciones
 
 - **Identificadores.** Se reutilizan los de la documentación de requisitos: `HU-###` y `EPI-##` (hoja `BKL-G1` del backlog),
-  `UR-##`, `RF-##-#`, `RNF-##` (matriz de requisitos) y `CU-##` (casos de uso de `SUMA-Diagramas_Vistas.eapx`, CU-01 a CU-38).
+  `UR-##`, `RF-##-#`, `RNF-##` (matriz de requisitos) y `CU-##` (casos de uso de `SUMA-Diagramas_Actualizados_2026-12-18.eapx`, CU-01 a CU-47).
   Dentro de una spec, los criterios se numeran `CA-01`, `CA-02`… y cada uno cita el RF que cubre.
 - **Criterios de aceptación** en formato *Dado / Cuando / Entonces*, verificables.
 - **Todo criterio tiene una prueba**, y el nombre de la prueba cita el RF o la HU
@@ -64,7 +64,7 @@ specs/
 | [Sprint 2](sprint-2/README.md) · HU-004 a HU-016 | Implementado (2026-11-29); contrato de la fuente institucional pendiente | [Recuperación de acceso](sprint-2/01-recuperacion-de-acceso/especificacion.md) · [Administración](sprint-2/02-administracion/especificacion.md) · [Interfaz](sprint-2/03-interfaz/especificacion.md) · [Referidos](sprint-2/04-referidos/especificacion.md) · [Registro y confirmación](sprint-2/05-registro-y-confirmacion/especificacion.md) · [Cuenta de la Cooperativa](sprint-2/06-cuenta-cooperativa/especificacion.md) |
 | [Sprint 3](sprint-3/README.md) · HU-017 a HU-029, HU-052, HU-056 y HU-057 | Implementado (2026-11-29); aceptación del PO pendiente | [Invitación](sprint-3/01-invitacion/especificacion.md) · [Seguimiento y puntos](sprint-3/02-seguimiento-y-puntos/especificacion.md) · [Perfil y baja](sprint-3/03-configuracion-perfil/especificacion.md) · [Lista comercial](sprint-3/04-lista-comercial/especificacion.md) · [Campañas](sprint-3/05-campanias/especificacion.md) · [Saldo y reglas de puntos](sprint-3/06-puntos/especificacion.md) · [Privacidad y acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | [Sprint 4](sprint-4/README.md) · HU-030 a HU-043, HU-060, HU-061, HU-064 a HU-067, HU-070, HU-072 y HU-073 | Implementado (2026-12-07); aceptación del PO pendiente | [Campañas de premios](sprint-4/00-temporadas-y-puntos/especificacion.md) · [Niveles y ranking](sprint-4/01-niveles-y-ranking/especificacion.md) · [Ajuste de puntos](sprint-4/02-ajuste-de-puntos/especificacion.md) · [Insignias](sprint-4/03-insignias/especificacion.md) · [Retos](sprint-4/04-retos/especificacion.md) · [Trivia](sprint-4/05-trivia/especificacion.md) · [Capacitaciones](sprint-4/06-capacitaciones/especificacion.md) · [Talleres](sprint-4/07-talleres/especificacion.md) · [Encuestas](sprint-4/08-encuestas/especificacion.md) · [Inicio del socio](sprint-4/09-inicio-socio/especificacion.md) · [Asesor comercial](sprint-4/10-asesor-comercial/especificacion.md) · [Marcas aliadas](sprint-4/11-marcas-aliadas/especificacion.md) · [Juegos interactivos](sprint-4/12-juegos-interactivos/especificacion.md) · [Generación asistida con IA](sprint-4/13-generacion-asistida-ia/especificacion.md) |
-| [Sprint 5](sprint-5/README.md) · HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063, HU-068, HU-069, HU-071 y HU-074 | Planificado; por especificar (moderación previa adelantada) | [`backlog.md`](backlog.md) · [Moderación previa](sprint-5/02-comunidad/moderacion-previa.md) |
+| [Sprint 5](sprint-5/README.md) · HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063, HU-068, HU-069, HU-071, HU-074 y HU-075 | En curso: recompensas, comunidad, reportes y agencias implementadas; bienestar especificado; el resto por especificar | [Recompensas](sprint-5/01-recompensas/especificacion.md) · [Comunidad](sprint-5/02-comunidad/especificacion.md) · [Moderación previa](sprint-5/02-comunidad/moderacion-previa.md) · [Salud y bienestar](sprint-5/03-bienestar/especificacion.md) · [Reportes](sprint-5/06-reportes/especificacion.md) · [Agencias](sprint-5/13-agencias/especificacion.md) · [`backlog.md`](backlog.md) |
 
 El reparto sigue la columna *Sprint* de la hoja `BKL-G1` (reorganizado el 2026-11-16). Los criterios `CA-##` que se
 trasladaron de una spec a otra conservan su número original y el destino queda anotado en la spec de origen.
@@ -75,7 +75,7 @@ Actualización documental del 22 de noviembre de 2026. Consultar [la matriz de t
 
 ## Copias de entrega
 
-Las carpetas `entregables/especificaciones/` y `entregables/codigo/specs/` son copias completas de esta colección. Se generan en el mismo corte; únicamente se ajustan los enlaces externos según la ubicación. Los ZIP de especificaciones y perfil se regeneran desde estas fuentes.
+`entregables/especificaciones/` es una copia completa de esta colección (corte del 2026-12-18). `entregables/codigo/` conserva el corte del código del 2026-12-07. En la copia únicamente se ajustan los enlaces externos según la ubicación. Los ZIP de especificaciones y perfil se regeneran desde estas fuentes.
 
 ## Documentación de arquitectura y base de datos (2026-12-14)
 

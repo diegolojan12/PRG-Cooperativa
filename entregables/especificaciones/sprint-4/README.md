@@ -13,7 +13,7 @@
 
 | # | Funcionalidad | HU | Casos de uso | Spec | Plan | Tareas | Estado |
 | -- | ------------- | -- | ------------ | ---- | ---- | ------ | ------ |
-| 00 | Campañas de premios (temporadas) y motor de puntos | HU-064 | CU-07 · CU-08 · CU-08.1 | [spec](00-temporadas-y-puntos/especificacion.md) | [plan](00-temporadas-y-puntos/plan.md) | [tareas](00-temporadas-y-puntos/tareas.md) | Implementada y verificada |
+| 00 | Campañas de premios (temporadas) y motor de puntos | HU-064 | CU-39 · CU-08 · CU-08.1 | [spec](00-temporadas-y-puntos/especificacion.md) | [plan](00-temporadas-y-puntos/plan.md) | [tareas](00-temporadas-y-puntos/tareas.md) | Implementada y verificada |
 | 01 | Niveles y ranking | HU-030, HU-031 | CU-08 · CU-08.2 | [spec](01-niveles-y-ranking/especificacion.md) | [plan](01-niveles-y-ranking/plan.md) | [tareas](01-niveles-y-ranking/tareas.md) | Implementada y verificada |
 | 02 | Ajuste manual de puntos | HU-060 | CU-37 | [spec](02-ajuste-de-puntos/especificacion.md) | [plan](02-ajuste-de-puntos/plan.md) | [tareas](02-ajuste-de-puntos/tareas.md) | Implementada y verificada |
 | 03 | Insignias | HU-033, HU-034 | CU-08 | [spec](03-insignias/especificacion.md) | [plan](03-insignias/plan.md) | [tareas](03-insignias/tareas.md) | Implementada y verificada |
@@ -23,10 +23,10 @@
 | 07 | Talleres, inscripción y asistencia | HU-041, HU-042, HU-043 | CU-26 · CU-11 · CU-27 | [spec](07-talleres/especificacion.md) | [plan](07-talleres/plan.md) | [tareas](07-talleres/tareas.md) | Implementada y verificada |
 | 08 | Encuestas de satisfacción | HU-061 | CU-38 | [spec](08-encuestas/especificacion.md) | [plan](08-encuestas/plan.md) | [tareas](08-encuestas/tareas.md) | Implementada y verificada |
 | 09 | Pantalla de inicio del socio | HU-032 | CU-08 | [spec](09-inicio-socio/especificacion.md) | [plan](09-inicio-socio/plan.md) | [tareas](09-inicio-socio/tareas.md) | Implementada y verificada · P-01 propuesta al PO |
-| 10 | Productos de la Cooperativa y asesor comercial | HU-065, HU-066 | Por asignar | [spec](10-asesor-comercial/especificacion.md) | [plan](10-asesor-comercial/plan.md) | [tareas](10-asesor-comercial/tareas.md) | Implementada y verificada |
-| 11 | Marcas aliadas en la página de inicio | HU-067 | Por asignar | [spec](11-marcas-aliadas/especificacion.md) | [plan](11-marcas-aliadas/plan.md) | [tareas](11-marcas-aliadas/tareas.md) | Implementada y verificada · uso de logos por confirmar |
-| 12 | Juegos interactivos (Clasifica, Parejas y Simulador del mes) | HU-072, HU-073 | CU-09 (ampliado) | [spec](12-juegos-interactivos/especificacion.md) | [plan](12-juegos-interactivos/plan.md) | [tareas](12-juegos-interactivos/tareas.md) | Implementada y verificada |
-| 13 | Generación asistida con IA (adelantada del Sprint 5) | HU-070 | Por asignar | [spec](13-generacion-asistida-ia/especificacion.md) | [plan](13-generacion-asistida-ia/plan.md) | [tareas](13-generacion-asistida-ia/tareas.md) | Implementada y verificada · proveedor de producción por decidir |
+| 10 | Productos de la Cooperativa y asesor comercial | HU-065, HU-066 | CU-40 · CU-41 | [spec](10-asesor-comercial/especificacion.md) | [plan](10-asesor-comercial/plan.md) | [tareas](10-asesor-comercial/tareas.md) | Implementada y verificada |
+| 11 | Marcas aliadas en la página de inicio | HU-067 | CU-42 | [spec](11-marcas-aliadas/especificacion.md) | [plan](11-marcas-aliadas/plan.md) | [tareas](11-marcas-aliadas/tareas.md) | Implementada y verificada · uso de logos por confirmar |
+| 12 | Juegos interactivos (Clasifica, Parejas y Simulador del mes) | HU-072, HU-073 | CU-09 · CU-09.3 · CU-44 | [spec](12-juegos-interactivos/especificacion.md) | [plan](12-juegos-interactivos/plan.md) | [tareas](12-juegos-interactivos/tareas.md) | Implementada y verificada |
+| 13 | Generación asistida con IA (adelantada del Sprint 5) | HU-070 | CU-43 | [spec](13-generacion-asistida-ia/especificacion.md) | [plan](13-generacion-asistida-ia/plan.md) | [tareas](13-generacion-asistida-ia/tareas.md) | Implementada y verificada · proveedor de producción por decidir |
 
 ## Matriz de trazabilidad (actualizada el 2026-12-07)
 
@@ -34,9 +34,9 @@
 | -- | ----- | -- | -------- | ----------- | -------------------------------------------------------- |
 | HU-030 Definir niveles | EPI-10 | UR-25 | RF-16-4 | CU-08.2 | `HU-030 / RF-16-4…` |
 | HU-031 Nivel y ranking | EPI-10 | UR-25 | RF-16, RF-16-1 a RF-16-3, RF-46-3 · RNF-01 | CU-08, CU-08.2 | `HU-031 / RF-16-1 a RF-16-3…` |
-| HU-032 Inicio del socio | EPI-10 | UR-24, UR-25 | RF-48-1 a RF-48-3 | CU-08 | `HU-032 / RF-48-1 a RF-48-3…` |
+| HU-032 Inicio del socio | EPI-10 | UR-24, UR-25 | RF-48-1 a RF-48-3 | CU-08 | `HU-032 / RF-48-1 y RF-48-2…` · `e2e/smoke.cjs` |
 | HU-033 Obtener insignias | EPI-10 | UR-26 | RF-17, RF-17-2, RF-17-3 · RNF-15 | CU-08 | `HU-033 / HU-034 / RF-17-1 a RF-17-4…` |
-| HU-034 Gestionar insignias | EPI-10 | UR-26 | RF-17-1, RF-17-4 | CU-08 | `HU-033 / HU-034 / RF-17-1 a RF-17-4…` |
+| HU-034 Gestionar insignias | EPI-10 | UR-26 | RF-17-1, RF-17-4 | CU-08 | `HU-033 / HU-034 / RF-17-1 a RF-17-4…` · `HU-034 / RF-17-4…` |
 | HU-035 Gestionar retos | EPI-11 | UR-27 | RF-18-1, RF-18-2, RF-18-5 | CU-22 | `HU-035 / HU-036 / RF-18-1 a RF-18-5…` |
 | HU-036 Avance de retos | EPI-11 | UR-27, UR-44 | RF-18-3, RF-18-4, RF-40-2 | CU-23 | `HU-035 / HU-036 / RF-18-1 a RF-18-5…` |
 | HU-037 Banco de preguntas | EPI-11 | UR-28 | RF-19-1 a RF-19-4 | CU-24 | `HU-037 / RF-19-1 a RF-19-4…` |
@@ -48,13 +48,13 @@
 | HU-043 Asistencia | EPI-12 | UR-24, UR-34 | RF-25-1 a RF-25-3 · RNF-20 | CU-27 | `HU-041 a HU-043 / RF-23 a RF-25 / RF-40-1…` |
 | HU-060 Ajuste de puntos | EPI-10 | UR-47 | RF-15-1 a RF-15-3, RF-42 · RNF-20 | CU-37 | `HU-060 / RF-15-1 a RF-15-3…` |
 | HU-061 Encuestas | EPI-12 | UR-50 | RF-44, RF-44-1, RF-44-2 | CU-38 | `HU-061 / RF-44-1 / RF-44-2…` |
-| HU-064 Campañas de premios | EPI-10 | UR-24, UR-55 | RF-51-1 a RF-51-4, RF-16-1 · RNF-20 | CU-07, CU-08.1 | `HU-064: campaña de premios, aviso de vencimiento y reinicio del saldo` |
-| HU-065 Productos y contacto | EPI-21 | UR-56 | RF-52-1 a RF-52-4 · RNF-05 | Por asignar | `HU-065 / HU-066…` |
-| HU-066 Bandeja del asesor | EPI-21 | UR-56 | RF-53-1 a RF-53-3, RF-37 | Por asignar | `HU-065 / HU-066…` |
-| HU-067 Marcas aliadas | EPI-13 | UR-57 | RF-54-1 a RF-54-4 · RNF-15 | Por asignar | `HU-067: marcas aliadas públicas` |
-| HU-070 Generación asistida con IA | EPI-12 | UR-58 | RF-57-1 a RF-57-5 · RNF-27, RNF-28 | Por asignar | `sprint5.test.mjs`: `IA: …` (3 pruebas) y `Juegos: un borrador de IA…` |
-| HU-072 Juegos interactivos | EPI-11 | UR-24, UR-29 | RF-55-1 a RF-55-5, RF-17-1 · RNF-12, RNF-15, RNF-20 | CU-09 | `sprint5.test.mjs`: `Juegos: …` |
-| HU-073 Gestión de juegos | EPI-11 | UR-59 | RF-56-1 a RF-56-5 · RNF-25 | Por asignar | `sprint5.test.mjs`: `Juegos: …` |
+| HU-064 Campañas de premios | EPI-10 | UR-24, UR-55 | RF-51-1 a RF-51-4, RF-16-1 · RNF-20 | CU-39, CU-08.1 | `HU-064: campaña de premios, aviso de vencimiento y reinicio del saldo` |
+| HU-065 Productos y contacto | EPI-21 | UR-56 | RF-52-1 a RF-52-4 · RNF-05 | CU-40, CU-40.1, CU-40.2 | `HU-065 / HU-066…` |
+| HU-066 Bandeja del asesor | EPI-21 | UR-56 | RF-53-1 a RF-53-3, RF-37 | CU-41, CU-41.1, CU-41.2 | `HU-065 / HU-066…` |
+| HU-067 Marcas aliadas | EPI-13 | UR-57 | RF-54-1 a RF-54-4 · RNF-15 | CU-42 | `HU-067: marcas aliadas públicas` |
+| HU-070 Generación asistida con IA | EPI-12 | UR-58 | RF-57-1 a RF-57-5 · RNF-27, RNF-28 | CU-43, CU-43.1, CU-43.2 | `sprint5.test.mjs`: `HU-070 / RF-57…` (3 pruebas) y `HU-070 / HU-073 / RF-57: un borrador de IA…` |
+| HU-072 Juegos interactivos | EPI-11 | UR-24, UR-29 | RF-55-1 a RF-55-5, RF-17-1 · RNF-12, RNF-15, RNF-20 | CU-09, CU-09.3 | `sprint5.test.mjs`: `HU-072 / RF-55…` |
+| HU-073 Gestión de juegos | EPI-11 | UR-59 | RF-56-1 a RF-56-5 · RNF-25 | CU-44, CU-44.1, CU-44.2 | `sprint5.test.mjs`: `HU-073 / RF-56…` |
 
 ## Reparto de lo nuevo (reunión del 2026-12-05)
 
@@ -93,7 +93,7 @@ Las capacitaciones responden a la *Norma de Control sobre los Principios y Linea
 ## Pendientes
 
 1. Aceptación del PO de todas las historias en la demostración con la Cooperativa.
-2. Casos de uso para HU-065 a HU-067, HU-070 y HU-073 (marcados «Por asignar»).
+2. ~~Casos de uso para HU-065 a HU-067, HU-070 y HU-073~~ Asignados el 2026-12-18 (CU-39 a CU-44 y CU-09.3).
 3. Prueba automática de insignias y retos de «Juegos completados» (12 · CA-10).
 4. Mediciones de carga (RNF-01, RNF-02) y en dispositivos, que siguen en HU-063 del Sprint 5.
 
