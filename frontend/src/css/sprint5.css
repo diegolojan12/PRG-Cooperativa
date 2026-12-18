@@ -181,3 +181,66 @@
 .t-participacion .s-card-heading {
   padding: 22px 22px 14px;
 }
+
+/* Sin conexión: aviso arriba del panel y talleres inscritos guardados en el teléfono. */
+.sc-barra {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #e3e8ef;
+  border-left: 4px solid #ffc400;
+  border-radius: 10px;
+  background: #fff;
+  color: #12315f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sc-barra app-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.sc-nota {
+  margin: 0 0 12px;
+  color: #3d4f66;
+  font-size: 13px;
+}
+.sc-talleres {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-talleres li {
+  padding: 14px 16px;
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #12315f;
+}
+.sc-talleres h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sc-talleres p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: #3d4f66;
+  font-size: 13px;
+}
+.sc-talleres p app-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.sc-talleres .sc-vacio {
+  color: #3d4f66;
+  font-size: 13px;
+}

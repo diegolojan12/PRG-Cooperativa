@@ -76,7 +76,8 @@ const web = spawn(process.execPath, ["servidor.mjs"], {
       const page = await (await browser.newContext(opciones)).newPage();
       page.on("pageerror", (e) => errores.push(page.url() + " · " + e.message));
       page.on("response", (r) => {
-        if (r.url().includes("/api/") && r.status() >= 400 && !r.url().includes("/auth/")) errores.push(r.status() + " " + r.url());
+        // 504: la app instalada sin conexión (lo responde el service worker, no la API).
+        if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 504 && !r.url().includes("/auth/")) errores.push(r.status() + " " + r.url());
       });
       return page;
     };
@@ -152,8 +153,35 @@ const web = spawn(process.execPath, ["servidor.mjs"], {
     await expect(socio.getByRole("heading", { name: "Acceso denegado" })).toBeVisible();
     console.log("PASS: el socio no entra a pantallas de administración");
 
-    // HU-019: la persona invitada abre el enlace, crea su cuenta, confirma su correo y entra.
+    // Código para invitar (HU-019, más abajo): se pide antes de que el socio cierre sesión.
     const { codigo, enlace } = await (await socio.request.post(base + "/api/v1/referidos/mi-codigo", { data: {}, headers: { origin: base } })).json();
+
+    // Sin conexión: sus talleres inscritos se guardan al abrir SUMA, aunque no entre a Talleres, y por usuario.
+    const { items: talleres } = await (await socio.request.get(base + "/api/v1/talleres")).json();
+    const taller = talleres.find((t) => t.miEstado === "INSCRITO") ?? talleres.find((t) => t.estado === "PUBLICADO" && t.libres);
+    if (taller.miEstado !== "INSCRITO")
+      expect((await socio.request.post(base + "/api/v1/talleres/" + taller.id + "/inscripcion", { data: {}, headers: { origin: base } })).ok()).toBe(true);
+    await socio.goto(base + "/panel/perfil");
+    await socio.evaluate(() => navigator.serviceWorker.ready);
+    const guardado = () => socio.evaluate((id) => Object.entries(localStorage).some(([k, v]) => /^suma:sin-conexion:\d+:talleres$/.test(k) && JSON.parse(v).datos.some((t) => t.id === id)), taller.id);
+    await expect.poll(guardado, { timeout: 15000 }).toBe(true);
+    await socio.context().setOffline(true);
+    await socio.goto(base + "/panel/aprende");
+    await expect(socio.locator(".sc-barra")).toContainText("sin conexión");
+    await expect(socio.locator(".sc-talleres")).toContainText(taller.titulo);
+    await socio.screenshot({ path: path.join(output, "SUMA-socio-talleres-sin-conexion.png"), fullPage: true });
+    await socio.goto(base + "/panel/juegos");
+    await expect(socio.getByText("Necesitas internet para ver esto")).toBeVisible();
+    await socio.context().setOffline(false);
+    await socio.goto(base + "/panel");
+    await expect(socio.locator(".sc-barra")).toHaveCount(0);
+    await socio.getByRole("button", { name: "Cerrar sesión" }).first().click();
+    await socio.locator("app-modal").getByRole("button", { name: "Cerrar sesión" }).click();
+    await expect(socio).toHaveURL(/iniciar-sesion/);
+    expect(await socio.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("suma:")))).toEqual([]);
+    console.log("PASS: talleres inscritos sin conexión; la copia se borra al cerrar sesión");
+
+    // HU-019: la persona invitada abre el enlace, crea su cuenta, confirma su correo y entra.
     const invitada = await abrir(celular);
     await invitada.goto(enlace);
     await invitada.locator("#nombre").fill("Prueba Interfaz");

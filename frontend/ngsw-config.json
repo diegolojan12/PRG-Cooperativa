@@ -4,10 +4,18 @@
   "navigationUrls": ["/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**", "!/api/**"],
   "assetGroups": [
     {
-      "name": "app",
+      "name": "base",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/favicon.ico", "/index.csr.html", "/manifest.webmanifest", "/*.css", "/*.js"]
+        "files": ["/favicon.ico", "/index.csr.html", "/manifest.webmanifest", "/main-*.js", "/styles-*.css", "/panel.css"]
+      }
+    },
+    {
+      "name": "pantallas",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": ["/chunk-*.js"]
       }
     },
     {

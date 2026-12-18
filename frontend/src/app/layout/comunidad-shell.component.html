@@ -74,6 +74,9 @@
       </div>
     </header>
     <main #content id="content" class="cm-main" tabindex="-1">
+      @if (session.sinConexion()) {
+        <p class="sc-barra" role="status"><app-icon name="lucide-sin-conexion" />Estás sin conexión. Puedes ver tus talleres inscritos; lo demás necesita internet.</p>
+      }
       <router-outlet />
     </main>
   </div>

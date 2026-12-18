@@ -47,6 +47,7 @@ Los puntos no tenían en qué usarse. El socio cambia sus puntos por premios y l
 3. Un premio con stock 0 sigue visible como agotado.
 4. Máximo 50 favoritos y una sola meta por socio.
 5. La foto es JPG o PNG de hasta 2 MB; se revisa el contenido del archivo.
+6. Sin conexión: los canjes vigentes (premio, código, estado y vigencia) se guardan en el teléfono como los talleres inscritos (`CopiaLocal`, clave por usuario, se borran al cerrar sesión). Muestran «Actualizado el…»; canjear necesita internet y la entrega se confirma en línea en la agencia.
 
 ## 6. Fuera de alcance
 

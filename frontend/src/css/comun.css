@@ -1,0 +1,188 @@
+/* Campos, errores y avisos que usan también las páginas públicas (inicio de sesión, registro, recuperar acceso).
+   Copia de panel.css: el panel carga su CSS aparte y lo vuelve a declarar, así su orden no cambia. */
+.s-icon-button {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #7c8da2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  vertical-align: middle;
+}
+.s-icon-button app-icon {
+  width: 16px;
+  height: 16px;
+}
+.s-icon-button:hover {
+  color: var(--blue);
+  background: #edf3fa;
+}
+.s-icon-button.danger:hover {
+  background: #fceeee;
+  color: #b33f4a;
+}
+.s-muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+.s-field {
+  display: block;
+  margin-top: 21px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.s-field input,
+.g-lista .g-fila input,
+.s-field textarea,
+.s-field select {
+  display: block;
+  width: 100%;
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+  background: #fcfdff;
+  color: var(--ink);
+  padding: 12px 13px;
+  font-size: 12px;
+  margin-top: 8px;
+  font-weight: 400;
+}
+.s-field input:disabled,
+.g-lista .g-fila input:disabled {
+  background: #f4f6fa;
+  color: #5f6b7c;
+}
+.s-field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+.s-field small {
+  display: block;
+  color: #8d99aa;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.s-field input.ng-invalid.ng-touched {
+  border-color: #c26068;
+}
+.s-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 28px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 16px 13px 16px 17px;
+  background: #fff;
+  border: 1px solid #dce6f1;
+  border-radius: 14px;
+  box-shadow: 0 12px 45px #12315a26;
+  animation: s-enter 0.2s ease;
+}
+.s-toast-icon {
+  display: inline-flex;
+  padding: 10px;
+  background: #e9f2fb;
+  color: var(--blue);
+  border-radius: 50%;
+}
+.s-toast-icon app-icon {
+  width: 17px;
+  height: 17px;
+}
+.s-toast p {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.7;
+}
+.s-required {
+  color: #b88317;
+}
+@media (max-width: 640px) {
+.s-field {
+    margin-top: 17px;
+  }
+.s-toast {
+    bottom: 16px;
+    right: 16px;
+  }
+.s-toast p {
+    font-size: 11px;
+  }
+}
+.s-field > label,
+.s-field > legend {
+  display: block;
+}
+fieldset.s-field {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.s-field .s-help {
+  display: block;
+  color: #6f7d90;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.s-field .s-error {
+  display: block;
+  color: #b3261e;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.s-field .s-error::before {
+  content: '⚠ ';
+}
+.s-field-error input,
+.s-field-error textarea,
+.s-field-error select {
+  border-color: #c4314b !important;
+  background: #fff7f8 !important;
+  box-shadow: 0 0 0 3px #c4314b1a;
+}
+.s-field select:disabled {
+  background: #f4f6fa;
+  color: #8f9bab;
+}
+.s-toast {
+  color: #173455;
+}
+.s-toast p strong {
+  display: block;
+  font-size: 12px;
+}
+.s-toast.exito {
+  border-color: #b9e3cf;
+  border-left: 5px solid #2c8166;
+}
+.s-toast.exito .s-toast-icon {
+  background: #e9f7f0;
+  color: #2c8166;
+}
+.s-toast.error {
+  border-color: #f3c2c5;
+  border-left: 5px solid #b3261e;
+}
+.s-toast.error .s-toast-icon {
+  background: #fdecec;
+  color: #b3261e;
+}
+.s-toast .s-icon-button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+  padding: 6px;
+}

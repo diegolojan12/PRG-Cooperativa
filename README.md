@@ -202,9 +202,13 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Estado:** aceptado.
 - **Contexto:** acceso desde celular y computador, WCAG 2.2 AA y anchos de 360 a 1 920 px (RNF-15, RNF-18).
 - **Alternativas:** aplicaciones nativas; vistas renderizadas en el servidor; SPA/PWA.
-- **Decisión:** Angular 22 con `loadComponent` por ruta, guards por rol y service worker.
-- **Consecuencias:** la interfaz y el servidor versionan por separado.
-- **Validación:** 26 pruebas de la web, lint y build (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
+- **Decisión:** Angular 22 con `loadComponent` por ruta, guards por rol y service worker. El navegador recibe solo lo necesario:
+  - **CSS:** las páginas públicas llevan lo suyo (7 KB comprimido); el del panel (`panel.css`, 20 KB) se pide al entrar al panel.
+  - **Pantallas:** se instala lo básico; cada pantalla se guarda cuando se abre, así un socio no descarga las de administración.
+  - **Sin conexión:** solo lo que ya es de la persona y le hace falta fuera de casa: su sesión y sus talleres inscritos (fecha, hora y lugar), aunque nunca haya abierto Talleres. Lo demás muestra «Necesitas internet para ver esto». Los canjes del Sprint 5 seguirán la misma regla.
+  - **Copia en el teléfono:** la clave lleva el id del usuario, no guarda celular ni cédula, caduca a los 30 días y se borra al cerrar sesión o al vencer la sesión. Siempre manda el servidor: al volver la conexión se actualiza.
+- **Consecuencias:** la interfaz y el servidor versionan por separado. Tras una actualización, una pantalla que nunca se abrió no está disponible sin conexión.
+- **Validación:** 26 pruebas de la web, lint y build (ejecutada); `e2e/smoke.cjs` abre sin conexión los talleres inscritos y comprueba que la copia se borra al cerrar sesión (ejecutada); pruebas de accesibilidad y usabilidad (planificadas).
 
 #### ADR-09 · Avisos en vivo con SSE
 

@@ -3,6 +3,7 @@ import { RedirectFunction, Router, Routes } from '@angular/router';
 import { authGuard, esAdminMatch, interfazMatch, moduloGuard } from './core/auth/guards';
 import { Modulo } from './core/models/domain';
 import { Metadatos } from './core/seo/metadatos.strategy';
+import { estilosPanel } from './core/ui/estilos-panel';
 
 const legacyAuth =
   (path: string): RedirectFunction =>
@@ -85,7 +86,7 @@ export const routes: Routes = [
   {
     // HU-002: la experiencia de entrada la define el rol (tabla Rol.interfaz), no su nombre.
     path: 'panel',
-    canActivate: [authGuard],
+    canActivate: [authGuard, estilosPanel],
     canMatch: [interfazMatch('COMUNIDAD')],
     loadComponent: () =>
       import('./layout/comunidad-shell.component').then((m) => m.ComunidadShellComponent),
@@ -194,7 +195,7 @@ export const routes: Routes = [
   },
   {
     path: 'panel',
-    canActivate: [authGuard],
+    canActivate: [authGuard, estilosPanel],
     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       {

@@ -8,6 +8,8 @@ import { ValoracionComponent } from './valoracion.component';
 import { AprendizajeApi, Capacitacion, Taller } from './aprendizaje.api';
 import { devolverFoco, porMes, recordarOrigen } from './aprendizaje.util';
 import { duracion, fechaLarga } from '../../shared/fechas';
+import { sinRed } from '../../core/sin-conexion/copia-local';
+import { TalleresSinConexion } from './talleres-sin-conexion';
 
 type Pestana = 'cursos' | 'talleres';
 
@@ -35,7 +37,7 @@ type Pestana = 'cursos' | 'talleres';
       <button type="button" role="tab" id="tabTalleres" aria-controls="panelTalleres" [attr.aria-selected]="pestana() === 'talleres'" [attr.tabindex]="pestana() === 'talleres' ? 0 : -1" (click)="cambiar('talleres')" (keydown.arrowLeft)="cambiar('cursos', true)">Talleres</button>
     </div>
 
-    @if (error()) {
+    @if (error() && !(guardados() && pestana() === 'talleres')) {
       <div class="s-inline-empty" role="alert">
         {{ error() }}
         <button type="button" class="s-secondary" (click)="cargar()">Volver a intentar</button>
@@ -93,6 +95,24 @@ type Pestana = 'cursos' | 'talleres';
       </section>
     } @else {
       <section id="panelTalleres" role="tabpanel" aria-labelledby="tabTalleres" [attr.aria-busy]="cargando()">
+        @if (guardados(); as g) {
+          <!-- Sin internet: solo los talleres en los que se inscribió, guardados en el teléfono. -->
+          <p class="sc-nota">Estos son tus talleres inscritos. Con internet verás todos y su estado al día. Copia guardada el {{ fechaLarga(g.guardado) }}</p>
+          <ul class="sc-talleres">
+            @for (t of g.datos; track t.id) {
+              <li>
+                <h3>{{ t.titulo }}</h3>
+                <p><app-icon name="lucide-calendario" />{{ fechaLarga(t.fecha) }} · {{ duracion(t.duracionMin) }}</p>
+                <p><app-icon [name]="t.modalidad === 'VIRTUAL' ? 'lucide-video' : 'lucide-ubicacion'" />{{ t.modalidad === 'VIRTUAL' ? 'Virtual' : t.lugar }}</p>
+                @if (t.facilitador) {
+                  <p><app-icon name="lucide-usuarios" />{{ t.facilitador }}</p>
+                }
+              </li>
+            } @empty {
+              <li class="sc-vacio">No tenías talleres próximos cuando se guardó esta copia.</li>
+            }
+          </ul>
+        }
         <!-- HU-042 / RF-23-2: los talleres se muestran agrupados por mes. -->
         @for (mes of talleresPorMes(); track mes.nombre) {
           <h2 class="a-mes">{{ mes.nombre }}</h2>
@@ -135,7 +155,7 @@ type Pestana = 'cursos' | 'talleres';
             }
           </div>
         } @empty {
-          @if (!cargando()) {
+          @if (!cargando() && !guardados()) {
             <div class="a-catalogo">
               <div class="s-empty">
                 <app-icon name="lucide-agencia" />
@@ -154,6 +174,7 @@ export class AprendePage implements OnInit {
   private api = inject(AprendizajeApi);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private copia = inject(TalleresSinConexion);
 
   readonly fechaLarga = fechaLarga;
   readonly duracion = duracion;
@@ -167,6 +188,7 @@ export class AprendePage implements OnInit {
   readonly pagina = signal(1);
   readonly cargando = signal(true);
   readonly error = signal('');
+  readonly guardados = signal<ReturnType<TalleresSinConexion['leer']>>(null);
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('ver') === 'talleres') this.pestana.set('talleres');
@@ -203,8 +225,13 @@ export class AprendePage implements OnInit {
     try {
       const r = await firstValueFrom(this.api.talleres());
       this.talleres.set(r.items);
+      this.guardados.set(null);
+      if (!r.gestion) this.copia.guardar(r.items);
     } catch (e) {
       this.error.set(leerError(e).mensaje);
+      const guardados = sinRed(e) ? this.copia.leer() : null;
+      this.guardados.set(guardados);
+      if (guardados) this.pestana.set('talleres');
     }
   }
 

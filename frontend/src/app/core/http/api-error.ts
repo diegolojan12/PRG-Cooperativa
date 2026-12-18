@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { sinRed } from '../sin-conexion/copia-local';
 
 export interface ErrorApi {
   status: number;
@@ -7,6 +8,8 @@ export interface ErrorApi {
   campos: Record<string, string>;
   bloqueadoHasta?: string;
 }
+
+const sinInternet = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /** Convierte cualquier error HTTP en un mensaje legible para la persona usuaria. */
 export function leerError(error: unknown): ErrorApi {
@@ -20,8 +23,10 @@ export function leerError(error: unknown): ErrorApi {
       status: error.status,
       mensaje:
         body.detail ||
-        (error.status === 0
-          ? 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.'
+        (sinRed(error)
+          ? sinInternet()
+            ? 'Necesitas internet para ver esto. Cuando vuelvas a tener conexión, inténtalo de nuevo.'
+            : 'No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.'
           : 'No se pudo completar la operación. Vuelve a intentarlo.'),
       campos: body.campos ?? {},
       bloqueadoHasta: body.bloqueadoHasta,

@@ -96,6 +96,9 @@
       </div>
     </header>
     <main #content id="content" class="s-content" tabindex="-1">
+      @if (session.sinConexion()) {
+        <p class="sc-barra" role="status"><app-icon name="lucide-sin-conexion" />Estás sin conexión. Para ver datos al día o hacer cambios necesitas internet.</p>
+      }
       <router-outlet />
       <footer class="s-footer">
         <span>© {{ anio }} SUMA · Conectamos para crecer.</span

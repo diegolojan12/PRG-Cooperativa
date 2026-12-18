@@ -4,7 +4,9 @@
   "cli": {
     "packageManager": "npm",
     "analytics": "78992645-2883-4bae-a9ff-f9e2dbf01077",
-    "schematicCollections": ["angular-eslint"]
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -27,13 +29,35 @@
             "outputMode": "static",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [{ "glob": "**/*", "input": "public" }],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
             "styles": [
               "src/css/styles.css",
-              "src/css/panel.css",
-              "src/css/comunidad.css",
-              "src/css/sprint4.css",
-              "src/css/sprint5.css",
+              "src/css/comun.css",
+              {
+                "input": "src/css/panel.css",
+                "bundleName": "panel",
+                "inject": false
+              },
+              {
+                "input": "src/css/comunidad.css",
+                "bundleName": "panel",
+                "inject": false
+              },
+              {
+                "input": "src/css/sprint4.css",
+                "bundleName": "panel",
+                "inject": false
+              },
+              {
+                "input": "src/css/sprint5.css",
+                "bundleName": "panel",
+                "inject": false
+              },
               "node_modules/@fontsource-variable/archivo/wdth.css",
               "node_modules/@fontsource/instrument-serif/latin-400-italic.css"
             ]
@@ -84,7 +108,10 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
           }
         }
       }

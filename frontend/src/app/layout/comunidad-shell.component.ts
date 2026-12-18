@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -14,6 +14,7 @@ import { SessionStore } from '../core/auth/session.store';
 import { leerError } from '../core/http/api-error';
 import { AvisoService } from '../core/ui/aviso.service';
 import { enfocarAlAparecer, gestionarFocoAlNavegar } from '../core/ui/foco-navegacion';
+import { TalleresSinConexion } from '../features/aprendizaje/talleres-sin-conexion';
 import { NotificacionesStore } from '../features/notificaciones/notificaciones.store';
 import { IconComponent } from '../shared/icon/icon.component';
 import { ModalComponent } from '../shared/modal/modal.component';
@@ -86,6 +87,24 @@ export class ComunidadShellComponent {
       .subscribe(() => this.masAbierto.set(false));
     gestionarFocoAlNavegar(this.router, () => this.contenido().nativeElement);
     if (this.session.puede('notificaciones')) this.notificaciones.escuchar(destruccion);
+    this.prepararSinConexion();
+  }
+
+  /**
+   * Con internet, deja en el teléfono lo que debe abrir sin conexión aunque la persona no lo haya visitado:
+   * la pantalla de talleres y sus talleres inscritos. Se repite al volver la conexión.
+   */
+  private prepararSinConexion(): void {
+    if (typeof window === 'undefined') return;
+    const talleres = inject(TalleresSinConexion);
+    effect((alLimpiar) => {
+      if (this.session.sinConexion()) return;
+      const espera = setTimeout(() => untracked(() => {
+        void talleres.actualizar();
+        if (this.session.puede('aprende')) void import('../features/aprendizaje/aprende.page');
+      }), 2000);
+      alLimpiar(() => clearTimeout(espera));
+    });
   }
 
   /** Abre o cierra el menú "Más"; al abrirlo, el foco entra a su primera opción. */
