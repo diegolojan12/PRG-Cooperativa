@@ -46,58 +46,97 @@ inicia sesión con el administrador y comprueba que el código de SUMA aparece e
 SMTP del arranque solo comprueba conexión y autenticación. Si varias instalaciones usan el mismo correo de
 administrador, todos los códigos se dirigen a esa bandeja. Ver [Correo transaccional](CORREO-TRANSACCIONAL.md).
 
-## 2. Laboratorio con 3 computadoras
+## 2. Laboratorio de dos niveles (2-tier) con 2 computadoras
 
-| PC | Qué corre | Puerto |
-| --- | --- | --- |
-| **A · Backend** | API + PostgreSQL | 3000 (API), 5432 (solo local) |
-| **B · Frontend** | Servidor web de SUMA (sirve la web y reenvía `/api` a la PC A) | 4200 |
-| **C · Usuario** | Solo un navegador | — |
+SUMA se ejecuta en **dos niveles**, cada uno en una PC distinta del aula:
 
-Es posible porque el navegador de la PC C habla **únicamente** con la PC B; la PC B reenvía `/api` a la PC A.
-Así no hay problemas de CORS ni de cookies entre equipos.
+| PC | Nivel | Qué corre | Puerto |
+| --- | --- | --- | --- |
+| **1 · Frontend** | Tier 1: presentación | Servidor web de SUMA (sirve la web y reenvía `/api` a la PC 2) | 4200 |
+| **2 · Backend** | Tier 2: negocio y persistencia | API + PostgreSQL (+ worker si hay correo) | 3000 (API), 5432 (solo local) |
 
-**PC A (backend)** — anota su IP (`ipconfig`), por ejemplo `192.168.1.20`:
+La persona usuaria entra desde el navegador de un celular o de la propia PC 1. No es un nivel más: el código de
+la web corre en su navegador, pero lo entrega la PC 1.
+
+El navegador habla **únicamente** con la PC 1, y la PC 1 reenvía `/api` a la PC 2. Así no hay problemas de CORS
+ni de cookies entre equipos, y la base de datos nunca queda expuesta a la red.
+
+### 2.1 La red: un celular como punto de acceso
+
+1. Activa el punto de acceso (hotspot) del celular y conecta las **dos PC** a esa red.
+2. En cada PC ejecuta `ipconfig` y anota la dirección IPv4 del adaptador Wi-Fi. En los ejemplos:
+   PC 1 = `192.168.43.21`, PC 2 = `192.168.43.20`. **Las IP cambian cada vez que se conectan**: revísalas en cada
+   sesión y ajusta `FRONTEND_URL` y `BACKEND_URL`.
+3. Comprueba que se ven entre sí: desde la PC 1, `ping 192.168.43.20`. Si no responde, el celular aísla a los
+   equipos conectados (busca «aislamiento de clientes» o «AP isolation» en sus ajustes) o el firewall bloquea el
+   ping; si ambas PC tienen Wi-Fi y no se ven, usa otro celular o un router.
+4. Windows suele marcar la red del celular como **Pública**. Las reglas de firewall de abajo se aplican a todos los
+   perfiles, así que funcionan igual.
+
+### 2.2 PC 2 (backend, tier 2)
 
 ```bash
 cd backend
 # backend/.env:
-#   FRONTEND_URL=http://192.168.1.21:4200     <- dirección EXACTA con la que la PC C abrirá la web (IP de la PC B)
-#   TRUST_PROXY=1                              <- el backend está detrás de un único proxy (la PC B)
+#   FRONTEND_URL=http://192.168.43.21:4200    <- dirección EXACTA con la que se abrirá la web (IP de la PC 1)
+#   TRUST_PROXY=1                              <- el backend está detrás de un único proxy (la PC 1)
 #   SEED_DEMO=true  ENABLE_DEV_RESET_LINK=true <- sin correo configurado, los códigos salen en pantalla
 npm ci && npm run db:crear && npm run db:init && npm run build
 npm run start:local
 ```
 
-Si hay correo configurado, deja también `npm run worker` en otra terminal de la PC A.
+Si hay correo configurado, deja también `npm run worker` en otra terminal de la PC 2.
 
-En otra terminal de la PC A, `npm run cooperativa:api` arranca la API simulada de la Cooperativa (puerto 4100, solo local:
-no lo abras en el firewall; la ventanilla se usa en la propia PC A).
+En otra terminal de la PC 2, `npm run cooperativa:api` arranca la API simulada de la Cooperativa (puerto 4100, solo local:
+no lo abras en el firewall; la ventanilla se usa en la propia PC 2).
 
-Abre el puerto 3000 en el Firewall de Windows **solo para la IP de la PC B**
-(`New-NetFirewallRule -DisplayName "SUMA API" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress 192.168.1.21 -Action Allow`).
+Abre el puerto 3000 en el Firewall de Windows **solo para la IP de la PC 1** (PowerShell como administrador):
+
+```powershell
+New-NetFirewallRule -DisplayName "SUMA API" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress 192.168.43.21 -Action Allow
+```
+
+Si la IP de la PC 1 cambia, actualiza la regla:
+`Set-NetFirewallRule -DisplayName "SUMA API" -RemoteAddress <nueva IP de la PC 1>`.
 No abras el puerto 5432: PostgreSQL solo lo usa el backend en la misma PC.
 
-**PC B (frontend)**:
+### 2.3 PC 1 (frontend, tier 1)
 
 ```bash
 cd frontend
 npm ci && npm run build
-set BACKEND_URL=http://192.168.1.20:3000
+set BACKEND_URL=http://192.168.43.20:3000
 npm run serve:lab            # http://0.0.0.0:4200
 ```
 
-Abre el puerto 4200 en el Firewall de la PC B.
+En PowerShell usa `$env:BACKEND_URL="http://192.168.43.20:3000"` en lugar de `set`. Abre el puerto 4200
+(PowerShell como administrador):
 
-**PC C (usuario)**: navegador en `http://192.168.1.21:4200`. Puede registrarse, entrar, explorar y cerrar sesión.
+```powershell
+New-NetFirewallRule -DisplayName "SUMA Web" -Direction Inbound -Protocol TCP -LocalPort 4200 -Action Allow
+```
+
+### 2.4 Entrar a la aplicación
+
+En el celular (o en la PC 1) abre `http://192.168.43.21:4200`. **Todos deben usar esa misma dirección**, también
+en la PC 1: el backend acepta un solo origen (`FRONTEND_URL`), y entrar por `localhost` da «Origen no permitido».
+Se puede registrar, entrar con las cuentas de prueba, explorar y cerrar sesión.
+
+Al entrar por `http://` y una IP, el navegador no permite **instalar la PWA ni usarla sin conexión** (exige HTTPS
+o `localhost`). El resto funciona igual; la cookie de sesión solo exige HTTPS en producción.
+
+Para demostrar que los niveles están separados: con la app abierta, detén la API en la PC 2 (`Ctrl+C`). La web
+sigue cargando desde la PC 1, pero al pedir datos muestra «No se pudo conectar con el servidor de SUMA». Al
+volver a arrancar la API, todo sigue funcionando con los mismos datos.
 
 Problemas típicos:
 
 | Síntoma | Causa |
 | --- | --- |
-| "Origen no permitido" al iniciar sesión | `FRONTEND_URL` del backend no coincide con la dirección que escribe la PC C (incluye protocolo y puerto). |
-| "No se pudo conectar con el servidor de SUMA" | La PC A está apagada, `BACKEND_URL` es incorrecto o el firewall bloquea el 3000. |
-| El administrador no recibe el código de 2 pasos | El worker está apagado (`npm run worker`) o no hay SMTP configurado. Con `ENABLE_DEV_RESET_LINK=true` el código aparece en pantalla (solo laboratorio). Para correo real, configura `SMTP_*`. |
+| La página no abre en el celular | La PC 1 no está en la red del celular, su IP cambió, el firewall bloquea el 4200 o el celular aísla a los equipos. |
+| "Origen no permitido" al iniciar sesión | `FRONTEND_URL` del backend no coincide con la dirección escrita en el navegador (incluye protocolo, IP y puerto), o se entró por `localhost`. |
+| "No se pudo conectar con el servidor de SUMA" | La PC 2 está apagada, `BACKEND_URL` es incorrecto, cambió la IP de la PC 2 o el firewall bloquea el 3000 (revisa la IP permitida en la regla). |
+| El administrador no recibe el código de 2 pasos | El worker está apagado (`npm run worker`) o no hay SMTP configurado. Con `ENABLE_DEV_RESET_LINK=true` el código aparece en pantalla (solo laboratorio). Para correo real, configura `SMTP_*`; el celular debe tener datos móviles para que la PC 2 salga a internet. |
 | Los registros nuevos no persisten tras reiniciar | Se usó otra `DATABASE_URL`; verifica que sea la base `suma`. |
 
 ## 3. Para quien continúa el proyecto (otra PC, Sprint 2 en adelante)

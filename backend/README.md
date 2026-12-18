@@ -38,4 +38,4 @@ npm run lint
 Para agregar una tabla o columna: crea `migraciones/sprintN-tema.sql` y añade su nombre a la lista
 `MIGRACIONES` de `src/database.mjs`. No edites migraciones ya publicadas.
 
-Guía completa (una PC y laboratorio de 3 PC): [docs/LABORATORIO.md](../docs/LABORATORIO.md).
+Guía completa (una PC y instalación en varios equipos): [docs/LABORATORIO.md](../docs/LABORATORIO.md).

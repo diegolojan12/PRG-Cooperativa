@@ -35,7 +35,7 @@ Después: pruebas de SonarQube, usabilidad y accesibilidad (5 de enero), documen
 
 ## Arquitectura
 
-Monolito modular en tres niveles: el cliente (PWA en Angular), la aplicación (API REST en Node.js con NestJS) y los datos (PostgreSQL más archivos en disco). Documentado según la *Guía de decisiones de arquitectura de software* (FIS v3.5.1); el mismo contenido está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Monolito modular en tres niveles: la presentación (PWA en Angular), el negocio (API REST en Node.js con NestJS) y los datos (PostgreSQL más archivos en disco). Documentado según la *Guía de decisiones de arquitectura de software* (FIS v3.5.1); el mismo contenido está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 > **Estado de la evidencia.** En cada decisión se distingue la evidencia **ejecutada** (una prueba o medición que ya se corrió) de la **planificada** (definida, con su criterio de aceptación, pero aún sin ejecutar). Las pruebas de carga, usabilidad y accesibilidad están planificadas para el 5 de enero de 2027.
 
@@ -118,7 +118,7 @@ Las trece dimensiones del mapa de decisiones de la guía, con las mismas columna
 | **Diseño interno** | RNF-24 · RNF-25 | MVC · MVVM · hexagonal · Clean | **Hexagonal por módulo** (ADR-14): `dominio/`, `aplicacion/`, `rutas/` y `repositorios/`. Completa en los siete módulos. En la web, **MVVM**: plantilla, clase con señales y archivo `*.api.ts` | Las reglas y los casos de uso no dependen de HTTP, PostgreSQL ni de la Cooperativa | Más archivos por operación | Ejecutada: `arquitectura.test.mjs`, y pruebas con `ReplicaInstitucional` y `BaseClientesMemoria` en lugar de los sistemas reales |
 | **Patrones** | RNF-24 · RNF-28 | Ninguno · varios | **Adapter** (fuente, correo, IA, almacenamiento), **Repository** en los módulos hexagonales (ADR-14) y **cadena de responsabilidad** simple entre proveedores de IA. Sin bus de eventos (ADR-15) | Hay varios sistemas externos intercambiables y las consultas se separan de los casos de uso | Cada adaptador tiene su propia prueba | Ejecutada: pruebas de generación con IA, de correo y de arquitectura |
 | **Ubicación** | Supuesto por validar | Nube pública · propio de la Cooperativa · híbrido | **Servidor propio** (on-premise): backend y datos en infraestructura controlada | Los datos personales permanecen en la institución mientras no se evalúe su transferencia (LOPDP) | La operación, el respaldo y la disponibilidad son responsabilidad del equipo | Planificada: revisión de protección de datos |
-| **Topología** | Restricción | Un nivel · tres niveles · más | **Tres niveles**: cliente (navegador/PWA), aplicación (Node.js) y datos (PostgreSQL). En laboratorio: 3 PC (backend + BD, servidor web, usuario) | Separa lo que se expone de lo que se protege; el servidor web de la PC B reenvía `/api` y evita CORS | Más piezas que montar que en un solo equipo | Ejecutada: arranque con `INICIAR-SUMA.cmd` y guía de laboratorio. Planificada: prueba del laboratorio de 3 PC |
+| **Topología** | Restricción | Un nivel · dos niveles · tres niveles | **Tres niveles**: presentación (servidor web que entrega la PWA, que corre en el navegador), negocio (API y worker en Node.js) y datos (PostgreSQL en su propio servidor) | El navegador solo habla con el servidor web, que reenvía `/api`, así que no hay CORS. Con la base en otro servidor, quien comprometa la API no tiene la base en la misma máquina, y cada nivel crece por separado | Más servidores que montar y operar, y una conexión de red entre la API y la base | Ejecutada: arranque con `INICIAR-SUMA.cmd`, guía de instalación y aviso del servidor web cuando el backend no responde. Planificada: instalación en servidores separados |
 | **Infraestructura** | Restricción | Contenedores · máquinas virtuales · instalación directa | **Instalación directa** de Node.js 24 y PostgreSQL 16, sin Docker | El equipo no necesita aprender ni operar contenedores; menos piezas | Menos portabilidad que una imagen de contenedor | Ejecutada: instalación y arranque documentados en `docs/LABORATORIO.md` |
 | **Ejecución** | RNF-02 · RNF-11 · RNF-14 | Un proceso · varios procesos · serverless | **Dos procesos Node.js**: la API (NestJS sobre Express) y el worker de correo. Pueden ejecutarse varias copias del worker | El envío de correo no compite con las consultas; si el worker se apaga, los correos esperan guardados | Hay que vigilar dos procesos. Varias copias de la API exigen antes compartir los archivos, el límite de intentos y las tareas programadas | Ejecutada: dos workers sin envíos repetidos y avisos entre dos copias de la API. Planificada: prueba de carga con 500 usuarios (RNF-01, RNF-11) |
 | **Servicio** | RNF-07 · RNF-08 · RNF-09 | Sin respaldo · respaldo diario programado | **Respaldo diario** con `npm run db:respaldo` (`pg_dump`, 35 diarios y 1 mensual por 5 años) | Recuperar en 4 horas y conservar la bitácora | Hay que programar la tarea en el servidor | Ejecutada: el script existe. Planificada: programación diaria y prueba de restauración |
@@ -345,11 +345,11 @@ docs/                    guías, auditorías y esta documentación
 | Nodo | Qué corre | Puerto |
 | ---- | --------- | ------ |
 | Equipo del usuario | Navegador o PWA instalada | — |
-| Servidor web (PC B en laboratorio) | Sirve la web y reenvía `/api` al backend | 4200 |
-| Servidor de aplicación (PC A) | API: Node.js 24 con NestJS 12 | 3000 |
-| Servidor de aplicación (PC A) | Worker de correo: Node.js 24 con BullMQ | — |
-| Servidor de datos (PC A) | PostgreSQL 16, base `suma`; la cola usa el esquema `cola` | 5432 (solo local) |
-| API de la Cooperativa, simulada (PC A) | Node.js, esquema `cooperativa` ([detalle](docs/API-COOPERATIVA.md)) | 4100 (solo local) |
+| Servidor web | Sirve la web y reenvía `/api` al backend | 4200 |
+| Servidor de aplicación | API: Node.js 24 con NestJS 12 | 3000 |
+| Servidor de aplicación | Worker de correo: Node.js 24 con BullMQ | — |
+| Servidor de datos | PostgreSQL 16, base `suma`; la cola usa el esquema `cola` | 5432 (solo local) |
+| API de la Cooperativa, simulada (servidor de aplicación) | Node.js, esquema `cooperativa` ([detalle](docs/API-COOPERATIVA.md)) | 4100 (solo local) |
 | Externos | SMTP, base institucional de la Cooperativa, proveedores de IA | — |
 
 Las instrucciones paso a paso están en [LABORATORIO.md](docs/LABORATORIO.md). La conexión simulada con la Cooperativa, en [API-COOPERATIVA.md](docs/API-COOPERATIVA.md).
@@ -476,7 +476,7 @@ npm ci
 npm start
 ```
 
-Atajos en Windows: `INICIAR-POSTGRES.cmd` y `DETENER-POSTGRES.cmd` controlan el servicio de PostgreSQL; `INICIAR-SUMA.cmd` prepara todo, verifica el correo y abre el navegador (`scripts/iniciar.ps1` admite los modos `Todo`, `Backend` y `Frontend`, y `-CorreoReal`). El laboratorio de 3 PC y la configuración del correo están en [docs/LABORATORIO.md](docs/LABORATORIO.md) y [docs/CORREO-TRANSACCIONAL.md](docs/CORREO-TRANSACCIONAL.md).
+Atajos en Windows: `INICIAR-POSTGRES.cmd` y `DETENER-POSTGRES.cmd` controlan el servicio de PostgreSQL; `INICIAR-SUMA.cmd` prepara todo, verifica el correo y abre el navegador (`scripts/iniciar.ps1` admite los modos `Todo`, `Backend` y `Frontend`, y `-CorreoReal`). La instalación en varios equipos y la configuración del correo están en [docs/LABORATORIO.md](docs/LABORATORIO.md) y [docs/CORREO-TRANSACCIONAL.md](docs/CORREO-TRANSACCIONAL.md).
 
 ### Variables de entorno principales (`backend/.env`)
 
@@ -524,7 +524,7 @@ scripts/      Arranque en Windows
 - **Arquitectura:** [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · **Base de datos:** [docs/base-de-datos/README.md](docs/base-de-datos/README.md)
 - **Revisión de la primera auditoría (2026-11-26):** [Validación automática de asociados y referidos](specs/validacion-automatica.md). Implementada y probada el 2026-11-29; falta el contrato definitivo de la fuente con la Cooperativa.
 - **Sprint 3 (HU-017 a HU-029):** [specs/sprint-3](specs/sprint-3/README.md)
-- **Cómo ejecutarla y montar el laboratorio de 3 PC:** [docs/LABORATORIO.md](docs/LABORATORIO.md)
+- **Cómo ejecutarla y instalarla en varios equipos:** [docs/LABORATORIO.md](docs/LABORATORIO.md)
 - **HU-001, HU-002 y HU-003 (roles, menú por rol, sesión):** [docs/SPRINT1-HU-001-002-003.md](docs/SPRINT1-HU-001-002-003.md) · **Trazabilidad del Sprint 1:** [docs/CORRECCIONES-AUDITORIA-SPRINT1.md](docs/CORRECCIONES-AUDITORIA-SPRINT1.md)
 - **Trazabilidad del Sprint 2:** [docs/TRAZABILIDAD-SPRINT2.md](docs/TRAZABILIDAD-SPRINT2.md) · [specs/sprint-2](specs/sprint-2/README.md)
 - **Documento de visión con diagramas:** [Anexo 02](entregables/Anexo_02_-_Documento_Vision_Proyecto_PRG%20(con%20diagramas).docx)

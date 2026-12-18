@@ -60,8 +60,16 @@ function reenviar(req, res) {
       res.destroy();
       return;
     }
-    res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ message: 'No se pudo conectar con el servidor de SUMA (backend). Verifica que esté encendido.' }));
+    // Mismo formato que los errores de la API (problem+json): la web muestra «detail».
+    res.writeHead(502, { 'Content-Type': 'application/problem+json; charset=utf-8' });
+    res.end(
+      JSON.stringify({
+        type: 'about:blank',
+        title: 'Backend no disponible',
+        status: 502,
+        detail: 'No se pudo conectar con el servidor de SUMA. Verifica que el backend esté encendido.',
+      }),
+    );
   });
   req.pipe(salida);
 }
