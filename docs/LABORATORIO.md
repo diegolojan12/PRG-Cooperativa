@@ -122,8 +122,8 @@ En el celular (o en la PC 1) abre `http://192.168.43.21:4200`. **Todos deben usa
 en la PC 1: el backend acepta un solo origen (`FRONTEND_URL`), y entrar por `localhost` da «Origen no permitido».
 Se puede registrar, entrar con las cuentas de prueba, explorar y cerrar sesión.
 
-Al entrar por `http://` y una IP, el navegador no permite **instalar la PWA ni usarla sin conexión** (exige HTTPS
-o `localhost`). El resto funciona igual; la cookie de sesión solo exige HTTPS en producción.
+Al entrar por `http://` y una IP, el navegador no permite **instalar la PWA ni usarla sin conexión**: exige HTTPS
+o `localhost`. El resto funciona igual. Para instalarla, usa una de las dos formas de la sección 2.5.
 
 Para demostrar que los niveles están separados: con la app abierta, detén la API en la PC 2 (`Ctrl+C`). La web
 sigue cargando desde la PC 1, pero al pedir datos muestra «No se pudo conectar con el servidor de SUMA». Al
@@ -138,6 +138,118 @@ Problemas típicos:
 | "No se pudo conectar con el servidor de SUMA" | La PC 2 está apagada, `BACKEND_URL` es incorrecto, cambió la IP de la PC 2 o el firewall bloquea el 3000 (revisa la IP permitida en la regla). |
 | El administrador no recibe el código de 2 pasos | El worker está apagado (`npm run worker`) o no hay SMTP configurado. Con `ENABLE_DEV_RESET_LINK=true` el código aparece en pantalla (solo laboratorio). Para correo real, configura `SMTP_*`; el celular debe tener datos móviles para que la PC 2 salga a internet. |
 | Los registros nuevos no persisten tras reiniciar | Se usó otra `DATABASE_URL`; verifica que sea la base `suma`. |
+
+### 2.5 Instalar la PWA en el celular
+
+Chrome solo instala una PWA, y solo activa su modo sin conexión, si la página llega por HTTPS o desde `localhost`.
+En el laboratorio se entra por una IP, así que hay dos formas:
+
+| | Forma A · Ajuste de Chrome | Forma B · HTTPS con mkcert |
+| --- | --- | --- |
+| Cambia código | No | Sí, en `frontend/servidor.mjs` (solo laboratorio) |
+| Preparación | Un minuto en el celular | Crear un certificado e instalar su raíz en el celular |
+| Se ve el candado | No | Sí |
+| Si cambia la IP | Repetir el ajuste | Crear otro certificado |
+| Celulares | Android con Chrome | Android con Chrome; iPhone con Safari |
+
+**Las dos son solo para el aula.** En el despliegue real, el HTTPS lo da el proxy del centro de datos de la
+Cooperativa con un certificado de una autoridad pública para un dominio, y ningún celular necesita ajustes.
+
+#### Forma A · Marcar la dirección como segura en Chrome (Android)
+
+1. En Chrome del celular abre `chrome://flags`.
+2. Busca **Insecure origins treated as secure**, actívalo (*Enabled*) y escribe la dirección exacta de la PC 1,
+   por ejemplo `http://192.168.43.21:4200`.
+3. Toca **Relaunch** para reiniciar Chrome.
+4. Abre `http://192.168.43.21:4200` y navega unos segundos: el *service worker* se registra cuando la página
+   termina de cargar, hasta 30 s después.
+5. Menú **⋮ → Instalar app** (o **Agregar a la pantalla principal**). SUMA aparece como una app más.
+6. Al terminar la clase, vuelve a poner el ajuste en *Default*.
+
+En iPhone no existe este ajuste: «Agregar a inicio» en Safari crea el acceso, pero sin modo sin conexión. Para
+iPhone usa la forma B.
+
+#### Forma B · HTTPS en la PC 1 con un certificado de mkcert
+
+[mkcert](https://github.com/FiloSottile/mkcert) crea una autoridad certificadora propia en la PC y, con ella,
+certificados que aceptan los equipos donde instales su raíz. Descárgalo desde su página oficial de versiones
+(`mkcert-vX.Y.Z-windows-amd64.exe`) y renómbralo `mkcert.exe`.
+
+**1. Crear el certificado en la PC 1** (en la carpeta `frontend`; usa la IP de la PC 1 de esa sesión):
+
+```powershell
+.\mkcert.exe -install
+.\mkcert.exe -cert-file certificado.pem -key-file certificado-clave.pem 192.168.43.21 localhost
+.\mkcert.exe -CAROOT
+```
+
+El último comando muestra la carpeta donde está `rootCA.pem`, la raíz que irá al celular. **Nunca compartas ni
+subas a git `rootCA-key.pem` ni `certificado-clave.pem`**: con ellas se pueden falsificar certificados que tus
+equipos aceptarían. No las guardes dentro del repositorio, o añádelas a `.gitignore`.
+
+**2. Instalar la raíz en el celular.** Copia `rootCA.pem` al celular, por cable o por correo a ti mismo, y
+renómbralo `rootCA.crt`.
+
+- **Android:** Ajustes → Seguridad → Más ajustes de seguridad → Cifrado y credenciales → Instalar un certificado →
+  **Certificado de CA**. El nombre del menú cambia un poco según la marca; búscalo como «certificado de CA».
+- **iPhone:** abre el archivo, ve a Ajustes → Perfil descargado → Instalar. Luego Ajustes → General → Información →
+  Ajustes de confianza de certificados, y activa la confianza total para la raíz de mkcert.
+
+**3. Añadir HTTPS a `frontend/servidor.mjs`.** Son dos cambios.
+
+Primero, cambia la línea que importa de `node:https`:
+
+```js
+import { createServer as crearHttps, request as httpsRequest } from 'node:https';
+```
+
+Luego, reemplaza el bloque final, desde `createServer((req, res) => {` hasta el final del archivo, por este:
+
+```js
+const manejar = (req, res) => {
+  if (req.url?.startsWith('/api/') || req.url === '/api') reenviar(req, res);
+  else servirArchivo(req, res);
+};
+
+// HTTPS opcional, solo para el laboratorio: CERT y CERT_KEY son los archivos que crea mkcert.
+const CON_HTTPS = Boolean(process.env.CERT && process.env.CERT_KEY);
+const servidor = CON_HTTPS
+  ? crearHttps({ cert: readFileSync(process.env.CERT), key: readFileSync(process.env.CERT_KEY) }, manejar)
+  : createServer(manejar);
+const protocolo = CON_HTTPS ? 'https' : 'http';
+
+servidor.listen(PUERTO, HOST, () => {
+  console.log(`SUMA (web) en ${protocolo}://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PUERTO}  →  backend ${BACKEND.origin}`);
+  console.log(`Para otras computadoras usa la IP de este equipo, por ejemplo ${protocolo}://192.168.1.10:${PUERTO}`);
+});
+```
+
+Sin `CERT` ni `CERT_KEY` el servidor sigue funcionando por HTTP como antes. La conexión entre la PC 1 y la PC 2
+sigue siendo HTTP dentro de la red del aula; el celular solo habla con la PC 1.
+
+**4. Arrancar con HTTPS en la PC 1:**
+
+```powershell
+$env:BACKEND_URL="http://192.168.43.20:3000"
+$env:CERT="certificado.pem"
+$env:CERT_KEY="certificado-clave.pem"
+npm run serve:lab
+```
+
+**5. Cambiar el origen en la PC 2.** En `backend/.env`, `FRONTEND_URL` debe llevar ahora `https`:
+`FRONTEND_URL=https://192.168.43.21:4200`. Reinicia la API.
+
+**6. Instalar.** En el celular abre `https://192.168.43.21:4200`: debe verse el candado, sin advertencias. Navega
+unos segundos y usa **⋮ → Instalar app** en Android, o **Compartir → Agregar a inicio** en iPhone.
+
+**Al terminar la clase:** quita la raíz del celular (en la misma sección de certificados), ejecuta
+`.\mkcert.exe -uninstall` en la PC 1 y borra los archivos `.pem`.
+
+#### Probar el modo sin conexión
+
+Con la PWA instalada y la sesión iniciada, detén el servidor web de la PC 1 (`Ctrl+C`) y abre SUMA desde el ícono
+del celular. La app abre desde lo guardado en el teléfono y muestra la sesión y los talleres inscritos; lo que
+necesita datos nuevos avisa que falta conexión. Al arrancar de nuevo la PC 1, vuelve a cargar datos.
 
 ## 3. Para quien continúa el proyecto (otra PC, Sprint 2 en adelante)
 
