@@ -15,30 +15,9 @@ import { crearCooperativaApi } from './infraestructura/cooperativa-api.mjs';
 import { traducirErrorBd } from './infraestructura/errores-bd.mjs';
 import { crearFuenteInstitucional } from './infraestructura/fuente-institucional.mjs';
 import { ClienteIA } from './infraestructura/ia.mjs';
-import { crearAvisoPrivacidad } from './modulos/accesos/aviso-privacidad.mjs';
-import { ConfirmacionCorreo } from './modulos/accesos/confirmacion-correo.mjs';
-import { rutasCuenta } from './modulos/accesos/cuenta.mjs';
-import { rutasIngreso } from './modulos/accesos/ingreso.mjs';
-import { rutasPerfil } from './modulos/accesos/perfil.mjs';
-import { crearRecuperacion } from './modulos/accesos/recuperacion.mjs';
-import { rutasRegistro } from './modulos/accesos/registro.mjs';
-import { rutasRoles } from './modulos/accesos/roles.mjs';
-import { crearPersonasPg } from './modulos/accesos/repositorios/personas-pg.mjs';
-import { crearSesiones } from './modulos/accesos/sesiones.mjs';
-import { crearUnicidad } from './modulos/accesos/unicidad.mjs';
-import { rutasUsuarios } from './modulos/accesos/usuarios.mjs';
-import { crearAsesoria } from './modulos/administracion/asesoria.mjs';
-import { rutasBitacora } from './modulos/administracion/bitacora.mjs';
-import { rutasConfiguracion } from './modulos/administracion/configuracion.mjs';
-import { rutasIndicadores } from './modulos/administracion/indicadores.mjs';
-import { crearReportes } from './modulos/administracion/reportes.mjs';
-import { rutasBorradoresIA } from './modulos/aprendizaje/borradores-ia.mjs';
-import { crearCapacitaciones } from './modulos/aprendizaje/capacitaciones.mjs';
-import { crearJuegos } from './modulos/aprendizaje/juegos.mjs';
-import { crearReportesAprendizaje } from './modulos/aprendizaje/repositorios/reportes-pg.mjs';
-import { crearTalleres } from './modulos/aprendizaje/talleres.mjs';
-import { crearTrivia } from './modulos/aprendizaje/trivia.mjs';
-import { crearValoraciones } from './modulos/aprendizaje/valoraciones.mjs';
+import { crearModuloAccesos } from './modulos/accesos/modulo.mjs';
+import { crearModuloAprendizaje } from './modulos/aprendizaje/modulo.mjs';
+import { crearModuloAdministracion } from './modulos/administracion/modulo.mjs';
 import { crearModuloComunidad } from './modulos/comunidad/modulo.mjs';
 import { crearModuloPuntos } from './modulos/puntos/modulo.mjs';
 import { crearModuloReferidos } from './modulos/referidos/modulo.mjs';
@@ -71,9 +50,9 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   const { router, route, rate, cerrarRutas } = crearServidor({ traducirError: traducirErrorBd });
   const registro = crearRegistro({ db });
   const { bandeja, ...correo } = crearCorreoTransaccional({ db });
-  const sesiones = crearSesiones({ db, ...registro });
-  const personas = crearPersonasPg(db);
-  const base = { db, personas, route, rate, demo, ...registro, ...crearCifrado({ db }), ...correo, ...crearParametros({ db }), ...sesiones };
+  const accesos = crearModuloAccesos({ db, ...registro });
+  const { personas } = accesos;
+  const base = { db, personas, route, rate, demo, ...registro, ...crearCifrado({ db }), ...correo, ...crearParametros({ db }), ...accesos.guardias };
 
   /* ---------- Servicios que usan varios módulos ---------- */
   const sistema = crearModuloSistema({ ...base, almacenamiento, bandeja, avisosEnVivo });
@@ -84,13 +63,14 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   });
   const { validacion } = referidos;
   const comunidad = crearModuloComunidad({ ...base, imagenPropia, guardarArchivo });
+  const aprendizaje = crearModuloAprendizaje({ ...base, acreditar: puntos.acreditar, ia });
 
   /* ---------- Cifras que cada módulo entrega para la portada y el tablero ---------- */
   const fuentes = {
     personas,
     puntos: puntos.reportes,
     referidos: referidos.reportes,
-    aprendizaje: crearReportesAprendizaje(db),
+    aprendizaje: aprendizaje.reportes,
     comunidad: comunidad.reportes,
   };
 
@@ -98,14 +78,7 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   sistema.publicarRutas({ puntos, referidos: fuentes.referidos });
 
   /* ---------- Accesos ---------- */
-  const confirmacionCorreo = new ConfirmacionCorreo(db);
-  const accesos = { ...base, confirmacionCorreo, validacion, baseClientes, ...crearUnicidad(base) };
-  rutasIngreso(accesos);
-  rutasPerfil(accesos);
-  rutasCuenta(accesos);
-  rutasRegistro({ ...accesos, ...crearAvisoPrivacidad(base), ...referidos.invitaciones });
-  rutasUsuarios({ ...accesos, ...crearRecuperacion(base) });
-  rutasRoles(base);
+  accesos.publicarRutas({ ...base, validacion, baseClientes, invitaciones: referidos.invitaciones });
 
   /* ---------- Referidos ---------- */
   referidos.publicarRutas();
@@ -114,32 +87,25 @@ export async function createApi(database = undefined, { fuente = undefined, coop
   puntos.publicarRutas();
 
   /* ---------- Aprendizaje ---------- */
-  const aprendizaje = { ...base, acreditar: puntos.acreditar, ...crearValoraciones(base) };
-  const trivia = crearTrivia(aprendizaje);
-  const { cargarCapacitacion } = crearCapacitaciones(aprendizaje);
-  const talleres = crearTalleres(aprendizaje);
-  const juegos = crearJuegos(aprendizaje);
-  rutasBorradoresIA({ ...base, ia, cargarCapacitacion });
+  aprendizaje.publicarRutas();
 
   /* ---------- Comunidad ---------- */
   comunidad.publicarRutas();
 
   /* ---------- Administración ---------- */
-  rutasConfiguracion(base);
-  rutasBitacora(base);
-  rutasIndicadores({ ...base, fuentes, reportes: crearReportes({ ...base, fuentes }) });
-  const asesoria = crearAsesoria({ ...base, saldo: puntos.saldo });
+  const administracion = crearModuloAdministracion({ ...base, fuentes, saldo: puntos.saldo });
+  administracion.publicarRutas();
 
   cerrarRutas();
 
   /* ---------- Contenido de partida: cada módulo inserta el suyo una sola vez ---------- */
-  for (const modulo of [puntos, trivia, asesoria, juegos, comunidad]) await modulo.sembrar();
+  for (const modulo of [puntos, aprendizaje, administracion, comunidad]) await modulo.sembrar();
 
   /* ---------- Tareas programadas ---------- */
   /** RF-40: recordatorios y cierres de retos, talleres y campañas de premios. */
   const revisarRecordatorios = async (ahora = new Date()) => ({
     ...(await puntos.revisar(ahora)),
-    recordatoriosTaller: await talleres.recordar(ahora),
+    recordatoriosTaller: await aprendizaje.recordarTalleres(ahora),
   });
   let ultimaRevisionHoraria = 0;
   let temporizador = null;
