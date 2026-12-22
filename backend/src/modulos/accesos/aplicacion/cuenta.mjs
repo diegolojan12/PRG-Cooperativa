@@ -1,7 +1,13 @@
 /** Cédula y cuenta de la Cooperativa de la persona (RF-05, RF-50). */
 import { despues } from '../../../comun/despues.mjs';
-import { cedulaDe, fail, now } from '../../../comun/entrada.mjs';
+import { hoyEcuador } from '../../../comun/dominio/calendario.mjs';
+import { cedulaDe, fail, fechaNacimientoDe, now } from '../../../comun/entrada.mjs';
 import { CuentaCooperativa, publicUser } from '../dominio/acceso.mjs';
+
+/** Espera mínima entre dos consultas de la misma persona a la Cooperativa («Volver a consultar»). */
+export const ESPERA_CONSULTA_MS = 60_000;
+/** Veces al día que se puede escribir la cédula y la fecha de nacimiento: evita adivinar las de otra persona. */
+export const INTENTOS_IDENTIDAD_DIA = 3;
 
 /**
  * @param {{ cuentas: import('./puertos.mjs').RepositorioCuentas, sesion: ReturnType<typeof import('./sesiones.mjs').crearSesiones>,
@@ -10,6 +16,8 @@ import { CuentaCooperativa, publicUser } from '../dominio/acceso.mjs';
  *   validacion: import('./puertos.mjs').Validacion, baseClientes: import('./puertos.mjs').BaseClientes }} puertos
  */
 export function crearCuenta({ cuentas, sesion, unicidad, transaccion, registrar, cifrado, validacion, baseClientes }) {
+  /** Última consulta de cada persona: dentro de la espera se reutiliza su respuesta, sin volver a la Cooperativa. */
+  const ultimas = new Map();
   const soloParticipantes = (usuario, mensaje) => {
     if (!sesion.esParticipante(usuario.rolInfo)) fail(mensaje, 403);
   };
@@ -33,30 +41,61 @@ export function crearCuenta({ cuentas, sesion, unicidad, transaccion, registrar,
     async reconocer(usuario) {
       soloParticipantes(usuario, 'La verificación de cuenta es para socios y clientes.');
       const yaVerificada = publicUser(usuario).cuentaVerificada;
+      const identidad = usuario.cedula && usuario.fechaNacimiento ? usuario.cedula + usuario.fechaNacimiento : null;
       let respuesta = null;
-      if (!yaVerificada && usuario.cedula) {
-        respuesta = await baseClientes.buscar(usuario).catch(() => ({ disponible: false }));
-        if (respuesta.disponible) await validacion.aplicarConsulta(usuario.id, new Date(), respuesta);
+      let previa = null;
+      // Un cliente también puede volver a consultar: quizá ya compró sus certificados y es socio.
+      if ((!yaVerificada || publicUser(usuario).vinculo !== 'SOCIO') && identidad) {
+        const ahora = Date.now();
+        previa = ultimas.get(usuario.id);
+        if (previa && previa.identidad === identidad && ahora - previa.en < ESPERA_CONSULTA_MS) {
+          respuesta = previa.respuesta;
+        } else {
+          previa = null;
+          respuesta = await baseClientes.buscar(usuario).catch(() => ({ disponible: false }));
+          if (respuesta.disponible) await validacion.aplicarConsulta(usuario.id, new Date(ahora), respuesta);
+          for (const [id, u] of ultimas) if (ahora - u.en >= ESPERA_CONSULTA_MS) ultimas.delete(id);
+          ultimas.set(usuario.id, { en: ahora, identidad, respuesta });
+        }
       }
+      const consulta = ultimas.get(usuario.id);
       const cuentaVerificada = CuentaCooperativa.estaAprobada(await cuentas.estadoCuenta(usuario.id));
+      const vinculo = cuentaVerificada ? ((await cuentas.porId(usuario.id))?.vinculo ?? null) : null;
       return {
         reconocida: cuentaVerificada && !yaVerificada,
         cuentaVerificada,
+        vinculo,
         // No distingue «no existe» de «los datos no coinciden»: diría quién es socio de la Cooperativa.
-        motivo: cuentaVerificada ? null : !usuario.cedula ? 'FALTA_CEDULA' : respuesta?.disponible ? 'SIN_CUENTA' : 'SIN_RESPUESTA',
+        // La cuenta inactiva sí se avisa: solo si coinciden la cédula y la fecha de nacimiento.
+        motivo: cuentaVerificada ? null : !identidad ? 'FALTA_CEDULA' : !respuesta?.disponible ? 'SIN_RESPUESTA'
+          : respuesta.cliente && !respuesta.cliente.activa && respuesta.cliente.titularConfirmado ? 'CUENTA_INACTIVA' : 'SIN_CUENTA',
         proximaVerificacion: validacion.turnos.proximo().toISOString(),
+        // Cuándo podrá volver a preguntar a la Cooperativa; consultaReciente: se respondió con la consulta anterior.
+        siguienteConsultaEn: respuesta && consulta ? new Date(consulta.en + ESPERA_CONSULTA_MS).toISOString() : null,
+        consultaReciente: Boolean(previa),
       };
     },
-    /** Registra o corrige la cédula. Con la cuenta ya verificada no se cambia. */
-    async cambiarCedula(actor, pedido) {
+    /** Registra o corrige la cédula y la fecha de nacimiento, y consulta al momento. Con la cuenta verificada no se cambian. */
+    async cambiarIdentidad(actor, pedido) {
       const usuario = actor.usuario;
-      soloParticipantes(usuario, 'La cédula se pide solo a socios y referidos.');
-      const cedula = cedulaDe(pedido);
+      soloParticipantes(usuario, 'La cédula se pide solo a quienes participan en la comunidad.');
+      const cedula = cedulaDe(pedido.cedula);
+      const nacimiento = fechaNacimientoDe(pedido.fechaNacimiento);
       await transaccion(async (tx) => {
+        const actual = await cuentas.porId(usuario.id, tx, { bloquear: true });
+        const mismaCedula = actual.cedula === cedula;
+        if (mismaCedula && actual.fechaNacimiento === nacimiento) return; // nada nuevo: no gasta un intento
+        const dia = hoyEcuador();
+        const intentos = (actual.identidadDia === dia ? actual.identidadIntentos : 0) + 1;
+        if (intentos > INTENTOS_IDENTIDAD_DIA)
+          fail('Ya cambiaste estos datos ' + INTENTOS_IDENTIDAD_DIA + ' veces hoy. Vuelve a intentarlo mañana o escribe a soporte.', 429);
         await unicidad.exigirCedulaLibre(cedula, usuario.id, tx);
-        if (!(await cuentas.cambiarCedula(usuario.id, cifrado.cifrar('cedula', cedula), cifrado.cedulaIndice(cedula), tx)))
+        if (!(await cuentas.cambiarIdentidad(usuario.id, {
+          cedula: cifrado.cifrar('cedula', cedula), cedulaIndice: cifrado.cedulaIndice(cedula),
+          fechaNacimiento: cifrado.cifrar('fechaNacimiento', nacimiento), cedulaEn: mismaCedula ? actual.cedulaEn : now(), dia, intentos,
+        }, tx)))
           fail('Tu cuenta ya está verificada: la cédula no se puede cambiar. Escribe a soporte.', 409);
-        await registrar(actor, 'Cédula registrada', usuario.cedula ? 'Cédula corregida' : 'Cédula añadida al perfil', tx, { objetivoId: usuario.id });
+        await registrar(actor, 'Cédula registrada', usuario.cedula ? 'Cédula o fecha de nacimiento corregida' : 'Cédula añadida al perfil', tx, { objetivoId: usuario.id });
       });
       await despues(() => validacion.alCambiarUsuario(usuario.id));
       return sesion.perfilActualizado(usuario.id);

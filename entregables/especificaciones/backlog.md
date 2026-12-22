@@ -91,7 +91,7 @@ HU-064 a HU-071 nacen de la reunión: premios por campañas de 3 meses con reini
 
 ## Agencias cercanas (2026-12-07)
 
-La búsqueda de agencias se construyó en el Sprint 3 sin historia ni requisito propio. Se registra como HU-074 en el Sprint 5 (UR-62, RF-60, RNF-29) para especificarla, probarla y someterla a aceptación. La lista de 14 agencias sale del sitio oficial de la Cooperativa (consultado el 2026-12-04).
+La búsqueda de agencias se construyó en el Sprint 3 sin historia ni requisito propio. Se registra como HU-074 en el Sprint 5 (UR-62, RF-60, RNF-29) para especificarla, probarla y someterla a aceptación. La lista de 21 agencias sale de la banca virtual (2026-12-04) y del sitio web de la Cooperativa (2026-12-20).
 
 ## Salud y bienestar (2026-12-18)
 

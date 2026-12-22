@@ -30,9 +30,11 @@ export function crearSesiones({ sesiones, roles, cuentas, transaccion, registrar
     user.modulos = await roles.permisosDe(user.rol, tx);
     return user;
   }
-  // Quien aún no tiene su cuenta de ahorro reconocida es "Referido"; al reconocerla pasa a su rol.
+  // Sin cuenta verificada es parte de la «Comunidad SUMA»; con ella, «Socio / Cliente». «Referido» se usa solo en las invitaciones.
   const nombreVisible = (rolInfo, publico) =>
-    esParticipante(rolInfo) && !publico.cuentaVerificada ? 'Referido' : (rolInfo?.nombre ?? publico.rol);
+    !esParticipante(rolInfo) ? (rolInfo?.nombre ?? publico.rol)
+      : !publico.cuentaVerificada ? 'Comunidad SUMA'
+        : rolInfo.clave === 'SOCIO' ? 'Socio / Cliente' : rolInfo.nombre;
   /** Respuesta de sesión: perfil + módulos permitidos + menú (HU-002: el menú sale del rol). */
   async function perfil(user) {
     const catalogo = await listarModulos();
@@ -41,6 +43,8 @@ export function crearSesiones({ sesiones, roles, cuentas, transaccion, registrar
       ...publico,
       // La cédula completa nunca sale del servidor.
       cedula: cedulaEnmascarada(user.cedula),
+      // Falta la cédula o la fecha de nacimiento: «Mi cuenta» las pide.
+      identidadCompleta: Boolean(user.cedula && user.fechaNacimiento),
       modulos: user.modulos,
       menu: catalogo.filter((m) => user.modulos.includes(m.id)).map(({ ambito: _ambito, ...m }) => m),
       esAdmin: user.esAdmin,

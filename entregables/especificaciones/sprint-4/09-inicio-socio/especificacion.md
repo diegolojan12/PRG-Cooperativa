@@ -31,7 +31,7 @@ Que el socio vea lo importante sin buscarlo (saldo, nivel, lo que le falta y avi
 | -- | --------- | ---- | ------ | -------- |
 | CA-01 | RF-48-1 | el socio inicia sesión | carga el inicio | en máximo 3 s ve saldo, nivel, puntos faltantes y los días para que venzan los puntos de la campaña; el menú muestra las notificaciones sin leer |
 | CA-02 | RF-48-2 | la cuenta está verificada | busca cómo referir | «Nuevo referido» en el menú (barra superior en celular) abre a 1 toque la invitación con enlace, QR y WhatsApp |
-| CA-03 | RF-48-2 | la cuenta no está verificada | mira el inicio | ve el aviso para abrir su cuenta en una agencia con el mismo correo, y «Nuevo referido» no aparece |
+| CA-03 | RF-48-2 | la cuenta no está verificada | mira el inicio | ve el aviso para verificar su cuenta de la Cooperativa, y «Nuevo referido» no aparece |
 | CA-04 | RF-48-3 | el socio mira el inicio | busca un módulo | llega a Referidos, Mis puntos, Comunidad, Capacitaciones y talleres, Juegos, Retos, Recompensas y Productos para ti desde el menú lateral en computador, y desde la barra inferior (Inicio, Capacitaciones y talleres, Juegos, Retos) y el menú «Más» en celular, sin repetirlos en el inicio |
 
 ## 5. Reglas de negocio
@@ -51,7 +51,7 @@ Que el socio vea lo importante sin buscarlo (saldo, nivel, lo que le falta y avi
 
 | # | Pregunta | Para | Estado |
 | -- | -------- | ---- | ------ |
-| P-01 | RF-48-2 cambia «Vincular mi cuenta» por el aviso de apertura en agencia (reconocimiento por correo) y el botón «Compartir mi enlace» del inicio por «Nuevo referido» en el menú | PO | Propuesta |
+| P-01 | RF-48-2 cambia «Vincular mi cuenta» por el aviso de apertura en agencia (reconocimiento por cédula y fecha de nacimiento) y el botón «Compartir mi enlace» del inicio por «Nuevo referido» en el menú | PO | Propuesta |
 
 ## 9. Historial
 

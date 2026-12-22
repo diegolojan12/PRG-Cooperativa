@@ -70,7 +70,7 @@ export class ProteccionDatos {
     delete fila.cuentaIndice;
     delete fila.celularIndice;
     delete fila.cedulaIndice;
-    for (const campo of ['correo', 'celular', 'cuenta', 'cedula'])
+    for (const campo of ['correo', 'celular', 'cuenta', 'cedula', 'fechaNacimiento'])
       if (Object.hasOwn(fila, campo))
         fila[campo] = this.descifrar(campo, fila[campo]);
     return fila;

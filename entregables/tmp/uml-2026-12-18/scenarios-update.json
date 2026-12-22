@@ -1300,7 +1300,7 @@
             "refs": [
               "RF-60-1"
             ],
-            "text": "Mostrar las 14 agencias con dirección, ciudad, provincia, teléfono cuando exista y horarios de días laborables y fin de semana"
+            "text": "Mostrar las 21 agencias con dirección, ciudad, provincia, teléfono cuando exista y horarios de días laborables y fin de semana"
           },
           {
             "refs": [
@@ -1716,7 +1716,7 @@
       {
         "name": "Verificar cuenta por cédula",
         "actor": "Evento del sistema",
-        "request": "Llegar un turno (8, 12, 16 y 20 h) o pedir Verificar ahora",
+        "request": "Llegar un turno (8, 12, 16 y 20 h) o pedir Volver a consultar (1 vez por minuto)",
         "check": "Consultar la API de la Cooperativa por la cédula",
         "guard": "API disponible",
         "fail": "Conservar el estado con su causa y repetir en el siguiente turno",

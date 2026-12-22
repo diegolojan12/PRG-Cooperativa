@@ -304,6 +304,15 @@
                     },
                     "token": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -439,6 +448,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -594,6 +612,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -615,7 +642,7 @@
         "tags": [
           "Accesos"
         ],
-        "summary": "Actualiza nombre, celular o provincia",
+        "summary": "Actualiza nombre, celular, provincia o el nombre de los certificados",
         "security": [
           {
             "sesion": []
@@ -635,6 +662,9 @@
                     "type": "string"
                   },
                   "provincia": {
+                    "type": "string"
+                  },
+                  "nombreCertificado": {
                     "type": "string"
                   }
                 }
@@ -722,6 +752,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -926,6 +965,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -1137,6 +1185,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -1486,7 +1543,7 @@
         "tags": [
           "Accesos"
         ],
-        "summary": "Registra o corrige la cédula antes de verificar la cuenta",
+        "summary": "Registra o corrige la cédula y la fecha de nacimiento, y consulta a la Cooperativa",
         "security": [
           {
             "sesion": []
@@ -1501,10 +1558,15 @@
                 "properties": {
                   "cedula": {
                     "type": "string"
+                  },
+                  "fechaNacimiento": {
+                    "type": "string",
+                    "format": "date"
                   }
                 },
                 "required": [
-                  "cedula"
+                  "cedula",
+                  "fechaNacimiento"
                 ]
               }
             }
@@ -1592,6 +1654,15 @@
                     },
                     "rolNombre": {
                       "type": "string"
+                    },
+                    "identidadCompleta": {
+                      "type": "boolean"
+                    },
+                    "nombreCertificado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   }
                 }
@@ -1670,259 +1741,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/apertura/opciones": {
-      "get": {
-        "operationId": "getAperturaOpciones",
-        "tags": [
-          "Referidos"
-        ],
-        "summary": "Agencias y productos para abrir una cuenta (core simulado)",
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Correcto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "agencias": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "productos": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "esperaSegundos": {
-                      "type": "integer",
-                      "description": "Espera simulada antes de aprobar una solicitud"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "$ref": "#/components/responses/NoDisponible"
-          }
-        }
-      }
-    },
-    "/apertura/solicitudes": {
-      "post": {
-        "operationId": "postAperturaSolicitudes",
-        "tags": [
-          "Referidos"
-        ],
-        "summary": "Envía a la Cooperativa la solicitud de apertura (core simulado)",
-        "security": [
-          {},
-          {
-            "sesion": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "nombre": {
-                    "type": "string"
-                  },
-                  "apellidos": {
-                    "type": "string"
-                  },
-                  "cedula": {
-                    "type": "string"
-                  },
-                  "correo": {
-                    "type": "string"
-                  },
-                  "telefono": {
-                    "type": "string"
-                  },
-                  "agencia": {
-                    "type": "string"
-                  },
-                  "producto": {
-                    "type": "string"
-                  },
-                  "productoAhorro": {
-                    "type": "string"
-                  },
-                  "comentarios": {
-                    "type": "string"
-                  },
-                  "tratamientoDatos": {
-                    "type": "string"
-                  },
-                  "noSoyRobot": {
-                    "type": "boolean"
-                  },
-                  "desdeSuma": {
-                    "type": "boolean"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Creado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "estado": {
-                      "type": "string"
-                    },
-                    "nombre": {
-                      "type": "string"
-                    },
-                    "agencia": {
-                      "type": "string"
-                    },
-                    "producto": {
-                      "type": "string"
-                    },
-                    "productoAhorro": {
-                      "type": "string"
-                    },
-                    "creadaEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "verificacionEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "aprobarEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "resueltaEn": {},
-                    "motivo": {},
-                    "segundosRestantes": {
-                      "type": "integer"
-                    },
-                    "numeroCuenta": {}
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/DatosInvalidos"
-          },
-          "401": {
-            "$ref": "#/components/responses/SinSesion"
-          },
-          "403": {
-            "$ref": "#/components/responses/SinPermiso"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflicto"
-          },
-          "429": {
-            "$ref": "#/components/responses/DemasiadosIntentos"
-          }
-        },
-        "description": "La sesión solo se exige cuando `desdeSuma` es verdadero."
-      }
-    },
-    "/apertura/solicitudes/{id}": {
-      "get": {
-        "operationId": "getAperturaSolicitudesId",
-        "tags": [
-          "Referidos"
-        ],
-        "summary": "Estado de la solicitud de apertura",
-        "security": [],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Correcto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "estado": {
-                      "type": "string"
-                    },
-                    "nombre": {
-                      "type": "string"
-                    },
-                    "agencia": {
-                      "type": "string"
-                    },
-                    "producto": {
-                      "type": "string"
-                    },
-                    "productoAhorro": {
-                      "type": "string"
-                    },
-                    "creadaEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "verificacionEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "aprobarEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "resueltaEn": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "motivo": {},
-                    "segundosRestantes": {
-                      "type": "integer"
-                    },
-                    "numeroCuenta": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/NoEncontrado"
           }
         }
       }
@@ -2171,6 +1989,176 @@
         }
       }
     },
+    "/auth/invitacion": {
+      "post": {
+        "operationId": "postAuthInvitacion",
+        "tags": [
+          "Accesos"
+        ],
+        "summary": "Dice si un código de invitación es válido, antes de pedir la cédula",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigoReferido": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "codigoReferido"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/invitacion/cedula": {
+      "post": {
+        "operationId": "postAuthInvitacionCedula",
+        "tags": [
+          "Accesos"
+        ],
+        "summary": "Dice si una cédula puede aceptar una invitación, antes de llenar el registro",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigoReferido": {
+                    "type": "string"
+                  },
+                  "cedula": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "codigoReferido",
+                  "cedula"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string",
+                      "enum": [
+                        "NUEVA",
+                        "CON_CUENTA",
+                        "CON_PERFIL",
+                        "SIN_RESPUESTA"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
+    "/auth/registro/disponibles": {
+      "post": {
+        "operationId": "postAuthRegistroDisponibles",
+        "tags": [
+          "Accesos"
+        ],
+        "summary": "Dice si el correo y el celular están libres, antes de pedir la contraseña",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correo": {
+                    "type": "string"
+                  },
+                  "celular": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "correo",
+                  "celular"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/DatosInvalidos"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflicto"
+          },
+          "429": {
+            "$ref": "#/components/responses/DemasiadosIntentos"
+          }
+        }
+      }
+    },
     "/auth/register": {
       "post": {
         "operationId": "postAuthRegister",
@@ -2196,7 +2184,13 @@
                     "type": "string"
                   },
                   "cedula": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Obligatoria con codigoReferido"
+                  },
+                  "fechaNacimiento": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Obligatoria con codigoReferido"
                   },
                   "provincia": {
                     "type": "string"
@@ -2227,7 +2221,6 @@
                   "nombre",
                   "correo",
                   "celular",
-                  "cedula",
                   "clave",
                   "confirmacionClave",
                   "aceptaTerminos"

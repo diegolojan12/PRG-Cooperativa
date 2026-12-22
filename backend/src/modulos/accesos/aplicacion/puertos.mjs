@@ -14,7 +14,7 @@
  * @typedef {ReturnType<typeof import('../repositorios/personas-pg.mjs').crearPersonasPg>} Personas
  * @typedef {{ solicitar: Function, alCambiarUsuario: Function, ultimaDe: Function, aplicarConsulta: Function, pendienteDe: Function,
  *   validarCuenta: Function, pendientes: Function, turnos: { proximo: () => Date } }} Validacion  contrato de Referidos (RF-05, RF-50)
- * @typedef {{ exigirNoCliente: Function, asociarAlRegistrarse: Function, enviarEnlaceApertura: Function }} Invitaciones  contrato de Referidos
+ * @typedef {{ exigirNoCliente: Function, asociarAlRegistrarse: Function }} Invitaciones  contrato de Referidos
  * @typedef {{ buscar: (persona: object) => Promise<{ disponible: boolean, cliente?: boolean }> }} BaseClientes  consulta a la Cooperativa
  *
  * @typedef {ReturnType<typeof import('../repositorios/cuentas-pg.mjs').crearCuentasPg>} RepositorioCuentas

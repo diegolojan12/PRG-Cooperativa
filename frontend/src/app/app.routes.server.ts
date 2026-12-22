@@ -12,7 +12,6 @@ const PUBLICAS = [
   'recuperar-contrasena',
   'confirmar-correo',
   'verificar-certificado',
-  'abrir-cuenta',
   'pagina-no-encontrada',
 ];
 

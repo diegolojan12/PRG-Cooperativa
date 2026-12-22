@@ -13,7 +13,6 @@ import { crearCorreo } from '../src/infraestructura/correo.mjs';
 import { iniciarWorkerCorreo } from '../src/infraestructura/worker-correo.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { CooperativaApi } from '../src/infraestructura/cooperativa-api.mjs';
-import { cedulaDePrueba } from './cedulas.mjs';
 
 // Receptor SMTP en loopback: comprueba el protocolo real de Nodemailer sin enviar a Internet.
 async function buzonLocal() {
@@ -103,7 +102,7 @@ void test('HU-003 / HU-004 / HU-014 / CA-05 a CA-08: SMTP real local y administr
     const token = textoReset.match(/token=([a-f0-9]+)/)[1];
     assert.equal((await agent.post('/api/v1/auth/reset').send({ token, clave: 'NuevaClave2026!' })).status, 200);
     assert.equal((await agent.get('/api/v1/auth/me')).status, 401);
-    const alta = await request(app).post('/api/v1/auth/register').send({ nombre: 'Maria Correo', correo: 'socia@outlook.com', celular: '0997777777', cedula: cedulaDePrueba('0997777777'), provincia: 'Loja', clave: 'Suma2026!', confirmacionClave: 'Suma2026!', aceptaTerminos: true, versionAviso: '0.1' });
+    const alta = await request(app).post('/api/v1/auth/register').send({ nombre: 'Maria Correo', correo: 'socia@outlook.com', celular: '0997777777', provincia: 'Loja', clave: 'Suma2026!', confirmacionClave: 'Suma2026!', aceptaTerminos: true, versionAviso: '0.1' });
     assert.equal(alta.status, 201, JSON.stringify(alta.body));
     assert.equal(alta.body.devCodigo, undefined);
     const mailRegistro = await buzon.recibir(/confirmaci/);

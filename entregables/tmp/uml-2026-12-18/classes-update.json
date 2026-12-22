@@ -895,7 +895,7 @@
       "rf": "RF-02, RF-04, RF-07",
       "source": {
         "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
-        "line": 144
+        "line": 147
       },
       "attrs": [
         {
@@ -986,7 +986,7 @@
       "rf": "RF-05",
       "source": {
         "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
-        "line": 169
+        "line": 172
       },
       "attrs": [
         {
@@ -1093,7 +1093,7 @@
       "rf": "RF-47",
       "source": {
         "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
-        "line": 188
+        "line": 191
       },
       "attrs": [
         {
@@ -1166,7 +1166,7 @@
       "rf": "RF-47",
       "source": {
         "file": "backend/src/modulos/accesos/dominio/acceso.mjs",
-        "line": 223
+        "line": 226
       },
       "attrs": [
         {
@@ -5078,7 +5078,7 @@
       "rf": "RF-11, RF-50",
       "source": {
         "file": "backend/src/modulos/referidos/dominio/validacion.mjs",
-        "line": 102
+        "line": 103
       },
       "attrs": [],
       "ops": [
@@ -5152,6 +5152,12 @@
         },
         {
           "name": "aplicarConsulta",
+          "type": "Resultado",
+          "scope": "Public",
+          "static": false
+        },
+        {
+          "name": "actualizarVinculo",
           "type": "Resultado",
           "scope": "Public",
           "static": false
@@ -5326,7 +5332,7 @@
       "rf": "RF-50, RNF-24",
       "source": {
         "file": "backend/src/infraestructura/base-clientes.mjs",
-        "line": 11
+        "line": 14
       },
       "attrs": [],
       "ops": [
@@ -5352,7 +5358,7 @@
       "rf": "RF-50 (pruebas)",
       "source": {
         "file": "backend/src/infraestructura/base-clientes.mjs",
-        "line": 24
+        "line": 27
       },
       "attrs": [
         {
@@ -5457,24 +5463,6 @@
         },
         {
           "name": "disponible",
-          "type": "Resultado",
-          "scope": "Public",
-          "static": false
-        },
-        {
-          "name": "catalogo",
-          "type": "Resultado",
-          "scope": "Public",
-          "static": false
-        },
-        {
-          "name": "solicitarCuenta",
-          "type": "Resultado",
-          "scope": "Public",
-          "static": false
-        },
-        {
-          "name": "consultarSolicitud",
           "type": "Resultado",
           "scope": "Public",
           "static": false
@@ -6133,7 +6121,7 @@
         }
       ],
       "ops": [],
-      "notes": "Contrato de las 14 agencias oficiales de la lista local. Geolocalización requiere permiso y solo se usa en memoria del navegador; nunca se persiste. distanciaKm es función de módulo, no operación de Agencia."
+      "notes": "Contrato de las 21 agencias oficiales de la lista local (página de agencias de la Cooperativa, 2026-12-20). Geolocalización requiere permiso y solo se usa en memoria del navegador; nunca se persiste. distanciaKm es función de módulo, no operación de Agencia."
     },
     {
       "name": "BuscadorAgencias",

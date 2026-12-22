@@ -13,7 +13,7 @@ import { ESTADOS_ABIERTOS, ESTADOS_REFERIDO } from './referidos.mjs';
 /** Versión de la regla que queda en la bitácora con cada intento (RF-42-1). */
 export const REGLA_VALIDACION = 'v1 · cuenta, tipo, condición habilitada y titular por correo confirmado';
 /** Versión de la regla de referidos (API de la Cooperativa por cédula). */
-export const REGLA_REFERIDO = 'v3 · API de la Cooperativa por cédula y contacto: no cliente → enlace → cuenta activa nueva';
+export const REGLA_REFERIDO = 'v5 · API de la Cooperativa por cédula y fecha de nacimiento: nunca fue cliente (ni con cuenta inactiva) → enlace → primera cuenta activa';
 
 /**
  * REQUISITO: falta un dato que debe completar la persona (se reevalúa cuando lo completa).
@@ -94,9 +94,10 @@ export class ReglaCuentaInstitucional {
 /**
  * Nueva lógica de referidos: la persona referida NO puede ser cliente de la Cooperativa.
  * Se consulta la API de la Cooperativa por cédula:
- *  - si ya era cliente antes de ser referida, no se puede referir (Rechazado);
- *  - si no lo es, se le envía el enlace de apertura y queda En revisión de cuenta;
- *  - cuando su cédula aparece con la cuenta activa y el correo o celular coinciden, es Exitoso;
+ *  - si ya era cliente antes de ser referida, aunque hoy su cuenta esté inactiva, no se puede referir
+ *    (Rechazado): reactivar una cuenta no es captar a una persona nueva;
+ *  - si no lo es, se le envía el correo de apertura y queda En revisión de cuenta;
+ *  - cuando su cédula aparece con la cuenta activa y la fecha de nacimiento coincide, es Exitoso;
  *  - si aparece con la cuenta inactiva o vence el plazo, queda Rechazado.
  */
 export class ReglaReferido {
@@ -105,7 +106,7 @@ export class ReglaReferido {
    * @param socio          socio referidor
    * @param consulta       respuesta de BaseClientes.buscar
    * @param estadoActual   estado guardado del referido (para conservarlo ante fallas técnicas)
-   * @param linkEnviadoEn  fecha en que se envió el enlace de apertura (o null)
+   * @param linkEnviadoEn  fecha en que se envió el correo de apertura (o null)
    * @param referidoEn     fecha en que la persona fue referida
    * @param plazoVencido   true si pasó el plazo para abrir la cuenta
    * @param plazoDias      días de plazo (para el mensaje)
@@ -123,10 +124,12 @@ export class ReglaReferido {
         consulta?.causa || 'La base de clientes de la Cooperativa no respondió. Reintentaremos automáticamente.',
       );
     const cliente = consulta.cliente;
-    // Una cuenta abierta antes de la invitación tampoco cuenta, aunque la cédula se corrija después.
-    const yaEraCliente = !!cliente?.abiertaEn && !!referidoEn && cliente.abiertaEn < hoyEcuador(new Date(referidoEn));
+    // Una cuenta abierta antes de la invitación tampoco cuenta, aunque la cédula se corrija después
+    // o aunque hoy esté inactiva y la persona abra o reactive otra.
+    const desde = cliente?.clienteDesde ?? cliente?.abiertaEn;
+    const yaEraCliente = !!desde && !!referidoEn && desde < hoyEcuador(new Date(referidoEn));
     if (cliente && (!linkEnviadoEn || yaEraCliente))
-      return ResultadoValidacion.rechazado('Ya tiene una cuenta en la Cooperativa; solo se refiere a personas nuevas.');
+      return ResultadoValidacion.rechazado('Ya tiene o tuvo una cuenta en la Cooperativa; solo se refiere a personas nuevas.');
     if (cliente && cliente.titularConfirmado !== false)
       return cliente.activa
         ? ResultadoValidacion.referido(EXITOSO)
@@ -139,7 +142,7 @@ export class ReglaReferido {
       return ResultadoValidacion.referido(
         EN_REVISION,
         TIPO_CAUSA.REQUISITO,
-        'Falta confirmar la cédula: la de SUMA debe ser la misma con la que abrió su cuenta en la agencia.',
+        'Falta confirmar sus datos: la cédula y la fecha de nacimiento de SUMA deben ser las de su cuenta.',
       );
     return ResultadoValidacion.referido(
       EN_REVISION,

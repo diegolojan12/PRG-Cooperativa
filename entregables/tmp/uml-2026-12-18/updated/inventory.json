@@ -1,6 +1,6 @@
 {
     "source":  "D:\\UTPL\\Quinto Ciclo\\PadreJulian\\PRG-Cooperativa\\entregables\\SUMA-Diagramas_Actualizados_2026-12-18.eapx",
-    "sha256":  "FA916C4DF67FDCD0CAD501A19D8D5956028C885C31A2D266208BA139CF970CEE",
+    "sha256":  "DFC6DB946A2D36FC030BFE1491A50F437A15C4160CE4B336C33CBF942335B1F5",
     "mode":  "Read",
     "tables":  {
                    "t_package":  196,
@@ -11,7 +11,7 @@
                    "t_diagramlinks":  4397,
                    "t_xref":  835,
                    "t_attribute":  409,
-                   "t_operation":  1195,
+                   "t_operation":  1188,
                    "t_operationparams":  0,
                    "t_objectproperties":  1609,
                    "t_connectortag":  10
@@ -22,7 +22,7 @@
                    "Diagram_ID":  1408,
                    "Connector_ID":  19019,
                    "Attribute_ID":  769,
-                   "OperationID":  101882
+                   "OperationID":  101875
                },
     "diagramTypes":  [
                          {

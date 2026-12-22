@@ -1,10 +1,10 @@
 /**
- * Módulo Referidos: invitaciones, validación automática, campañas y apertura de cuenta.
+ * Módulo Referidos: invitaciones, validación automática, campañas y verificación con la Cooperativa.
  * Arquitectura hexagonal (ADR-14), con la misma organización que el módulo Puntos:
  *   dominio/ reglas puras · aplicacion/ casos de uso y puertos · rutas/ HTTP · repositorios/ PostgreSQL
  * Lo que devuelve `crearModuloReferidos` es lo único que los demás módulos pueden usar.
  */
-import { crearApertura } from './aplicacion/apertura.mjs';
+import { crearVerificaciones } from './aplicacion/verificaciones.mjs';
 import { crearCampanias } from './aplicacion/campanias.mjs';
 import { crearInvitaciones } from './aplicacion/invitaciones.mjs';
 import { crearReferidos } from './aplicacion/referidos.mjs';
@@ -13,7 +13,7 @@ import { crearCampaniasPg } from './repositorios/campanias-pg.mjs';
 import { crearReferidosPg } from './repositorios/referidos-pg.mjs';
 import { crearReportesReferidos } from './repositorios/reportes-pg.mjs';
 import { crearValidacionesPg } from './repositorios/validaciones-pg.mjs';
-import { rutasApertura } from './rutas/apertura.mjs';
+import { rutasVerificaciones } from './rutas/verificaciones.mjs';
 import { rutasCampanias } from './rutas/campanias.mjs';
 import { rutasReferidos } from './rutas/referidos.mjs';
 
@@ -39,7 +39,7 @@ export function crearModuloReferidos({
   });
   const validacion = new ValidacionAutomatica({ ...puertos, ...invitaciones, campaniaVigente: campanias.vigenteEn });
   const referidos = crearReferidos({ ...puertos, ...invitaciones, validacion });
-  const apertura = crearApertura({ ...puertos, validacion });
+  const verificaciones = crearVerificaciones({ ...puertos, validacion });
 
   return {
     /** Contrato para los demás módulos. */
@@ -50,7 +50,7 @@ export function crearModuloReferidos({
     publicarRutas() {
       rutasCampanias({ ...http, campanias });
       rutasReferidos({ ...http, referidos });
-      rutasApertura({ ...http, apertura });
+      rutasVerificaciones({ ...http, verificaciones });
     },
     async revisar(ahora) {
       const resultado = await validacion.procesarPendientes(ahora);

@@ -17,6 +17,9 @@
           }}</span>
         </a>
       }
+      <a routerLink="/panel/mi-cuenta" routerLinkActive="active" ariaCurrentWhenActive="page"
+        ><app-icon name="lucide-agencia" />Mi cuenta
+      </a>
       @for (item of utilidades(); track item.id) {
         <a
           [routerLink]="ruta(item.id)"
@@ -113,6 +116,14 @@
           [routerLinkActiveOptions]="{ exact: item.id === 'panel' }"
           ><app-icon [name]="item.icono" />{{ item.id === 'panel' ? 'Inicio' : item.etiqueta }}
         </a>
+        @if (item.id === 'panel') {
+          <a routerLink="/panel/mi-cuenta" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><app-icon name="lucide-agencia" />Mi cuenta
+          </a>
+          <a routerLink="/panel/perfil" routerLinkActive="active" ariaCurrentWhenActive="page"
+            ><app-icon name="profile" />Mi perfil
+          </a>
+        }
       }
       <button type="button" (click)="cerrarMas(false); confirmarSalida.set(true)">
         <app-icon name="logout" />Cerrar sesión

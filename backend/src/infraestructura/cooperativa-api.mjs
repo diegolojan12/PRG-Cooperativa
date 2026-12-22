@@ -40,16 +40,23 @@ export class CooperativaApi extends BaseClientes {
     throw errorDeDominio(datos?.mensaje ?? SIN_RESPUESTA, r.status, datos?.campos);
   }
 
-  static aConsulta({ estado, coincidencia, abiertaEn }) {
-    // EN_TRAMITE, SIN_CUENTA_ACTIVA, NO_REGISTRADO y DATOS_NO_COINCIDEN: aún no hay una cuenta activa atribuible.
-    const cliente = estado === 'SOCIO'
-      ? { activa: true, titularConfirmado: coincidencia === 'CEDULA', abiertaEn: abiertaEn ?? null }
-      : null;
-    return { disponible: true, cliente };
+  static aConsulta({ estado, coincidencia, vinculo, abiertaEn, clienteDesde }) {
+    const titularConfirmado = coincidencia === 'CEDULA';
+    // El estado SOCIO de la API significa «cuenta activa»; si es socio o cliente lo dice `vinculo`.
+    const comun = { titularConfirmado, vinculo: titularConfirmado && ['SOCIO', 'CLIENTE'].includes(vinculo) ? vinculo : null };
+    if (estado === 'SOCIO')
+      return { disponible: true, cliente: { activa: true, ...comun, abiertaEn: abiertaEn ?? null, clienteDesde: clienteDesde ?? abiertaEn ?? null } };
+    // Tuvo una cuenta, hoy inactiva o cancelada: ya fue cliente.
+    if (clienteDesde && estado === 'SIN_CUENTA_ACTIVA')
+      return { disponible: true, cliente: { activa: false, ...comun, abiertaEn: null, clienteDesde } };
+    // La cédula consta en la Cooperativa, pero falta la fecha de nacimiento o no es la registrada.
+    if (estado === 'DATOS_NO_COINCIDEN')
+      return { disponible: true, cliente: { activa: false, titularConfirmado: false, vinculo: null, abiertaEn: null, clienteDesde: null } };
+    return { disponible: true, cliente: null };
   }
-  static persona = ({ cedula, correo, celular }) => ({
-    ...(cedula ? { cedula } : {}), ...(correo ? { correo } : {}), ...(celular ? { celular } : {}),
-  });
+  /** Con cédula solo viajan la cédula y la fecha de nacimiento; el correo, únicamente si no hay cédula. */
+  static persona = ({ cedula, fechaNacimiento, correo }) =>
+    cedula ? { cedula, ...(fechaNacimiento ? { fechaNacimiento } : {}) } : { correo };
 
   async buscar(persona) {
     try {
@@ -80,17 +87,6 @@ export class CooperativaApi extends BaseClientes {
     } catch {
       return false;
     }
-  }
-  /* Formulario virtual de apertura (demostración). */
-  catalogo() {
-    return this.pedir('GET', '/catalogo');
-  }
-  solicitarCuenta(datos) {
-    return this.pedir('POST', '/solicitudes', datos);
-  }
-  consultarSolicitud(id) {
-    if (!/^[a-f0-9]{24}$/.test(String(id))) throw errorDeDominio('No encontramos esa solicitud de apertura.', 404);
-    return this.pedir('GET', '/solicitudes/' + id);
   }
 }
 

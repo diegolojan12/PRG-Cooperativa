@@ -116,7 +116,7 @@ export function crearReferidos({
         await notificar(socioId, 'Referido registrado', new Referido(ref).nombreDePila + ' se añadió a tus referidos.', tx);
         return ref;
       });
-      // Si la persona ya tiene cuenta en SUMA, recibe el enlace de apertura y pasa a En revisión.
+      // Si la persona ya tiene cuenta en SUMA, recibe el correo de apertura y pasa a En revisión.
       await despues(() => validacion.reevaluarReferido(id));
       return new Referido(await buscar(id)).consultaAdmin();
     },

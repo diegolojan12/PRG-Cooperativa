@@ -327,7 +327,7 @@ npm run db:replica -- scripts/replica-demo.csv DEMO-LAB
 
 ### De referido a socio con la API de la Cooperativa
 
-SUMA consulta por cédula a una API simulada de la Cooperativa a las 8, 12, 16 y 20 horas. Los pasos de la demostración,
+SUMA consulta por cédula y fecha de nacimiento a una API simulada de la Cooperativa a las 8, 12, 16 y 20 horas. Los pasos de la demostración,
 las reglas y el contrato están en [API-COOPERATIVA.md](API-COOPERATIVA.md).
 
 ## 6. Pruebas

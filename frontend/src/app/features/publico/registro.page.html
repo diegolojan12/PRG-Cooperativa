@@ -1,3 +1,105 @@
+<!-- Con el enlace de un socio va primero; si el código se escribe a mano, al final de los datos. -->
+<ng-template #invitacion>
+        <div class="campo" [class.error]="errors().includes('codigoReferido')">
+          <label for="codigoReferido">Código de invitación (opcional)</label>
+          <input
+            id="codigoReferido"
+            type="text"
+            maxlength="8"
+            autocomplete="off"
+            [value]="codigoReferido()"
+            (input)="cambiarCodigo($any($event.target).value)"
+            aria-describedby="ayudaCodigoReferido errorCodigoReferido"
+            [attr.aria-invalid]="errors().includes('codigoReferido')"
+          />
+          <span class="ayuda" id="ayudaCodigoReferido"
+            >Solo si un socio te invitó y aún no tienes cuenta en la Cooperativa. Son 8 letras o números.</span
+          >
+          <span class="msgError" id="errorCodigoReferido"
+            >{{ mensajes()['codigoReferido'] || 'Este código no es válido. Son 8 letras o números; si no tienes, deja el campo vacío.' }}</span
+          >
+        </div>
+        <div role="status">
+          @if (estadoCodigo() === 'REVISANDO') {
+            <p class="nota">Revisando el código…</p>
+          }
+        </div>
+
+        @if (esReferido()) {
+          <div class="campo" id="campoCedula" [class.error]="errors().includes('cedula')">
+            <label for="cedula">Cédula</label>
+            <input
+              type="text"
+              id="cedula"
+              [value]="cedula()"
+              (input)="cambiarCedula($any($event.target).value)"
+              (blur)="revisarCedula()"
+              [attr.aria-invalid]="errors().includes('cedula')"
+              aria-describedby="ayudaCedula errorCedula"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="10 dígitos, sin guion"
+              maxlength="10"
+            />
+            <span class="ayuda" id="ayudaCedula"
+              >Con ella confirmamos que eres una persona nueva en la Cooperativa. Se guarda cifrada.</span
+            >
+            <span class="msgError" id="errorCedula">{{ mensajes()['cedula'] || 'Revisa tu cédula: 10 dígitos, sin guion.' }}</span>
+          </div>
+          <div role="status">
+            @switch (invitado()) {
+              @case ('REVISANDO') {
+                <p class="nota">Consultando a la Cooperativa…</p>
+              }
+              @case ('CON_CUENTA') {
+                <div class="nota">
+                  <strong>Ya tienes o tuviste una cuenta en la Cooperativa.</strong>
+                  Esta invitación es para personas nuevas, pero igual puedes unirte: regístrate sin la
+                  invitación y después verifica tu cuenta.
+                  <button type="button" class="btnOutline" style="display: block; margin-top: 12px; padding: 12px 24px; font-size: 15px" (click)="sinInvitacion()">Registrarme sin la invitación</button>
+                </div>
+              }
+              @case ('CON_PERFIL') {
+                <div class="nota">
+                  <strong>Esta cédula ya tiene un perfil en SUMA.</strong>
+                  <a routerLink="/iniciar-sesion">Inicia sesión</a> o
+                  <a routerLink="/recuperar-contrasena">recupera tu contraseña</a>.
+                </div>
+              }
+              @case ('SIN_RESPUESTA') {
+                <p class="nota">
+                  La Cooperativa no respondió. Puedes seguir: lo confirmaremos después.
+                </p>
+              }
+              @case ('NUEVA') {
+                <p class="nota">¡Listo! Puedes aceptar la invitación.</p>
+              }
+            }
+          </div>
+        }
+
+        @if (esReferido() && (!porEnlace() || mostrarDatos())) {
+          <div class="campo" id="campoNacimiento" [class.error]="errors().includes('fechaNacimiento')">
+            <label for="fechaNacimiento">Fecha de nacimiento</label>
+            <input
+              type="date"
+              id="fechaNacimiento"
+              [value]="nacimiento()"
+              (input)="nacimiento.set($any($event.target).value); corregir('fechaNacimiento')"
+              min="1900-01-01"
+              [max]="hoy"
+              autocomplete="bday"
+              [attr.aria-invalid]="errors().includes('fechaNacimiento')"
+              aria-describedby="ayudaNacimiento errorNacimiento"
+            />
+            <span class="ayuda" id="ayudaNacimiento"
+              >La que consta en tu cédula. Con ella reconoceremos tu cuenta cuando la abras.</span
+            >
+            <span class="msgError" id="errorNacimiento">Escribe la fecha de nacimiento que consta en tu cédula.</span>
+          </div>
+        }
+</ng-template>
+
 <div class="authLayout">
   <!-- ===================== FORMULARIO ===================== -->
   <section class="authLado">
@@ -7,7 +109,7 @@
       >
       <div class="progresoTop">
         <div>
-          <small id="textoPaso">PASO {{ step() }} DE 3</small>
+          <small id="textoPaso">PASO {{ step() }} DE {{ steps.length }}</small>
           <strong id="nombrePaso">{{ steps[step() - 1] }}</strong>
         </div>
         <span id="porcentaje">{{ progress() }}%</span>
@@ -23,47 +125,29 @@
         <h1>Tus datos</h1>
         <p class="lead">Crea tu perfil para empezar a sumar con la comunidad.</p>
 
+        @if (porEnlace()) {
+          <ng-container [ngTemplateOutlet]="invitacion" />
+        }
+
+        <div [hidden]="!mostrarDatos()">
         <div class="campo" id="campoNombre" [class.error]="errors().includes('nombre')">
-          <label for="nombre">Nombres y apellidos</label>
+          <label for="nombre">Nombre en SUMA</label>
           <input
             type="text"
             id="nombre"
             #nombre
+            (input)="corregir('nombre')"
             [attr.aria-invalid]="errors().includes('nombre')"
             aria-describedby="ayudaNombre errorNombre"
-            autocomplete="name"
+            autocomplete="nickname"
             maxlength="100"
-            placeholder="Ej. Daniela Medina"
+            placeholder="Ej. Daniela"
           />
           <span class="ayuda" id="ayudaNombre"
-            >Escribe tu nombre tal como quieres verlo en SUMA.</span
+            >Como quieres que te vean los demás. Puede ser tu nombre o un apodo.</span
           >
           <span class="msgError" id="errorNombre"
-            >Falta el apellido. Escribe nombre y apellido, por ejemplo Daniela Medina.</span
-          >
-        </div>
-
-        <div class="campo" id="campoCedula" [class.error]="errors().includes('cedula')">
-          <label for="cedula">Cédula</label>
-          <input
-            type="text"
-            id="cedula"
-            #cedula
-            [attr.aria-invalid]="errors().includes('cedula')"
-            aria-describedby="ayudaCedula errorCedula"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="10 dígitos, sin guion"
-            maxlength="10"
-            (blur)="revisarCedula(cedula.value)"
-          />
-          <span class="ayuda" id="ayudaCedula"
-            >Con ella la Cooperativa nos confirma si ya tienes una cuenta. Se guarda cifrada y nadie
-            más la ve.</span
-          >
-          <span class="msgError" id="errorCedula"
-            >Revisa tu cédula: 10 dígitos, sin guion. Si está bien escrita, puede que ya tenga un
-            perfil en SUMA.</span
+            >Escribe al menos 2 letras, por ejemplo Daniela.</span
           >
         </div>
 
@@ -74,16 +158,22 @@
               type="email"
               id="correo"
               #correo
+              (input)="corregir('correo')"
               [attr.aria-invalid]="errors().includes('correo')"
               aria-describedby="ayudaCorreo errorCorreo"
               autocomplete="email"
               placeholder="nombre@correo.com"
             />
             <span class="ayuda" id="ayudaCorreo"
-              >Recibirás los avisos en este correo. Si ya eres cliente de la Cooperativa, usa el que registraste allí.</span
+              >Con él inicias sesión y recibes los avisos.</span
             >
             <span class="msgError" id="errorCorreo"
-              >El correo está incompleto. Escríbelo completo, por ejemplo nombre@correo.com.</span
+              >@if (mensajes()['correo']; as mensaje) {
+                {{ mensaje }} <a routerLink="/iniciar-sesion">Inicia sesión</a> o
+                <a routerLink="/recuperar-contrasena">recupera tu contraseña</a>.
+              } @else {
+                El correo está incompleto. Escríbelo completo, por ejemplo nombre@correo.com.
+              }</span
             >
           </div>
           <div class="campo" id="campoCelular" [class.error]="errors().includes('celular')">
@@ -92,6 +182,7 @@
               type="tel"
               id="celular"
               #celular
+              (input)="corregir('celular')"
               [attr.aria-invalid]="errors().includes('celular')"
               aria-describedby="ayudaCelular errorCelular"
               inputmode="numeric"
@@ -101,7 +192,7 @@
             />
             <span class="ayuda" id="ayudaCelular">Ejemplo: 0991234567, sin código de país.</span>
             <span class="msgError" id="errorCelular"
-              >Usa 10 dígitos que empiecen por 09, sin espacios. Ej. 0991234567.</span
+              >{{ mensajes()['celular'] || 'Usa 10 dígitos que empiecen por 09, sin espacios. Ej. 0991234567.' }}</span
             >
           </div>
         </div>
@@ -111,6 +202,7 @@
           <select
             id="provincia"
             #provincia
+            (change)="corregir('provincia')"
             [attr.aria-invalid]="errors().includes('provincia')"
             aria-describedby="ayudaProvincia errorProvincia"
             autocomplete="address-level1"
@@ -126,67 +218,33 @@
           <span class="msgError" id="errorProvincia">Elige tu provincia de la lista.</span>
         </div>
 
-        <div class="nota">Solo los usamos para tu cuenta y avisos importantes.</div>
+        @if (!porEnlace()) {
+          <ng-container [ngTemplateOutlet]="invitacion" />
+        }
+
+        <div class="nota">
+          Solo los usamos para tu cuenta y avisos importantes.
+          @if (!esReferido()) {
+            ¿Ya tienes una cuenta en la Cooperativa? La verificas después, cuando quieras, en «Mi cuenta».
+          }
+        </div>
+        </div>
 
         <div class="accionesPaso soloDer">
           <button
             type="button"
             class="btnPrimario btnBtn"
             id="sig1"
-            (click)="continueIdentity(nombre.value, correo.value, celular.value, provincia.value, cedula.value)"
+            [disabled]="busy() || estadoCodigo() === 'REVISANDO' || invitado() === 'REVISANDO' || invitado() === 'CON_CUENTA' || invitado() === 'CON_PERFIL'"
+            (click)="continueIdentity(nombre.value, correo.value, celular.value, provincia.value)"
           >
-            Continuar <span>→</span>
+            @if (busy()) { Revisando… } @else { Continuar <span>→</span> }
           </button>
         </div>
       </div>
 
-      <!-- ============ PASO 2: CUENTA COOPERATIVA ============ -->
+      <!-- ============ PASO 2: ACCESO ============ -->
       <div class="pasoForm" [class.activo]="step() === 2" id="paso2">
-        <span class="eyebrow">CONECTA TUS BENEFICIOS</span>
-        <h1>Tu cuenta en la Cooperativa</h1>
-        @if (esReferido()) {
-          <p class="lead">Vienes invitado por un socio de SUMA.</p>
-          <div class="cuentaBox visible" id="cuentaReferido">
-            <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-agencia" /></span>
-            <p>
-              <strong>No necesitas una cuenta en la Cooperativa para registrarte.</strong>
-              Crea tu perfil y luego acércate a una agencia de la Cooperativa para abrir tu cuenta
-              de ahorro. Al abrirla se activan los beneficios de tu invitación.
-            </p>
-            <div class="nota" style="margin-bottom: 0">
-              Si ya tienes una cuenta en la Cooperativa, no puedes registrarte como
-              referido: quita el código en el siguiente paso.
-            </div>
-          </div>
-        }
-        @if (!esReferido()) {
-          <p class="lead">Si ya eres cliente, te reconocemos por tu cédula.</p>
-          <div class="cuentaBox visible" id="cuentaCliente">
-            <span class="icono amarillo" aria-hidden="true"><app-icon name="lucide-agencia" /></span>
-            <p>
-              <strong>No necesitas escribir tu número de cuenta.</strong>
-              Si ya tienes una cuenta de ahorro en la Cooperativa, regístrate con el mismo correo
-              o celular que diste en tu agencia: la reconocemos con tu cédula. Si aún no la tienes, crea tu
-              perfil y ábrela después en cualquier agencia (es en persona).
-            </p>
-          </div>
-        }
-
-        <div class="accionesPaso">
-          <button type="button" class="btnOutline" id="atras2" (click)="goTo(1)">Atrás</button>
-          <button
-            type="button"
-            class="btnPrimario btnBtn"
-            id="sig2"
-            (click)="continueAccount()"
-          >
-            Continuar <span>→</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- ============ PASO 3: ACCESO ============ -->
-      <div class="pasoForm" [class.activo]="step() === 3" id="paso3">
         <span class="eyebrow">ÚLTIMO PASO</span>
         <h1>Crea tu acceso</h1>
         <p class="lead">Protege tu cuenta y confirma cómo quieres ingresar.</p>
@@ -248,25 +306,6 @@
           >
         </div>
 
-        <div class="campo" [class.error]="errors().includes('codigoReferido')">
-          <label for="codigoReferido">Código de referido (opcional)</label>
-          <input
-            id="codigoReferido"
-            type="text"
-            maxlength="8"
-            autocomplete="off"
-            [value]="codigoReferido()"
-            (input)="codigoReferido.set($any($event.target).value)"
-            aria-describedby="ayudaCodigoReferido errorCodigoReferido"
-            [attr.aria-invalid]="errors().includes('codigoReferido')"
-          />
-          <span class="ayuda" id="ayudaCodigoReferido"
-            >Escribe las 8 letras o números de tu invitación.</span
-          >
-          <span class="msgError" id="errorCodigoReferido"
-            >Revisa el código de tu invitación o deja el campo vacío.</span
-          >
-        </div>
         @if (aviso(); as textos) {
           <details>
             <summary>Términos y aviso de privacidad · versión {{ textos.version }}</summary>
@@ -297,9 +336,9 @@
           <button
             type="button"
             class="btnOutline"
-            id="atras3"
+            id="atras2"
             [disabled]="busy()"
-            (click)="goTo(2)"
+            (click)="goTo(1)"
           >
             Atrás
           </button>

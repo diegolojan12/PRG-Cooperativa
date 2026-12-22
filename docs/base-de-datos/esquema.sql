@@ -3,12 +3,13 @@
 --
 
 
--- Dumped from database version 16.15
--- Dumped by pg_dump version 16.15
+-- Dumped from database version 18.4
+-- Dumped by pg_dump version 18.4
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -22,6 +23,26 @@ SET row_security = off;
 --
 
 CREATE SCHEMA public;
+
+
+--
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON SCHEMA public IS 'standard public schema';
+
+
+--
+-- Name: avisar_notificacion(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.avisar_notificacion() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  PERFORM pg_notify('suma_notificaciones', TG_TABLE_SCHEMA || ':' || NEW."usuarioId");
+  RETURN NULL;
+END $$;
 
 
 --
@@ -428,6 +449,30 @@ ALTER SEQUENCE public."Convenio_id_seq" OWNED BY public."Convenio".id;
 
 
 --
+-- Name: CorreoPendiente; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."CorreoPendiente" (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    destinatario text,
+    asunto text NOT NULL,
+    cuerpo text,
+    vence timestamp with time zone,
+    "vigenciaTipo" text,
+    "vigenciaClave" text,
+    estado text DEFAULT 'PENDIENTE'::text NOT NULL,
+    intentos integer DEFAULT 0 NOT NULL,
+    causa text,
+    "mensajeId" text,
+    "creadoEn" timestamp with time zone DEFAULT now() NOT NULL,
+    "terminadoEn" timestamp with time zone,
+    CONSTRAINT "CorreoPendiente_check" CHECK ((("vigenciaTipo" IS NULL) = ("vigenciaClave" IS NULL))),
+    CONSTRAINT "CorreoPendiente_estado_check" CHECK ((estado = ANY (ARRAY['PENDIENTE'::text, 'ENCOLADO'::text, 'ENVIADO'::text, 'VENCIDO'::text, 'FALLIDO'::text]))),
+    CONSTRAINT "CorreoPendiente_vigenciaTipo_check" CHECK (("vigenciaTipo" = ANY (ARRAY['DOS_FACTOR'::text, 'CONFIRMACION'::text, 'CAMBIO_CORREO'::text, 'RECUPERACION'::text])))
+);
+
+
+--
 -- Name: DosFactor; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -742,6 +787,7 @@ CREATE TABLE public."MovimientoPuntos" (
     detalle text,
     "campaniaId" integer,
     "temporadaId" integer,
+    "cuentaLogro" boolean DEFAULT true NOT NULL,
     CONSTRAINT movimiento_cantidad CHECK (((cantidad >= 0) OR (actividad = ANY (ARRAY['AJUSTE'::text, 'CANJE'::text]))))
 );
 
@@ -1450,7 +1496,14 @@ CREATE TABLE public."Usuario" (
     "bajaMotivo" text,
     "titularIndice" text,
     "cuentaCausa" text,
-    "cedulaIndice" text
+    "cedulaIndice" text,
+    vinculo text,
+    "fechaNacimiento" text,
+    "cedulaEn" text,
+    "identidadDia" text,
+    "identidadIntentos" integer DEFAULT 0 NOT NULL,
+    "nombreCertificado" text,
+    CONSTRAINT "Usuario_vinculo_check" CHECK ((vinculo = ANY (ARRAY['SOCIO'::text, 'CLIENTE'::text])))
 );
 
 
@@ -1565,6 +1618,36 @@ CREATE SEQUENCE public."VerificacionCooperativa_id_seq"
 --
 
 ALTER SEQUENCE public."VerificacionCooperativa_id_seq" OWNED BY public."VerificacionCooperativa".id;
+
+
+--
+-- Name: pub_archivo; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.pub_archivo AS
+ SELECT id,
+    nombre,
+    tipo
+   FROM public."Archivo";
+
+
+--
+-- Name: pub_persona; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.pub_persona AS
+ SELECT u.id,
+    u.nombre,
+    u.correo,
+    u.celular,
+    u.provincia,
+    u.rol,
+    u.activo,
+    u."perfilPublico",
+    COALESCE(((r.interfaz = 'COMUNIDAD'::text) AND (NOT r."alcanceGlobal")), false) AS participante,
+    COALESCE(u."nombreCertificado", u.nombre) AS "nombreCertificado"
+   FROM (public."Usuario" u
+     LEFT JOIN public."Rol" r ON ((r.clave = u.rol)));
 
 
 --
@@ -1934,6 +2017,14 @@ ALTER TABLE ONLY public."Convenio"
 
 ALTER TABLE ONLY public."Convenio"
     ADD CONSTRAINT "Convenio_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: CorreoPendiente CorreoPendiente_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CorreoPendiente"
+    ADD CONSTRAINT "CorreoPendiente_pkey" PRIMARY KEY (id);
 
 
 --
@@ -2338,6 +2429,13 @@ CREATE INDEX comentario_publicacion ON public."Comentario" USING btree ("publica
 
 
 --
+-- Name: correo_por_enviar; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX correo_por_enviar ON public."CorreoPendiente" USING btree ("creadoEn") WHERE (estado = ANY (ARRAY['PENDIENTE'::text, 'ENCOLADO'::text]));
+
+
+--
 -- Name: intento_usuario; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2356,6 +2454,13 @@ CREATE INDEX juego_estado ON public."Juego" USING btree (estado, "publicadoEn" D
 --
 
 CREATE INDEX modulo_capacitacion ON public."ModuloCapacitacion" USING btree ("capacitacionId", orden);
+
+
+--
+-- Name: movimiento_logro; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimiento_logro ON public."MovimientoPuntos" USING btree ("usuarioId", actividad, fecha) WHERE "cuentaLogro";
 
 
 --
@@ -2531,6 +2636,13 @@ CREATE INDEX verificacion_cooperativa_fecha ON public."VerificacionCooperativa" 
 --
 
 CREATE TRIGGER actividad_inmutable BEFORE DELETE OR UPDATE ON public."Actividad" FOR EACH ROW EXECUTE FUNCTION public.bitacora_inmutable();
+
+
+--
+-- Name: Notificacion avisar_notificacion; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER avisar_notificacion AFTER INSERT OR UPDATE OF leida ON public."Notificacion" FOR EACH ROW EXECUTE FUNCTION public.avisar_notificacion();
 
 
 --

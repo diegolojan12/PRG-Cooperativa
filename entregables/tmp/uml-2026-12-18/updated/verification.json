@@ -7,7 +7,7 @@
   "actividades": 60,
   "secuencias": 146,
   "mensajes": 1510,
-  "comprobaciones": 42894,
+  "comprobaciones": 42887,
   "tipos_comprobados": {
     "Identidades únicas": 4,
     "Paquete de objeto válido": 4684,
@@ -21,7 +21,7 @@
     "Rectángulo de diagrama válido": 3959,
     "Enlace de diagrama válido": 4397,
     "Propietario de atributo válido": 409,
-    "Propietario de operación válido": 1195,
+    "Propietario de operación válido": 1188,
     "Cantidad de RF principales": 1,
     "Cantidad de subrequisitos": 1,
     "Cobertura exacta de matriz RF": 1,

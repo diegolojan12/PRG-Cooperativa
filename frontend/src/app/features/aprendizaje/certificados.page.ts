@@ -83,6 +83,7 @@ import { AprendizajeApi, MiCertificado } from './aprendizaje.api';
         <app-certificado [nombre]="nombre()" [capacitacion]="c.titulo" [codigo]="c.codigo" [puntaje]="c.puntaje" [fecha]="c.fecha" />
         <div class="s-form-actions">
           <a class="s-primary" [href]="'/api/v1/certificados/' + c.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
+          <a class="s-secondary" routerLink="/panel/perfil" (click)="abierto.set(null)">Cambiar el nombre</a>
         </div>
       </app-modal>
     }
@@ -95,7 +96,7 @@ export class CertificadosPage implements OnInit {
   readonly cargando = signal(true);
   readonly error = signal('');
   readonly abierto = signal<MiCertificado | null>(null);
-  readonly nombre = computed(() => this.session.usuario()?.nombre ?? '');
+  readonly nombre = computed(() => this.session.usuario()?.nombreCertificado || this.session.usuario()?.nombre || '');
 
   ngOnInit(): void {
     void this.cargar();

@@ -193,7 +193,7 @@ export class CapacitacionPage implements OnInit {
   readonly curso = signal<Curso | null>(null);
   readonly error = signal('');
   readonly verCertificado = signal(false);
-  readonly nombre = computed(() => this.session.usuario()?.nombre ?? '');
+  readonly nombre = computed(() => this.session.usuario()?.nombreCertificado || this.session.usuario()?.nombre || '');
   readonly totalLecciones = computed(() => this.curso()?.modulos.reduce((n, m) => n + m.lecciones.length, 0) ?? 0);
   readonly duracion = duracion;
   icono = (l: Leccion) => ICONO_LECCION[l.tipo] ?? 'book';

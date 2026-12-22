@@ -16,14 +16,11 @@
  *
  * @typedef {{ disponible: boolean, cliente?: { activa: boolean, titularConfirmado?: boolean } | null }} RespuestaClientes
  * @typedef {object} BaseClientes  si una persona es cliente de la Cooperativa
- * @property {(persona: { cedula?: string, correo?: string, celular?: string }) => Promise<RespuestaClientes>} buscar
+ * @property {(persona: { cedula?: string, fechaNacimiento?: string, correo?: string }) => Promise<RespuestaClientes>} buscar
  * @property {(personas: object[]) => Promise<RespuestaClientes[]>} buscarLote
  * @typedef {{ consultar: (cuenta: { cuentaClave: string, tipoCuenta: string }, ahora: Date) => Promise<object> }} FuenteCuentas
  *   registro de cuentas de la Cooperativa (RNF-24)
- * @typedef {object} Cooperativa  formulario virtual de apertura
- * @property {() => Promise<object>} catalogo
- * @property {(datos: object) => Promise<object>} solicitarCuenta
- * @property {(id: string) => Promise<object>} consultarSolicitud
+ * @typedef {object} Cooperativa  conexión con la API de la Cooperativa
  * @property {() => Promise<boolean>} disponible
  *
  * @typedef {(correo: { to: string, subject: string, text: string }, extra?: object, tx?: unknown) => Promise<unknown>} GuardarCorreo

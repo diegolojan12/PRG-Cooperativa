@@ -7,7 +7,7 @@ import { PUNTOS_POR_ACCION } from './modulos/puntos/dominio/movimientos.mjs';
 import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRESUPUESTO, TALLERES_INICIALES } from './modulos/aprendizaje/dominio/contenido-inicial.mjs';
 
 /** Migraciones en orden. Cada una se aplica una sola vez (tabla SumaMigracion). */
-const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos', 'sprint5-api-v1', 'sprint5-contratos'];
+const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos', 'sprint5-api-v1', 'sprint5-contratos', 'sprint5-vinculo', 'sprint5-productos', 'sprint5-identidad'];
 
 export class Database {
   /**
@@ -160,14 +160,14 @@ export class Database {
         throw new Error('SUMA_DATA_KEY no coincide con la clave de esta base de datos.');
       if (!verificador) return;
       for (const tabla of ['Usuario', 'Referido']) {
-        const campos = tabla === 'Usuario' ? ['correo', 'celular', 'cuenta', 'cedula'] : ['correo', 'celular'];
+        const campos = tabla === 'Usuario' ? ['correo', 'celular', 'cuenta', 'cedula', '"fechaNacimiento"'] : ['correo', 'celular'];
         const seleccionar = 'SELECT id,' + campos.join(',') + ' FROM "' + tabla + '" WHERE "correoIndice" IS NULL';
         const actualizar = 'UPDATE "' + tabla + '" SET "correoIndice"=$2,' +
           campos.map((campo, i) => campo + '=$' + (i + 3)).join(',') +
-          (tabla === 'Usuario' ? ',"cuentaIndice"=$7,"cedulaIndice"=$8' : '') + ' WHERE id=$1';
+          (tabla === 'Usuario' ? ',"cuentaIndice"=$8,"cedulaIndice"=$9' : '') + ' WHERE id=$1';
         const filas = await this.queryRaw(seleccionar, [], client);
         for (const fila of filas) {
-          const valores = campos.map((campo) => this.datos.cifrar(campo, fila[campo]));
+          const valores = campos.map((campo) => campo.replaceAll('"', '')).map((campo) => this.datos.cifrar(campo, fila[campo]));
           if (tabla === 'Usuario')
             valores.push(
               fila.cuenta ? this.datos.huella('cuenta:' + fila.cuenta) : null,
@@ -245,9 +245,9 @@ export class Database {
     const ahora = new Date();
     const haceDias = (d) => new Date(ahora.getTime() - d * 86_400_000).toISOString();
     const causa = 'Debe abrir su cuenta en una agencia de la Cooperativa; esperamos su confirmación.';
-    for (const [nombre, anterior, correo, celular, creadoEn, enlaceEn, cedula] of [
-      ['Jorge Loján', 'jorge@ejemplo.ec', 'jorge@suma.ec', '0990000004', haceDias(2), haceDias(1), '1105550006'],
-      ['María López', 'maria@ejemplo.ec', 'maria@suma.ec', '0990000002', haceDias(0), ahora.toISOString(), '1105551111'],
+    for (const [nombre, anterior, correo, celular, creadoEn, enlaceEn, cedula, nacimiento] of [
+      ['Jorge Loján', 'jorge@ejemplo.ec', 'jorge@suma.ec', '0990000004', haceDias(2), haceDias(1), '1105550006', '1999-04-12'],
+      ['María López', 'maria@ejemplo.ec', 'maria@suma.ec', '0990000002', haceDias(0), ahora.toISOString(), '1105551111', '2001-09-25'],
     ]) {
       for (const tabla of ['Usuario', 'Referido'])
         await this.query(
@@ -267,17 +267,19 @@ export class Database {
           await this.query('INSERT INTO "AceptacionTerminos" ("usuarioId",version,fecha) VALUES ($1,$2,$3)', [usuario.id, aviso.version, ahora.toISOString()]);
         await this.query('INSERT INTO "Notificacion" ("usuarioId",titulo,mensaje,fecha) VALUES ($1,$2,$3,$4)', [
           usuario.id, 'Bienvenido a SUMA',
-          'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da el mismo correo o celular que usas aquí y la reconoceremos por tu cédula.',
+          'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa, con tu cédula. La reconoceremos sola.',
           ahora.toISOString(),
         ]);
       }
-      // Cédulas ficticias: Jorge figura «por crear» en el corte de la Cooperativa y María aún no aparece.
+      // Cédulas ficticias: ni Jorge ni María aparecen aún en la Cooperativa; su cuenta se abre en la ventanilla.
       await this.query(
-        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3 WHERE id=$1 AND cedula IS NULL
+        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3,"cedulaEn"=$5 WHERE id=$1 AND cedula IS NULL
            AND NOT EXISTS (SELECT 1 FROM "Usuario" WHERE COALESCE("cedulaIndice",cedula)=$4)`,
         [usuario.id, this.datos.cifrar('cedula', cedula), this.datos.huella('cedula:' + cedula) ?? null,
-          this.datos.huella('cedula:' + cedula) ?? cedula],
+          this.datos.huella('cedula:' + cedula) ?? cedula, ahora.toISOString()],
       );
+      await this.query('UPDATE "Usuario" SET "fechaNacimiento"=$2 WHERE id=$1 AND "fechaNacimiento" IS NULL AND cedula IS NOT NULL',
+        [usuario.id, this.datos.cifrar('fechaNacimiento', nacimiento)]);
       const [ref] = await this.query(
         'SELECT id,estado FROM "Referido" WHERE COALESCE("correoIndice",correo)=$1 AND "eliminadoEn" IS NULL',
         [indice(correo)],
@@ -292,14 +294,14 @@ export class Database {
             )
           )[0].id;
       if (ref && !['INICIAL', 'EN_REVISION'].includes(ref.estado)) continue; // ya decidido: no se toca
-      // El enlace de apertura se marca como enviado para no escribir a estos correos de prueba.
+      // El correo de apertura se marca como enviado para no escribir a estos correos de prueba.
       await this.query(
         `UPDATE "Referido" SET "usuarioId"=$2, estado='EN_REVISION', causa=$3, "tipoCausa"='REQUISITO',
            "linkEnviadoEn"=COALESCE("linkEnviadoEn",$4), "siguienteReintento"=COALESCE("siguienteReintento",$5) WHERE id=$1`,
         [id, usuario.id, causa, enlaceEn, ahora.toISOString()],
       );
     }
-    // Ejemplo de Rechazado: Carlos recibió el enlace de apertura y no abrió su cuenta en el plazo.
+    // Ejemplo de Rechazado: Carlos recibió el correo de apertura y no abrió su cuenta en el plazo.
     const plazo = Number((await this.query('SELECT valor FROM "Configuracion" WHERE clave=$1', ['plazoAperturaDias']))[0]?.valor) || 30;
     await this.query(
       `UPDATE "Referido" SET estado='RECHAZADO',"tipoCausa"='INCUMPLIMIENTO',causa=$2,"creadoEn"=$3,"linkEnviadoEn"=$4,

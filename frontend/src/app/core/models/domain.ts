@@ -81,19 +81,34 @@ export interface Usuario {
   rolNombre: string;
   cuentaVerificada?: boolean;
   cuentaEstado?: EstadoCuenta | null;
+  /** Socio (con certificados de aportación) o cliente de la Cooperativa; null sin cuenta verificada. */
+  vinculo?: VinculoCooperativa | null;
   provincia?: string | null;
   /** Enmascarada (solo los últimos 4 dígitos); null si aún no la registra. */
   cedula?: string | null;
+  /** false: falta la cédula o la fecha de nacimiento; se piden en «Mi cuenta». */
+  identidadCompleta?: boolean;
+  /** Nombre y apellido para los certificados; null usa el nombre de SUMA. */
+  nombreCertificado?: string | null;
   /** HU-056 / RF-46-1: perfil Público o Privado (Privado por defecto). */
   perfilPublico?: boolean;
 }
 
+/** Si una cédula puede aceptar una invitación. SIN_RESPUESTA: se sigue y se consulta después. */
+export type EstadoInvitado = 'NUEVA' | 'CON_CUENTA' | 'CON_PERFIL' | 'SIN_RESPUESTA';
+export type VinculoCooperativa = 'SOCIO' | 'CLIENTE';
+
 export interface ResultadoReconocer {
   reconocida: boolean;
   cuentaVerificada: boolean;
-  motivo: 'FALTA_CEDULA' | 'SIN_CUENTA' | 'SIN_RESPUESTA' | null;
+  vinculo: VinculoCooperativa | null;
+  motivo: 'FALTA_CEDULA' | 'SIN_CUENTA' | 'CUENTA_INACTIVA' | 'SIN_RESPUESTA' | null;
   /** Próxima consulta automática a la Cooperativa. */
   proximaVerificacion: string;
+  /** Desde cuándo puede volver a consultar (1 minuto entre consultas); null si no se consultó. */
+  siguienteConsultaEn: string | null;
+  /** true: se respondió con la consulta anterior, sin volver a preguntar a la Cooperativa. */
+  consultaReciente: boolean;
 }
 
 /** Consultas por lote de SUMA a la API de la Cooperativa (solo administración). */

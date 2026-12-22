@@ -14,7 +14,7 @@ import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRES
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
-import { cedulaDePrueba } from './cedulas.mjs';
+import { cedulaDePrueba, NACIMIENTO } from './cedulas.mjs';
 
 // Pruebas del Sprint 4 (specs/sprint-4): cada prueba cita la HU o el RF del criterio que verifica.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
@@ -450,18 +450,18 @@ void test('Sprint 4: los logros por referidos y ajustes llegan sin que el socio 
 
     const codigo = (await socio.post('/api/v1/referidos/mi-codigo').send({})).body.codigo;
     const alta = await desdeOtraIp(request(app).post('/api/v1/auth/register')).send({
-      nombre: 'Amiga Invitada', correo: 'amiga@ejemplo.ec', celular: '0977112233', cedula: cedulaDePrueba('0977112233'), provincia: 'Loja',
+      nombre: 'Amiga Invitada', correo: 'amiga@ejemplo.ec', celular: '0977112233', cedula: cedulaDePrueba('0977112233'), fechaNacimiento: NACIMIENTO, provincia: 'Loja',
       clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1', codigoReferido: codigo,
     });
     assert.equal(alta.status, 201, JSON.stringify(alta.body));
     await request(app).post('/api/v1/auth/confirmar-correo').send({ token: alta.body.token, codigo: alta.body.devCodigo });
     await api.procesar();
     const enLista = async () => (await admin.get('/api/v1/usuarios?buscar=amiga invitada')).body.items[0].rolNombre;
-    assert.equal(await enLista(), 'Referido', 'sin cuenta reconocida no figura como socio');
+    assert.equal(await enLista(), 'Comunidad SUMA', 'sin cuenta reconocida no figura como socio');
     const [ref] = await db.query('SELECT r.id, r."usuarioId" FROM "Referido" r JOIN "Usuario" u ON u.id=r."usuarioId" WHERE u.nombre=$1', ['Amiga Invitada']);
     clientes.abrir('amiga@ejemplo.ec');
     await api.validacion.reevaluarReferido(ref.id);
-    assert.equal(await enLista(), 'Socio', 'al reconocerse su cuenta pasa a Socio');
+    assert.equal(await enLista(), 'Socio / Cliente', 'al reconocerse su cuenta');
 
     const insignias = (id) => db.query(`SELECT i."tipoLogro" FROM "InsigniaUsuario" x JOIN "Insignia" i ON i.id=x."insigniaId" WHERE x."usuarioId"=$1 AND i."tipoLogro"='REFERIDO'`, [id]);
     const cumplidos = (id) => db.query('SELECT 1 FROM "RetoCumplido" WHERE "usuarioId"=$1', [id]);

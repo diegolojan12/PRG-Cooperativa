@@ -48,6 +48,13 @@ export const nombreValido = (value) => {
     });
   return nombre;
 };
+/** Nombre con el que la persona quiere aparecer en SUMA: es libre, puede ser un apodo. */
+export const nombreEnSuma = (value) => {
+  const nombre = text(value, 100, 'nombre');
+  if (nombre.length < 2 || !/\p{L}/u.test(nombre))
+    fail('Escribe cómo quieres que te llamemos.', 400, { nombre: 'Usa al menos 2 letras. Puede ser tu nombre o un apodo.' });
+  return nombre;
+};
 export const celularValido = (value) => {
   const celular = text(value, 10, 'celular');
   if (!/^09\d{8}$/.test(celular))
@@ -61,6 +68,14 @@ export const cedulaDe = (value) => {
   if (!cedulaValida(cedula))
     fail('La cédula no es válida.', 400, { cedula: 'Revisa los 10 dígitos de tu cédula, sin guion.' });
   return cedula;
+};
+/** Con la cédula confirma ante la Cooperativa que la persona es la titular. */
+export const fechaNacimientoDe = (value) => {
+  const campos = { fechaNacimiento: 'Escribe la fecha de nacimiento que consta en tu cédula.' };
+  const f = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + 'T00:00:00Z') : null;
+  if (!f || Number.isNaN(+f) || f.toISOString().slice(0, 10) !== value || value < '1900' || value > now().slice(0, 10))
+    fail('La fecha de nacimiento no es válida.', 400, campos);
+  return value;
 };
 export const person = (body) => ({
   nombre: nombreValido(body.nombre),

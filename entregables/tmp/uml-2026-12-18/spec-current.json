@@ -976,7 +976,7 @@
         "code": "RF-11-4",
         "id": 1295,
         "name": "RF-11-4 Actualizar (Validación automática)",
-        "notes": "RF-11-4 | Referidos\nEl sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde el enlace de apertura). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.\nResponsable en la matriz: Sistema\nPrioridad: Debe tener\nDep.: Dep.: RF-11, RF-02, RF-05-4, RF-50\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 88\nActualización del modelo: 2026-12-18"
+        "notes": "RF-11-4 | Referidos\nEl sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde su registro). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.\nResponsable en la matriz: Sistema\nPrioridad: Debe tener\nDep.: Dep.: RF-11, RF-02, RF-05-4, RF-50\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 88\nActualización del modelo: 2026-12-18"
       },
       {
         "code": "RF-11-5",
@@ -4283,7 +4283,7 @@
       {
         "name": "Verificar cuenta por cédula",
         "actor": "Evento del sistema",
-        "request": "Llegar un turno (8, 12, 16 y 20 h) o pedir Verificar ahora",
+        "request": "Llegar un turno (8, 12, 16 y 20 h) o pedir Volver a consultar (1 vez por minuto)",
         "check": "Consultar la API de la Cooperativa por la cédula",
         "guard": "API disponible",
         "fail": "Conservar el estado con su causa y repetir en el siguiente turno",
@@ -4333,7 +4333,7 @@
         "code": "RF-50-3",
         "id": 12862,
         "name": "RF-50-3 Leer (Verificación por cédula)",
-        "notes": "RF-50-3 | Gestión de usuarios\nEl sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada.\nResponsable en la matriz: Sistema\nPrioridad: Debe tener\nDep.: Dep.: RF-50, RF-01-1, RF-11-4\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 388\nActualización del modelo: 2026-12-18"
+        "notes": "RF-50-3 | Gestión de usuarios\nEl sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan (el titular, a lo más 1 vez por minuto). Pasado el plazo de apertura, la consulta automática deja de incluir a quien no abrió su cuenta. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada. Indicará si es socio (con certificados de aportación) o cliente, y avisará si la cuenta está inactiva.\nResponsable en la matriz: Sistema\nPrioridad: Debe tener\nDep.: Dep.: RF-50, RF-01-1, RF-11-4\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 388\nActualización del modelo: 2026-12-18"
       }
     ]
   },
@@ -5271,7 +5271,7 @@
             "refs": [
               "RF-60-1"
             ],
-            "text": "Mostrar las 14 agencias con dirección, ciudad, provincia, teléfono cuando exista y horarios de días laborables y fin de semana"
+            "text": "Mostrar las 21 agencias con dirección, ciudad, provincia, teléfono cuando exista y horarios de días laborables y fin de semana"
           },
           {
             "refs": [
@@ -5345,7 +5345,7 @@
         "code": "RF-60-1",
         "id": 12909,
         "name": "RF-60-1 Leer (Lista oficial)",
-        "notes": "RF-60-1 | Agencias de la Cooperativa\nEl sistema deberá mostrar las 14 agencias oficiales de la Cooperativa con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.\nResponsable en la matriz: Socio / Cliente / Prospecto\nPrioridad: Debería tener\nDep.: Dep.: RF-60\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 465\nActualización del modelo: 2026-12-18"
+        "notes": "RF-60-1 | Agencias de la Cooperativa\nEl sistema deberá mostrar las 21 agencias oficiales de la Cooperativa (página de agencias de la Cooperativa, 2026-12-20) con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.\nResponsable en la matriz: Socio / Cliente / Prospecto\nPrioridad: Debería tener\nDep.: Dep.: RF-60\nFuente: DocumentacionResumenRequisitos (1) (1).xlsx / Req. Funcionales / fila 465\nActualización del modelo: 2026-12-18"
       },
       {
         "code": "RF-60-2",

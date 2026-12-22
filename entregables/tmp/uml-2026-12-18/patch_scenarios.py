@@ -54,7 +54,7 @@ nuevo('RF-48',esc('Cargar inicio',S,'Completar inicio de sesión','Verificar ses
   st(['RF-48-2'],'Habilitar Nuevo referido en el menú',when='cuenta verificada',otherwise='Mostrar el aviso para abrir la cuenta en una agencia con el mismo correo'),
   st(['RF-48-3'],'Mostrar en el menú los módulos del rol, en máximo 3 s')))
 nuevo('RF-50',*json.loads(json.dumps(old['RF-50']['scenarios'])),
- esc('Verificar cuenta por cédula',E,'Llegar un turno (8, 12, 16 y 20 h) o pedir Verificar ahora','Consultar la API de la Cooperativa por la cédula','API disponible','Conservar el estado con su causa y repetir en el siguiente turno',
+ esc('Verificar cuenta por cédula',E,'Llegar un turno (8, 12, 16 y 20 h) o pedir Volver a consultar (1 vez por minuto)','Consultar la API de la Cooperativa por la cédula','API disponible','Conservar el estado con su causa y repetir en el siguiente turno',
   st(['RF-50-3'],'Comparar correo confirmado o celular con los del cliente encontrado'),
   st(['RF-50-3'],'Vincular la cuenta activa y reevaluar al referido RF-11',when='cuenta activa y coincide el correo confirmado o el celular',otherwise='Mantener la cuenta sin vincular e indicar la causa')))
 for e in rf('RF-22'):

@@ -57,9 +57,9 @@ export function crearCuentasPg(db) {
     /* ---------- Registro y perfil ---------- */
     async registrar(u, tx) {
       const filas = await db.query(
-        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn","celularIndice","correoVerificado",provincia,cedula,"cedulaIndice") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *',
+        'INSERT INTO "Usuario" (nombre,correo,celular,"passwordHash",cuenta,"tipoCuenta","cuentaEstado","correoIndice","cuentaIndice","cuentaSolicitadaEn","celularIndice","correoVerificado",provincia,cedula,"cedulaIndice","fechaNacimiento","cedulaEn","identidadDia","identidadIntentos") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING *',
         [u.nombre, u.correo, u.celular, u.passwordHash, u.cuenta, u.tipoCuenta, u.cuentaEstado, u.correoIndice, u.cuentaIndice, u.cuentaSolicitadaEn,
-          u.celularIndice, false, u.provincia, u.cedula, u.cedulaIndice],
+          u.celularIndice, false, u.provincia, u.cedula, u.cedulaIndice, u.fechaNacimiento, u.cedulaEn, u.identidadDia, u.identidadDia ? 1 : 0],
         tx,
       );
       return filas[0];
@@ -75,12 +75,12 @@ export function crearCuentasPg(db) {
     async estadoCuenta(id) {
       return (await db.query('SELECT "cuentaEstado" FROM "Usuario" WHERE id=$1', [id]))[0]?.cuentaEstado;
     },
-    /** @returns false si la cuenta ya está verificada: entonces la cédula no se cambia */
-    async cambiarCedula(id, cedula, indice, tx) {
+    /** @returns false si la cuenta ya está verificada: su identidad no se cambia */
+    async cambiarIdentidad(id, { cedula, cedulaIndice, fechaNacimiento, cedulaEn, dia, intentos }, tx) {
       return (await db.query(
-        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3
+        `UPDATE "Usuario" SET cedula=$2,"cedulaIndice"=$3,"fechaNacimiento"=$4,"cedulaEn"=$5,"identidadDia"=$6,"identidadIntentos"=$7
          WHERE id=$1 AND (cedula IS NULL OR COALESCE("cuentaEstado",'') NOT IN ('APROBADO','APROBADA')) RETURNING id`,
-        [id, cedula, indice], tx,
+        [id, cedula, cedulaIndice, fechaNacimiento, cedulaEn, dia, intentos], tx,
       )).length > 0;
     },
     vincularCuenta: (id, { cuenta, tipoCuenta, cuentaIndice, estado, fecha }, tx) =>

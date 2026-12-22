@@ -38,8 +38,9 @@ La cuenta de ahorro se abre en persona. Quien se registra necesita saber qué ag
 
 ## 5. Reglas de negocio
 
-1. Son 14 agencias, tomadas del sitio oficial de la Cooperativa (consultado el 2026-12-04). Hay que revisarlas si la Cooperativa abre, cierra o cambia horarios.
-2. La ubicación se usa solo cuando la persona la pide; no se envía ni se guarda.
+1. Son 21 agencias, según la página de agencias del sitio web de la Cooperativa (consultada el 2026-12-20). 14 se habían tomado de su banca virtual (2026-12-04); donde no coincidía, vale el sitio web, que tiene las 21 y se actualiza más. Las 21 abrieron cuentas en 2026, según el reporte de captaciones de la Cooperativa al 2026-10-31. Hay que revisarlas si la Cooperativa abre, cierra o cambia horarios.
+2. Cada agencia se ubica en el marcador de su mapa en esa página (Piñas y Guayaquil California no tienen marcador: es el centro de su mapa). La dirección es la de la calle donde está el marcador; por eso Yantzaza queda en «26 de Febrero» aunque la página diga «12 de Febrero».
+3. La ubicación se usa solo cuando la persona la pide; no se envía ni se guarda.
 
 ## 6. Fuera de alcance
 
@@ -50,3 +51,4 @@ La cuenta de ahorro se abre en persona. Quien se registra necesita saber qué ag
 | Fecha | Cambio | Autor |
 | ----- | ------ | ----- |
 | 2026-12-18 | Creación a partir de lo construido en el Sprint 3 | Equipo SUMA |
+| 2026-12-20 | 21 agencias; dirección, ubicación, teléfono y horario según el sitio web de la Cooperativa | Equipo SUMA |

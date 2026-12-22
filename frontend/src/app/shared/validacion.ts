@@ -15,6 +15,11 @@ export function cedulaValida(cedula: string): boolean {
   }
   return (10 - (suma % 10)) % 10 === Number(cedula[9]);
 }
+/** Fecha de nacimiento real, entre 1900 y hoy (AAAA-MM-DD, como la entrega el campo de fecha). */
+export const nacimientoValido = (fecha: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha >= '1900' && fecha <= hoyLocal();
+/** Hoy en Ecuador, para no ofrecer fechas futuras. */
+export const hoyLocal = (): string => new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
 export const passwordRules = [
   { label: 'Mínimo 8 caracteres', test: (value: string) => value.length >= 8 },
   { label: 'Una mayúscula', test: (value: string) => /[A-Z]/.test(value) },

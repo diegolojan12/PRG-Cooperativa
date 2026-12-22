@@ -366,7 +366,7 @@ const SEGUNDOS_REDIRECCION = 5;
       @if (verCertificado() && c.certificado; as cert) {
         <app-modal class="g-cert-modal" idTitulo="certTitulo" (cerrar)="verCertificado.set(false)">
           <h2 id="certTitulo">Tu certificado</h2>
-          <app-certificado [nombre]="nombre()" [capacitacion]="c.titulo" [codigo]="cert.codigo" [puntaje]="cert.puntaje" [fecha]="cert.fecha" />
+          <app-certificado [nombre]="nombreCertificado()" [capacitacion]="c.titulo" [codigo]="cert.codigo" [puntaje]="cert.puntaje" [fecha]="cert.fecha" />
           <div class="s-form-actions">
             <a class="s-primary" [href]="'/api/v1/certificados/' + cert.codigo + '/pdf'" download><app-icon name="download" />Descargar PDF</a>
           </div>
@@ -395,6 +395,7 @@ export class CursoPage implements OnInit, OnDestroy {
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
   readonly nombre = computed(() => this.session.usuario()?.nombre ?? '');
+  readonly nombreCertificado = computed(() => this.session.usuario()?.nombreCertificado || this.nombre());
   readonly primerNombre = computed(() => this.nombre().split(' ')[0] ?? '');
   readonly progreso = computed<Progreso>(
     () => this.curso()?.progreso ?? { completadas: [], modulosAprobados: [], finalAprobado: false, porcentaje: 0 },

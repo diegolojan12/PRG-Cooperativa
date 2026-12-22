@@ -1312,7 +1312,7 @@
         "RF-11-4",
         "Referidos",
         "Actualizar (Validación automática)",
-        "El sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde el enlace de apertura). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.",
+        "El sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde su registro). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.",
         "Sistema",
         "Debe tener",
         "Dep.: RF-11, RF-02, RF-05-4, RF-50",
@@ -5917,7 +5917,7 @@
         "RF-50-3",
         "Gestión de usuarios",
         "Leer (Verificación por cédula)",
-        "El sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada.",
+        "El sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan (el titular, a lo más 1 vez por minuto). Pasado el plazo de apertura, la consulta automática deja de incluir a quien no abrió su cuenta. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada. Indicará si es socio (con certificados de aportación) o cliente, y avisará si la cuenta está inactiva.",
         "Sistema",
         "Debe tener",
         "Dep.: RF-50, RF-01-1, RF-11-4",
@@ -7099,7 +7099,7 @@
         "RF-60-1",
         "Agencias de la Cooperativa",
         "Leer (Lista oficial)",
-        "El sistema deberá mostrar las 14 agencias oficiales de la Cooperativa con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.",
+        "El sistema deberá mostrar las 21 agencias oficiales de la Cooperativa (página de agencias de la Cooperativa, 2026-12-20) con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.",
         "Socio / Cliente / Prospecto",
         "Debería tener",
         "Dep.: RF-60",
@@ -8884,7 +8884,7 @@
         "Socio / Cliente",
         "que la Cooperativa reconozca mi cuenta de ahorros por mi cédula",
         "activar los beneficios de referir y canjear",
-        "Con mi cédula, SUMA pregunta a la Cooperativa si tengo una cuenta activa: a las 8, 12, 16 y 20 horas o cuando pulso «Verificar ahora» en Mi cuenta. Debe coincidir también mi correo confirmado o mi celular. Si falta la cédula, la agrego desde Mi cuenta; con la cuenta verificada ya no se cambia. Las cuentas vinculadas antes por número se conservan y muestran solo los 4 últimos dígitos (UR-07, UR-09; RF-05, RF-06, RF-50-3).",
+        "Con mi cédula, SUMA pregunta a la Cooperativa si tengo una cuenta activa: a las 8, 12, 16 y 20 horas o cuando pulso «Volver a consultar» en Mi cuenta (a lo más 1 vez por minuto). Pasado el plazo de apertura, solo se consulta cuando lo pido. Debe coincidir también mi correo confirmado o mi celular. Si falta la cédula, la agrego desde Mi cuenta; con la cuenta verificada ya no se cambia. Las cuentas vinculadas antes por número se conservan y muestran solo los 4 últimos dígitos (UR-07, UR-09; RF-05, RF-06, RF-50-3).",
         2,
         "Vinculación de cuenta · Alineada al código (2026-12-18)"
       ]
@@ -8986,7 +8986,7 @@
         "Socio / Cliente",
         "que mis referidos se validen automáticamente al cumplir las condiciones institucionales",
         "recibir los puntos sin aprobación manual",
-        "Quien ya era cliente de la Cooperativa no puede ser referido. Al registrarse, la persona pasa a En revisión de cuenta y recibe por correo el enlace para abrirla; cuando la Cooperativa confirma por su cédula una cuenta activa nueva, queda Exitoso y el sistema acredita a ambas partes una sola vez en una misma transacción (los puntos de la campaña activa o «Puntos por referido»). Una falla técnica conserva el estado con su causa; un incumplimiento confirmado (ya era cliente, autorreferencia, baja, cuenta no aprobada o plazo vencido) genera Rechazado con causa. La administración solo consulta (UR-16, UR-19; RF-11-4, RF-12-2).",
+        "Quien ya era cliente de la Cooperativa no puede ser referido. Al registrarse, la persona pasa a En revisión de cuenta y recibe por correo cómo abrirla en una agencia; cuando la Cooperativa confirma por su cédula una cuenta activa nueva, queda Exitoso y el sistema acredita a ambas partes una sola vez en una misma transacción (los puntos de la campaña activa o «Puntos por referido»). Una falla técnica conserva el estado con su causa; un incumplimiento confirmado (ya era cliente, autorreferencia, baja, cuenta no aprobada o plazo vencido) genera Rechazado con causa. La administración solo consulta (UR-16, UR-19; RF-11-4, RF-12-2).",
         3,
         "Validación automática de referidos · Alineada al código (2026-12-18)"
       ]
@@ -9887,7 +9887,7 @@
         "Socio / Cliente o Referido",
         "encontrar las agencias de la Cooperativa más cercanas, con su dirección, horario y teléfono, y saber cómo llegar",
         "abrir mi cuenta o activar mis beneficios en persona",
-        "Desde Mi cuenta y desde el seguimiento de mi invitación abro «Ver agencias cercanas»: veo primero las de mi provincia (4 y «ver todas»). Busco desde 2 letras por nombre, ciudad o provincia sin importar tildes ni mayúsculas, y se anuncia cuántas encontré. Si lo permito, se ordenan por cercanía con mi ubicación, que se usa solo en el navegador y no se envía ni se guarda. Cada agencia muestra dirección, horario de lunes a viernes y fin de semana, teléfono para llamar y «Cómo llegar» en el mapa. La lista es la oficial de la Cooperativa (14 agencias). Todo funciona con teclado.",
+        "Desde Mi cuenta y desde el seguimiento de mi invitación abro «Ver agencias cercanas»: veo primero las de mi provincia (4 y «ver todas»). Busco desde 2 letras por nombre, ciudad o provincia sin importar tildes ni mayúsculas, y se anuncia cuántas encontré. Si lo permito, se ordenan por cercanía con mi ubicación, que se usa solo en el navegador y no se envía ni se guarda. Cada agencia muestra dirección, horario de lunes a viernes y fin de semana, teléfono para llamar y «Cómo llegar» en el mapa. La lista es la oficial de la Cooperativa (21 agencias, de su página de agencias). Todo funciona con teclado.",
         5,
         "Agencias cercanas · UR-62 · RF-60 · RNF-29 · Construida en el Sprint 3 y documentada en el Sprint 5"
       ]
@@ -9912,10 +9912,10 @@
   ],
   "sources": {
     "DocumentacionResumenRequisitos (1) (1).xlsx": {
-      "sha256": "aa5f813247df6957204316943e1223f05aa9ae7b7590f4dcb593604301be2978"
+      "sha256": "57cbc23e349dfec39aa93119f5c12f5337032ded1b16557324f130e7431d9ff2"
     },
     "Backlog_del_producto (3).xlsx": {
-      "sha256": "d4eef58b3eee1ce02a60be4e6d37a5320d4f7a9d27c035e199bdffae64ae38bd"
+      "sha256": "cda6763ffaa3f4727afb5ae79558a3d379427f8a2824bad720f3f880e9e2db0d"
     }
   },
   "changed": [
@@ -10041,7 +10041,7 @@
         "RF-11-4",
         "Referidos",
         "Actualizar (Validación automática)",
-        "El sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde el enlace de apertura). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.",
+        "El sistema deberá pasar automáticamente al referido de Inicial a En revisión de cuenta cuando se registra, y a Exitoso en máximo 2 segundos desde que la Cooperativa confirma por su cédula una cuenta activa nueva (RF-50). Quedará Rechazado con causa si ya era cliente, se refiere a sí mismo, la Cooperativa no aprobó la apertura o no abre su cuenta dentro del plazo configurable (30 días desde su registro). Los requisitos sin completar o las fallas técnicas conservarán el estado. El administrador no podrá decidirlo.",
         "Sistema",
         "Debe tener",
         "Dep.: RF-11, RF-02, RF-05-4, RF-50",
@@ -10381,12 +10381,38 @@
         "RF-50-3",
         "Gestión de usuarios",
         "Leer (Verificación por cédula)",
-        "El sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada.",
+        "El sistema deberá consultar por la cédula si la persona tiene una cuenta activa en la Cooperativa a las 8, 12, 16 y 20 horas de Ecuador (horario configurable) y cuando el titular o el administrador lo pidan (el titular, a lo más 1 vez por minuto). Pasado el plazo de apertura, la consulta automática deja de incluir a quien no abrió su cuenta. Solo la confirmará si además coincide el correo confirmado o el celular, y guardará la cédula cifrada. Indicará si es socio (con certificados de aportación) o cliente, y avisará si la cuenta está inactiva.",
         "Sistema",
         "Debe tener",
         "Dep.: RF-50, RF-01-1, RF-11-4",
         "Incluida en RF-50",
         "WS: Validación institucional"
+      ]
+    },
+    {
+      "code": "RF-60-1",
+      "row": 465,
+      "before": [
+        "RF-60-1",
+        "Agencias de la Cooperativa",
+        "Leer (Lista oficial)",
+        "El sistema deberá mostrar las 14 agencias oficiales de la Cooperativa con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.",
+        "Socio / Cliente / Prospecto",
+        "Debería tener",
+        "Dep.: RF-60",
+        "Incluida en RF-60",
+        "COMP: Agencias"
+      ],
+      "after": [
+        "RF-60-1",
+        "Agencias de la Cooperativa",
+        "Leer (Lista oficial)",
+        "El sistema deberá mostrar las 21 agencias oficiales de la Cooperativa (página de agencias de la Cooperativa, 2026-12-20) con dirección, ciudad, provincia, teléfono cuando exista y horario de lunes a viernes y de fin de semana.",
+        "Socio / Cliente / Prospecto",
+        "Debería tener",
+        "Dep.: RF-60",
+        "Incluida en RF-60",
+        "COMP: Agencias"
       ]
     }
   ]

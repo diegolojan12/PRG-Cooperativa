@@ -1,7 +1,7 @@
 /** Configuración del perfil: HU-055 (UR-06, RF-03) y HU-056 (UR-51, RF-46). */
 import { despues } from '../../../comun/despues.mjs';
 import { provincia } from '../../../comun/dominio/provincias.mjs';
-import { celularValido, email, fail, mask, nombreValido, now, password, text } from '../../../comun/entrada.mjs';
+import { celularValido, email, fail, mask, nombreEnSuma, nombreValido, now, password, text } from '../../../comun/entrada.mjs';
 import { CodigoVerificacion } from '../dominio/acceso.mjs';
 import { hashPassword, verifyPassword } from '../dominio/clave.mjs';
 import { PerfilPublico } from '../dominio/perfil.mjs';
@@ -9,6 +9,15 @@ import { PerfilPublico } from '../dominio/perfil.mjs';
 const exigirClave = (usuario, clave) => {
   if (typeof clave !== 'string' || !verifyPassword(clave, usuario.passwordHash))
     fail('La contraseña no es correcta.', 400, { clave: 'Escribe tu contraseña actual.' });
+};
+
+/** El certificado lleva nombre y apellido, como en un documento. */
+const nombreCertificadoDe = (valor) => {
+  try {
+    return nombreValido(valor);
+  } catch {
+    return fail('Escribe tu nombre y tu apellido para el certificado.', 400, { nombreCertificado: 'Escribe al menos un nombre y un apellido, por ejemplo Carlos Torres.' });
+  }
 };
 
 /**
@@ -24,7 +33,10 @@ export function crearPerfil({ cuentas, sesiones, sesion, confirmacion, confirmac
     async actualizar(actor, pedido) {
       const usuario = actor.usuario;
       const cambios = {};
-      if (pedido.nombre !== undefined) cambios.nombre = nombreValido(pedido.nombre);
+      if (pedido.nombre !== undefined) cambios.nombre = nombreEnSuma(pedido.nombre);
+      // Vacío: los certificados vuelven a usar el nombre de SUMA.
+      if (pedido.nombreCertificado !== undefined)
+        cambios.nombreCertificado = text(pedido.nombreCertificado, 100, 'nombreCertificado') ? nombreCertificadoDe(pedido.nombreCertificado) : null;
       if (pedido.celular !== undefined) cambios.celular = celularValido(pedido.celular);
       if (pedido.provincia !== undefined) cambios.provincia = provincia(pedido.provincia);
       if (!Object.keys(cambios).length) fail('No hay cambios para guardar.');
@@ -36,6 +48,7 @@ export function crearPerfil({ cuentas, sesiones, sesion, confirmacion, confirmac
           columnas.celularIndice = indice;
         }
         if (cambios.nombre !== undefined) columnas.nombre = cambios.nombre;
+        if (cambios.nombreCertificado !== undefined) columnas.nombreCertificado = cambios.nombreCertificado;
         if (cambios.provincia !== undefined) columnas.provincia = cambios.provincia;
         await cuentas.actualizar(usuario.id, columnas, tx);
         await registrar(actor, 'Perfil actualizado', 'Datos cambiados: ' + Object.keys(cambios).join(', '), tx, { objetivoId: usuario.id });

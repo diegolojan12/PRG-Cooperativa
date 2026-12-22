@@ -24,10 +24,15 @@ import { CampoComponent } from '../../shared/campo/campo.component';
     <section class="s-card s-settings" aria-labelledby="datosTitulo">
       <h2 id="datosTitulo">Datos personales</h2>
       <form [formGroup]="datos" (ngSubmit)="guardarDatos()" novalidate>
-        <app-campo para="perfilNombre" etiqueta="Nombres y apellidos" [requerido]="true"
-          ayuda="Escribe al menos un nombre y un apellido. Ej. Carlos Torres." [error]="errores()['nombre'] ?? null">
-          <input id="perfilNombre" formControlName="nombre" maxlength="100" autocomplete="name"
+        <app-campo para="perfilNombre" etiqueta="Nombre en SUMA" [requerido]="true"
+          ayuda="Como quieres que te vean los demás. Puede ser tu nombre o un apodo." [error]="errores()['nombre'] ?? null">
+          <input id="perfilNombre" formControlName="nombre" maxlength="100" autocomplete="nickname"
             aria-describedby="perfilNombre-ayuda perfilNombre-error" [attr.aria-invalid]="!!errores()['nombre']" />
+        </app-campo>
+        <app-campo para="perfilCertificado" etiqueta="Nombre para tus certificados" [opcional]="true"
+          ayuda="Nombre y apellido, como en tu cédula. Si lo dejas vacío usamos tu nombre en SUMA." [error]="errores()['nombreCertificado'] ?? null">
+          <input id="perfilCertificado" formControlName="nombreCertificado" maxlength="100" autocomplete="name"
+            aria-describedby="perfilCertificado-ayuda perfilCertificado-error" [attr.aria-invalid]="!!errores()['nombreCertificado']" />
         </app-campo>
         <app-campo para="perfilCelular" etiqueta="Celular" [requerido]="true"
           ayuda="10 dígitos que empiecen por 09. Ej. 0991234567." [error]="errores()['celular'] ?? null">
@@ -170,6 +175,7 @@ export class PerfilPage implements OnInit {
 
   readonly datos = this.fb.group({
     nombre: ['', Validators.required],
+    nombreCertificado: [''],
     celular: ['', [Validators.required, Validators.pattern(/^09\d{8}$/)]],
     provincia: ['', Validators.required],
   });
@@ -186,7 +192,7 @@ export class PerfilPage implements OnInit {
 
   private llenarDatos(u: Usuario | null): void {
     if (!u) return;
-    this.datos.reset({ nombre: u.nombre, celular: u.celular ?? '', provincia: u.provincia ?? '' });
+    this.datos.reset({ nombre: u.nombre, nombreCertificado: u.nombreCertificado ?? '', celular: u.celular ?? '', provincia: u.provincia ?? '' });
   }
 
   /** Ejecuta una acción y traduce los errores del servidor a los campos del formulario. */

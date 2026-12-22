@@ -9,7 +9,7 @@ export function etapasRegistro(registrado: boolean, referido: boolean): Etapa[] 
     registrado
       ? { titulo: 'Te registraste en SUMA', estado: 'HECHA' }
       : { titulo: 'Te estás registrando en SUMA', estado: 'EN_CURSO', icono: 'lucide-reloj-arena' },
-    { titulo: 'Abre tu cuenta de ahorro', estado: registrado ? 'EN_CURSO' : 'PENDIENTE' },
-    { titulo: referido ? 'Invitación exitosa' : 'Eres socio', estado: 'PENDIENTE' },
+    { titulo: referido ? 'Abre tu cuenta de ahorro' : 'Verifica tu cuenta', estado: registrado ? 'EN_CURSO' : 'PENDIENTE' },
+    { titulo: referido ? 'Invitación exitosa' : 'Invita y canjea', estado: 'PENDIENTE' },
   ];
 }

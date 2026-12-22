@@ -123,8 +123,8 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Estado:** aceptado; el contrato definitivo con la Cooperativa está pendiente.
 - **Contexto:** la Cooperativa no entrega acceso directo a sus sistemas ni, por ahora, una API (RF-50, RNF-23, RNF-24).
 - **Alternativas:** acceso directo; aprobación manual del administrador; réplica autorizada con adaptador.
-- **Decisión:** una API REST simulada de la Cooperativa confirma por cédula quién ya es socio, varias veces al día; las cuentas vinculadas se validan con una réplica autorizada con huellas HMAC. Reintentos cada 5 minutos y evidencia inmutable; el administrador solo consulta.
-- **Consecuencias:** SUMA debe pedir y proteger la cédula; el resultado depende de que la API responda y de la vigencia del corte; no se guardan saldos.
+- **Decisión:** una API REST simulada de la Cooperativa confirma por cédula y fecha de nacimiento quién ya es socio, varias veces al día; las cuentas vinculadas se validan con una réplica autorizada con huellas HMAC. Reintentos cada 5 minutos y evidencia inmutable; el administrador solo consulta.
+- **Consecuencias:** SUMA debe proteger la cédula y la fecha de nacimiento, que solo pide al aceptar una invitación o al verificar la cuenta; el resultado depende de que la API responda y de la vigencia del corte; no se guardan saldos.
 - **Vistas afectadas:** lógica, procesos (reintentos) y física (carga del corte).
 - **Validación:** `sprint.test.mjs` y `sprint3.test.mjs` contra la réplica y `cooperativa.test.mjs` contra la API (ejecutadas); medición de carga (planificada).
 

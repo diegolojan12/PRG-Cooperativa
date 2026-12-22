@@ -20,7 +20,7 @@ Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU
 
 La búsqueda de agencias se construyó en el Sprint 3 (Mi cuenta y seguimiento de la invitación) sin historia ni requisito propio. Su [spec](13-agencias/especificacion.md) se escribió el 2026-12-18; falta probarla y someterla a aceptación:
 
-- Lista oficial de 14 agencias (Loja, Zamora Chinchipe, El Oro, Santo Domingo de los Tsáchilas, Manabí y Pichincha) con dirección, horario y teléfono, tomada del sitio de la Cooperativa (consultado el 2026-12-04).
+- Lista oficial de 21 agencias (Loja, Zamora Chinchipe, El Oro, Santo Domingo de los Tsáchilas, Manabí, Pichincha, Chimborazo y Guayas) con dirección, horario y teléfono, tomada de la banca virtual (2026-12-04) y del sitio web de la Cooperativa (2026-12-20).
 - Primero las de la provincia del perfil; búsqueda desde 2 letras sin tildes ni mayúsculas; orden por cercanía solo con permiso, sin enviar ni guardar la ubicación (RNF-29); «Cómo llegar» y llamada con 1 toque.
 - Código: `frontend/src/app/shared/agencias/agencias.ts` y `agencias-cercanas.component.ts`.
 

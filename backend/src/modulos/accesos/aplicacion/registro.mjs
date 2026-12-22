@@ -1,7 +1,8 @@
 /** Registro de una persona y confirmación de su correo (RF-01, RF-47). */
 import { despues } from '../../../comun/despues.mjs';
 import { provincia } from '../../../comun/dominio/provincias.mjs';
-import { cedulaDe, fail, mask, now, password, person, text } from '../../../comun/entrada.mjs';
+import { hoyEcuador } from '../../../comun/dominio/calendario.mjs';
+import { cedulaDe, celularValido, email, fail, fechaNacimientoDe, mask, nombreEnSuma, now, password, text } from '../../../comun/entrada.mjs';
 import { CodigoReferido } from '../../referidos/dominio/referidos.mjs';
 import { AceptacionTerminos, CuentaCooperativa } from '../dominio/acceso.mjs';
 import { hashPassword } from '../dominio/clave.mjs';
@@ -23,6 +24,13 @@ export function crearRegistro({
     text: 'Tu código de confirmación es ' + prueba.codigo + '. Vence en 10 minutos y es de un solo uso.',
   }, { vence: prueba.vence, vigencia: ['CONFIRMACION', prueba.huella] }, tx);
 
+  /** El código debe ser de un socio con la cuenta aprobada. */
+  async function exigirInvitacion(valor) {
+    const { codigo } = new CodigoReferido(text(valor, 8, 'codigoReferido').toUpperCase());
+    if (!CuentaCooperativa.estaAprobada((await personas.participantePorCodigo(codigo))?.cuentaEstado))
+      fail('Este código de invitación no es válido.', 400, { codigoReferido: 'Este código no es válido. Revísalo con quien te invitó o deja el campo vacío.' });
+  }
+
   return {
     async confirmarCorreo(pedido) {
       const usuarioId = await confirmacion.confirmar(pedido.token, pedido.codigo);
@@ -38,10 +46,39 @@ export function crearRegistro({
       return { ok: true, ...(correo.devExpose() ? { devCodigo: prueba.codigo } : {}) };
     },
 
+    /** Antes de pedir la cédula: ¿el código existe y puede invitar? */
+    async revisarInvitacion(pedido) {
+      await exigirInvitacion(pedido.codigoReferido);
+      return { ok: true };
+    },
+
+    /**
+     * La invitación es para personas nuevas: con la cédula se sabe antes de llenar el formulario.
+     * @returns {Promise<{ estado: 'NUEVA'|'CON_CUENTA'|'CON_PERFIL'|'SIN_RESPUESTA' }>} SIN_RESPUESTA: se deja seguir y se consulta después
+     */
+    async revisarInvitado(pedido) {
+      const cedula = cedulaDe(pedido.cedula);
+      await exigirInvitacion(pedido.codigoReferido);
+      if (await unicidad.cedulaRegistrada(cedula)) return { estado: 'CON_PERFIL' };
+      const consulta = await baseClientes.buscar({ cedula }).catch(() => ({ disponible: false }));
+      return { estado: !consulta.disponible ? 'SIN_RESPUESTA' : consulta.cliente ? 'CON_CUENTA' : 'NUEVA' };
+    },
+
+    /** Antes de pedir la contraseña: ¿el correo y el celular están libres? Dice de una vez todo lo que hay que cambiar. */
+    async revisarDisponibles(pedido) {
+      const campos = await unicidad.contactoOcupado(email(pedido.correo), celularValido(pedido.celular));
+      const [primero] = Object.values(campos);
+      if (primero) fail(primero, 409, campos);
+      return { ok: true };
+    },
+
     async registrarse(ip, pedido) {
       if ((await parametros(['registroAbierto'])).registroAbierto !== 'true') fail('El registro está cerrado. Contacta a la cooperativa.', 403);
-      const p = person(pedido),
-        cedula = cedulaDe(pedido.cedula),
+      const p = { nombre: nombreEnSuma(pedido.nombre), correo: email(pedido.correo), celular: celularValido(pedido.celular) },
+        // Solo la invitación exige la cédula; los demás la dan después, en «Mi cuenta».
+        conCedula = Boolean(pedido.codigoReferido || pedido.cedula),
+        cedula = conCedula ? cedulaDe(pedido.cedula) : null,
+        nacimiento = conCedula ? fechaNacimientoDe(pedido.fechaNacimiento) : null,
         provinciaUsuario = provincia(pedido.provincia),
         clave = password(pedido.clave);
       if (clave !== pedido.confirmacionClave) fail('Las contraseñas no coinciden.', 400, { confirmacionClave: 'Repite exactamente la contraseña.' });
@@ -52,7 +89,7 @@ export function crearRegistro({
       // Quien llega con un código es referido: no tiene cuenta en la Cooperativa, así que no se le pide.
       const cuenta = pedido.cuenta && !codigo ? new CuentaCooperativa(pedido.cuenta, pedido.tipoCuenta) : null;
       if (codigo)
-        await invitaciones.exigirNoCliente({ ...p, cedula }, 'codigoReferido', 'Ya tienes una cuenta en la Cooperativa. Quita el código para registrarte como socio.');
+        await invitaciones.exigirNoCliente({ ...p, cedula, fechaNacimiento: nacimiento }, 'codigoReferido', 'Ya tienes una cuenta en la Cooperativa. Regístrate sin la invitación y verifícala en «Mi cuenta».');
       const prueba = await transaccion(async (tx) => {
         let socio;
         if (codigo) {
@@ -62,7 +99,7 @@ export function crearRegistro({
         }
         if (cuenta) await unicidad.validarCuentaDisponible(cuenta.numeroCuenta, tx);
         const celularIndice = await unicidad.exigirCelularLibre(p.celular, null, tx, 'Escribe otro número o recupera tu cuenta.');
-        await unicidad.exigirCedulaLibre(cedula, null, tx);
+        if (cedula) await unicidad.exigirCedulaLibre(cedula, null, tx);
         // RF-47-4: si el administrador publicó otra versión mientras la persona se registraba, debe aceptarla.
         await aviso.bloquear(tx);
         const vigente = await aviso.vigente(tx);
@@ -85,7 +122,10 @@ export function crearRegistro({
           celularIndice,
           provincia: provinciaUsuario,
           cedula: cifrado.cifrar('cedula', cedula),
-          cedulaIndice: cifrado.cedulaIndice(cedula),
+          cedulaIndice: cedula ? cifrado.cedulaIndice(cedula) : null,
+          fechaNacimiento: cifrado.cifrar('fechaNacimiento', nacimiento),
+          cedulaEn: cedula ? now() : null,
+          identidadDia: cedula ? hoyEcuador() : null,
         }, tx);
         await aviso.aceptar(user.id, aceptacion, tx);
         const validacionId = cuenta ? await validacion.solicitar(user.id, cuenta.tipoCuenta, tx) : null;
@@ -97,22 +137,18 @@ export function crearRegistro({
           'Bienvenido a SUMA',
           cuenta
             ? 'Validaremos tu cuenta de la Cooperativa automáticamente cuando confirmes tu correo.'
-            : 'Para invitar necesitas una cuenta de ahorro. Se abre en persona, en cualquier agencia de la Cooperativa: da el mismo correo o celular que usas aquí y la reconoceremos por tu cédula.',
+            : socio
+              ? 'Para completar tu invitación abre tu cuenta de ahorro en cualquier agencia de la Cooperativa, con tu cédula. La reconoceremos sola.'
+              : 'Ya puedes aprender, jugar y ganar puntos. ¿Tienes una cuenta en la Cooperativa? Verifícala en «Mi cuenta» con tu cédula y tu fecha de nacimiento para invitar y canjear.',
           tx,
         );
         const emitida = await confirmacion.iniciar(user.id, tx);
         await enviarConfirmacion(p.correo, emitida, tx);
-        return { ...emitida, usuarioId: user.id, validacionId, referido: !!socio };
+        return { ...emitida, usuarioId: user.id, validacionId };
       });
       // Registra la causa inicial (correo sin confirmar) y el estado del referido asociado.
-      // El referido recibe el enlace de apertura al pasar a En revisión de cuenta.
+      // El referido recibe el correo de apertura al pasar a En revisión de cuenta.
       await despues(() => validacion.alCambiarUsuario(prueba.usuarioId));
-      // Sin código y sin cuenta: también recibe el enlace, salvo que ya sea cliente.
-      if (!cuenta && !prueba.referido)
-        await despues(async () => {
-          const consulta = await baseClientes.buscar({ ...p, cedula });
-          if (consulta.disponible && !consulta.cliente) await invitaciones.enviarEnlaceApertura({ persona: { nombre: p.nombre, correo: p.correo } });
-        });
       return { ok: true, requiereConfirmacion: true, token: prueba.token, destino: mask(p.correo), ...(correo.devExpose() ? { devCodigo: prueba.codigo } : {}) };
     },
   };

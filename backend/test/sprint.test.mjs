@@ -13,14 +13,14 @@ import { diasHabiles } from '../src/comun/dominio/calendario.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
-import { cedulaDePrueba } from './cedulas.mjs';
+import { cedulaDePrueba, NACIMIENTO } from './cedulas.mjs';
 
 // Las suites nunca usan credenciales reales de correo heredadas de .env.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
   delete process.env[clave];
 
 const datosAlta = (datos) => ({
-  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), ...datos, confirmacionClave: datos.clave, aceptaTerminos: true, versionAviso: '0.1',
+  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), fechaNacimiento: NACIMIENTO, ...datos, confirmacionClave: datos.clave, aceptaTerminos: true, versionAviso: '0.1',
 });
 
 let ipPrueba = 0;
@@ -290,7 +290,7 @@ void test('Sprints 1 y 2: criterios de aceptación documentados', async (t) => {
         cuenta: '2100000101', tipoCuenta: 'ahorros',
       });
       let [ref] = await db.query('SELECT estado,"usuarioId" FROM "Referido" WHERE id=$1', [id]);
-      assert.equal(ref.estado, 'EN_REVISION', 'al crear su cuenta en SUMA recibe el enlace de apertura');
+      assert.equal(ref.estado, 'EN_REVISION', 'al crear su cuenta en SUMA recibe el correo de apertura');
       // La Cooperativa abre su cuenta: aparece activa en la base de clientes y el referido es Exitoso.
       clientes.abrir(payload.correo);
       await api.validacion.reevaluarReferido(id);
@@ -878,9 +878,13 @@ void test('Correcciones del Sprint 2: provincia, aviso RF-47-4, plazos y bitáco
       await alta(otro, { nombre: 'Otro Perfil', correo: 'otro.perfil@ejemplo.ec', celular: '0990000911', clave: 'Valida2026!' });
 
       // Datos personales: valida igual que el registro y no repite celulares.
-      assert.equal((await yo.patch('/api/v1/auth/perfil').send({ nombre: 'Solo' })).status, 400);
+      assert.equal((await yo.patch('/api/v1/auth/perfil').send({ nombre: 'X' })).status, 400);
       assert.equal((await yo.patch('/api/v1/auth/perfil').send({ provincia: 'Atlántida' })).status, 400);
       assert.equal((await yo.patch('/api/v1/auth/perfil').send({ celular: '0990000911' })).status, 409);
+      // El nombre es libre; el del certificado lleva nombre y apellido, y vacío vuelve al de SUMA.
+      assert.ok((await yo.patch('/api/v1/auth/perfil').send({ nombreCertificado: 'Solo' })).body.campos.nombreCertificado);
+      assert.equal((await yo.patch('/api/v1/auth/perfil').send({ nombreCertificado: 'Pedro Paredes' })).body.nombreCertificado, 'Pedro Paredes');
+      assert.equal((await yo.patch('/api/v1/auth/perfil').send({ nombreCertificado: '' })).body.nombreCertificado, null);
       const editado = await yo.patch('/api/v1/auth/perfil').send({ nombre: 'Perfil Editado', celular: '0990000912', provincia: 'Azuay' });
       assert.equal(editado.status, 200, JSON.stringify(editado.body));
       assert.equal(editado.body.nombre, 'Perfil Editado');

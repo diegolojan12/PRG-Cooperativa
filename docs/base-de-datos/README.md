@@ -16,7 +16,7 @@ npm run db:completa   # migraciones + datos de partida + demostración
 
 `npm run db:completa` ([base-completa.mjs](../../backend/scripts/base-completa.mjs)) es **idempotente**: se puede repetir sin duplicar datos. Hace lo siguiente:
 
-1. Aplica las 20 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
+1. Aplica las 23 migraciones pendientes (Sprints 1 a 5) y los datos de partida (roles, módulos, configuración).
 2. Siembra referidos de demostración, niveles, insignias, retos, capacitaciones, talleres, trivia, juegos, productos, convenios, premios y publicaciones oficiales.
 3. Carga una réplica institucional de demostración si no hay ninguna.
 4. Imprime el resumen de conexión (sin contraseña), tablas, relaciones y filas por grupo, y las cuentas de prueba.
@@ -48,7 +48,7 @@ Contraseña de todas: `Suma2026!` (solo laboratorio).
 
 ## Reglas que la base garantiza
 
-- **Datos personales cifrados** (correo, celular, cédula) con AES-256-GCM y búsqueda por índice HMAC; la clave es `SUMA_DATA_KEY`.
+- **Datos personales cifrados** (correo, celular, cédula, fecha de nacimiento) con AES-256-GCM y búsqueda por índice HMAC; la clave es `SUMA_DATA_KEY`.
 - **Bitácora inmutable:** `Actividad` rechaza `UPDATE` y `DELETE` mediante el trigger `bitacora_inmutable`.
 - **Saldo de puntos** = suma de `MovimientoPuntos`; no se guarda aparte.
 - **Migraciones** en `backend/migraciones/sprintN-tema.sql`, idempotentes y registradas en `SumaMigracion`. No se editan las ya publicadas.

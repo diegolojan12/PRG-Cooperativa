@@ -22,7 +22,12 @@ const TEXTOS: Record<EtapaReferido['clave'], { titulo: string; enCurso?: string;
 /** Textos para quien se registró sin invitación: el mismo camino, sin socio que invita. */
 const SIN_INVITACION: Partial<typeof TEXTOS> = {
   INICIAL: { titulo: 'Te registraste en SUMA', hecha: 'Tu perfil quedó creado.' },
-  EXITOSO: { titulo: 'Eres socio', hecha: 'Ya puedes invitar y ganar puntos.' },
+  EN_REVISION: {
+    titulo: 'Verifica tu cuenta de la Cooperativa',
+    enCurso: 'Con tu cédula y tu fecha de nacimiento. Si aún no tienes cuenta, se abre en persona en una agencia.',
+    hecha: 'La Cooperativa confirmó tu cuenta.',
+  },
+  EXITOSO: { titulo: 'Invita y canjea', hecha: 'Ya puedes invitar y canjear tus puntos.' },
 };
 
 /**
@@ -37,20 +42,22 @@ const SIN_INVITACION: Partial<typeof TEXTOS> = {
       <section class="cm-card cm-invite-status" aria-labelledby="miInvitacionTitulo">
         <header>
           <h2 id="miInvitacionTitulo">
-            {{ d.socio ? 'Tu invitación de ' + d.socio : 'Tu camino para ser socio' }}
+            {{ d.socio ? 'Tu invitación de ' + d.socio : 'Verifica tu cuenta de la Cooperativa' }}
           </h2>
           <p>{{ resumen() }}</p>
         </header>
         <app-linea-etapas [etapas]="etapas()" etiqueta="Etapas de tu invitación" />
         @if (d.estado === 'INICIAL' || d.estado === 'EN_REVISION') {
           <p class="cm-invite-correo">
-            @if (cedula()) {
-              Al abrir tu cuenta, da tu cédula y este mismo correo:
-              <strong>{{ correo() }}</strong>. Consultamos a la Cooperativa varias veces al día para
+            @if (completa()) {
+              Abre tu cuenta con la misma cédula que diste en SUMA. Consultamos a la Cooperativa varias veces al día para
               reconocerla{{ d.socio ? ' y completar tu invitación' : ' y que ya puedas invitar' }}.
-            } @else {
+            } @else if (d.socio) {
               Falta tu cédula: sin ella la Cooperativa no puede confirmar tu cuenta.
               <a routerLink="/panel/mi-cuenta">Registrar mi cédula</a>
+            } @else {
+              Es opcional: puedes aprender, jugar y ganar puntos sin ella. Sirve para invitar y canjear.
+              <a routerLink="/panel/mi-cuenta">Verificar mi cuenta</a>
             }
           </p>
           <app-agencias-cercanas />
@@ -64,8 +71,7 @@ const SIN_INVITACION: Partial<typeof TEXTOS> = {
 export class MiInvitacionEstadoComponent implements OnInit {
   private api = inject(ReferidosApi);
   private sesion = inject(SessionStore);
-  readonly correo = computed(() => this.sesion.usuario()?.correo ?? '');
-  readonly cedula = computed(() => this.sesion.usuario()?.cedula ?? null);
+  readonly completa = computed(() => !!this.sesion.usuario()?.identidadCompleta);
   readonly datos = signal<MiInvitacion | null>(null);
 
   readonly etapas = computed<Etapa[]>(() =>
@@ -86,7 +92,9 @@ export class MiInvitacionEstadoComponent implements OnInit {
     switch (this.datos()?.estado) {
       case 'EN_REVISION':
         if (!this.datos()?.socio)
-          return 'Ya tienes tu perfil. Abre tu cuenta de ahorro en una agencia de la Cooperativa para ser socio e invitar.';
+          return this.completa()
+            ? 'Aún no encontramos una cuenta activa con tus datos. Ábrela en una agencia y la reconoceremos.'
+            : 'Ya eres parte de la comunidad. Si tienes una cuenta en la Cooperativa, verifícala cuando quieras.';
         return 'Vas en el paso 2 de 3: abre tu cuenta de ahorro en una agencia de la Cooperativa para completar la invitación.';
       case 'INICIAL':
         return 'Ya diste el primer paso. El siguiente es abrir tu cuenta de ahorro en una agencia de la Cooperativa.';

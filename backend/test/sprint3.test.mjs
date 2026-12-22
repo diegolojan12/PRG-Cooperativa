@@ -11,7 +11,7 @@ import { createApi } from '../src/api.mjs';
 import { ReplicaInstitucional } from '../src/infraestructura/fuente-institucional.mjs';
 import { BaseClientesMemoria } from '../src/infraestructura/base-clientes.mjs';
 import { baseAislada } from './aislamiento-pg.mjs';
-import { cedulaDePrueba } from './cedulas.mjs';
+import { cedulaDePrueba, NACIMIENTO } from './cedulas.mjs';
 
 // Pruebas del Sprint 3 (HU-017 a HU-029) y de la validación automática revisada en la auditoría 1.
 for (const clave of ['SMTP_SERVICE', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_ACCESS_TOKEN'])
@@ -25,7 +25,7 @@ const dia = (desplazamiento) => {
 let ip = 0;
 const desdeOtraIp = (req) => req.set('X-Forwarded-For', '10.8.' + Math.floor(++ip / 250) + '.' + (ip % 250));
 const datosAlta = (datos) => ({
-  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), ...datos, clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1',
+  provincia: 'Loja', cedula: cedulaDePrueba(datos.celular), fechaNacimiento: NACIMIENTO, ...datos, clave: 'Valida2026!', confirmacionClave: 'Valida2026!', aceptaTerminos: true, versionAviso: '0.1',
 });
 
 void test('Sprint 3: validación automática, campañas, saldo y reglas de puntos', async (t) => {
@@ -151,7 +151,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       });
       assert.equal(persona.cuentaEstado, null, 'el referido no vincula cuenta: no la tiene');
       let ref = await referidoDe(persona.id);
-      assert.equal(ref.estado, 'EN_REVISION', 'recibió el enlace de apertura');
+      assert.equal(ref.estado, 'EN_REVISION', 'recibió el correo de apertura');
       assert.ok(ref.linkEnviadoEn);
       clientes.abrir('campania@ejemplo.ec');
       await api.validacion.reevaluarReferido(ref.id);
@@ -178,7 +178,7 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       assert.ok(verificada.codigoReferido);
     });
 
-    await t.test('Cuenta presencial: quien ya es cliente se reconoce por su correo, sin número de cuenta', async () => {
+    await t.test('Cuenta presencial: quien ya es cliente se reconoce al registrarse, sin número de cuenta', async () => {
       clientes.abrir('ya-cliente@ejemplo.ec');
       const persona = await registrar({ nombre: 'Rosa Reconocida', correo: 'ya-cliente@ejemplo.ec', celular: '0980000010' });
       assert.equal(persona.cuentaEstado, 'APROBADO');
@@ -188,17 +188,17 @@ void test('Sprint 3: validación automática, campañas, saldo y reglas de punto
       clientes.abrir('inactiva@ejemplo.ec', false);
       const otra = await registrar({ nombre: 'Iván Inactivo', correo: 'inactiva@ejemplo.ec', celular: '0980000011' });
       assert.notEqual(otra.cuentaEstado, 'APROBADO');
-      // Sin invitación y sin cuenta: se muestra como Referido y ve el camino para abrir su cuenta.
+      // Sin invitación y sin cuenta: se muestra como Comunidad SUMA y ve el camino para abrir su cuenta.
       const sesion = request.agent(app);
       await sesion.post('/api/v1/auth/login').send({ correo: 'inactiva@ejemplo.ec', clave: 'Valida2026!' });
-      assert.equal((await sesion.get('/api/v1/auth/me')).body.rolNombre, 'Referido');
+      assert.equal((await sesion.get('/api/v1/auth/me')).body.rolNombre, 'Comunidad SUMA');
       const camino = (await sesion.get('/api/v1/mi-invitacion')).body;
       assert.equal(camino.socio, null);
       assert.deepEqual(camino.progreso.map((e) => e.estado), ['HECHA', 'EN_CURSO', 'PENDIENTE']);
       // Ya reconocida, conserva su rol y no ve el camino.
       const rosa = request.agent(app);
       await rosa.post('/api/v1/auth/login').send({ correo: 'ya-cliente@ejemplo.ec', clave: 'Valida2026!' });
-      assert.notEqual((await rosa.get('/api/v1/auth/me')).body.rolNombre, 'Referido');
+      assert.equal((await rosa.get('/api/v1/auth/me')).body.rolNombre, 'Socio / Cliente');
       assert.equal((await rosa.get('/api/v1/mi-invitacion')).body, null);
       // Referidos de prueba de la semilla: entran con Suma2026! y van en "Cuenta en revisión".
       for (const correo of ['jorge@suma.ec', 'maria@suma.ec']) {

@@ -1142,7 +1142,7 @@ export const TALLERES_INICIALES = [
     titulo: 'Emprende con números claros',
     descripcion: 'Para quienes tienen o quieren empezar un negocio: separa el dinero del negocio del personal, calcula tus costos y fija un precio de venta que deje ganancia.',
     modalidad: 'PRESENCIAL',
-    lugar: 'Agencia Centro · 18 de Noviembre y José Antonio Eguiguren, Loja',
+    lugar: 'Agencia Centro · 18 de Noviembre e Imbabura, Loja',
     enlace: null,
     dias: 15,
     hora: '09:30',

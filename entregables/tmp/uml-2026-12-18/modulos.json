@@ -43,7 +43,7 @@
     "archivo": "cuenta.mjs",
     "nombre": "crearCuenta",
     "clase": false,
-    "linea": 12,
+    "linea": 15,
     "entradas": [
      "cuentas",
      "sesion",
@@ -328,6 +328,7 @@
      "cuentaEnUso",
      "guardarResultadoCuenta",
      "reconocerCuenta",
+     "guardarVinculo",
      "asignarCodigo",
      "conCuentaVerificada",
      "registradosDesde",
@@ -563,7 +564,7 @@
     "archivo": "acceso.mjs",
     "nombre": "AceptacionTerminos",
     "clase": true,
-    "linea": 223,
+    "linea": 226,
     "entradas": [],
     "operaciones": []
    },
@@ -571,7 +572,7 @@
     "archivo": "acceso.mjs",
     "nombre": "AvisoPrivacidad",
     "clase": true,
-    "linea": 188,
+    "linea": 191,
     "entradas": [],
     "operaciones": [
      "vigente"
@@ -581,7 +582,7 @@
     "archivo": "acceso.mjs",
     "nombre": "CodigoVerificacion",
     "clase": true,
-    "linea": 144,
+    "linea": 147,
     "entradas": [],
     "operaciones": [
      "huella",
@@ -594,7 +595,7 @@
     "archivo": "acceso.mjs",
     "nombre": "CuentaCooperativa",
     "clase": true,
-    "linea": 122,
+    "linea": 123,
     "entradas": [],
     "operaciones": [
      "estaAprobada",
@@ -656,7 +657,7 @@
     "archivo": "acceso.mjs",
     "nombre": "publicUser",
     "clase": false,
-    "linea": 240,
+    "linea": 243,
     "entradas": [],
     "operaciones": []
    },
@@ -2102,26 +2103,6 @@
  "referidos": {
   "aplicacion": [
    {
-    "archivo": "apertura.mjs",
-    "nombre": "crearApertura",
-    "clase": false,
-    "linea": 10,
-    "entradas": [
-     "cooperativa",
-     "validaciones",
-     "validacion",
-     "registrar",
-     "esParticipante"
-    ],
-    "operaciones": [
-     "opciones",
-     "consultar",
-     "solicitar",
-     "verificaciones",
-     "verificarAhora"
-    ]
-   },
-   {
     "archivo": "campanias.mjs",
     "nombre": "crearCampanias",
     "clase": false,
@@ -2159,7 +2140,7 @@
      "urlInfoApertura"
     ],
     "operaciones": [
-     "enviarEnlaceApertura",
+     "enviarCorreoApertura",
      "exigirNoCliente",
      "generarCodigo",
      "asociarAlRegistrarse"
@@ -2211,12 +2192,29 @@
      "validarCuenta",
      "reconocer",
      "aplicarConsulta",
+     "actualizarVinculo",
      "alCambiarUsuario",
      "reevaluarReferidosDe",
      "reevaluarReferido",
      "procesarPendientes",
      "verificarSiCorresponde",
      "verificarConCooperativa"
+    ]
+   },
+   {
+    "archivo": "verificaciones.mjs",
+    "nombre": "crearVerificaciones",
+    "clase": false,
+    "linea": 7,
+    "entradas": [
+     "cooperativa",
+     "validaciones",
+     "validacion",
+     "registrar"
+    ],
+    "operaciones": [
+     "estado",
+     "verificarAhora"
     ]
    }
   ],
@@ -2306,28 +2304,6 @@
   ],
   "rutas": [
    {
-    "archivo": "apertura.mjs",
-    "nombre": "rutasApertura",
-    "clase": false,
-    "linea": 2,
-    "entradas": [
-     "route",
-     "rate",
-     "apertura",
-     "current",
-     "admin",
-     "actorDe"
-    ],
-    "operaciones": [],
-    "rutas": [
-     "GET /apertura/opciones",
-     "POST /apertura/solicitudes",
-     "GET /apertura/solicitudes/:id",
-     "GET /cooperativa/verificaciones",
-     "POST /cooperativa/verificaciones"
-    ]
-   },
-   {
     "archivo": "campanias.mjs",
     "nombre": "rutasCampanias",
     "clase": false,
@@ -2375,6 +2351,24 @@
      "POST /referidos/aceptar-invitacion",
      "GET /mi-invitacion",
      "GET /referidos/:id"
+    ]
+   },
+   {
+    "archivo": "verificaciones.mjs",
+    "nombre": "rutasVerificaciones",
+    "clase": false,
+    "linea": 2,
+    "entradas": [
+     "route",
+     "rate",
+     "verificaciones",
+     "admin",
+     "actorDe"
+    ],
+    "operaciones": [],
+    "rutas": [
+     "GET /cooperativa/verificaciones",
+     "POST /cooperativa/verificaciones"
     ]
    }
   ],
@@ -2448,7 +2442,7 @@
     "archivo": "validacion.mjs",
     "nombre": "ReglaReferido",
     "clase": true,
-    "linea": 102,
+    "linea": 103,
     "entradas": [],
     "operaciones": [
      "evaluar"

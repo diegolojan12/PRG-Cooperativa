@@ -41,13 +41,26 @@ export function crearPersonasPg(db) {
         [id, estado, causa, revisadaEn, titularIndice], tx,
       ),
     /** @returns la persona, o undefined si ya estaba verificada */
-    async reconocerCuenta(id, fecha, tx) {
+    async reconocerCuenta(id, fecha, tx, vinculo = null) {
       const [fila] = await db.queryRaw(
-        `UPDATE "Usuario" SET "cuentaEstado"='APROBADO',"tipoCuenta"=COALESCE("tipoCuenta",'ahorros'),"cuentaCausa"=NULL,"cuentaRevisadaEn"=$2
+        `UPDATE "Usuario" SET "cuentaEstado"='APROBADO',"tipoCuenta"=COALESCE("tipoCuenta",'ahorros'),"cuentaCausa"=NULL,"cuentaRevisadaEn"=$2,
+           vinculo=COALESCE($3,vinculo)
           WHERE id=$1 AND activo AND COALESCE("cuentaEstado",'') NOT IN ${CUENTA_APROBADA} RETURNING id,rol,"codigoReferido"`,
-        [id, fecha], tx,
+        [id, fecha, vinculo], tx,
       );
       return fila;
+    },
+    /**
+     * Socio o cliente, según la Cooperativa. Solo con la cuenta verificada.
+     * @returns el vínculo anterior si cambió (null si no tenía), o undefined si no cambió
+     */
+    async guardarVinculo(id, vinculo, tx) {
+      const [fila] = await db.queryRaw(
+        `UPDATE "Usuario" u SET vinculo=$2 FROM (SELECT id, vinculo AS anterior FROM "Usuario" WHERE id=$1 FOR UPDATE) p
+          WHERE u.id=p.id AND u."cuentaEstado" IN ${CUENTA_APROBADA} AND u.vinculo IS DISTINCT FROM $2 RETURNING p.anterior`,
+        [id, vinculo], tx,
+      );
+      return fila ? fila.anterior : undefined;
     },
     /** Guarda el código para invitar. @returns false si ese código ya lo tiene otra persona */
     async asignarCodigo(id, codigo, tx) {
@@ -63,12 +76,19 @@ export function crearPersonasPg(db) {
     registradosDesde: (fecha) =>
       db.query(
         `SELECT *, COALESCE("correoIndice",correo) AS "correoClave" FROM "Usuario" WHERE activo AND ${PARTICIPANTE} AND "creadoEn">=$1 ORDER BY id DESC`, [fecha]),
-    /** A quién preguntar a la Cooperativa: quien aún no tiene su cuenta verificada y las personas de `ademas`. */
-    porVerificar: (ademas) =>
+    /**
+     * A quién preguntar en la ronda: quien dio su cédula desde `desde` y aún no tiene la cuenta verificada
+     * (pasado ese plazo se le consulta solo cuando entra a «Mi cuenta»), las personas de `ademas` y los
+     * clientes, que pueden hacerse socios en la agencia. Sin cédula y fecha de nacimiento no hay qué preguntar.
+     */
+    porVerificar: (ademas, desde) =>
       db.query(
-        `SELECT id,cedula,correo,celular FROM "Usuario" WHERE activo AND "correoVerificado" AND ${PARTICIPANTE}
-           AND (COALESCE("cuentaEstado",'') NOT IN ${CUENTA_APROBADA} OR id = ANY($1)) ORDER BY id`,
-        [ademas],
+        `SELECT id,cedula,"fechaNacimiento",correo FROM "Usuario" WHERE activo AND "correoVerificado" AND ${PARTICIPANTE}
+           AND ((COALESCE("cuentaEstado",'') NOT IN ${CUENTA_APROBADA} AND cedula IS NOT NULL
+               AND "fechaNacimiento" IS NOT NULL AND "cedulaEn"::timestamptz >= $2::timestamptz)
+             OR id = ANY($1)
+             OR ("cuentaEstado" IN ${CUENTA_APROBADA} AND cedula IS NOT NULL AND COALESCE(vinculo,'CLIENTE')='CLIENTE')) ORDER BY id`,
+        [ademas, desde],
       ),
     /** Personas activas cuyo rol tiene ese módulo. @param quienes 'administradores' o 'equipo' (sin alcance global) */
     conModulo: async (modulo, quienes) =>

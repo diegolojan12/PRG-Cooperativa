@@ -71,7 +71,7 @@ const ES_APPLE = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Macintosh
                 · a {{ kilometros(km) }}
               }
             </span>
-            <span>Lun. a vie. {{ a.lunesViernes }} · Sáb. y dom. {{ a.finDeSemana }}</span>
+            <span>Lun. a vie. {{ a.lunesViernes }} · {{ a.finDeSemana }}</span>
             <span class="ag-acciones">
               <a [href]="ruta(a)" target="_blank" rel="noopener">
                 Cómo llegar<span class="ag-sr"> a {{ a.nombre }} (se abre en {{ app }})</span>
@@ -293,7 +293,7 @@ export class AgenciasCercanasComponent {
     const q = normalizar(this.consulta());
     if (q.length < MIN_BUSQUEDA) return null;
     return this.lista().filter((a) =>
-      normalizar(`${a.nombre} ${a.ciudad} ${a.provincia}`).includes(q),
+      normalizar(`${a.nombre} ${a.otroNombre ?? ''} ${a.ciudad} ${a.provincia}`).includes(q),
     );
   });
 

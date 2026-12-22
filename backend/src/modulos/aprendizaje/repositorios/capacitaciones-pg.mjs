@@ -191,14 +191,14 @@ export function crearCapacitacionesPg(db) {
     /** Para el PDF: solo su dueño lo descarga. */
     async certificadoDe(codigo, usuarioId) {
       return (await db.query(
-        `SELECT x.*, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId"
+        `SELECT x.*, c.titulo, u."nombreCertificado" AS nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId"
          WHERE x.codigo=$1 AND x."usuarioId"=$2`,
         [codigo, usuarioId],
       ))[0];
     },
     async porCodigo(codigo) {
       return (await db.query(
-        `SELECT x.fecha, c.titulo, u.nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId" WHERE x.codigo=$1`,
+        `SELECT x.fecha, c.titulo, u."nombreCertificado" AS nombre FROM "Certificado" x JOIN "Capacitacion" c ON c.id=x."capacitacionId" JOIN pub_persona u ON u.id=x."usuarioId" WHERE x.codigo=$1`,
         [codigo],
       ))[0];
     },

@@ -6,6 +6,7 @@ import {
   DesafioConfirmacion,
   ResultadoReconocer,
   EstadoCuenta,
+  EstadoInvitado,
   RespuestaLogin,
   TipoCausa,
   Usuario,
@@ -15,8 +16,9 @@ export interface NuevoSocio {
   nombre: string;
   correo: string;
   celular: string;
-  /** Con ella la Cooperativa confirma si la persona ya es socia. */
-  cedula: string;
+  /** Solo con invitación: la Cooperativa confirma que es una persona nueva. */
+  cedula?: string;
+  fechaNacimiento?: string;
   /** T-01: provincia donde vive la persona (una de las 24 del Ecuador). */
   provincia: string;
   clave: string;
@@ -43,6 +45,18 @@ export class AuthApi {
   }
   registrar(datos: NuevoSocio) {
     return this.http.post<DesafioConfirmacion>('/api/v1/auth/register', datos);
+  }
+  /** Antes de pedir la contraseña: 409 con el campo que ya usa otra cuenta. */
+  revisarDisponibles(correo: string, celular: string) {
+    return this.http.post<{ ok: boolean }>('/api/v1/auth/registro/disponibles', { correo, celular });
+  }
+  /** Antes de pedir la cédula: 400 si el código de invitación no es válido. */
+  revisarInvitacion(codigoReferido: string) {
+    return this.http.post<{ ok: boolean }>('/api/v1/auth/invitacion', { codigoReferido });
+  }
+  /** Antes de llenar el registro: ¿esta cédula puede aceptar la invitación? */
+  revisarInvitado(codigoReferido: string, cedula: string) {
+    return this.http.post<{ estado: EstadoInvitado }>('/api/v1/auth/invitacion/cedula', { codigoReferido, cedula });
   }
   avisoPrivacidad() {
     return this.http.get<AvisoPrivacidad>('/api/v1/auth/aviso-privacidad');
@@ -71,9 +85,9 @@ export class AuthApi {
   reconocerCuenta() {
     return this.http.post<ResultadoReconocer>('/api/v1/auth/cuenta/reconocer', {});
   }
-  /** Registra o corrige la cédula mientras la cuenta no esté verificada. */
-  guardarCedula(cedula: string) {
-    return this.http.put<Usuario>('/api/v1/auth/cedula', { cedula });
+  /** Registra o corrige la cédula y la fecha de nacimiento mientras la cuenta no esté verificada. */
+  guardarIdentidad(cedula: string, fechaNacimiento: string) {
+    return this.http.put<Usuario>('/api/v1/auth/cedula', { cedula, fechaNacimiento });
   }
   vincularCuenta(datos: { cuenta: string; tipoCuenta: string }) {
     /** HU-015 / HU-016: devuelve el resultado de la validación automática (máximo 5 s). */
@@ -85,7 +99,7 @@ export class AuthApi {
     }>('/api/v1/auth/cuenta', datos);
   }
   /* ---------- HU-055 / HU-056: configuración del perfil ---------- */
-  actualizarPerfil(datos: { nombre?: string; celular?: string; provincia?: string }) {
+  actualizarPerfil(datos: { nombre?: string; nombreCertificado?: string; celular?: string; provincia?: string }) {
     return this.http.patch<Usuario>('/api/v1/auth/perfil', datos);
   }
   solicitarCambioCorreo(correo: string, clave: string) {

@@ -1,17 +1,20 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { AGENCIAS, ErrorCooperativa, PRODUCTOS } from './formulario.mjs';
+import { AGENCIAS, ErrorCooperativa, fechaReal, PRODUCTOS_AHORRO } from './formulario.mjs';
 
 export const CLAVE_DEMO = 'clave-demo-lorente';
 export const LOTE_MAXIMO = 200;
+/** Catálogo público de agencias: código de la sucursal y nombre. */
+const agencias = () => AGENCIAS.map(({ codigo, nombre, provincia }) => ({ codigo, nombre, provincia }));
 const huella = (v) => createHash('sha256').update(String(v ?? '')).digest();
 
 function persona(p) {
   const limpio = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 254) : undefined);
-  const r = { cedula: limpio(p?.cedula), correo: limpio(p?.correo), celular: limpio(p?.celular) };
+  const r = { cedula: limpio(p?.cedula), correo: limpio(p?.correo), fechaNacimiento: limpio(p?.fechaNacimiento) };
   if (!r.cedula && !r.correo) throw new ErrorCooperativa('Envía la cédula o el correo de la persona.');
   if (r.cedula && !/^\d{10}$/.test(r.cedula)) throw new ErrorCooperativa('La cédula debe tener 10 dígitos.');
+  if (r.fechaNacimiento && !fechaReal(r.fechaNacimiento)) throw new ErrorCooperativa('La fecha de nacimiento debe ser real, con el formato AAAA-MM-DD.');
   return r;
 }
 
@@ -52,13 +55,7 @@ export function crearAppCooperativa(base, { clave = CLAVE_DEMO } = {}) {
     res.json({ resultados: await base.verificar(lista.map(persona), 'LOTE') });
   });
   v1.get('/catalogo', (_req, res) => {
-    res.json({ agencias: AGENCIAS, productos: PRODUCTOS, esperaSegundos: Math.round(base.esperaMs / 1000) });
-  });
-  v1.post('/solicitudes', async (req, res) => {
-    res.status(201).json(await base.solicitar(req.body));
-  });
-  v1.get('/solicitudes/:id', async (req, res) => {
-    res.json(await base.consultarSolicitud(req.params.id));
+    res.json({ agencias: agencias() });
   });
   app.use('/v1', v1);
 
@@ -78,13 +75,13 @@ export function crearAppCooperativa(base, { clave = CLAVE_DEMO } = {}) {
   });
   ventanilla.get('/ventanilla.js', (_req, res) => res.sendFile(fileURLToPath(new URL('./ventanilla.js', import.meta.url))));
   ventanilla.get('/datos', async (_req, res) => {
-    res.json({ agencias: AGENCIAS, productos: PRODUCTOS.Ahorro, ...(await base.resumenVentanilla()) });
+    res.json({ agencias: agencias(), productos: PRODUCTOS_AHORRO, ...(await base.resumenVentanilla()) });
   });
   ventanilla.post('/cuentas', async (req, res) => {
     res.status(201).json(await base.abrirEnVentanilla(req.body));
   });
-  ventanilla.post('/cuentas/:numero/activar', async (req, res) => {
-    res.json(await base.activar(req.params.numero));
+  ventanilla.post('/socios/:cedula', async (req, res) => {
+    res.json(await base.hacerSocio(req.params.cedula));
   });
   app.use('/ventanilla', ventanilla);
   app.get('/', (_req, res) => res.redirect('/ventanilla/'));

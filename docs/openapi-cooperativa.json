@@ -141,7 +141,7 @@
     "/catalogo": {
       "get": {
         "operationId": "catalogo",
-        "summary": "Agencias y productos de ahorro",
+        "summary": "Agencias de la Cooperativa",
         "responses": {
           "200": {
             "description": "Correcto",
@@ -152,22 +152,21 @@
                   "properties": {
                     "agencias": {
                       "type": "array",
+                      "description": "Agencias: código de la sucursal (como CSUCURSAL en FitBank) y nombre",
                       "items": {
-                        "type": "string"
-                      }
-                    },
-                    "productos": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "integer"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          },
+                          "provincia": {
+                            "type": "string"
+                          }
                         }
                       }
-                    },
-                    "esperaSegundos": {
-                      "type": "integer",
-                      "description": "Espera simulada antes de aprobar una solicitud"
                     }
                   }
                 }
@@ -176,138 +175,6 @@
           },
           "401": {
             "$ref": "#/components/responses/SinClave"
-          }
-        }
-      }
-    },
-    "/solicitudes": {
-      "post": {
-        "operationId": "crearSolicitud",
-        "summary": "Solicita abrir una cuenta de ahorro",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "nombre",
-                  "apellidos",
-                  "cedula",
-                  "correo",
-                  "telefono",
-                  "agencia",
-                  "productoAhorro",
-                  "comentarios",
-                  "tratamientoDatos",
-                  "noSoyRobot"
-                ],
-                "properties": {
-                  "nombre": {
-                    "type": "string"
-                  },
-                  "apellidos": {
-                    "type": "string"
-                  },
-                  "cedula": {
-                    "type": "string",
-                    "description": "Cédula ecuatoriana válida",
-                    "pattern": "^\\d{10}$"
-                  },
-                  "correo": {
-                    "type": "string",
-                    "format": "email"
-                  },
-                  "telefono": {
-                    "type": "string",
-                    "description": "Celular",
-                    "pattern": "^09\\d{8}$"
-                  },
-                  "agencia": {
-                    "type": "string",
-                    "description": "Una de las agencias del catálogo"
-                  },
-                  "producto": {
-                    "type": "string",
-                    "default": "Ahorro"
-                  },
-                  "productoAhorro": {
-                    "type": "string",
-                    "description": "Uno de los productos del catálogo"
-                  },
-                  "comentarios": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 500
-                  },
-                  "tratamientoDatos": {
-                    "description": "Autorización: `true` o «SI»",
-                    "type": [
-                      "boolean",
-                      "string"
-                    ]
-                  },
-                  "noSoyRobot": {
-                    "const": true
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Solicitud recibida",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Solicitud"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/DatosInvalidos"
-          },
-          "401": {
-            "$ref": "#/components/responses/SinClave"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflicto"
-          }
-        }
-      }
-    },
-    "/solicitudes/{id}": {
-      "get": {
-        "operationId": "consultarSolicitud",
-        "summary": "Estado de una solicitud",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Correcto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Solicitud"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/SinClave"
-          },
-          "404": {
-            "$ref": "#/components/responses/NoEncontrada"
           }
         }
       }
@@ -324,17 +191,18 @@
     "schemas": {
       "Persona": {
         "type": "object",
-        "description": "La cédula se confirma con el correo o el celular.",
+        "description": "La cédula se confirma con la fecha de nacimiento. El correo solo se usa si no se envía la cédula.",
         "properties": {
           "cedula": {
             "type": "string",
             "description": "10 dígitos",
             "pattern": "^\\d{10}$"
           },
-          "correo": {
-            "type": "string"
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
           },
-          "celular": {
+          "correo": {
             "type": "string"
           }
         }
@@ -349,12 +217,11 @@
             "type": "string",
             "enum": [
               "SOCIO",
-              "EN_TRAMITE",
               "SIN_CUENTA_ACTIVA",
               "NO_REGISTRADO",
               "DATOS_NO_COINCIDEN"
             ],
-            "description": "SOCIO: tiene una cuenta activa. EN_TRAMITE: la cuenta está por crear. SIN_CUENTA_ACTIVA: su cuenta está inactiva o cancelada. NO_REGISTRADO: no figura. DATOS_NO_COINCIDEN: la cédula existe, pero el correo y el celular son de otra persona."
+            "description": "SOCIO: tiene una cuenta activa. SIN_CUENTA_ACTIVA: su cuenta está inactiva o cancelada. NO_REGISTRADO: no figura. DATOS_NO_COINCIDEN: la cédula existe, pero falta la fecha de nacimiento o no es la registrada."
           },
           "coincidencia": {
             "type": [
@@ -363,6 +230,18 @@
             ],
             "description": "Dato con el que se confirmó a la persona"
           },
+          "vinculo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "SOCIO",
+              "CLIENTE",
+              null
+            ],
+            "description": "SOCIO: compró certificados de aportación y tiene número de socio. CLIENTE: tiene una cuenta, pero no certificados. Null si no se confirmó la cédula con la fecha de nacimiento."
+          },
           "abiertaEn": {
             "type": [
               "string",
@@ -370,64 +249,14 @@
             ],
             "format": "date",
             "description": "Apertura de la cuenta activa más antigua"
-          }
-        }
-      },
-      "Solicitud": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
           },
-          "estado": {
-            "type": "string"
-          },
-          "nombre": {
-            "type": "string"
-          },
-          "agencia": {
-            "type": "string"
-          },
-          "producto": {
-            "type": "string"
-          },
-          "productoAhorro": {
-            "type": "string"
-          },
-          "creadaEn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "verificacionEn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "aprobarEn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "resueltaEn": {
+          "clienteDesde": {
             "type": [
               "string",
               "null"
             ],
-            "format": "date-time"
-          },
-          "motivo": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "segundosRestantes": {
-            "type": "integer"
-          },
-          "numeroCuenta": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Enmascarado: solo los últimos cuatro dígitos"
+            "format": "date",
+            "description": "Apertura de su primera cuenta, aunque hoy esté inactiva o cancelada. Sirve para saber si ya era cliente."
           }
         }
       },
@@ -462,26 +291,6 @@
       },
       "SinClave": {
         "description": "Cabecera X-Api-Key ausente o incorrecta",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Error"
-            }
-          }
-        }
-      },
-      "Conflicto": {
-        "description": "La persona ya tiene una cuenta o una solicitud",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Error"
-            }
-          }
-        }
-      },
-      "NoEncontrada": {
-        "description": "No existe",
         "content": {
           "application/json": {
             "schema": {

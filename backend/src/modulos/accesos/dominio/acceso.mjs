@@ -118,6 +118,8 @@ export class Usuario {
     cuentaEstado,
     provincia,
     perfilPublico,
+    vinculo,
+    nombreCertificado,
   }) {
     const cuentaVerificada = CuentaCooperativa.estaAprobada(cuentaEstado);
     Object.assign(this, {
@@ -129,6 +131,7 @@ export class Usuario {
       celular,
       creadoEn,
       provincia: provincia ?? null,
+      nombreCertificado: nombreCertificado ?? null,
       // HU-056 / RF-46-1: Privado por defecto.
       perfilPublico: Boolean(perfilPublico),
       cuentaVerificada,
@@ -137,6 +140,8 @@ export class Usuario {
         : cuentaEstado === 'RECHAZADA'
           ? 'RECHAZADO'
           : (cuentaEstado ?? null),
+      // Socio (con certificados de aportación) o cliente de la Cooperativa; null sin cuenta verificada.
+      vinculo: cuentaVerificada ? (vinculo ?? null) : null,
     });
   }
 }

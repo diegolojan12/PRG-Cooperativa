@@ -9,3 +9,6 @@ export function cedulaDePrueba(celular) {
   }
   return base + ((10 - (suma % 10)) % 10);
 }
+
+/** Fecha de nacimiento de las personas de prueba. */
+export const NACIMIENTO = '1995-03-14';

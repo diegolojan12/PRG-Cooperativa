@@ -1,13 +1,13 @@
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { leerCorte } from './csv.mjs';
-import { ErrorCooperativa, validarSolicitud, validarVentanilla } from './formulario.mjs';
+import {
+  codigoAgencia, ErrorCooperativa, nombreAgencia, PRODUCTOS_ANTERIORES, validarVentanilla,
+} from './formulario.mjs';
 
-/** Cortes de prueba con los que nace la base: clientes (creados y por crear) y cuentas activas. */
-export const CORTES = ['clientes-cooperativa.csv', 'cuentas-ahorro-activas.csv'].map(
-  (nombre) => new URL('../datos/' + nombre, import.meta.url),
-);
+/** Corte de prueba con el que nace la base: personas ficticias y sus cuentas de ahorro. */
+export const CORTE = new URL('../datos/cuentas-cooperativa.csv', import.meta.url);
 
 /**
  * Tablas del core simulado. FitCoop no publica las suyas, así que las columnas usan los nombres y
@@ -22,31 +22,35 @@ CREATE TABLE IF NOT EXISTS socio (
   nombres TEXT NOT NULL, apellidos TEXT NOT NULL DEFAULT '', correo TEXT, celular TEXT,
   creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE socio ADD COLUMN IF NOT EXISTS numero_socio INTEGER UNIQUE;
+ALTER TABLE socio ADD COLUMN IF NOT EXISTS fecha_nacimiento DATE;
+COMMENT ON COLUMN socio.numero_socio IS 'Número de socio: lo recibe quien compró certificados de aportación. Vacío: es cliente';
+COMMENT ON COLUMN socio.fecha_nacimiento IS 'FNACIMIENTO en los reportes de FitBank: con la cédula confirma que la persona es la titular';
+CREATE SEQUENCE IF NOT EXISTS numero_socio_seq START 300000;
 CREATE INDEX IF NOT EXISTS socio_correo ON socio (lower(correo));
 CREATE TABLE IF NOT EXISTS deposito (
   numero_cuenta TEXT PRIMARY KEY CHECK (numero_cuenta ~ '^[0-9]{10}$'),
   identificacion TEXT NOT NULL REFERENCES socio (identificacion),
   tipo_cuenta CHAR(1) NOT NULL DEFAULT 'V' CHECK (tipo_cuenta = 'V'),
   tipo_deposito CHAR(2) NOT NULL DEFAULT 'DA' CHECK (tipo_deposito = 'DA'),
-  estado_cuenta SMALLINT CHECK (estado_cuenta IN (1, 2, 3)),
-  oficina TEXT, producto TEXT, producto_ahorro TEXT,
+  estado_cuenta SMALLINT NOT NULL CHECK (estado_cuenta IN (1, 2, 3)),
+  oficina SMALLINT, producto TEXT, producto_ahorro TEXT,
   fecha_apertura DATE,
   origen TEXT NOT NULL DEFAULT 'CORTE' CHECK (origen IN ('CORTE', 'VENTANILLA', 'VIRTUAL')),
   creada_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 COMMENT ON COLUMN deposito.tipo_cuenta IS 'SEPS tabla 3: V = depósitos a la vista';
 COMMENT ON COLUMN deposito.tipo_deposito IS 'SEPS tabla 57: DA = depósitos de ahorro';
-COMMENT ON COLUMN deposito.estado_cuenta IS 'SEPS tabla 58: 1 activa, 2 inactiva, 3 cancelada. Vacío: en trámite, aún no abierta';
+COMMENT ON COLUMN deposito.oficina IS 'Código de la sucursal (CSUCURSAL en los reportes de FitBank); su nombre está en el catálogo';
+COMMENT ON COLUMN deposito.estado_cuenta IS 'SEPS tabla 58: 1 activa, 2 inactiva, 3 cancelada';
 CREATE INDEX IF NOT EXISTS deposito_identificacion ON deposito (identificacion);
-CREATE TABLE IF NOT EXISTS solicitud (
-  id TEXT PRIMARY KEY,
-  estado TEXT NOT NULL CHECK (estado IN ('RECIBIDA', 'EN_VERIFICACION', 'APROBADA', 'RECHAZADA')),
-  datos JSONB NOT NULL, numero_cuenta TEXT, motivo TEXT,
-  creada_en TIMESTAMPTZ NOT NULL, verificacion_en TIMESTAMPTZ NOT NULL, aprobar_en TIMESTAMPTZ NOT NULL,
-  resuelta_en TIMESTAMPTZ
-);
-CREATE UNIQUE INDEX IF NOT EXISTS solicitud_abierta ON solicitud ((datos->>'cedula'))
-  WHERE estado IN ('RECIBIDA', 'EN_VERIFICACION');
+-- La primera versión simulaba cuentas «por crear» (sin estado). En la agencia la cuenta queda abierta en
+-- el momento y el reporte de la Cooperativa no tiene ese estado: se quitan, con quien solo tenía esa.
+DELETE FROM deposito WHERE estado_cuenta IS NULL;
+DELETE FROM socio s WHERE NOT EXISTS (SELECT 1 FROM deposito d WHERE d.identificacion = s.identificacion);
+ALTER TABLE deposito ALTER COLUMN estado_cuenta SET NOT NULL;
+-- La apertura en línea se quitó: la primera cuenta solo se abre en la agencia.
+DROP TABLE IF EXISTS solicitud;
 CREATE TABLE IF NOT EXISTS consulta (
   id SERIAL PRIMARY KEY, fecha TIMESTAMPTZ NOT NULL, operacion TEXT NOT NULL,
   personas INTEGER NOT NULL, socios INTEGER NOT NULL
@@ -78,9 +82,6 @@ END $$;`;
 
 /** Fecha calendario de Ecuador continental (UTC−5). */
 const diaEcuador = (fecha) => new Date(fecha.getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
-/** SEPS tabla 58. */
-const ACTIVA = 1;
-const iso = (v) => (v ? new Date(v).toISOString() : null);
 
 /**
  * Base de datos SIMULADA del core financiero de la Cooperativa (FitCoop). Vive en su propio esquema de PostgreSQL y solo la abre
@@ -89,13 +90,12 @@ const iso = (v) => (v ? new Date(v).toISOString() : null);
 export class BaseCooperativa {
   /**
    * @param {string} url  conexión a PostgreSQL
-   * @param {{ esquema?: string, esperaMs?: number, reloj?: () => Date }} [opciones]
-   *   esperaMs: tiempo hasta aprobar una solicitud virtual
+   * @param {{ esquema?: string, reloj?: () => Date }} [opciones]
    */
-  constructor(url, { esquema = 'cooperativa', esperaMs = 60_000, reloj = () => new Date() } = {}) {
+  constructor(url, { esquema = 'cooperativa', reloj = () => new Date() } = {}) {
     if (!/^[a-z_][a-z0-9_]{0,62}$/.test(esquema) || esquema === 'public')
       throw new Error('El esquema de la Cooperativa debe ser propio (minúsculas, números y guion bajo).');
-    Object.assign(this, { esquema, esperaMs, reloj });
+    Object.assign(this, { esquema, reloj });
     this.pool = new pg.Pool({ connectionString: url, max: 5, options: '-c search_path=' + esquema });
   }
   async filas(sql, valores = [], cliente = this.pool) {
@@ -119,36 +119,64 @@ export class BaseCooperativa {
     return this.pool.end();
   }
 
-  /** Crea las tablas y agrega las filas de los CSV que aún no estén (no pisa lo ya registrado). */
-  async iniciar(cortes = CORTES) {
-    const registros = [];
-    for (const corte of cortes) registros.push(...leerCorte(await readFile(corte, 'utf8')));
+  /** Crea las tablas y agrega las filas del CSV que aún no estén (no pisa lo ya registrado). */
+  async iniciar(corte = CORTE) {
+    const registros = leerCorte(await readFile(corte, 'utf8'));
     await this.transaccion(async (c) => {
       await c.query('SELECT pg_advisory_xact_lock(15274100)');
       await c.query('CREATE SCHEMA IF NOT EXISTS ' + this.esquema);
       await c.query(MIGRACION);
+      await this.oficinaComoCodigo(c);
       await c.query(TABLAS);
       for (const r of registros) {
         await c.query(
-          'INSERT INTO socio (identificacion,nombres,apellidos,correo,celular) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',
-          [r.cedula, r.nombre, r.apellidos ?? '', r.correo, r.telefono],
+          'INSERT INTO socio (identificacion,nombres,apellidos,correo,celular,numero_socio,fecha_nacimiento) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING',
+          [r.cedula, r.nombre, r.apellidos ?? '', r.correo, r.telefono, r.numeroSocio ? Number(r.numeroSocio) : null, r.nacimiento],
         );
-        // El corte de clientes no trae número: solo se crea si la persona aún no tiene cuenta.
+        // Una base creada antes no tenía la fecha de nacimiento: se completa.
+        await c.query('UPDATE socio SET fecha_nacimiento=$2 WHERE identificacion=$1 AND fecha_nacimiento IS NULL', [r.cedula, r.nacimiento]);
+        // Tres filas no traen número de cuenta: solo se crea si la persona aún no tiene cuenta.
         if (!r.numero && (await this.filas('SELECT 1 FROM deposito WHERE identificacion=$1', [r.cedula], c)).length) continue;
         await c.query(
           `INSERT INTO deposito (numero_cuenta,identificacion,oficina,producto,producto_ahorro,estado_cuenta,fecha_apertura)
            VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`,
-          [r.numero ?? (await this.numeroLibre(c)), r.cedula, r.agencia, r.producto, r.productoAhorro,
-            r.activa ? ACTIVA : null, r.fecha],
+          [r.numero ?? (await this.numeroLibre(c)), r.cedula, codigoAgencia(r.agencia), r.producto, r.productoAhorro,
+            r.estado, r.fecha],
         );
       }
+      await this.productosReales(registros, c);
     });
     return registros.length;
   }
-  /** Borra la base simulada y la vuelve a cargar desde los CSV. */
-  async reiniciar(cortes = CORTES) {
+  /** La primera versión guardaba el nombre de la agencia; FitBank guarda el código de la sucursal. */
+  async oficinaComoCodigo(c) {
+    const [col] = await this.filas(
+      `SELECT data_type FROM information_schema.columns WHERE table_schema=$1 AND table_name='deposito' AND column_name='oficina'`,
+      [this.esquema], c,
+    );
+    if (col?.data_type !== 'text') return;
+    const nombres = (await this.filas('SELECT DISTINCT oficina FROM deposito WHERE oficina IS NOT NULL', [], c)).map((f) => f.oficina);
+    const casos = nombres.map((n) => `WHEN '${n.replaceAll("'", "''")}' THEN ${codigoAgencia(n) ?? 'NULL'}`).join(' ');
+    await c.query(`ALTER TABLE deposito ALTER COLUMN oficina TYPE SMALLINT USING (${casos ? `CASE oficina ${casos} END` : 'NULL'})`);
+  }
+  /**
+   * La primera versión no tenía número de socio y usaba 4 productos inventados: completa el número desde
+   * el CSV y pasa cada cuenta a su producto real (el de socio o el de cliente, según el número).
+   */
+  async productosReales(registros, c) {
+    for (const r of registros.filter((x) => x.numeroSocio))
+      await c.query('UPDATE socio SET numero_socio=$2 WHERE identificacion=$1 AND numero_socio IS NULL', [r.cedula, Number(r.numeroSocio)]);
+    for (const [anterior, [deSocio, deCliente]] of Object.entries(PRODUCTOS_ANTERIORES))
+      await c.query(
+        `UPDATE deposito d SET producto_ahorro = CASE WHEN s.numero_socio IS NULL THEN $3 ELSE $2 END
+           FROM socio s WHERE s.identificacion = d.identificacion AND d.producto_ahorro = $1`,
+        [anterior, deSocio, deCliente],
+      );
+  }
+  /** Borra la base simulada y la vuelve a cargar desde el CSV. */
+  async reiniciar(corte = CORTE) {
     await this.pool.query('DROP SCHEMA IF EXISTS ' + this.esquema + ' CASCADE');
-    return this.iniciar(cortes);
+    return this.iniciar(corte);
   }
   async numeroLibre(c) {
     for (;;) {
@@ -161,38 +189,45 @@ export class BaseCooperativa {
   /**
    * Responde el estado de cada persona, en el mismo orden, sin devolver datos personales.
    *   SOCIO               tiene una cuenta activa
-   *   EN_TRAMITE          está registrada pero su cuenta aún no se activa
    *   SIN_CUENTA_ACTIVA   tuvo una cuenta, hoy inactiva o cancelada
    *   NO_REGISTRADO       no aparece
-   *   DATOS_NO_COINCIDEN  la cédula existe, pero ni el correo ni el celular son los registrados
-   * `coincidencia` dice cómo se la encontró: CEDULA (confirmada con correo o celular) o CORREO.
-   * @param {{ cedula?: string, correo?: string, celular?: string }[]} personas
+   *   DATOS_NO_COINCIDEN  la cédula existe, pero falta su fecha de nacimiento o no es la registrada
+   * `coincidencia` dice cómo se la encontró: CEDULA (confirmada con la fecha de nacimiento) o CORREO, que
+   * solo se busca si no llega la cédula. No se comparan correo ni celular: las personas los cambian.
+   * `vinculo`: SOCIO si compró certificados de aportación (tiene número de socio) o CLIENTE si no; solo
+   * cuando la cédula está confirmada, porque el vínculo no se cuenta a otra persona.
+   * `abiertaEn`: primera cuenta hoy activa. `clienteDesde`: primera cuenta que tuvo, aunque hoy esté
+   * inactiva o cancelada; así se sabe si ya era cliente.
+   * @param {{ cedula?: string, fechaNacimiento?: string, correo?: string }[]} personas
    */
   async verificar(personas, operacion) {
     const cedulas = personas.map((p) => p.cedula).filter(Boolean);
     const correos = personas.map((p) => p.correo?.toLowerCase()).filter(Boolean);
     const filas = await this.filas(
-      `SELECT s.identificacion, lower(s.correo) AS correo, s.celular,
-              coalesce(bool_or(d.estado_cuenta=1), false) AS activa, bool_or(d.estado_cuenta IS NULL) AS "enTramite",
-              to_char(min(d.fecha_apertura) FILTER (WHERE d.estado_cuenta=1),'YYYY-MM-DD') AS abierta
+      `SELECT s.identificacion, lower(s.correo) AS correo, to_char(s.fecha_nacimiento,'YYYY-MM-DD') AS nacimiento, s.numero_socio IS NOT NULL AS "esSocio",
+              coalesce(bool_or(d.estado_cuenta=1), false) AS activa,
+              to_char(min(d.fecha_apertura) FILTER (WHERE d.estado_cuenta=1),'YYYY-MM-DD') AS abierta,
+              to_char(min(d.fecha_apertura),'YYYY-MM-DD') AS desde
          FROM socio s JOIN deposito d USING (identificacion)
-        WHERE s.identificacion = ANY($1) OR lower(s.correo) = ANY($2) GROUP BY s.identificacion`,
+        WHERE s.identificacion = ANY($1) OR lower(s.correo) = ANY($2) GROUP BY s.identificacion, s.numero_socio`,
       [cedulas, correos],
     );
     const porCedula = new Map(filas.map((f) => [f.identificacion, f]));
     const porCorreo = new Map(filas.filter((f) => f.correo).map((f) => [f.correo, f]));
     const respuesta = (f, coincidencia) => ({
-      estado: f.activa ? 'SOCIO' : f.enTramite ? 'EN_TRAMITE' : 'SIN_CUENTA_ACTIVA', coincidencia, abiertaEn: f.activa ? f.abierta : null,
+      estado: f.activa ? 'SOCIO' : 'SIN_CUENTA_ACTIVA', coincidencia,
+      vinculo: coincidencia === 'CEDULA' ? (f.esSocio ? 'SOCIO' : 'CLIENTE') : null,
+      abiertaEn: f.activa ? f.abierta : null, clienteDesde: f.desde ?? null,
     });
+    const sinDatos = (estado) => ({ estado, coincidencia: null, vinculo: null, abiertaEn: null, clienteDesde: null });
     const resultados = personas.map((p) => {
-      const correo = p.correo?.toLowerCase();
-      const propio = p.cedula ? porCedula.get(p.cedula) : null;
-      if (propio) {
-        if ((correo && propio.correo === correo) || (p.celular && propio.celular === p.celular)) return respuesta(propio, 'CEDULA');
-        return { estado: 'DATOS_NO_COINCIDEN', coincidencia: null, abiertaEn: null };
+      if (p.cedula) {
+        const propio = porCedula.get(p.cedula);
+        if (!propio) return sinDatos('NO_REGISTRADO');
+        return propio.nacimiento && propio.nacimiento === p.fechaNacimiento ? respuesta(propio, 'CEDULA') : sinDatos('DATOS_NO_COINCIDEN');
       }
-      const otro = correo ? porCorreo.get(correo) : null;
-      return otro ? respuesta(otro, 'CORREO') : { estado: 'NO_REGISTRADO', coincidencia: null, abiertaEn: null };
+      const otro = porCorreo.get(p.correo?.toLowerCase());
+      return otro ? respuesta(otro, 'CORREO') : sinDatos('NO_REGISTRADO');
     });
     // Registro de uso: cuántas personas, nunca quiénes.
     await this.pool.query('INSERT INTO consulta (fecha,operacion,personas,socios) VALUES ($1,$2,$3,$4)', [
@@ -205,18 +240,14 @@ export class BaseCooperativa {
   async crearCuenta(f, origen, c) {
     // Dos aperturas simultáneas de la misma persona se atienden una por una.
     await c.query('SELECT pg_advisory_xact_lock(15274101, hashtext($1))', [f.cedula]);
-    const previas = await this.filas('SELECT estado_cuenta FROM deposito WHERE identificacion=$1', [f.cedula], c);
-    if (previas.length)
-      throw new ErrorCooperativa(
-        previas.some((d) => d.estado_cuenta === null)
-          ? 'Esta persona ya tiene una cuenta en trámite. Actívala desde la lista.'
-          : 'Esta persona ya tiene una cuenta en la Cooperativa.',
-        409, { cedula: 'Esta cédula ya está registrada.' },
-      );
+    if ((await this.filas('SELECT 1 FROM deposito WHERE identificacion=$1', [f.cedula], c)).length)
+      throw new ErrorCooperativa('Esta persona ya tiene una cuenta en la Cooperativa.', 409, { cedula: 'Esta cédula ya está registrada.' });
     await c.query(
-      `INSERT INTO socio (identificacion,nombres,apellidos,correo,celular) VALUES ($1,$2,$3,$4,$5)
-       ON CONFLICT (identificacion) DO UPDATE SET nombres=$2,apellidos=$3,correo=$4,celular=$5`,
-      [f.cedula, f.nombre, f.apellidos, f.correo, f.telefono],
+      `INSERT INTO socio (identificacion,nombres,apellidos,correo,celular,numero_socio,fecha_nacimiento)
+       VALUES ($1,$2,$3,$4,$5,CASE WHEN $6 THEN nextval('numero_socio_seq') END,$7)
+       ON CONFLICT (identificacion) DO UPDATE SET nombres=$2,apellidos=$3,correo=$4,celular=$5,fecha_nacimiento=$7,
+         numero_socio=coalesce(socio.numero_socio, EXCLUDED.numero_socio)`,
+      [f.cedula, f.nombre, f.apellidos, f.correo, f.telefono, Boolean(f.haceSocio), f.fechaNacimiento],
     );
     const numero = await this.numeroLibre(c);
     await c.query(
@@ -232,86 +263,33 @@ export class BaseCooperativa {
     const numero = await this.transaccion((c) => this.crearCuenta(f, 'VENTANILLA', c));
     return { numero, nombre: f.nombre + ' ' + f.apellidos };
   }
-  /** Activa una cuenta que estaba "por crear" (En trámite). */
-  async activar(numero) {
+  /**
+   * Un cliente compra sus certificados de aportación en la agencia y pasa a ser socio: recibe su número.
+   * @returns {{ numeroSocio: number, nombre: string }}
+   */
+  async hacerSocio(cedula) {
     const [fila] = await this.filas(
-      `UPDATE deposito SET estado_cuenta=1, fecha_apertura=$2 WHERE numero_cuenta=$1 AND estado_cuenta IS NULL RETURNING numero_cuenta AS numero`,
-      [String(numero), diaEcuador(this.reloj())],
-    );
-    if (!fila) throw new ErrorCooperativa('Esa cuenta no existe o ya está activa.', 404);
-    return { numero: fila.numero };
-  }
-
-  /** Formulario virtual (solo demostración): se aprueba solo al vencer el tiempo de espera. */
-  async solicitar(datos) {
-    const f = validarSolicitud(datos);
-    await this.procesarSolicitudes();
-    if ((await this.filas('SELECT 1 FROM deposito WHERE identificacion=$1', [f.cedula])).length)
-      throw new ErrorCooperativa('Ya tienes una cuenta en la Cooperativa.', 409, { cedula: 'Esta cédula ya está registrada en la Cooperativa.' });
-    const ahora = this.reloj();
-    const despues = (ms) => new Date(ahora.getTime() + ms);
-    const [fila] = await this.filas(
-      `INSERT INTO solicitud (id,estado,datos,creada_en,verificacion_en,aprobar_en) VALUES ($1,'RECIBIDA',$2,$3,$4,$5)
-       ON CONFLICT DO NOTHING RETURNING *`,
-      [randomBytes(12).toString('hex'), f, ahora, despues(Math.round(this.esperaMs / 3)), despues(this.esperaMs)],
+      `UPDATE socio SET numero_socio=coalesce(numero_socio, nextval('numero_socio_seq'))
+        WHERE identificacion=$1 AND EXISTS (SELECT 1 FROM deposito d WHERE d.identificacion=socio.identificacion AND d.estado_cuenta=1)
+        RETURNING numero_socio AS "numeroSocio", nombres || ' ' || apellidos AS nombre`,
+      [String(cedula ?? '')],
     );
     if (!fila)
-      throw new ErrorCooperativa('Ya hay una solicitud de apertura en curso con esta cédula.', 409, {
-        cedula: 'Espera la respuesta de tu solicitud anterior.',
+      throw new ErrorCooperativa('Solo quien tiene una cuenta activa puede comprar certificados de aportación.', 404, {
+        cedula: 'No hay una cuenta activa con esta cédula.',
       });
-    return this.vistaSolicitud(fila);
+    return fila;
   }
-  async consultarSolicitud(id) {
-    await this.procesarSolicitudes();
-    const [fila] = await this.filas('SELECT * FROM solicitud WHERE id=$1', [String(id)]);
-    if (!fila) throw new ErrorCooperativa('No encontramos esa solicitud de apertura.', 404);
-    return this.vistaSolicitud(fila);
-  }
-  async procesarSolicitudes() {
-    const ahora = this.reloj();
-    await this.pool.query(`UPDATE solicitud SET estado='EN_VERIFICACION' WHERE estado='RECIBIDA' AND verificacion_en<=$1`, [ahora]);
-    const listas = await this.filas(`SELECT id FROM solicitud WHERE estado='EN_VERIFICACION' AND aprobar_en<=$1`, [ahora]);
-    for (const { id } of listas)
-      await this.transaccion(async (c) => {
-        const [s] = await this.filas(`SELECT * FROM solicitud WHERE id=$1 AND estado='EN_VERIFICACION' FOR UPDATE`, [id], c);
-        if (!s) return;
-        let numero = null;
-        let motivo = null;
-        try {
-          numero = await this.crearCuenta(s.datos, 'VIRTUAL', c);
-        } catch (error) {
-          if (!(error instanceof ErrorCooperativa)) throw error;
-          motivo = error.message;
-        }
-        await c.query('UPDATE solicitud SET estado=$2,numero_cuenta=$3,motivo=$4,resuelta_en=$5 WHERE id=$1', [
-          id, numero ? 'APROBADA' : 'RECHAZADA', numero, motivo, ahora,
-        ]);
-      });
-  }
-  /** Vista de una solicitud: sin cédula, correo ni teléfono. */
-  vistaSolicitud(s) {
-    const final = s.estado === 'APROBADA' || s.estado === 'RECHAZADA';
-    return {
-      id: s.id, estado: s.estado, nombre: s.datos.nombre.split(' ')[0], agencia: s.datos.agencia,
-      producto: s.datos.producto, productoAhorro: s.datos.productoAhorro,
-      creadaEn: iso(s.creada_en), verificacionEn: iso(s.verificacion_en), aprobarEn: iso(s.aprobar_en),
-      resueltaEn: iso(s.resuelta_en), motivo: s.motivo,
-      segundosRestantes: final ? 0 : Math.max(0, Math.ceil((+s.aprobar_en - this.reloj()) / 1000)),
-      numeroCuenta: s.numero_cuenta ? '••••' + s.numero_cuenta.slice(-4) : null,
-    };
-  }
-
   /** Datos de la pantalla de ventanilla (solo la ve el personal, en el equipo de la Cooperativa). */
   async resumenVentanilla() {
-    await this.procesarSolicitudes();
     const [totales] = await this.filas(
-      `SELECT count(*) FILTER (WHERE estado_cuenta=1)::int AS activas, count(*) FILTER (WHERE estado_cuenta IS NULL)::int AS "enTramite" FROM deposito`,
+      `SELECT count(*) FILTER (WHERE estado_cuenta=1)::int AS activas FROM deposito`,
     );
-    const columnas = `d.numero_cuenta AS numero, s.nombres || ' ' || s.apellidos AS nombre, s.identificacion AS cedula, s.correo, d.oficina AS agencia, d.origen`;
+    const columnas = `d.numero_cuenta AS numero, s.nombres || ' ' || s.apellidos AS nombre, s.identificacion AS cedula, s.correo, d.oficina AS agencia, d.origen, s.numero_socio AS "numeroSocio"`;
+    const conNombre = (lista) => lista.map((c) => ({ ...c, agencia: nombreAgencia(c.agencia) }));
     return {
       ...totales,
-      porCrear: await this.filas(`SELECT ${columnas} FROM deposito d JOIN socio s USING (identificacion) WHERE d.estado_cuenta IS NULL ORDER BY d.creada_en, d.numero_cuenta`),
-      recientes: await this.filas(`SELECT ${columnas} FROM deposito d JOIN socio s USING (identificacion) WHERE d.origen<>'CORTE' ORDER BY d.creada_en DESC LIMIT 8`),
+      recientes: conNombre(await this.filas(`SELECT ${columnas} FROM deposito d JOIN socio s USING (identificacion) WHERE d.origen<>'CORTE' ORDER BY d.creada_en DESC LIMIT 8`)),
       consultas: await this.filas('SELECT fecha,operacion,personas,socios FROM consulta ORDER BY id DESC LIMIT 8'),
     };
   }

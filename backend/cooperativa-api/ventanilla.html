@@ -16,6 +16,7 @@
   section { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 20px; min-width: 0; }
   .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
   label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+  label.casilla { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-weight: 500; }
   input, select { font: inherit; font-weight: 400; padding: 9px 10px; border: 1px solid #8796aa; border-radius: 6px; background: #fff; width: 100%; }
   input[aria-invalid="true"] { border-color: #b3261e; }
   small { color: #b3261e; font-weight: 400; min-height: 1em; }
@@ -40,6 +41,7 @@
     <form id="alta" novalidate>
       <div class="campos">
         <label>Cédula<input name="cedula" inputmode="numeric" maxlength="10"><small data-error="cedula"></small></label>
+        <label>Fecha de nacimiento<input name="fechaNacimiento" type="date"><small data-error="fechaNacimiento"></small></label>
         <label>Nombres<input name="nombre" maxlength="60"><small data-error="nombre"></small></label>
         <label>Apellidos<input name="apellidos" maxlength="60"><small data-error="apellidos"></small></label>
         <label>Correo<input name="correo" type="email" maxlength="120"><small data-error="correo"></small></label>
@@ -47,17 +49,14 @@
         <label>Agencia<select name="agencia"></select><small data-error="agencia"></small></label>
         <label>Producto<select name="productoAhorro"></select><small data-error="productoAhorro"></small></label>
       </div>
+      <label class="casilla"><input type="checkbox" name="haceSocio" value="sí" checked> Compra sus certificados de aportación y queda como socio (si no, es cliente)</label>
       <button>Abrir cuenta</button>
       <p id="mensaje" role="status"></p>
     </form>
   </section>
-  <section aria-labelledby="t2">
-    <h2 id="t2">Cuentas por crear</h2>
-    <div class="tabla"><table><thead><tr><th>Persona</th><th>Cédula</th><th>Correo</th><th>Agencia</th><th></th></tr></thead><tbody id="porCrear"></tbody></table></div>
-  </section>
   <section aria-labelledby="t3">
     <h2 id="t3">Cuentas abiertas en la demostración</h2>
-    <div class="tabla"><table><thead><tr><th>Número</th><th>Persona</th><th>Cédula</th><th>Agencia</th><th>Origen</th></tr></thead><tbody id="recientes"></tbody></table></div>
+    <div class="tabla"><table><thead><tr><th>Número</th><th>Persona</th><th>Cédula</th><th>Agencia</th><th>Origen</th><th>Vínculo</th></tr></thead><tbody id="recientes"></tbody></table></div>
   </section>
   <section aria-labelledby="t4">
     <h2 id="t4">Últimas consultas recibidas de SUMA</h2>

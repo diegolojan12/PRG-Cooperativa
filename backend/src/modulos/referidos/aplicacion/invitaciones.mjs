@@ -20,38 +20,38 @@ export function crearInvitaciones({
     return { puntos: Number((await parametros(['puntosReferido'], tx)).puntosReferido) || 0, campania: null };
   }
   /** Correo que invita a abrir la cuenta de ahorro en una agencia, con los beneficios de SUMA. */
-  async function enviarEnlaceApertura({ persona, socio }, tx) {
+  async function enviarCorreoApertura({ persona, socio }, tx) {
     if (!persona?.correo) return;
-    const beneficios = await beneficiosReferido(socio?.provincia, tx);
+    const beneficios = await beneficiosReferido(socio.provincia, tx);
     const nombre = new Referido({ nombre: persona.nombre || 'Hola' }).nombreDePila;
-    const invitador = socio?.nombre ? new Referido({ nombre: socio.nombre }).nombreDePila : null;
+    const invitador = new Referido({ nombre: socio.nombre }).nombreDePila;
     await guardarCorreo({
       to: persona.correo,
       subject: 'Abre tu cuenta de ahorro en la Cooperativa y activa tus beneficios',
       text: [
         'Hola ' + nombre + ',',
         '',
-        (invitador ? invitador + ' te invitó a SUMA. ' : 'Ya tienes tu perfil en SUMA. ') +
+        invitador + ' te invitó a SUMA. ' +
           'El último paso es abrir tu cuenta de ahorro en la Cooperativa Padre Julián Lorente.',
-        'La cuenta se abre en persona: acércate a cualquier agencia con tu cédula y da este mismo correo (' + persona.correo + ') o el celular que registraste en SUMA.',
+        'La cuenta se abre en persona: acércate a cualquier agencia con tu cédula, la misma que registraste en SUMA.',
         ...(urlInfoApertura ? ['Requisitos y agencias: ' + urlInfoApertura] : []),
         '',
         'Beneficios al abrir tu cuenta:',
         beneficios.puntos > 0
           ? '- Recibes ' + beneficios.puntos + ' puntos de bienvenida en SUMA' + (beneficios.campania ? ' (campaña ' + beneficios.campania + ').' : '.')
           : '- Acumulas puntos en SUMA por tu participación.',
-        invitador ? '- ' + invitador + ' también gana puntos por invitarte.' : '- Puedes invitar a tus conocidos y ganar puntos.',
+        '- ' + invitador + ' también gana puntos por invitarte.',
         '- Canjeas tus puntos por beneficios de la Cooperativa.',
         '',
         'Consultamos a la Cooperativa varias veces al día: así reconocemos tu cuenta sola y tu invitación queda como exitosa, sin trámites extra.',
       ].join('\n'),
     }, {}, tx);
   }
-  /** Un referido no puede ser cliente de la Cooperativa. Si la base no responde, se deja continuar. */
+  /** Un referido no puede ser ni haber sido cliente de la Cooperativa. Si la base no responde, se deja continuar. */
   async function exigirNoCliente(persona, campo, mensajeCampo) {
     const consulta = await baseClientes.buscar(persona).catch(() => ({ disponible: false }));
     if (consulta.disponible && consulta.cliente)
-      fail('Esta persona ya tiene una cuenta en la Cooperativa. Solo se puede referir a personas nuevas.', 409, {
+      fail('Esta persona ya tiene o tuvo una cuenta en la Cooperativa. Solo se puede referir a personas nuevas.', 409, {
         [campo]: mensajeCampo,
       });
   }
@@ -75,5 +75,5 @@ export function crearInvitaciones({
     await notificar(socio.id, 'Nuevo referido asociado', new Referido({ nombre: persona.nombre }).nombreDePila + ' se registró con tu código.', tx);
   }
 
-  return { enviarEnlaceApertura, exigirNoCliente, generarCodigo, asociarAlRegistrarse };
+  return { enviarCorreoApertura, exigirNoCliente, generarCodigo, asociarAlRegistrarse };
 }
