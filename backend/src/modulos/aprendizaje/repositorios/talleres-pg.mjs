@@ -1,4 +1,6 @@
 /** Talleres e inscripciones (HU-041 a HU-043), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioTalleres} */
 export function crearTalleresPg(db) {
   const columnas = (t) => [t.titulo, t.descripcion, t.fecha, t.duracionMin, t.lugar, t.enlace, t.cupos, t.modalidad, t.facilitador, JSON.stringify(t.agenda), t.portada];
   return {

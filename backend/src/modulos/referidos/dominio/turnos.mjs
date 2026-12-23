@@ -19,6 +19,6 @@ export class TurnosVerificacion {
     return this.cercanos(ahora).findLast((t) => t <= ahora);
   }
   proximo(ahora = new Date()) {
-    return this.cercanos(ahora).find((t) => t > ahora);
+    return /** @type {Date} siempre hay uno: la lista llega hasta mañana */ (this.cercanos(ahora).find((t) => t > ahora));
   }
 }

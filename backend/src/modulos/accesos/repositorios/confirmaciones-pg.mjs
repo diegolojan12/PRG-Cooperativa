@@ -1,4 +1,6 @@
 /** Códigos para confirmar el correo al registrarse y al cambiarlo (HU-055), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioConfirmaciones} */
 export function crearConfirmacionesPg(db) {
   return {
     crear: ({ usuarioId, token, tokenExpira, huella, vence }, tx) =>

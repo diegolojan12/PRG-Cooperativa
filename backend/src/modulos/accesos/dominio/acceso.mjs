@@ -22,17 +22,17 @@ const comoLista = (valor) =>
  */
 export class Rol {
   constructor(fila) {
-    Object.assign(this, {
-      clave: fila.clave,
-      nombre: fila.nombre,
-      descripcion: fila.descripcion ?? '',
-      sistema: Boolean(fila.sistema),
-      requiereSegundoFactor: Boolean(fila.requiereSegundoFactor),
-      alcanceGlobal: Boolean(fila.alcanceGlobal),
-      interfaz: fila.interfaz,
-      disponibles: comoLista(fila.disponibles),
-      obligatorios: comoLista(fila.obligatorios),
-    });
+    this.clave = fila.clave;
+    this.nombre = fila.nombre;
+    this.descripcion = fila.descripcion ?? '';
+    this.sistema = Boolean(fila.sistema);
+    this.requiereSegundoFactor = Boolean(fila.requiereSegundoFactor);
+    this.alcanceGlobal = Boolean(fila.alcanceGlobal);
+    this.interfaz = fila.interfaz;
+    /** @type {string[]} */
+    this.disponibles = comoLista(fila.disponibles);
+    /** @type {string[]} */
+    this.obligatorios = comoLista(fila.obligatorios);
   }
 
   /** Valida los datos de un rol nuevo; nunca puede ser de alcance global (no escala privilegios). */
@@ -84,7 +84,12 @@ export class Rol {
 /** Módulo funcional del catálogo (HU-002). ambito ADMIN = solo roles de alcance global. */
 export class Modulo {
   constructor({ id, etiqueta, grupo, icono, ambito, disponible }) {
-    Object.assign(this, { id, etiqueta, grupo, icono, ambito, disponible: Boolean(disponible) });
+    this.id = id;
+    this.etiqueta = etiqueta;
+    this.grupo = grupo;
+    this.icono = icono;
+    this.ambito = ambito;
+    this.disponible = Boolean(disponible);
   }
   get esDeAdministracion() {
     return this.ambito === 'ADMIN';
@@ -99,7 +104,9 @@ export class Sesion {
     return new Date(ahora + Sesion.INACTIVIDAD_MS).toISOString();
   }
   constructor(huella, usuarioId, expira) {
-    Object.assign(this, { huella, usuarioId, expira });
+    this.huella = huella;
+    this.usuarioId = usuarioId;
+    this.expira = expira;
   }
   estaVigente(ahora = new Date()) {
     return new Date(this.expira) > ahora;
@@ -122,27 +129,25 @@ export class Usuario {
     nombreCertificado,
   }) {
     const cuentaVerificada = CuentaCooperativa.estaAprobada(cuentaEstado);
-    Object.assign(this, {
-      id,
-      nombre,
-      correo,
-      rol,
-      activo: Boolean(activo),
-      celular,
-      creadoEn,
-      provincia: provincia ?? null,
-      nombreCertificado: nombreCertificado ?? null,
-      // HU-056 / RF-46-1: Privado por defecto.
-      perfilPublico: Boolean(perfilPublico),
-      cuentaVerificada,
-      cuentaEstado: cuentaVerificada
-        ? 'APROBADO'
-        : cuentaEstado === 'RECHAZADA'
-          ? 'RECHAZADO'
-          : (cuentaEstado ?? null),
-      // Socio (con certificados de aportación) o cliente de la Cooperativa; null sin cuenta verificada.
-      vinculo: cuentaVerificada ? (vinculo ?? null) : null,
-    });
+    this.id = id;
+    this.nombre = nombre;
+    this.correo = correo;
+    this.rol = rol;
+    this.activo = Boolean(activo);
+    this.celular = celular;
+    this.creadoEn = creadoEn;
+    this.provincia = provincia ?? null;
+    this.nombreCertificado = nombreCertificado ?? null;
+    // HU-056 / RF-46-1: Privado por defecto.
+    this.perfilPublico = Boolean(perfilPublico);
+    this.cuentaVerificada = cuentaVerificada;
+    this.cuentaEstado = cuentaVerificada
+      ? 'APROBADO'
+      : cuentaEstado === 'RECHAZADA'
+        ? 'RECHAZADO'
+        : (cuentaEstado ?? null);
+    // Socio (con certificados de aportación) o cliente de la Cooperativa; null sin cuenta verificada.
+    this.vinculo = cuentaVerificada ? (vinculo ?? null) : null;
   }
 }
 
@@ -157,7 +162,9 @@ export class CodigoVerificacion {
     return randomBytes(32).toString('hex');
   }
   constructor(huella, expira, usado = false) {
-    Object.assign(this, { huella, expira, usado });
+    this.huella = huella;
+    this.expira = expira;
+    this.usado = usado;
   }
   esValido(valor, ahora = new Date(), firmar = CodigoVerificacion.huella) {
     const esperado = Buffer.from(this.huella, 'hex');
@@ -181,7 +188,9 @@ export class CuentaCooperativa {
       throw errorDeDominio('Revisa los datos de la cuenta.', 400, {
         cuenta: 'Elige el tipo de cuenta e ingresa exactamente 10 dígitos.',
       });
-    Object.assign(this, { numeroCuenta, tipoCuenta, estado });
+    this.numeroCuenta = numeroCuenta;
+    this.tipoCuenta = tipoCuenta;
+    this.estado = estado;
   }
   static estaAprobada(estado) {
     return estado === 'APROBADA' || estado === 'APROBADO';
@@ -221,7 +230,9 @@ export class AvisoPrivacidad {
     );
   }
   constructor(version, terminos, privacidad) {
-    Object.assign(this, { version, terminos, privacidad });
+    this.version = version;
+    this.terminos = terminos;
+    this.privacidad = privacidad;
   }
 }
 

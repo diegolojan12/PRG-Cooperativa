@@ -10,7 +10,7 @@ API REST de SUMA en Node.js 24 sobre PostgreSQL.
 | `src/app.module.ts` | Módulo raíz de Nest (observabilidad opcional con NestJS Observe). |
 | `src/api.mjs` | Arma la aplicación: crea cada módulo y le entrega lo que necesita. No tiene rutas ni consultas. |
 | `src/modulos/<módulo>/` | Un área: accesos, referidos, puntos, aprendizaje, comunidad, administración y sistema. Cada tabla es de un solo módulo. |
-| `src/modulos/<módulo>/` | Los siete son hexagonales (ADR-14): `dominio/` (reglas), `aplicacion/` (casos de uso y `puertos.mjs`), `rutas/` (HTTP), `repositorios/` (SQL) y `modulo.mjs`, que los conecta y define qué pueden usar los demás. `arquitectura.test.mjs` vigila que cada capa importe solo lo permitido. |
+| `src/modulos/<módulo>/` | Los siete son hexagonales (ADR-14): `dominio/` (reglas), `aplicacion/` (casos de uso y `puertos.mts`, con las interfaces que cumplen los repositorios), `rutas/` (HTTP), `repositorios/` (SQL) y `modulo.mjs`, que los conecta y define qué pueden usar los demás. `arquitectura.test.mjs` vigila que cada capa importe solo lo permitido. |
 | `src/modulos/<módulo>/dominio/` | Reglas de negocio (Rol, Usuario, Referido…), sin framework, base de datos ni red. |
 | `src/comun/` | Lo que usan todos: entrada HTTP, validación de campos, bitácora, avisos, cifrado y fechas. |
 | `src/database.mjs` | Acceso a PostgreSQL con SQL parametrizado (`pg`), cifrado de datos personales y aplicación de migraciones. |
@@ -32,6 +32,7 @@ npm run db:replica -- corte.csv REF-001   # carga un corte de la réplica instit
 npm run cooperativa:api        # API simulada de la Cooperativa en http://localhost:4100
 npm run cooperativa:reiniciar  # la vuelve a cargar desde los CSV
 npm test              # pruebas de la API y de correo
+npm run tipos         # repositorios y casos de uso respetan los puertos
 npm run lint
 ```
 

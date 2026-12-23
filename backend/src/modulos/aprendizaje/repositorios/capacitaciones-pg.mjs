@@ -1,6 +1,7 @@
 /** Capacitaciones por módulos, inscripciones, intentos y certificados (HU-039, HU-040), en PostgreSQL. */
 const SIGUIENTE = (tabla) => `(SELECT COALESCE(MAX(orden),0)+1 FROM "${tabla}" WHERE "capacitacionId"=$1)`;
 
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioCapacitaciones} */
 export function crearCapacitacionesPg(db) {
   const datos = (c) => [c.titulo, c.descripcion, c.tema, c.duracionMin, c.puntajeMinimo, c.aleatorio, c.mostrarRespuestas, c.nivel, c.portada,
     JSON.stringify(c.aprendizajes), JSON.stringify(c.requisitos)];

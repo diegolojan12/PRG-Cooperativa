@@ -68,6 +68,9 @@ void test('HU-072 / RF-55: corrección en el servidor y puntos proporcionales', 
     s.situaciones.length,
   );
 
+  // Un tipo que no existe da error: no se corrige con las reglas de otro juego.
+  for (const tipo of ['OTRO', undefined, 'toString']) assert.throws(() => Juego.corregir(tipo, s, buenas), /tipo de juego/);
+
   assert.equal(Juego.puntos(4, 8, 30), 15);
   assert.equal(Juego.puntos(0, 0, 30), 0);
 });

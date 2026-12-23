@@ -49,7 +49,7 @@ export function crearInvitaciones({
   }
   /** Un referido no puede ser ni haber sido cliente de la Cooperativa. Si la base no responde, se deja continuar. */
   async function exigirNoCliente(persona, campo, mensajeCampo) {
-    const consulta = await baseClientes.buscar(persona).catch(() => ({ disponible: false }));
+    const consulta = await baseClientes.buscar(persona).catch(/** @returns {import('./puertos.mjs').RespuestaClientes} */ () => ({ disponible: false }));
     if (consulta.disponible && consulta.cliente)
       fail('Esta persona ya tiene o tuvo una cuenta en la Cooperativa. Solo se puede referir a personas nuevas.', 409, {
         [campo]: mensajeCampo,

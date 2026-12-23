@@ -21,21 +21,20 @@ export class Campania {
   });
 
   constructor(fila) {
-    Object.assign(this, {
-      id: fila.id,
-      titulo: fila.titulo,
-      descripcion: fila.descripcion ?? '',
-      inicio: fila.inicio,
-      fin: fila.fin,
-      provincias: Array.isArray(fila.provincias) ? fila.provincias : JSON.parse(fila.provincias || '[]'),
-      puntosSocio: Number(fila.puntosSocio),
-      puntosReferido: Number(fila.puntosReferido),
-      estado: fila.estado ?? 'BORRADOR',
-      creadoEn: fila.creadoEn,
-      actualizadoEn: fila.actualizadoEn,
-      activadaEn: fila.activadaEn ?? null,
-      finalizadaEn: fila.finalizadaEn ?? null,
-    });
+    this.id = fila.id;
+    this.titulo = fila.titulo;
+    this.descripcion = fila.descripcion ?? '';
+    this.inicio = fila.inicio;
+    this.fin = fila.fin;
+    /** @type {string[]} */
+    this.provincias = Array.isArray(fila.provincias) ? fila.provincias : JSON.parse(fila.provincias || '[]');
+    this.puntosSocio = Number(fila.puntosSocio);
+    this.puntosReferido = Number(fila.puntosReferido);
+    this.estado = fila.estado ?? 'BORRADOR';
+    this.creadoEn = fila.creadoEn;
+    this.actualizadoEn = fila.actualizadoEn;
+    this.activadaEn = fila.activadaEn ?? null;
+    this.finalizadaEn = fila.finalizadaEn ?? null;
   }
 
   /** Valida los datos de alta o edición. `texto` limpia y rechaza HTML (RNF-12). */

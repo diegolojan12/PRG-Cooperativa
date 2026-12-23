@@ -4,6 +4,7 @@
  */
 const POR_ID = 'SELECT * FROM "Usuario" WHERE id=$1';
 
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioCuentas} */
 export function crearCuentasPg(db) {
   return {
     async porId(id, tx, { bloquear = false } = {}) {

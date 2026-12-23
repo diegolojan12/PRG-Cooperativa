@@ -65,7 +65,7 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-051 | EPI-15 | 5 | UR-38 | RF-31, RF-31-1, RF-31-3, RF-31-4 | CU-30, CU-30.1 a CU-30.4 | [Spec](sprint-5/03-bienestar/especificacion.md) |
 | HU-052 | EPI-15 | 3 | UR-51 | RF-46 | CU-03.2 (misma funcionalidad que HU-056) | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-053 | EPI-15 | 5 | UR-45 | RF-41 | CU-14, CU-14.1, CU-14.2 | [Backlog](backlog.md) |
-| HU-054 | EPI-16 | 5 | UR-49 | RF-43, RF-45 | CU-15, CU-15.1, CU-15.2 | [Spec](sprint-5/06-reportes/especificacion.md) |
+| HU-054 | EPI-16 | 5 | UR-49 | RF-43 (pendiente), RF-45 | CU-15, CU-15.1, CU-15.2 | [Spec](sprint-5/06-reportes/especificacion.md) |
 | HU-055 | EPI-20 | 3 (duplicada de HU-023) | UR-06 | RF-03 | CU-03 (histórico; véase HU-023) | [sprint-3/03-configuracion-perfil](sprint-3/03-configuracion-perfil/especificacion.md) |
 | HU-056 | EPI-20 | 3 | UR-51 | RF-46 | CU-03.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |
 | HU-057 | EPI-20 | 3 | UR-52 | RF-47 | CU-19.2 | [sprint-3/07-privacidad-y-acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md) |

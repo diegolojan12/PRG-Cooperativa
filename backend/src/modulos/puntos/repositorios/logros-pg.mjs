@@ -1,4 +1,6 @@
 /** Niveles, insignias y retos en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioLogros} */
 export function crearLogrosPg(db) {
   const existe = async (tabla) => (await db.query(`SELECT 1 FROM "${tabla}" LIMIT 1`)).length > 0;
   const primera = async (consulta) => (await consulta)[0];
@@ -13,7 +15,7 @@ export function crearLogrosPg(db) {
 
     hayInsignias: () => existe('Insignia'),
     insignias: () =>
-      db.query('SELECT i.*, (SELECT COUNT(*) FROM "InsigniaUsuario" x WHERE x."insigniaId"=i.id) AS otorgadas FROM "Insignia" i ORDER BY i.id'),
+      db.query('SELECT i.*, (SELECT COUNT(*) FROM "InsigniaUsuario" x WHERE x."insigniaId"=i.id)::int AS otorgadas FROM "Insignia" i ORDER BY i.id'),
     insigniasDe: (usuarioId) =>
       db.query(
         `SELECT i.id,i.nombre,i.descripcion,i.icono,x.fecha FROM "InsigniaUsuario" x JOIN "Insignia" i ON i.id=x."insigniaId"
@@ -41,7 +43,7 @@ export function crearLogrosPg(db) {
     },
 
     retos: () =>
-      db.query('SELECT r.*, (SELECT COUNT(*) FROM "RetoCumplido" c WHERE c."retoId"=r.id) AS cumplidos FROM "Reto" r ORDER BY r.estado, r.fin DESC'),
+      db.query('SELECT r.*, (SELECT COUNT(*) FROM "RetoCumplido" c WHERE c."retoId"=r.id)::int AS cumplidos FROM "Reto" r ORDER BY r.estado, r.fin DESC'),
     retosActivos: () => db.query(`SELECT * FROM "Reto" WHERE estado='ACTIVO'`),
     /** Retos en curso ese día, con la fecha en que la persona lo cumplió (o null). */
     retosEnCurso: (usuarioId, dia) =>

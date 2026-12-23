@@ -10,6 +10,15 @@ import { CAPACITACION_CREDITO, CAPACITACION_ECONOMIA_CIRCULAR, CAPACITACION_PRES
 const MIGRACIONES = ['sprint1', 'sprint1-auditoria', 'sprint1-dominio', 'sprint1-roles', 'sprint2', 'sprint2-correcciones', 'sprint2-perfil', 'sprint3', 'sprint4-referidos', 'sprint4-gamificacion', 'sprint4-modulos', 'sprint5-juegos', 'sprint5-ia', 'sprint5-cedula', 'sprint5-recompensas', 'sprint5-comunidad', 'sprint5-correos', 'sprint5-avisos', 'sprint5-api-v1', 'sprint5-contratos', 'sprint5-vinculo', 'sprint5-productos', 'sprint5-identidad'];
 
 export class Database {
+  static #instancia = null;
+  /**
+   * Singleton: la única conexión del proceso. Cada `new Database()` abre su propio grupo de hasta 10
+   * conexiones, así que la API y el worker piden esta. Solo la usan los puntos de arranque; los módulos
+   * reciben la base como parámetro y las pruebas crean la suya, aislada, con el constructor.
+   */
+  static instancia() {
+    return (Database.#instancia ??= new Database());
+  }
   /**
    * SUMA trabaja únicamente con PostgreSQL.
    * @param url postgresql://usuario:clave@host:5432/base
@@ -458,6 +467,7 @@ export class Database {
     }
   }
   async close() {
+    if (Database.#instancia === this) Database.#instancia = null;
     await this.pool.end();
   }
 }

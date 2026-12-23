@@ -6,6 +6,7 @@
 const CUENTA_APROBADA = `('APROBADO','APROBADA')`;
 const PARTICIPANTE = `rol IN (SELECT clave FROM "Rol" WHERE interfaz='COMUNIDAD' AND NOT "alcanceGlobal")`;
 
+/** @returns {import('../aplicacion/puertos.mjs').Personas} */
 export function crearPersonasPg(db) {
   const una = async (donde, valores, tx, bloquear = false) =>
     (await db.query(`SELECT * FROM "Usuario" WHERE ${donde}` + (bloquear ? ' FOR UPDATE' : ''), valores, tx))[0];

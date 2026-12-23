@@ -2,7 +2,8 @@ import { errorDeDominio } from '../../../comun/dominio/errores.mjs';
 
 export class ParametroGlobal {
   constructor(nombre, valor) {
-    Object.assign(this, { nombre, valor });
+    this.nombre = nombre;
+    this.valor = valor;
   }
   actualizar(valor) {
     const nuevo =

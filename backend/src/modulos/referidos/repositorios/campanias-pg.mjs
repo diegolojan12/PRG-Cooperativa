@@ -1,6 +1,7 @@
 /** Campañas de referidos en PostgreSQL. */
 import { Campania } from '../dominio/campanias.mjs';
 
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioCampanias} */
 export function crearCampaniasPg(db) {
   return {
     async listar(estado, limite, salto) {

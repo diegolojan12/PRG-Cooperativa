@@ -1,6 +1,6 @@
 # Plan técnico · Indicadores y reportes
 
-Especificación: [`especificacion.md`](especificacion.md) · Estado: Implementado (2026-12-15); escrito a partir de lo construido el 2026-12-18
+Especificación: [`especificacion.md`](especificacion.md) · Estado: En curso. Lo construido (2026-12-15) se describe en las secciones 1 a 8; lo pendiente, en la 9
 
 ## 1. Chequeo contra la constitución
 
@@ -52,3 +52,11 @@ Cada exportación queda registrada con su autor.
 | Decisión | Motivo |
 | --- | --- |
 | Cada módulo aporta sus cifras por un puerto | Administración no consulta tablas ajenas |
+
+## 9. Pendiente: reporte de referidos y PDF (CA-05 a CA-08)
+
+- **Pantalla:** «Reportes» deja de abrir el tablero y pasa a tener la suya, con fechas, campaña, vista previa y los botones Descargar PDF y Descargar CSV.
+- **API:** `GET /api/v1/reportes/referidos` con `desde`, `hasta`, `campania` y `formato`; los mismos filtros de fecha y formato en `/indicadores/exportar`.
+- **Patrón:** Factory Method. `Reporte` reúne los pasos comunes (validar el rango, reunir los datos, generar el archivo y registrar la descarga); `ReportePDF` y `ReporteCSV` deciden qué exportador se crea. Se justifica porque hay dos formatos (ADR-16 en `docs/ARQUITECTURA.md`).
+- **PDF:** el dibujo del certificado cubre una sola página; las tablas necesitan varias, con encabezado y número de página.
+- **Módulos:** Referidos entrega el detalle por su contrato de reportes; Administración no consulta sus tablas.

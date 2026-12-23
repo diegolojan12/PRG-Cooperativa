@@ -7,6 +7,7 @@ import { ESTADOS_ABIERTOS, ESTADOS_REFERIDO } from '../dominio/referidos.mjs';
 const CLAVE = 'COALESCE("correoIndice",correo)';
 const CON_SOCIO = 'FROM "Referido" r JOIN pub_persona u ON u.id=r."socioId"';
 
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioReferidos} */
 export function crearReferidosPg(db, { cifrar, correoIndice, claveCorreo }) {
   /** Traduce el filtro a SQL. `nombreDePila`: solo se busca por el primer nombre (RF-39-1). */
   function condiciones(f) {

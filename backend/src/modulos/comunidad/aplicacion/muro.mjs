@@ -31,8 +31,8 @@ const vista = (p) => ({
 
 /** Busca contenido no eliminado; `activo` exige además que no esté en revisión. Lo comparte la moderación. */
 export function crearLectura(muro) {
-  const leer = async (tipo, id, tx, opciones = undefined) => (await muro.porId(tipo, id, tx, opciones)) ?? fail(NO_EXISTE[tipo], 404);
-  async function activo(tipo, id, tx, opciones = undefined) {
+  const leer = async (tipo, id, tx, opciones = {}) => (await muro.porId(tipo, id, tx, opciones)) ?? fail(NO_EXISTE[tipo], 404);
+  async function activo(tipo, id, tx, opciones = {}) {
     const fila = await leer(tipo, id, tx, opciones);
     if (fila.estado !== 'ACTIVA') fail('Este contenido está en revisión.', 409);
     if (tipo === 'comentario') await activo('publicacion', fila.publicacionId, tx);
@@ -56,6 +56,7 @@ export function crearMuro({ muro, moderar, transaccion, registrar, imagenPropia,
   const exigirAutor = (fila, usuario) => {
     if (fila.autorId !== usuario.id) fail('Solo su autor puede hacer este cambio.', 403);
   };
+  /** @param {import('./puertos.mjs').Publicacion|null} [previa] la publicación que se edita */
   async function contenido(actor, entrada, previa = null) {
     const texto = await moderar(actor, 'publicacion', entrada.texto);
     const imagenId = entrada.imagenId ?? null;

@@ -82,7 +82,7 @@ export function crearCuenta({ cuentas, sesion, unicidad, transaccion, registrar,
       const cedula = cedulaDe(pedido.cedula);
       const nacimiento = fechaNacimientoDe(pedido.fechaNacimiento);
       await transaccion(async (tx) => {
-        const actual = await cuentas.porId(usuario.id, tx, { bloquear: true });
+        const actual = (await cuentas.porId(usuario.id, tx, { bloquear: true })) ?? fail('No se encontró el usuario.', 404);
         const mismaCedula = actual.cedula === cedula;
         if (mismaCedula && actual.fechaNacimiento === nacimiento) return; // nada nuevo: no gasta un intento
         const dia = hoyEcuador();

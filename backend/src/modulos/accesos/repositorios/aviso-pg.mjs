@@ -1,4 +1,6 @@
 /** Versiones del aviso de privacidad y términos, y su aceptación (RF-47), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioAviso} */
 export function crearAvisoPg(db) {
   return {
     async vigente(tx) {

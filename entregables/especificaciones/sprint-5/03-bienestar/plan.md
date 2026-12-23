@@ -40,7 +40,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Propuesto (
 | Capa | Archivo | Contenido |
 | ---- | ------- | --------- |
 | Dominio | `dominio/contenido.mjs` | `ContenidoBienestar.validar()`, categorías y vigencia |
-| Aplicación | `aplicacion/bienestar.mjs`, `aplicacion/puertos.mjs` | Casos de uso y contratos |
+| Aplicación | `aplicacion/bienestar.mjs`, `aplicacion/puertos.mts` | Casos de uso y contratos |
 | Entrada | `rutas/bienestar.mjs` | HTTP |
 | Salida | `repositorios/contenidos-pg.mjs` | PostgreSQL |
 | Composición | `modulo.mjs` | Une las piezas; `api.mjs` lo registra |

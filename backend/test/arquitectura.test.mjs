@@ -39,6 +39,11 @@ void test('api.mjs solo arma los módulos: no tiene rutas ni consultas', () => {
   assert.doesNotMatch(codigo, /\broute\('|\.query\(|\b(SELECT|INSERT|UPDATE|DELETE)\b/);
 });
 
+void test('una sola conexión por proceso: solo el arranque pide la base compartida (Singleton)', () => {
+  assert.deepEqual(archivos.filter((a) => /new Database\(/.test(a.codigo)).map((a) => a.nombre), ['database.mjs']);
+  assert.deepEqual(archivos.filter((a) => /Database\.instancia\(/.test(a.codigo)).map((a) => a.nombre).toSorted(), ['api.mjs', 'worker.mjs']);
+});
+
 /* ---------- Contratos de datos: cada tabla es de un solo módulo ---------- */
 // Bitácora, avisos y parámetros: cada módulo escribe los suyos y Sistema o Administración los muestran.
 const COMUNES = new Set(['Actividad', 'Notificacion', 'Configuracion']);
@@ -82,6 +87,21 @@ void test('en los módulos hexagonales las dependencias apuntan hacia el dominio
     importaciones((a) => hexagonales.includes(a) && capa(a.nombre) === 'aplicacion', (i) => /^(modulos|comun)\//.test(i) || i === 'node:crypto'),
     [],
   );
+});
+
+void test('cada repositorio cumple un puerto declarado y los casos de uso no mencionan los repositorios', () => {
+  // Aquí cuentan también los comentarios: un tipo tomado del repositorio ataría el caso de uso a PostgreSQL.
+  const crudo = (nombre) => readFileSync(join(SRC, nombre), 'utf8');
+  const deCapa = (cual) => readdirSync(SRC, { recursive: true }).map((f) => String(f).replaceAll('\\', '/'))
+    .filter((f) => capa(f) === cual && /\.m[jt]s$/.test(f));
+  assert.deepEqual(deCapa('aplicacion').filter((f) => /repositorios\//.test(crudo(f))), []);
+  const repositorios = deCapa('repositorios');
+  assert.equal(repositorios.length, 30);
+  const sinPuerto = repositorios.filter((f) => {
+    const puerto = /@returns \{import\('\.\.\/aplicacion\/puertos\.mjs'\)\.(\w+)\} \*\/\s+export (?:function|const) crear/.exec(crudo(f))?.[1];
+    return !puerto || !crudo(f.replace(/repositorios\/.+/, 'aplicacion/puertos.mts')).includes(`export interface ${puerto} {`);
+  });
+  assert.deepEqual(sinPuerto, []);
 });
 
 void test('en la web, las pantallas y componentes piden los datos a su archivo *.api.ts (MVVM)', () => {

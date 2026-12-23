@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "checkJs": true,
+    "noImplicitAny": false,
+    "noEmit": true,
+    "incremental": false,
+    "declaration": false
+  },
+  "include": ["src/modulos/*/aplicacion/*", "src/modulos/*/repositorios/*", "test/puertos.test.mjs"]
+}

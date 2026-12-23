@@ -27,14 +27,14 @@ const PROCESO_MS = 60_000; // revisión de reintentos vencidos; el intervalo rea
 const HORA_MS = 3_600_000;
 
 /**
- * @param {Database} [database]  base de datos; por defecto, la de DATABASE_URL
+ * @param {Database} [database]  base de datos; por defecto, la única del proceso (DATABASE_URL)
  * @param {{ fuente?: { consultar: Function }, cooperativa?: import('./infraestructura/cooperativa-api.mjs').CooperativaApi, baseClientes?: import('./infraestructura/base-clientes.mjs').BaseClientes, programar?: boolean, avisos?: { latidoMs?: number, reintentoMs?: number } }} [opciones]
  *   fuente: fuente institucional (RNF-24), por defecto la réplica autorizada;
  *   cooperativa: cliente de la API de la Cooperativa; baseClientes lo sustituye solo para consultar socios;
  *   programar: ejecuta los reintentos automáticos cada minuto (falso en pruebas)
  */
 export async function createApi(database = undefined, { fuente = undefined, cooperativa = crearCooperativaApi(), baseClientes = cooperativa, programar = process.env.NODE_ENV !== 'test', avisos = {} } = {}) {
-  const db = database || new Database();
+  const db = database || Database.instancia();
   await db.init();
   const demo = process.env.SEED_DEMO === 'true' && process.env.NODE_ENV !== 'production';
 

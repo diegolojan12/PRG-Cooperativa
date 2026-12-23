@@ -1,4 +1,6 @@
 /** Productos de la Cooperativa, solicitudes de contacto y marcas aliadas, en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioAsesoria} */
 export function crearAsesoriaPg(db) {
   const donde = `WHERE ($1::text IS NULL OR s.estado=$1) AND ($2::text IS NULL OR s.producto=$2)`;
   return {

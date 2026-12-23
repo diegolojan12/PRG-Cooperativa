@@ -41,13 +41,11 @@ export class MovimientoPuntos {
     if (!Number.isSafeInteger(cantidad) || cantidad < 0 || cantidad > 10000)
       throw errorDeDominio('El parámetro de puntos no es válido.', 409);
     const clave = actividad.toLowerCase() + ':' + eventoId + ':' + usuarioId;
-    Object.assign(this, {
-      clave,
-      usuarioId,
-      actividad,
-      cantidad,
-      fecha,
-      referidoId: actividad === 'REFERIDO' ? eventoId : null,
-    });
+    this.clave = clave;
+    this.usuarioId = usuarioId;
+    this.actividad = actividad;
+    this.cantidad = cantidad;
+    this.fecha = fecha;
+    this.referidoId = actividad === 'REFERIDO' ? eventoId : null;
   }
 }

@@ -23,7 +23,7 @@ const limiteAsociacion = () => new Date(Date.now() - ASOCIACION_DIAS * 86_400_00
 export function crearReferidos({
   referidos, personas, validacion, transaccion, registrar, notificar, generarCodigo, exigirNoCliente, participa, esParticipante,
 }) {
-  const buscar = async (id, tx, opciones = undefined) => (await referidos.porId(id, tx, opciones)) ?? fail('No se encontró el referido.', 404);
+  const buscar = async (id, tx, opciones = {}) => (await referidos.porId(id, tx, opciones)) ?? fail('No se encontró el referido.', 404);
   const exigirCuentaAprobada = (socio) => {
     if (!CuentaCooperativa.estaAprobada(socio?.cuentaEstado))
       fail('El socio referidor debe tener una cuenta aprobada.', 409, { socioId: 'Selecciona un socio con cuenta verificada.' });
@@ -100,7 +100,7 @@ export function crearReferidos({
       if (entrada.socioId != null) {
         const dueno = await personas.porId(Number(entrada.socioId) || 0);
         exigirCuentaAprobada(dueno?.activo ? dueno : null);
-        socioId = dueno.id;
+        socioId = Number(entrada.socioId);
       }
       if (p.correo === actor.usuario.correo)
         fail('Usa los datos de otra persona. No puedes referirte a ti mismo.', 400, { correo: 'Escribe el correo de la persona que quieres referir.' });
@@ -184,7 +184,7 @@ export function crearReferidos({
       if (!esParticipante(actor.usuario.rolInfo))
         fail('Las invitaciones son para socios y clientes.', 403, { codigoReferido: 'Tu tipo de cuenta no participa en referidos.' });
       const { id, socio } = await transaccion(async (tx) => {
-        const persona = await personas.porId(actor.usuario.id, tx, { bloquear: true });
+        const persona = (await personas.porId(actor.usuario.id, tx, { bloquear: true })) ?? fail('No se encontró el usuario.', 404);
         const quienInvita = await personas.participantePorCodigo(codigo, tx);
         if (!quienInvita || !CuentaCooperativa.estaAprobada(quienInvita.cuentaEstado))
           fail('El código no pertenece a un socio con una cuenta aprobada.', 400, { codigoReferido: 'Revisa el enlace que recibiste.' });

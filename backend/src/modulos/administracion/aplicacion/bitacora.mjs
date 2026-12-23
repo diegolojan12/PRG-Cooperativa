@@ -7,12 +7,13 @@ const POR_PAGINA = 50; // RF-42-2
 /** @param {{ bitacora: import('./puertos.mjs').RepositorioBitacora }} puertos */
 export function crearBitacora({ bitacora }) {
   return {
-    /** @param pedido { desde?, hasta?, usuarioId? ('sistema' o un id), accion? } tal como llegan del filtro */
+    /** @param {{ desde?: string, hasta?: string, usuarioId?: string, accion?: string }} pedido lo que llega del filtro; usuarioId es 'sistema' o un id */
     async buscar(pedido, pagina) {
       const desde = fecha(pedido.desde, 'desde');
       const hasta = fecha(pedido.hasta, 'hasta');
       if (desde && hasta && desde > hasta)
         fail('La fecha inicial debe ser anterior o igual a la final.', 400, { hasta: 'Selecciona una fecha igual o posterior al inicio.' });
+      /** @type {import('./puertos.mjs').FiltroBitacora} */
       const filtros = { desde: desde && inicioDelDia(desde), hasta: hasta && finDelDia(hasta) };
       // RF-42-1: las validaciones automáticas se filtran por origen Sistema.
       if (pedido.usuarioId === 'sistema') filtros.sistema = true;

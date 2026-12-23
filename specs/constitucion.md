@@ -58,7 +58,7 @@ Producto: plataforma de referidos y fidelización de la Cooperativa de Ahorro y 
 
 1. Stack: Angular (PWA) · Node.js + Express sobre NestJS · PostgreSQL 14+ como único motor. Sin Docker.
 2. El frontend se organiza en `core/`, `shared/`, `layout/` y `features/`, con carga diferida (`loadComponent`) y guards.
-3. El backend es un monolito modular con **arquitectura hexagonal** (2026-12-17). Cada módulo de `backend/src/modulos/` tiene `dominio/` (reglas, sin base, red ni archivos), `aplicacion/` (casos de uso y `puertos.mjs`), `rutas/` (entrada HTTP), `repositorios/` (salida a PostgreSQL) y `modulo.mjs`, que los une; `api.mjs` solo arma los módulos. `backend/test/arquitectura.test.mjs` comprueba que las dependencias vayan hacia el dominio. Sistema no tiene `dominio/` porque no guarda reglas propias.
+3. El backend es un monolito modular con **arquitectura hexagonal** (2026-12-17). Cada módulo de `backend/src/modulos/` tiene `dominio/` (reglas, sin base, red ni archivos), `aplicacion/` (casos de uso y `puertos.mts`, con las interfaces que cumplen los repositorios), `rutas/` (entrada HTTP), `repositorios/` (salida a PostgreSQL) y `modulo.mjs`, que los une; `api.mjs` solo arma los módulos. `backend/test/arquitectura.test.mjs` comprueba que las dependencias vayan hacia el dominio. Sistema no tiene `dominio/` porque no guarda reglas propias.
 4. Los cambios de esquema son migraciones SQL por sprint (`backend/migraciones/sprintN*.sql`), idempotentes,
    aplicadas una sola vez por `Database.init()` o `npm run db:init`.
 5. No se agrega ninguna dependencia sin justificarla en el `plan.md`.

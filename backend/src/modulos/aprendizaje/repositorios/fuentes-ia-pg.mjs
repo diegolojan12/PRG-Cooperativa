@@ -1,4 +1,6 @@
 /** Archivos que el gestor sube como fuente de la IA. Se guardan solo 24 horas. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioFuentesIA} */
 export function crearFuentesIAPg(db) {
   return {
     olvidarAnteriores: (fecha) => db.query(`DELETE FROM "FuenteIA" WHERE "creadoEn" < $1`, [fecha]),

@@ -63,9 +63,9 @@ export function crearSesiones({ sesiones, roles, cuentas, transaccion, registrar
     /** La persona dueña del token, con sus permisos. Cada uso alarga la sesión (RNF-06: 15 min de inactividad). */
     async autenticar(token, modulo, renovar = true) {
       if (!token) fail('Inicia sesión para continuar.', 401);
-      const user = await sesiones.usuarioDe(huella(token), now());
-      if (!user || !user.activo || !user.correoVerificado) fail('Tu sesión terminó. Vuelve a ingresar.', 401);
-      await conPermisos(user);
+      const duena = await sesiones.usuarioDe(huella(token), now());
+      if (!duena || !duena.activo || !duena.correoVerificado) fail('Tu sesión terminó. Vuelve a ingresar.', 401);
+      const user = await conPermisos(duena);
       if (modulo && !user.modulos.includes(modulo)) fail('No tienes permiso para acceder a este módulo.', 403);
       if (renovar) await sesiones.renovar(huella(token), Sesion.vencimiento(), now());
       return user;

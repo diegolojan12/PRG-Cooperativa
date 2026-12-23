@@ -5,6 +5,7 @@
 import { randomBytes } from 'node:crypto';
 import { errorDeDominio } from '../../../comun/dominio/errores.mjs';
 
+/** @type {(mensaje: string, campos?: object, estado?: number) => never} */
 const fallo = (mensaje, campos, estado = 400) => {
   throw errorDeDominio(mensaje, estado, campos);
 };
@@ -248,11 +249,11 @@ export class Taller {
     };
   }
   static puedeAnular(fecha, ahora = new Date()) {
-    return new Date(fecha) - ahora > this.ANULAR_HORAS * 3_600_000;
+    return +new Date(fecha) - +ahora > this.ANULAR_HORAS * 3_600_000;
   }
   static puedeMarcarAsistencia(fecha, ahora = new Date()) {
     const inicio = new Date(fecha);
-    return ahora >= inicio && ahora - inicio <= this.ASISTENCIA_HORAS * 3_600_000;
+    return ahora >= inicio && +ahora - +inicio <= this.ASISTENCIA_HORAS * 3_600_000;
   }
 }
 

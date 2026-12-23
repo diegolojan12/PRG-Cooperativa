@@ -10,6 +10,8 @@ const POR_PAGINA = 20;
  *   registrar: import('./puertos.mjs').Registrar, auditar: import('./puertos.mjs').Auditar }} puertos
  */
 export function crearCampanias({ campanias, transaccion, registrar, auditar }) {
+  /** @returns {import('./puertos.mjs').DatosCampania} datos ya revisados: `validar` falla si falta alguno */
+  const validar = (entrada) => /** @type {any} */ (Campania.validar(entrada, text));
   const reservar = async (id, tx) => (await campanias.reservar(id, tx)) ?? fail('No se encontró la campaña.', 404);
   /** RF-13-7: ninguna otra campaña Activa comparte provincia en fechas superpuestas. */
   async function exigirSinSuperposicion(campania, tx) {
@@ -28,7 +30,7 @@ export function crearCampanias({ campanias, transaccion, registrar, auditar }) {
     },
     /** Se crea en Borrador; la superposición se revisa al activarla (RF-13-7). */
     async crear(actor, entrada) {
-      const datos = Campania.validar(entrada, text);
+      const datos = validar(entrada);
       return transaccion(async (tx) => {
         const creada = await campanias.crear(datos, actor.usuario.id, now(), tx);
         await registrar(actor, 'Campaña creada', datos.titulo, tx, { objetivoId: creada.id, datos: { nuevo: datos } });
@@ -36,7 +38,7 @@ export function crearCampanias({ campanias, transaccion, registrar, auditar }) {
       });
     },
     async actualizar(actor, id, entrada) {
-      const datos = Campania.validar(entrada, text);
+      const datos = validar(entrada);
       return transaccion(async (tx) => {
         const campania = await reservar(id, tx);
         campania.exigirEditable();

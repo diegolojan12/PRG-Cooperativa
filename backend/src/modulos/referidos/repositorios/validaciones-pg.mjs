@@ -1,4 +1,6 @@
 /** Solicitudes de validación de cuenta y ejecuciones de la verificación con la Cooperativa, en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioValidaciones} */
 export function crearValidacionesPg(db) {
   return {
     /** RF-05: un reintento no crea otra solicitud mientras exista una pendiente. */

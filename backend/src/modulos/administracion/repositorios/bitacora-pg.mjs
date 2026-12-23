@@ -1,6 +1,8 @@
 /** Bitácora de acciones (tabla común "Actividad"), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioBitacora} */
 export function crearBitacoraPg(db) {
-  /** @param f { desde?, hasta?, sistema?, usuarioId?, accion? } */
+  /** @param {import('../aplicacion/puertos.mjs').FiltroBitacora} f */
   const filtrar = (f) => {
     const donde = [];
     const valores = [];

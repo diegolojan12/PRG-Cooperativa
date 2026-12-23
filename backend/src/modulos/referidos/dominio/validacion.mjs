@@ -27,8 +27,15 @@ export const TIPO_CAUSA = Object.freeze({
 });
 
 export class ResultadoValidacion {
+  /**
+   * @param {string} estado
+   * @param {string|null} [tipoCausa]
+   * @param {string|null} [causa]
+   */
   constructor(estado, tipoCausa = null, causa = null) {
-    Object.assign(this, { estado, tipoCausa, causa });
+    this.estado = estado;
+    this.tipoCausa = tipoCausa;
+    this.causa = causa;
     Object.freeze(this);
   }
   static aprobado() {
@@ -40,7 +47,12 @@ export class ResultadoValidacion {
   static rechazado(causa) {
     return new ResultadoValidacion('RECHAZADO', TIPO_CAUSA.INCUMPLIMIENTO, causa);
   }
-  /** Estado de referido distinto de Aprobado/Pendiente (Inicial, En revisión, Exitoso). */
+  /**
+   * Estado de referido distinto de Aprobado/Pendiente (Inicial, En revisión, Exitoso).
+   * @param {string} estado
+   * @param {string|null} [tipoCausa]
+   * @param {string|null} [causa]
+   */
   static referido(estado, tipoCausa = null, causa = null) {
     return new ResultadoValidacion(estado, tipoCausa, causa);
   }
@@ -60,8 +72,8 @@ export class ResultadoValidacion {
  */
 export class ReglaCuentaInstitucional {
   /**
-   * @param solicitud {{ activo, correoVerificado, correoClave, tipoCuenta }}
-   * @param consulta  {{ disponible, vigente, causa?, registro? }} respuesta de FuenteInstitucional
+   * @param {{ activo: boolean, correoVerificado: boolean, correoClave: string, tipoCuenta: string }} solicitud
+   * @param {{ disponible: boolean, vigente?: boolean, causa?: string, registro?: any }|null} consulta respuesta de FuenteInstitucional
    */
   static evaluar(solicitud, consulta) {
     if (!solicitud.activo) return ResultadoValidacion.rechazado('La cuenta de SUMA está dada de baja.');
@@ -102,14 +114,16 @@ export class ReglaCuentaInstitucional {
  */
 export class ReglaReferido {
   /**
-   * @param persona        usuario de SUMA de la persona (o null si aún no se registra)
-   * @param socio          socio referidor
-   * @param consulta       respuesta de BaseClientes.buscar
-   * @param estadoActual   estado guardado del referido (para conservarlo ante fallas técnicas)
-   * @param linkEnviadoEn  fecha en que se envió el correo de apertura (o null)
-   * @param referidoEn     fecha en que la persona fue referida
-   * @param plazoVencido   true si pasó el plazo para abrir la cuenta
-   * @param plazoDias      días de plazo (para el mensaje)
+   * @param {{ persona?: any, socio?: any, consulta: any, estadoActual: string, linkEnviadoEn: string|null, referidoEn?: string|null,
+   *   plazoVencido?: boolean, plazoDias?: number }} datos
+   *   persona:        usuario de SUMA de la persona (o null si aún no se registra)
+   *   socio         : socio referidor
+   *   consulta      : respuesta de BaseClientes.buscar
+   *   estadoActual  : estado guardado del referido (para conservarlo ante fallas técnicas)
+   *   linkEnviadoEn : fecha en que se envió el correo de apertura (o null)
+   *   referidoEn    : fecha en que la persona fue referida
+   *   plazoVencido  : true si pasó el plazo para abrir la cuenta
+   *   plazoDias     : días de plazo (para el mensaje)
    */
   static evaluar({ persona, socio, consulta, estadoActual, linkEnviadoEn, referidoEn = null, plazoVencido = false, plazoDias = 30 }) {
     const { INICIAL, EN_REVISION, EXITOSO } = ESTADOS_REFERIDO;

@@ -5,6 +5,7 @@ const tabla = (tipo) => {
   return TABLAS[tipo];
 };
 
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioMuro} */
 export function crearMuroPg(db) {
   /** Publicaciones con lo que necesita quien las mira: si es suya, si le gustó y si la reportó. */
   const consultar = (donde, valores, { usuarioId, ahora }, resto = '') =>

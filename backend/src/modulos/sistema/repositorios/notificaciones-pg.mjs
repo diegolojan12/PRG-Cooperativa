@@ -1,4 +1,6 @@
 /** Bandeja de avisos de cada persona, en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioNotificaciones} */
 export function crearNotificacionesPg(db) {
   return {
     ultimas: (usuarioId, limite) =>

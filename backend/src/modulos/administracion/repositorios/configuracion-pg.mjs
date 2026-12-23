@@ -1,4 +1,6 @@
 /** Parámetros globales (tabla común "Configuracion"), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioConfiguracion} */
 export function crearConfiguracionPg(db) {
   const comoObjeto = (filas) => Object.fromEntries(filas.map((x) => [x.clave, x.valor]));
   return {

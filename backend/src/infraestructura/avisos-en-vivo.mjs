@@ -41,6 +41,11 @@ export class AvisosEnVivo {
       if (!grupo.size && this.#conexiones.get(usuarioId) === grupo) this.#conexiones.delete(usuarioId);
     };
     res.once('close', quitar);
+    // Un fallo de escritura es de esta conexión: se cierra y las demás siguen recibiendo avisos.
+    res.on('error', (error) => {
+      console.error('Avisos en vivo: falló una conexión.', error.message);
+      quitar();
+    });
     if (res.destroyed) quitar();
     this.#latido ??= setInterval(() => void this.#latir(), this.#latidoMs).unref();
     await (this.#escucha ??= this.#escuchar());
@@ -67,8 +72,13 @@ export class AvisosEnVivo {
     return [...this.#conexiones.values()].flatMap((grupo) => [...grupo]);
   }
 
+  /** Observer: escribe a cada navegador; se salta los que aún no empiezan y los que ya se están cerrando. */
+  #enviar(conexiones, texto) {
+    for (const { res } of conexiones) if (res.headersSent && !res.writableEnded && !res.destroyed) res.write(texto);
+  }
+
   #avisar(conexiones) {
-    for (const { res } of conexiones) if (res.headersSent) res.write('data: nuevo\n\n');
+    this.#enviar(conexiones, 'data: nuevo\n\n');
   }
 
   async #escuchar() {
@@ -109,10 +119,8 @@ export class AvisosEnVivo {
         'SELECT s.token FROM "Sesion" s JOIN "Usuario" u ON u.id=s."usuarioId" WHERE s.token=ANY($1) AND s.expira>$2 AND u.activo',
         [[...new Set(todas.map((c) => c.token))], new Date().toISOString()],
       )).map((fila) => fila.token));
-      for (const { res, token } of todas) {
-        if (!vigentes.has(token)) res.end();
-        else if (res.headersSent) res.write(':\n\n');
-      }
+      for (const { res, token } of todas) if (!vigentes.has(token)) res.end();
+      this.#enviar(todas, ':\n\n');
     } catch (error) {
       console.error('Avisos en vivo:', error.message);
     }

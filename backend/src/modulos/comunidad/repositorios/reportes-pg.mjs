@@ -1,4 +1,6 @@
 /** Contrato de Comunidad para el tablero y las portadas: otros módulos no leen sus tablas. */
+
+/** @returns {import('../aplicacion/puertos.mjs').Reportes} */
 export function crearReportesComunidad(db) {
   const contar = async (sql) => (await db.query(sql))[0].n;
   return {

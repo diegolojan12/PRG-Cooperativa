@@ -1,4 +1,6 @@
 /** Juegos interactivos y sus partidas, en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioJuegos} */
 export function crearJuegosPg(db) {
   return {
     async porId(id, tx) {

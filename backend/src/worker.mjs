@@ -3,7 +3,7 @@ import { crearCorreo } from './infraestructura/correo.mjs';
 import { iniciarWorkerCorreo } from './infraestructura/worker-correo.mjs';
 
 /** Proceso aparte de la API: entrega los correos. Se pueden ejecutar varios a la vez. */
-const db = new Database();
+const db = Database.instancia();
 await db.migrar();
 const correo = crearCorreo();
 const detener = correo.disponible ? await iniciarWorkerCorreo({ db, correo }) : null;

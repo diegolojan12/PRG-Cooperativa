@@ -3,6 +3,7 @@ import { cedulaValida } from './dominio/cedula.mjs';
 import { errorDeDominio } from './dominio/errores.mjs';
 
 export const now = () => new Date().toISOString();
+/** @type {(message: string, status?: number, campos?: object, datos?: object) => never} */
 export const fail = (message, status = 400, campos, datos) => {
   throw errorDeDominio(message, status, campos, datos);
 };
@@ -96,6 +97,7 @@ export const csv = (value) => '"' + String(value ?? '')
   .replace(/^(\s*[=+@-]|[\t\r\n])/, "'$&")
   .replaceAll('"', '""') + '"';
 export const mask = (correo) => correo.replace(/^(.).*(@.*)$/, '$1***$2');
+/** @param {any} [porDefecto] lo que se devuelve si el texto no es JSON */
 export const json = (valor, porDefecto = []) => {
   try {
     return JSON.parse(valor ?? '');

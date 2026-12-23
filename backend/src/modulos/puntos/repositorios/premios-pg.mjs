@@ -1,11 +1,12 @@
 /** Premios, canjes, favoritos y metas en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioPremios} */
 export function crearPremiosPg(db) {
   const primera = async (consulta) => (await consulta)[0];
   return {
     async hayPremios() {
       return (await db.query('SELECT 1 FROM "Premio" LIMIT 1')).length > 0;
     },
-    /** @param opciones.bloquear reserva el premio hasta el final de la transacción */
     premio: (id, tx, { bloquear = false } = {}) =>
       primera(db.query('SELECT * FROM "Premio" WHERE id=$1' + (bloquear ? ' FOR UPDATE' : ''), [id], tx)),
     catalogoCompleto: () =>

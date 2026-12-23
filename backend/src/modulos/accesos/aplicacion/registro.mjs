@@ -60,7 +60,7 @@ export function crearRegistro({
       const cedula = cedulaDe(pedido.cedula);
       await exigirInvitacion(pedido.codigoReferido);
       if (await unicidad.cedulaRegistrada(cedula)) return { estado: 'CON_PERFIL' };
-      const consulta = await baseClientes.buscar({ cedula }).catch(() => ({ disponible: false }));
+      const consulta = await baseClientes.buscar({ cedula }).catch(/** @returns {import('./puertos.mjs').RespuestaClientes} */ () => ({ disponible: false }));
       return { estado: !consulta.disponible ? 'SIN_RESPUESTA' : consulta.cliente ? 'CON_CUENTA' : 'NUEVA' };
     },
 
@@ -94,7 +94,7 @@ export function crearRegistro({
         let socio;
         if (codigo) {
           socio = await personas.participantePorCodigo(codigo.codigo, tx, { bloquear: true });
-          if (!CuentaCooperativa.estaAprobada(socio?.cuentaEstado) || socio.correo === p.correo)
+          if (!CuentaCooperativa.estaAprobada(socio?.cuentaEstado) || socio?.correo === p.correo)
             fail('El código no pertenece a un socio con una cuenta aprobada.', 400, { codigoReferido: 'Revisa el código o continúa sin él.' });
         }
         if (cuenta) await unicidad.validarCuentaDisponible(cuenta.numeroCuenta, tx);

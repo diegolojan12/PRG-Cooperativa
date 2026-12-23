@@ -12,12 +12,14 @@ export function crearTemporadas({ temporadas, movimientos, parametros, auditar }
     const valido = Number.isInteger(meses) && meses >= TemporadaPuntos.MESES_MIN && meses <= TemporadaPuntos.MESES_MAX;
     await temporadas.abrir(TemporadaPuntos.periodo(inicio, valido ? meses : TemporadaPuntos.MESES_DEFECTO), tx);
   }
+  /** Tras abrir o cerrar siempre queda una campaña abierta. */
+  const abierta = async (tx) => /** @type {import('./puertos.mjs').Temporada} */ (await temporadas.abierta(tx));
   async function vigente(tx, ahora = new Date()) {
     const hoy = hoyEcuador(ahora);
-    let t = await temporadas.abierta(tx);
+    let t = await abierta(tx);
     if (!t) {
       await abrir(hoy, tx);
-      t = await temporadas.abierta(tx);
+      t = await abierta(tx);
       await movimientos.asignarTemporada(t.id, tx);
     }
     for (let vueltas = 0; t.fin <= hoy && vueltas < 24; vueltas++) {
@@ -26,7 +28,7 @@ export function crearTemporadas({ temporadas, movimientos, parametros, auditar }
         await auditar('Temporada cerrada', cerrada.nombre + ': los puntos canjeables vuelven a 0', tx, { objetivoId: cerrada.id });
         await abrir(t.fin, tx);
       }
-      t = await temporadas.abierta(tx);
+      t = await abierta(tx);
       if (cerrada) await auditar('Temporada abierta', t.nombre, tx, { objetivoId: t.id });
     }
     return t;

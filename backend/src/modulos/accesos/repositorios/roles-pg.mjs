@@ -1,4 +1,6 @@
 /** Roles, módulos y permisos (HU-001, HU-002), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioRoles} */
 export function crearRolesPg(db) {
   return {
     modulos: (tx) => db.query('SELECT * FROM "Modulo" ORDER BY orden', [], tx),

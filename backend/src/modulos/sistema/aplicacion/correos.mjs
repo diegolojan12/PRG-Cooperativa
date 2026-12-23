@@ -1,6 +1,7 @@
 /** RNF-14: avisa al administrador de los correos que no salieron y permite reenviarlos desde el panel. */
 import { now } from '../../../comun/entrada.mjs';
 
+/** @type {[RegExp, string][]} */
 const CAUSAS = [
   [/^(EAUTH|535|534|530)$/, 'el servidor de correo rechazó la cuenta con la que SUMA envía'],
   [/^(ECONN|ESOCKET|ETIMEDOUT|EDNS|ENOTFOUND)/, 'no hubo conexión con el servidor de correo'],

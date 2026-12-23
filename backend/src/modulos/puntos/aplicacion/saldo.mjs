@@ -41,6 +41,11 @@ export function crearSaldo({ movimientos, logros, notificar, acreditacion, tempo
   /**
    * Acredita una actividad confirmada (dentro de su transacción) y recalcula nivel, insignias y retos.
    * La clave del movimiento evita duplicados (RNF-20).
+   * @param {string} actividad
+   * @param {number} eventoId
+   * @param {number} usuarioId
+   * @param {import('./puertos.mjs').Tx} tx
+   * @param {{ importe?: number, detalle?: string, evaluar?: boolean }} [opciones]
    */
   async function acreditar(actividad, eventoId, usuarioId, tx, { importe, detalle, evaluar = true } = {}) {
     const antes = (await saldo(usuarioId, tx)).nivel.actual;

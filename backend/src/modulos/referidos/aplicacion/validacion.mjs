@@ -21,13 +21,30 @@ export class ValidacionAutomatica {
    *   notificar: import('./puertos.mjs').Notificar, auditar: import('./puertos.mjs').Auditar,
    *   acreditarReferido: import('./puertos.mjs').AcreditarReferido, participa: (rol: string, tx?: unknown) => Promise<boolean>,
    *   generarCodigo: (usuario: object, tx: unknown) => Promise<string>,
-   *   campaniaVigente: (provincia: string, ahora: Date, tx: unknown) => Promise<object|null>,
+   *   campaniaVigente: (provincia: string|null, ahora: Date, tx: unknown) => Promise<import('../dominio/campanias.mjs').Campania|null>,
    *   enviarCorreoApertura: (datos: { persona: object, socio: object }, tx: unknown) => Promise<void>, turnos?: TurnosVerificacion }} deps
    *   turnos: horas del día en que se consulta a la Cooperativa
    */
-  constructor(deps) {
-    Object.assign(this, deps);
-    this.turnos ??= new TurnosVerificacion();
+  constructor({
+    referidos, validaciones, personas, fuente, baseClientes, transaccion, parametros, notificar, auditar,
+    acreditarReferido, participa, generarCodigo, campaniaVigente, enviarCorreoApertura, turnos = new TurnosVerificacion(),
+  }) {
+    this.referidos = referidos;
+    this.validaciones = validaciones;
+    this.personas = personas;
+    this.fuente = fuente;
+    this.baseClientes = baseClientes;
+    this.transaccion = transaccion;
+    this.parametros = parametros;
+    this.notificar = notificar;
+    this.auditar = auditar;
+    this.acreditarReferido = acreditarReferido;
+    this.participa = participa;
+    this.generarCodigo = generarCodigo;
+    this.campaniaVigente = campaniaVigente;
+    this.enviarCorreoApertura = enviarCorreoApertura;
+    /** @type {TurnosVerificacion} */
+    this.turnos = turnos;
   }
 
   async parametroNumero(clave, porDefecto) {
@@ -52,9 +69,11 @@ export class ValidacionAutomatica {
   /** RF-50 / RF-05-4: valida una solicitud pendiente. Devuelve el resultado o null si ya se resolvió. */
   async validarCuenta(validacionId, ahora = new Date()) {
     const solicitud = await this.validaciones.pendiente(validacionId);
-    const previa = solicitud && { ...(await this.personas.claves(solicitud.usuarioId)), tipoCuenta: solicitud.tipoCuenta };
-    if (!previa) return null;
+    const claves = solicitud && (await this.personas.claves(solicitud.usuarioId));
+    if (!claves) return null;
+    const previa = { ...claves, tipoCuenta: solicitud.tipoCuenta };
     const { cuentaClave, correoClave } = previa;
+    /** @type {import('./puertos.mjs').RespuestaCuenta|null} */
     let consulta = null;
     if (previa.activo && previa.correoVerificado) {
       try {
@@ -72,6 +91,7 @@ export class ValidacionAutomatica {
       const v = await this.validaciones.pendiente(validacionId, tx, { bloquear: true });
       if (!v) return null;
       const usuario = await this.personas.porId(v.usuarioId, tx, { bloquear: true });
+      if (!usuario) return null;
       if (resultado.estado === 'APROBADO') {
         // RF-05-2: unicidad de la cuenta aprobada, también ante solicitudes simultáneas.
         const otra = await this.personas.cuentaEnUso(cuentaClave, v.usuarioId, tx);
@@ -134,7 +154,9 @@ export class ValidacionAutomatica {
    * cuenta: quien tiene una cuenta activa se reconoce por su cédula y su fecha de nacimiento.
    * Sirve para el cliente que se registra y para el referido que ya
    * abrió su cuenta: al reconocerla pasa de «Comunidad SUMA» a «Socio / Cliente».
-   * @param consulta respuesta ya obtenida (verificación por lote); sin ella se pregunta ahora
+   * @param {number} usuarioId
+   * @param {Date} [ahora]
+   * @param {import('./puertos.mjs').RespuestaClientes|null} [consulta] respuesta ya obtenida (verificación por lote); sin ella se pregunta ahora
    * @returns {Promise<boolean>} true si la cuenta quedó verificada en esta llamada
    */
   async reconocer(usuarioId, ahora = new Date(), consulta = null) {
@@ -147,9 +169,10 @@ export class ValidacionAutomatica {
     } catch {
       return false; // sin respuesta de la base: se vuelve a intentar en el próximo cambio o revisión
     }
-    if (!consulta?.disponible || !consulta.cliente?.activa || consulta.cliente.titularConfirmado === false) return false;
+    const cliente = consulta?.disponible ? consulta.cliente : null;
+    if (!cliente?.activa || cliente.titularConfirmado === false) return false;
     return this.transaccion(async (tx) => {
-      const vinculo = consulta.cliente.vinculo ?? null;
+      const vinculo = cliente.vinculo ?? null;
       const usuario = await this.personas.reconocerCuenta(usuarioId, ISO(ahora), tx, vinculo);
       if (!usuario) return false;
       await this.generarCodigo(usuario, tx); // ya puede invitar
@@ -221,6 +244,9 @@ export class ValidacionAutomatica {
   /**
    * Decide el estado del referido con la base de clientes, envía el correo de apertura la primera
    * vez que la persona tiene cuenta en SUMA y acredita a ambas partes una sola vez al ser Exitoso.
+   * @param {number} referidoId
+   * @param {Date} [ahora]
+   * @param {import('./puertos.mjs').RespuestaClientes|null} [consulta]
    */
   async reevaluarReferido(referidoId, ahora = new Date(), consulta = null) {
     const intervalo = (await this.parametroNumero('reintentoValidacionMinutos', 5)) * MINUTO;
@@ -253,12 +279,13 @@ export class ValidacionAutomatica {
       // Primera vez que la persona tiene cuenta en SUMA y no es cliente: se le envía el enlace.
       const enviarCorreo = resultado.estado === ESTADOS_REFERIDO.EN_REVISION && !ref.linkEnviadoEn;
       const linkEnviadoEn = enviarCorreo ? fecha : ref.linkEnviadoEn;
+      let campania = null;
       if (resultado.estado === ESTADOS_REFERIDO.EXITOSO) {
+        if (!persona || !socio) return null; // sin alguna de las dos cuentas no hay a quién acreditar
         const otro = await this.referidos.tieneOtroExitoso(persona.id, ref.id, tx);
         if (otro) resultado = ResultadoValidacion.rechazado('La persona ya fue referida por otro socio.');
       }
-      let campania = null;
-      if (resultado.estado === ESTADOS_REFERIDO.EXITOSO) {
+      if (resultado.estado === ESTADOS_REFERIDO.EXITOSO && persona && socio) {
         campania = await this.campaniaVigente(socio.provincia, ahora, tx);
         const texto = (frase) => frase + (campania ? ' · ' + campania.titulo : '');
         await this.acreditarReferido({
@@ -365,7 +392,7 @@ export class ValidacionAutomatica {
       } catch (error) {
         // El fallo de una persona no detiene a las demás; se vuelve a intentar en este mismo turno.
         completa = false;
-        console.error('Verificación con la Cooperativa:', error.message);
+        console.error('Verificación con la Cooperativa:', error instanceof Error ? error.message : error);
       }
     }
     return this.validaciones.guardarVerificacion({ origen, fecha: ISO(ahora), completa, consultadas: personas.length, nuevosSocios });

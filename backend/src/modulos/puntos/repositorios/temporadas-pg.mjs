@@ -1,4 +1,6 @@
 /** Campañas de premios en PostgreSQL. Un índice único garantiza que solo haya una abierta. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioTemporadas} */
 export function crearTemporadasPg(db) {
   return {
     async abierta(tx) {
@@ -20,7 +22,7 @@ export function crearTemporadasPg(db) {
     },
     listar: () =>
       db.query(
-        `SELECT t.*, (SELECT COALESCE(SUM(cantidad) FILTER (WHERE cantidad>0),0) FROM "MovimientoPuntos" m WHERE m."temporadaId"=t.id) AS otorgados
+        `SELECT t.*, (SELECT COALESCE(SUM(cantidad) FILTER (WHERE cantidad>0),0)::int FROM "MovimientoPuntos" m WHERE m."temporadaId"=t.id) AS otorgados
            FROM "TemporadaPuntos" t ORDER BY t.inicio DESC`,
       ),
   };

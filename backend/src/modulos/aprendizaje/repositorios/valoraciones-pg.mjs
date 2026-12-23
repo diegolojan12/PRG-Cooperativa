@@ -1,4 +1,6 @@
 /** Encuestas de satisfacción (HU-061), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioValoraciones} */
 export function crearValoracionesPg(db) {
   return {
     async completoCapacitacion(usuarioId, capacitacionId) {

@@ -25,7 +25,7 @@ export function crearTareasPuntos({ movimientos, logros, notificar, auditar, tem
     }
     for (const r of await logros.retosActivos()) {
       // RF-40-2: recordatorio de reto entre 72 y 73 h antes del cierre si el avance es mayor a 0.
-      const faltan = Date.parse(finDelDia(r.fin)) - ahora;
+      const faltan = Date.parse(finDelDia(r.fin)) - ahora.getTime();
       if (faltan > 72 * HORA_MS && faltan <= 73 * HORA_MS)
         for (const a of await movimientos.avanceDeReto(r, { desde: inicioDelDia(r.inicio), hasta: finDelDia(r.fin) }))
           resultado.recordatoriosReto += (await notificar(

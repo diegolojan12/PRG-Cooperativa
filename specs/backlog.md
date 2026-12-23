@@ -71,7 +71,7 @@ Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya co
 | HU-051 | Publicar beneficios y artículos de salud | [03-bienestar](sprint-5/03-bienestar/especificacion.md) · especificada el 2026-12-18 · UR-38 · RF-31 · CU-30 |
 | HU-075 | Consultar beneficios y pedir contacto | [03-bienestar](sprint-5/03-bienestar/especificacion.md) · nueva (2026-12-18) · UR-38 · RF-31-2, RF-31-4 a RF-31-7 · CU-31 |
 | HU-053 | Soporte | 05-soporte |
-| HU-054 | Indicadores y reportes | [06-reportes](sprint-5/06-reportes/especificacion.md) · implementada el 2026-12-15 |
+| HU-054 | Indicadores y reportes | [06-reportes](sprint-5/06-reportes/especificacion.md) · tablero implementado el 2026-12-15; reporte de referidos (RF-43) y PDF pendientes |
 | HU-058 | Favoritos y meta de canje | [01-recompensas](sprint-5/01-recompensas/especificacion.md) · implementada el 2026-12-15 · UR-42 · RF-34, RF-35 · CU-34 |
 | HU-059 | Búsqueda global | 07-busqueda · UR-43 · RF-36 · CU-35 |
 | HU-062 | Conectar la validación con la base institucional real | 08-integracion-institucional · RF-50, RF-50-1 · RNF-03, RNF-24 · depende de que la Cooperativa entregue la estructura de sus tablas |

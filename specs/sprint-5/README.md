@@ -6,7 +6,7 @@ Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU
 | --- | --- | --- | --- | --- | --- |
 | Recompensas | HU-044, HU-045, HU-046, HU-058 | [spec](01-recompensas/especificacion.md) | [plan](01-recompensas/plan.md) | [tareas](01-recompensas/tareas.md) | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
 | Comunidad | HU-047 a HU-050 | [spec](02-comunidad/especificacion.md) | [plan](02-comunidad/plan.md) | [tareas](02-comunidad/tareas.md) | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
-| Indicadores y reportes | HU-054 | [spec](06-reportes/especificacion.md) | [plan](06-reportes/plan.md) | [tareas](06-reportes/tareas.md) | Implementada y verificada el 2026-12-15; falta la aceptación del PO |
+| Indicadores y reportes | HU-054 | [spec](06-reportes/especificacion.md) | [plan](06-reportes/plan.md) | [tareas](06-reportes/tareas.md) | En curso: tablero y CSV de indicadores implementados el 2026-12-15; faltan el reporte de referidos (RF-43), el rango de fechas y la descarga en PDF |
 | Salud y bienestar | HU-051, HU-075 | [spec](03-bienestar/especificacion.md) | [plan](03-bienestar/plan.md) | [tareas](03-bienestar/tareas.md) | Especificada el 2026-12-18; sin construir |
 | Conexión con la base real de la Cooperativa | HU-062 | Por especificar | — | — | Bloqueada: falta la estructura de las tablas; hoy se usa una API simulada |
 | Soporte, búsqueda global y mediciones | HU-053, HU-059, HU-063 | Por especificar | — | — | Planificadas |

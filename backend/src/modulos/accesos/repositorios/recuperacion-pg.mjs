@@ -1,4 +1,6 @@
 /** Enlaces de un solo uso para crear o recuperar la contraseña (RF-07), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioRecuperacion} */
 export function crearRecuperacionPg(db) {
   return {
     /** Reemplaza el enlace anterior de la persona. */

@@ -48,7 +48,7 @@ export function crearRecuperacion({ recuperaciones, cuentas, sesiones, transacci
         await cuentas.nuevaClave(usuarioId, hashPassword(clave), tx);
         await sesiones.cerrarDe(usuarioId, tx);
         await sesiones.olvidarDesafios(usuarioId, tx);
-        const usuario = await cuentas.porId(usuarioId, tx);
+        const usuario = (await cuentas.porId(usuarioId, tx)) ?? fail('No se encontró el usuario.', 404);
         await registrar({ usuario, ip }, 'Contraseña actualizada', 'Se cerraron todas las sesiones anteriores', tx);
       });
       return { message: 'Contraseña actualizada. Ya puedes iniciar sesión.' };

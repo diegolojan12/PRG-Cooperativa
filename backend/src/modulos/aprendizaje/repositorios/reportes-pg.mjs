@@ -1,6 +1,7 @@
 /** Contrato de Aprendizaje para el tablero y las portadas: otros módulos no leen sus tablas. */
 import { now } from '../../../comun/entrada.mjs';
 
+/** @returns {import('../aplicacion/puertos.mjs').Reportes} */
 export function crearReportesAprendizaje(db) {
   const uno = async (sql, valores = []) => (await db.query(sql, valores))[0];
   return {

@@ -1,4 +1,6 @@
 /** Sesiones y desafíos del segundo factor, en PostgreSQL. Los tokens y códigos se guardan como huella. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioSesiones} */
 export function crearSesionesPg(db) {
   return {
     async usuarioDe(token, ahora) {

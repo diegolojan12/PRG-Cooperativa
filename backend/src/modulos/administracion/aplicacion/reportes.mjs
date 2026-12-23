@@ -34,11 +34,12 @@ export function crearReportes({ fuentes: { puntos, referidos, aprendizaje, comun
     const semanas = [];
     for (let i = 4; i >= 0; i--) {
       const hasta = finDeHoy - i * 7 * DIA;
-      const rango = [new Date(hasta - 7 * DIA).toISOString(), new Date(hasta).toISOString()];
+      const desde = new Date(hasta - 7 * DIA).toISOString();
+      const fin = new Date(hasta).toISOString();
       semanas.push({
         fecha: new Date(hasta - 5 * 3_600_000).toISOString().slice(0, 10),
-        referidos: await referidos.registradosEntre(...rango),
-        activos: await personas.conActividad(...rango),
+        referidos: await referidos.registradosEntre(desde, fin),
+        activos: await personas.conActividad(desde, fin),
       });
     }
     return {

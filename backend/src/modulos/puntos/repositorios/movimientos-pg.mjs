@@ -1,4 +1,6 @@
 /** Movimientos de puntos en PostgreSQL. La clave primaria impide acreditar dos veces lo mismo (RNF-20). */
+
+/** @returns {import('../aplicacion/puertos.mjs').Movimientos} */
 export function crearMovimientosPg(db) {
   return {
     /** @returns false si ese movimiento ya estaba registrado */
@@ -40,21 +42,21 @@ export function crearMovimientosPg(db) {
     ranking: (temporadaId, limite) =>
       db.query(
         `SELECT t.id, t.nombre, t.puntos,
-                (SELECT COALESCE(SUM(h.cantidad),0) FROM "MovimientoPuntos" h WHERE h."usuarioId"=t.id AND h.cantidad>0) AS acumulado
-           FROM (SELECT u.id,u.nombre,SUM(m.cantidad) AS puntos FROM "MovimientoPuntos" m JOIN pub_persona u ON u.id=m."usuarioId"
+                (SELECT COALESCE(SUM(h.cantidad),0)::int FROM "MovimientoPuntos" h WHERE h."usuarioId"=t.id AND h.cantidad>0) AS acumulado
+           FROM (SELECT u.id,u.nombre,SUM(m.cantidad)::int AS puntos FROM "MovimientoPuntos" m JOIN pub_persona u ON u.id=m."usuarioId"
                   WHERE m."temporadaId"=$1 AND m.cantidad>0 AND u.activo AND u."perfilPublico"
                   GROUP BY u.id,u.nombre ORDER BY puntos DESC, u.id LIMIT $2) t ORDER BY t.puntos DESC, t.id`,
         [temporadaId, limite],
       ),
     conSaldo: (temporadaId) =>
       db.query(
-        'SELECT "usuarioId", SUM(cantidad) AS saldo FROM "MovimientoPuntos" WHERE "temporadaId"=$1 GROUP BY "usuarioId" HAVING SUM(cantidad)>0',
+        'SELECT "usuarioId", SUM(cantidad)::int AS saldo FROM "MovimientoPuntos" WHERE "temporadaId"=$1 GROUP BY "usuarioId" HAVING SUM(cantidad)>0',
         [temporadaId],
       ),
     /** Quienes avanzaron en un reto y todavía no lo cumplen. */
     avanceDeReto: (reto, { desde, hasta }) =>
       db.query(
-        `SELECT "usuarioId", COUNT(*) AS n FROM "MovimientoPuntos" m WHERE actividad=$1 AND "cuentaLogro" AND fecha>=$2 AND fecha<=$3
+        `SELECT "usuarioId", COUNT(*)::int AS n FROM "MovimientoPuntos" m WHERE actividad=$1 AND "cuentaLogro" AND fecha>=$2 AND fecha<=$3
            AND NOT EXISTS (SELECT 1 FROM "RetoCumplido" c WHERE c."retoId"=$4 AND c."usuarioId"=m."usuarioId") GROUP BY "usuarioId"`,
         [reto.actividad, desde, hasta, reto.id],
       ),

@@ -3,7 +3,7 @@ export const despues = async (tarea) => {
   try {
     return await tarea();
   } catch (error) {
-    console.error('Validación automática:', error.message);
+    console.error('Validación automática:', error instanceof Error ? error.message : error);
     return null;
   }
 };

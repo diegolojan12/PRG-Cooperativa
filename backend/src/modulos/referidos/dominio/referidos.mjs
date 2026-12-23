@@ -52,11 +52,20 @@ export const ESTADOS_REFERIDO = Object.freeze({
   EXITOSO: 'EXITOSO',
   RECHAZADO: 'RECHAZADO',
 });
-/** Estados que aún pueden avanzar (se reevalúan automáticamente). */
+/** Estados que aún pueden avanzar (se reevalúan automáticamente). @type {readonly string[]} */
 export const ESTADOS_ABIERTOS = Object.freeze([ESTADOS_REFERIDO.INICIAL, ESTADOS_REFERIDO.EN_REVISION]);
 
 export class Referido {
   static estados = Object.freeze(Object.values(ESTADOS_REFERIDO));
+  /** @type {number} */ id;
+  /** @type {string} */ nombre;
+  /** @type {string} */ estado;
+  /** @type {string|null} */ causa;
+  /** @type {string|null} */ tipoCausa;
+  /** @type {number|null} */ usuarioId;
+  /** @type {string} */ creadoEn;
+  /** @type {string|null} */ linkEnviadoEn;
+  /** @type {string|null} */ fechaDecision;
   constructor(fila) {
     Object.assign(this, fila);
   }

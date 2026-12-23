@@ -19,7 +19,7 @@ export function crearRoles({ roles, sesion, transaccion, registrar }) {
       const catalogo = await sesion.listarModulos();
       const { permisos, personas } = await roles.resumen();
       return Promise.all((await roles.todos()).map(async (fila) => {
-        const rol = await sesion.cargarRol(fila.clave, undefined, catalogo);
+        const rol = (await sesion.cargarRol(fila.clave, undefined, catalogo)) ?? new Rol(fila);
         return describir(rol, permisos(rol.clave), personas(rol.clave));
       }));
     },

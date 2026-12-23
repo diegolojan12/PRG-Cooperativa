@@ -8,8 +8,14 @@ import { ETIQUETAS_ACTIVIDAD, MovimientoPuntos, PARAMETRO_ACTIVIDAD } from '../d
  */
 export function crearAcreditacion({ movimientos, parametros, notificar, temporadaDe }) {
   /**
-   * @param opciones.importes  puntos por persona; si falta, el valor de Configuración
-   * @param opciones.soloPuntos personas que reciben puntos sin que cuente como un logro suyo (la bienvenida del invitado)
+   * @param {string} actividad
+   * @param {number} eventoId
+   * @param {number[]} usuarios
+   * @param {string} fecha
+   * @param {import('./puertos.mjs').Tx} tx
+   * @param {{ importes?: Map<number, number>, detalles?: Map<number, string>, campaniaId?: number|null, soloPuntos?: number[] }} [opciones]
+   *   importes: puntos por persona; si falta, el valor de Configuración.
+   *   soloPuntos: personas que reciben puntos sin que cuente como un logro suyo (la bienvenida del invitado)
    */
   async function registrar(actividad, eventoId, usuarios, fecha, tx, { importes = new Map(), detalles = new Map(), campaniaId = null, soloPuntos = [] } = {}) {
     if (!Object.hasOwn(PARAMETRO_ACTIVIDAD, actividad) || !tx)

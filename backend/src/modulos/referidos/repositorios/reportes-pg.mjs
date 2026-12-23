@@ -1,4 +1,6 @@
 /** Contrato de Referidos para el tablero y la portada: otros módulos no leen sus tablas. */
+
+/** @returns {import('../aplicacion/puertos.mjs').Reportes} */
 export function crearReportesReferidos(db) {
   const contar = async (sql, valores = []) => (await db.query(sql, valores))[0].n;
   return {

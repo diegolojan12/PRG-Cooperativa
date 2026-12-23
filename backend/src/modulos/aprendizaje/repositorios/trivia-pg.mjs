@@ -1,4 +1,6 @@
 /** Preguntas y partidas de trivia (HU-037, HU-038), en PostgreSQL. */
+
+/** @returns {import('../aplicacion/puertos.mjs').RepositorioTrivia} */
 export function crearTriviaPg(db) {
   return {
     preguntas: (tema, dificultad) =>
