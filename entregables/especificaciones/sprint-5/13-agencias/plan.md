@@ -6,7 +6,7 @@ Especificación: [`especificacion.md`](especificacion.md) · Estado: Construido 
 | ----- | ----- |
 | Datos y distancia | `frontend/src/app/shared/agencias/agencias.ts` (`AGENCIAS`, `distanciaKm`) |
 | Componente | `frontend/src/app/shared/agencias/agencias-cercanas.component.ts` |
-| Se usa en | `features/resumen/mi-cuenta.page.ts` y `features/referidos/mi-invitacion-estado.component.ts` |
+| Se usa en | `features/perfil/cuenta-cooperativa.component.ts` y `features/referidos/mi-invitacion-estado.component.ts` |
 | API y base de datos | No usa: la lista va con la aplicación y funciona sin conexión |
 
 ## Pruebas por escribir

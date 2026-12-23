@@ -75,7 +75,7 @@ export function crearRegistro({
     async registrarse(ip, pedido) {
       if ((await parametros(['registroAbierto'])).registroAbierto !== 'true') fail('El registro está cerrado. Contacta a la cooperativa.', 403);
       const p = { nombre: nombreEnSuma(pedido.nombre), correo: email(pedido.correo), celular: celularValido(pedido.celular) },
-        // Solo la invitación exige la cédula; los demás la dan después, en «Mi cuenta».
+        // Solo la invitación exige la cédula; los demás la dan después, en «Mi perfil».
         conCedula = Boolean(pedido.codigoReferido || pedido.cedula),
         cedula = conCedula ? cedulaDe(pedido.cedula) : null,
         nacimiento = conCedula ? fechaNacimientoDe(pedido.fechaNacimiento) : null,
@@ -89,7 +89,7 @@ export function crearRegistro({
       // Quien llega con un código es referido: no tiene cuenta en la Cooperativa, así que no se le pide.
       const cuenta = pedido.cuenta && !codigo ? new CuentaCooperativa(pedido.cuenta, pedido.tipoCuenta) : null;
       if (codigo)
-        await invitaciones.exigirNoCliente({ ...p, cedula, fechaNacimiento: nacimiento }, 'codigoReferido', 'Ya tienes una cuenta en la Cooperativa. Regístrate sin la invitación y verifícala en «Mi cuenta».');
+        await invitaciones.exigirNoCliente({ ...p, cedula, fechaNacimiento: nacimiento }, 'codigoReferido', 'Ya tienes una cuenta en la Cooperativa. Regístrate sin la invitación y verifícala en «Mi perfil».');
       const prueba = await transaccion(async (tx) => {
         let socio;
         if (codigo) {
@@ -139,7 +139,7 @@ export function crearRegistro({
             ? 'Validaremos tu cuenta de la Cooperativa automáticamente cuando confirmes tu correo.'
             : socio
               ? 'Para completar tu invitación abre tu cuenta de ahorro en cualquier agencia de la Cooperativa, con tu cédula. La reconoceremos sola.'
-              : 'Ya puedes aprender, jugar y ganar puntos. ¿Tienes una cuenta en la Cooperativa? Verifícala en «Mi cuenta» con tu cédula y tu fecha de nacimiento para invitar y canjear.',
+              : 'Ya puedes aprender, jugar y ganar puntos. ¿Tienes una cuenta en la Cooperativa? Verifícala en «Mi perfil» con tu cédula y tu fecha de nacimiento para invitar y canjear.',
           tx,
         );
         const emitida = await confirmacion.iniciar(user.id, tx);

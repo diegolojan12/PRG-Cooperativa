@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -7,19 +7,30 @@ import { SessionStore } from '../../core/auth/session.store';
 import { leerError } from '../../core/http/api-error';
 import { Usuario } from '../../core/models/domain';
 import { AvisoService } from '../../core/ui/aviso.service';
+import { enfocarAlAparecer } from '../../core/ui/foco-navegacion';
 import { CampoComponent } from '../../shared/campo/campo.component';
+import { CuentaCooperativaComponent } from './cuenta-cooperativa.component';
+
+/** Lo que se cambia rara vez está cerrado; se abre de a uno. */
+type Panel = 'correo' | 'clave' | 'baja';
+const PRIMER_CAMPO: Record<Panel, string> = { correo: '#correoNuevo', clave: '#claveActual', baja: '#bajaMotivo' };
 
 /**
  * Configuración del perfil (Sprint 2).
  * HU-055 · UR-06 · RF-03: consultar los 4 datos, actualizar nombre, celular, provincia, correo (confirmado
  * con código) y contraseña, o dar de baja la cuenta (baja lógica).
  * HU-056 · UR-51 · RF-46: perfil Público o Privado (Privado por defecto); correo, celular y cuenta nunca se muestran.
+ * HU-015 · RF-05: el estado de la cuenta de la Cooperativa, que se verifica aquí mismo.
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [ReactiveFormsModule, CampoComponent],
+  imports: [ReactiveFormsModule, CampoComponent, CuentaCooperativaComponent],
   template: `
     <div class="s-page-heading"><h1>Mi perfil</h1></div>
+
+    @if (participa()) {
+      <app-cuenta-cooperativa />
+    }
 
     <section class="s-card s-settings" aria-labelledby="datosTitulo">
       <h2 id="datosTitulo">Datos personales</h2>
@@ -53,10 +64,15 @@ import { CampoComponent } from '../../shared/campo/campo.component';
       </form>
     </section>
 
-    <section class="s-card s-settings" aria-labelledby="correoTitulo">
-      <h2 id="correoTitulo">Correo de acceso</h2>
-      <p>Inicias sesión con <strong>{{ usuario()?.correo }}</strong>.</p>
-      @if (!destino()) {
+    <section class="s-card s-settings" aria-labelledby="accesoTitulo">
+      <h2 id="accesoTitulo">Acceso</h2>
+      <div class="pf-fila">
+        <p>Correo<br /><strong>{{ usuario()?.correo }}</strong></p>
+        @if (panel() !== 'correo') {
+          <button type="button" class="s-secondary" id="abrir-correo" aria-label="Cambiar el correo" (click)="abrir('correo')">Cambiar</button>
+        }
+      </div>
+      @if (panel() === 'correo' && !destino()) {
         <form [formGroup]="correo" (ngSubmit)="pedirCodigo()" novalidate>
           <app-campo para="correoNuevo" etiqueta="Correo nuevo" [requerido]="true"
             ayuda="Te enviaremos un código para confirmarlo. Ej. nombre@correo.com." [error]="errores()['correo'] ?? null">
@@ -64,13 +80,16 @@ import { CampoComponent } from '../../shared/campo/campo.component';
               aria-describedby="correoNuevo-ayuda correoNuevo-error" [attr.aria-invalid]="!!errores()['correo']" />
           </app-campo>
           <app-campo para="correoClave" etiqueta="Contraseña actual" [requerido]="true"
-            ayuda="La pedimos para proteger tu cuenta." [error]="errores()['claveCorreo'] ?? null">
+            ayuda="La pedimos para proteger tu perfil." [error]="errores()['claveCorreo'] ?? null">
             <input id="correoClave" type="password" formControlName="clave" autocomplete="current-password"
               aria-describedby="correoClave-ayuda correoClave-error" [attr.aria-invalid]="!!errores()['claveCorreo']" />
           </app-campo>
-          <button type="submit" class="s-secondary" [disabled]="ocupado()">Enviar código</button>
+          <div class="s-heading-actions">
+            <button type="button" class="s-secondary" (click)="cerrar()">Cancelar</button>
+            <button type="submit" class="s-primary" [disabled]="ocupado()">Enviar código</button>
+          </div>
         </form>
-      } @else {
+      } @else if (panel() === 'correo') {
         <form (submit)="$event.preventDefault(); confirmarCorreo(codigo.value)" novalidate>
           <p>Escribe el código que enviamos a {{ destino() }}. Vence en 10 minutos.</p>
           @if (devCodigo(); as demo) {
@@ -82,15 +101,19 @@ import { CampoComponent } from '../../shared/campo/campo.component';
               aria-describedby="codigoCorreo-ayuda codigoCorreo-error" [attr.aria-invalid]="!!errores()['codigo']" />
           </app-campo>
           <div class="s-heading-actions">
-            <button type="button" class="s-secondary" (click)="destino.set('')">Cancelar</button>
+            <button type="button" class="s-secondary" (click)="cerrar()">Cancelar</button>
             <button type="submit" class="s-primary" [disabled]="ocupado()">Confirmar correo</button>
           </div>
         </form>
       }
-    </section>
 
-    <section class="s-card s-settings" aria-labelledby="claveTitulo">
-      <h2 id="claveTitulo">Contraseña</h2>
+      <div class="pf-fila">
+        <p>Contraseña<br /><span aria-hidden="true">••••••••</span></p>
+        @if (panel() !== 'clave') {
+          <button type="button" class="s-secondary" id="abrir-clave" aria-label="Cambiar la contraseña" (click)="abrir('clave')">Cambiar</button>
+        }
+      </div>
+      @if (panel() === 'clave') {
       <form [formGroup]="clave" (ngSubmit)="cambiarClave()" novalidate>
         <app-campo para="claveActual" etiqueta="Contraseña actual" [requerido]="true"
           ayuda="La que usas hoy para entrar." [error]="errores()['actual'] ?? null">
@@ -107,8 +130,12 @@ import { CampoComponent } from '../../shared/campo/campo.component';
           <input id="claveConfirmacion" type="password" formControlName="confirmacion" autocomplete="new-password"
             aria-describedby="claveConfirmacion-ayuda claveConfirmacion-error" [attr.aria-invalid]="!!errores()['confirmacion']" />
         </app-campo>
-        <button type="submit" class="s-secondary" [disabled]="ocupado()">Cambiar contraseña</button>
+        <div class="s-heading-actions">
+          <button type="button" class="s-secondary" (click)="cerrar()">Cancelar</button>
+          <button type="submit" class="s-primary" [disabled]="ocupado()">Cambiar contraseña</button>
+        </div>
       </form>
+      }
     </section>
 
     <section class="s-card s-settings" aria-labelledby="privacidadTitulo">
@@ -134,8 +161,11 @@ import { CampoComponent } from '../../shared/campo/campo.component';
 
     @if (!usuario()?.esAdmin) {
       <section class="s-card s-settings s-danger-zone" aria-labelledby="bajaTitulo">
-        <h2 id="bajaTitulo">Dar de baja mi cuenta</h2>
-        <p>Tu cuenta se desactiva y se cierra tu sesión. Conservamos tu historial y tus referidos; para volver, contacta a soporte.</p>
+        <h2 id="bajaTitulo">Dejar SUMA</h2>
+        <p>Tu perfil se desactiva y se cierra tu sesión. Conservamos tu historial y tus referidos; para volver, contacta a soporte. Tu cuenta de ahorro en la Cooperativa no cambia.</p>
+        @if (panel() !== 'baja') {
+          <button type="button" class="s-secondary" id="abrir-baja" (click)="abrir('baja')">Dar de baja mi perfil</button>
+        } @else {
         <form [formGroup]="baja" (ngSubmit)="darDeBaja()" novalidate>
           <app-campo para="bajaMotivo" etiqueta="Motivo" [opcional]="true"
             ayuda="Nos ayuda a mejorar. Hasta 200 caracteres." [error]="errores()['motivo'] ?? null">
@@ -149,13 +179,39 @@ import { CampoComponent } from '../../shared/campo/campo.component';
           </app-campo>
           <label class="s-check-row">
             <input type="checkbox" formControlName="confirmo" />
-            Entiendo que mi cuenta quedará desactivada.
+            Entiendo que mi perfil de SUMA quedará desactivado.
           </label>
-          <button type="submit" class="s-danger" [disabled]="ocupado() || !baja.controls.confirmo.value">
-            Dar de baja mi cuenta
-          </button>
+          <div class="s-heading-actions">
+            <button type="button" class="s-secondary" (click)="cerrar()">Cancelar</button>
+            <button type="submit" class="s-danger" [disabled]="ocupado() || !baja.controls.confirmo.value">
+              Dar de baja mi perfil
+            </button>
+          </div>
         </form>
+        }
       </section>
+    }
+  `,
+  styles: `
+    .pf-fila {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .pf-fila p {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .pf-fila .s-secondary {
+      flex: none;
+      margin-top: 0 !important;
+    }
+    form + .pf-fila,
+    .pf-fila + .pf-fila {
+      margin-top: 8px;
+      border-top: 1px solid #dfe6ef;
     }
   `,
 })
@@ -167,6 +223,9 @@ export class PerfilPage implements OnInit {
   private fb = inject(FormBuilder).nonNullable;
 
   readonly usuario = this.sesion.usuario;
+  /** Solo quien participa en la comunidad tiene una cuenta que verificar; el equipo no. */
+  readonly participa = computed(() => !this.usuario()?.esAdmin && this.usuario()?.interfaz === 'COMUNIDAD');
+  readonly panel = signal<Panel | null>(null);
   readonly provincias = signal<string[]>([]);
   readonly ocupado = signal(false);
   readonly errores = signal<Record<string, string>>({});
@@ -188,6 +247,30 @@ export class PerfilPage implements OnInit {
     firstValueFrom(this.auth.provincias())
       .then((lista) => this.provincias.set(lista))
       .catch(() => this.avisos.error('No pudimos cargar las provincias.'));
+  }
+
+  abrir(panel: Panel): void {
+    this.limpiar();
+    this.panel.set(panel);
+    enfocarAlAparecer(PRIMER_CAMPO[panel]);
+  }
+
+  /** Cierra el formulario abierto y devuelve el foco a su botón. */
+  cerrar(): void {
+    const panel = this.panel();
+    this.limpiar();
+    this.panel.set(null);
+    if (panel) enfocarAlAparecer('#abrir-' + panel);
+  }
+
+  /** Nada de lo escrito, contraseñas incluidas, queda al cerrar. */
+  private limpiar(): void {
+    this.errores.set({});
+    this.destino.set('');
+    this.devCodigo.set(undefined);
+    this.correo.reset();
+    this.clave.reset();
+    this.baja.reset();
   }
 
   private llenarDatos(u: Usuario | null): void {
@@ -234,13 +317,14 @@ export class PerfilPage implements OnInit {
     this.destino.set(r.destino);
     this.devCodigo.set(r.devCodigo);
     this.correo.reset();
+    enfocarAlAparecer('#codigoCorreo');
   }
 
   async confirmarCorreo(codigo: string): Promise<void> {
     const usuario = await this.ejecutar(() => firstValueFrom(this.auth.confirmarCambioCorreo(codigo.trim())));
     if (!usuario) return;
     this.sesion.usuario.set(usuario);
-    this.destino.set('');
+    this.cerrar();
     this.avisos.exito('Tu correo cambió. Desde ahora inicias sesión con él.');
   }
 
@@ -250,7 +334,7 @@ export class PerfilPage implements OnInit {
       clave: 'nueva',
     });
     if (!r) return;
-    this.clave.reset();
+    this.cerrar();
     this.avisos.exito('Tu contraseña cambió. Cerramos tus otras sesiones abiertas.');
   }
 
@@ -268,7 +352,7 @@ export class PerfilPage implements OnInit {
     });
     if (!r) return;
     this.sesion.limpiar();
-    this.avisos.exito('Tu cuenta se dio de baja. Gracias por ser parte de SUMA.');
+    this.avisos.exito('Tu perfil se dio de baja. Gracias por ser parte de SUMA.');
     await this.router.navigate(['/']);
   }
 }

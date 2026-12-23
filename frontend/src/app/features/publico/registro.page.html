@@ -42,7 +42,7 @@
               maxlength="10"
             />
             <span class="ayuda" id="ayudaCedula"
-              >Con ella confirmamos que eres una persona nueva en la Cooperativa. Se guarda cifrada.</span
+              >Con ella confirmamos que eres una persona nueva y reconocemos tu cuenta cuando la abras. Los demás participantes no la ven.</span
             >
             <span class="msgError" id="errorCedula">{{ mensajes()['cedula'] || 'Revisa tu cédula: 10 dígitos, sin guion.' }}</span>
           </div>
@@ -225,7 +225,7 @@
         <div class="nota">
           Solo los usamos para tu cuenta y avisos importantes.
           @if (!esReferido()) {
-            ¿Ya tienes una cuenta en la Cooperativa? La verificas después, cuando quieras, en «Mi cuenta».
+            ¿Ya tienes una cuenta en la Cooperativa? La verificas después, cuando quieras, en «Mi perfil».
           }
         </div>
         </div>

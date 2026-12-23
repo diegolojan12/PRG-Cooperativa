@@ -10,35 +10,50 @@ import { enfocarAlAparecer } from '../../core/ui/foco-navegacion';
 import { AgenciasCercanasComponent } from '../../shared/agencias/agencias-cercanas.component';
 import { CampoComponent } from '../../shared/campo/campo.component';
 import { cedulaValida, hoyLocal, nacimientoValido } from '../../shared/validacion';
-import { InvitacionComponent } from '../referidos/invitacion.component';
+import { IconComponent } from '../../shared/icon/icon.component';
 
 /**
- * Mi cuenta de la Cooperativa. La cuenta de ahorro se abre en persona, en una agencia, y la
+ * La cuenta de la Cooperativa dentro de «Mi perfil». La cuenta de ahorro se abre en persona, en una agencia, y la
  * Cooperativa no comparte números de cuenta: SUMA la reconoce por la cédula, varias veces al día.
- * HU-017: con la cuenta verificada aparece el enlace y el QR para invitar.
+ * Una vez verificada no hay nada que editar: la cuenta la maneja la Cooperativa y solo se muestra su estado.
  */
 @Component({
-  selector: 'app-mi-cuenta-page',
-  imports: [DatePipe, CampoComponent, InvitacionComponent, AgenciasCercanasComponent],
+  selector: 'app-cuenta-cooperativa',
+  imports: [DatePipe, CampoComponent, IconComponent, AgenciasCercanasComponent],
   template: `
-    <div class="s-page-heading">
-      <div>
-        <h1>Mi cuenta de la Cooperativa</h1>
-        <p>La cuenta de ahorro se abre en persona, en una agencia de la Cooperativa.</p>
-      </div>
-    </div>
     <section class="s-card s-settings mc-estado" aria-labelledby="estadoCuentaTitulo">
       @if (verificada()) {
-        <h2 id="estadoCuentaTitulo" tabindex="-1">Tu cuenta está verificada</h2>
-        <p>
-          La Cooperativa confirma una cuenta de ahorro activa con tu cédula{{
-            vinculo() === 'SOCIO' ? ': ya constas como socio' : vinculo() === 'CLIENTE' ? ': ya constas como cliente' : ''
-          }}. Ya puedes invitar a tus conocidos y canjear tus puntos.
+        <h2 id="estadoCuentaTitulo" tabindex="-1">Cuenta de la Cooperativa</h2>
+        <p class="mc-verificada">
+          <app-icon name="lucide-check-circulo" />
+          <span><strong>Verificada</strong>{{
+            vinculo() === 'SOCIO' ? ' · Eres socio' : vinculo() === 'CLIENTE' ? ' · Eres cliente' : ''
+          }}@if (cuenta()?.numero; as numero) { · {{ numero }}}</span>
         </p>
-        @if (cuenta(); as c) {
-          <p>
-            Número de cuenta <strong>{{ c.numero }}</strong>
-          </p>
+        @if (vinculo() === 'CLIENTE') {
+          <button type="button" class="s-text-link" aria-controls="hazteSocio" [attr.aria-expanded]="verSocio()"
+            (click)="verSocio.set(!verSocio())">{{ verSocio() ? 'Ocultar' : 'Cómo hacerte socio' }}</button>
+          <div id="hazteSocio" class="mc-estado" [hidden]="!verSocio()">
+            @if (verSocio()) {
+              <p>
+                Tienes una cuenta de ahorro, pero aún no tus certificados de aportación. Al comprarlos pasas a ser
+                <strong>socio</strong>, es decir, dueño de una parte de la Cooperativa.
+              </p>
+              <ul class="mc-casos">
+                <li>Tienes voz y voto: una persona, un voto, sin importar cuánto ahorres.</li>
+                <li>Eliges y puedes ser elegido como representante de los socios.</li>
+                <li>Participas de los excedentes del año, según lo que resuelva la asamblea.</li>
+              </ul>
+              <p>Pregunta en cualquier agencia cuánto cuestan los certificados; lleva tu cédula.</p>
+              <div class="mc-consulta">
+                <button type="button" class="s-secondary" (click)="consultar()" [attr.aria-disabled]="ocupado()">
+                  {{ ocupado() ? 'Consultando…' : 'Ya los compré: volver a consultar' }}
+                </button>
+                <p class="mc-mensaje" role="status">{{ mensaje() }}</p>
+              </div>
+              <app-agencias-cercanas />
+            }
+          </div>
         }
       } @else {
         <h2 id="estadoCuentaTitulo" tabindex="-1">
@@ -51,12 +66,12 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
           </p>
         } @else {
           <p>
-            Verifícala con tu cédula y tu fecha de nacimiento. Se guardan cifradas y los demás
-            participantes no las ven.
+            Verifícala con tu cédula y tu fecha de nacimiento. Las usamos para encontrar tu cuenta en la
+            Cooperativa; los demás participantes no las ven.
           </p>
           <form class="mc-cedula" (submit)="$event.preventDefault(); guardarIdentidad(numero.value, nacimiento.value)" novalidate>
             <app-campo para="miCedula" etiqueta="Cédula" [requerido]="true"
-              ayuda="10 dígitos, sin guion. Se guarda cifrada." [error]="errorCedula()">
+              ayuda="10 dígitos, sin guion." [error]="errorCedula()">
               <input #numero id="miCedula" inputmode="numeric" maxlength="10" autocomplete="off"
                 aria-describedby="miCedula-ayuda miCedula-error" [attr.aria-invalid]="!!errorCedula()" />
             </app-campo>
@@ -103,37 +118,25 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
         <app-agencias-cercanas />
       }
     </section>
-    @if (vinculo() === 'CLIENTE') {
-      <section class="s-card s-settings mc-estado" aria-labelledby="hazteSocioTitulo">
-        <h2 id="hazteSocioTitulo" tabindex="-1">Hazte socio de la Cooperativa</h2>
-        <p>
-          Hoy eres <strong>cliente</strong>: tienes una cuenta de ahorro, pero aún no tus certificados de
-          aportación. Al comprarlos pasas a ser <strong>socio</strong>, es decir, dueño de una parte de la
-          Cooperativa.
-        </p>
-        <ul class="mc-casos">
-          <li>Tienes voz y voto: una persona, un voto, sin importar cuánto ahorres.</li>
-          <li>Eliges y puedes ser elegido como representante de los socios.</li>
-          <li>Participas de los excedentes del año, según lo que resuelva la asamblea.</li>
-        </ul>
-        <p>Pregunta en cualquier agencia cuánto cuestan los certificados; lleva tu cédula.</p>
-        <div class="mc-consulta">
-          <button type="button" class="s-secondary" (click)="consultar()" [attr.aria-disabled]="ocupado()">
-            {{ ocupado() ? 'Consultando…' : 'Ya los compré: volver a consultar' }}
-          </button>
-          <p class="mc-mensaje" role="status">{{ mensaje() }}</p>
-        </div>
-        <app-agencias-cercanas />
-      </section>
-    }
-    @if (verificada()) {
-      <section class="s-card s-settings" aria-labelledby="invitacionTitulo">
-        <h2 id="invitacionTitulo">Mi invitación</h2>
-        <app-invitacion />
-      </section>
-    }
   `,
   styles: `
+    :host {
+      display: block;
+    }
+    .mc-estado[hidden] {
+      display: none;
+    }
+    .mc-verificada {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mc-verificada app-icon {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      color: #2b6cb5;
+    }
     .mc-estado {
       display: grid;
       gap: 12px;
@@ -163,6 +166,7 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
       font: inherit;
       text-decoration: underline;
       cursor: pointer;
+      justify-self: start;
     }
     .mc-consulta {
       display: flex;
@@ -176,7 +180,7 @@ import { InvitacionComponent } from '../referidos/invitacion.component';
     }
   `,
 })
-export class MiCuentaPage implements OnInit {
+export class CuentaCooperativaComponent implements OnInit {
   private auth = inject(AuthApi);
   private avisos = inject(AvisoService);
   private sesion = inject(SessionStore);
@@ -187,6 +191,8 @@ export class MiCuentaPage implements OnInit {
   readonly hoy = hoyLocal();
   readonly cedula = computed(() => this.sesion.usuario()?.cedula ?? null);
   readonly corrigiendo = signal(false);
+  /** Despliega cómo pasar de cliente a socio. */
+  readonly verSocio = signal(false);
   readonly errorCedula = signal<string | null>(null);
   readonly errorNacimiento = signal<string | null>(null);
   readonly proxima = signal<string | null>(null);

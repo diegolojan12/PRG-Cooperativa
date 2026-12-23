@@ -1,4 +1,5 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -6,7 +7,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, fromEvent } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from '../core/auth/auth.api';
 import { InactividadService } from '../core/auth/inactividad.service';
@@ -21,6 +22,10 @@ import { ModalComponent } from '../shared/modal/modal.component';
 
 /** Módulos que se muestran como pestañas en la barra inferior del móvil, en este orden de preferencia. */
 const PESTANAS = ['panel', 'aprende', 'juegos', 'retos'];
+/** Píxeles que hay que bajar o subir para recoger o desplegar la barra; evita que parpadee con el pulso del dedo. */
+const RECORRIDO = 40;
+/** Cerca del inicio de la página la barra siempre está completa. */
+const INICIO = 80;
 
 /**
  * Experiencia de comunidad (rol con interfaz COMUNIDAD, HU-002): navegación estilo red social.
@@ -42,6 +47,20 @@ export class ComunidadShellComponent {
 
   readonly contenido = viewChild.required<ElementRef<HTMLElement>>('content');
   readonly botonMas = viewChild<ElementRef<HTMLButtonElement>>('botonMas');
+  private readonly barra = viewChild<ElementRef<HTMLElement>>('barra');
+  private readonly fila = viewChild<ElementRef<HTMLElement>>('fila');
+  private readonly pildora = viewChild<ElementRef<HTMLElement>>('pildora');
+  /** La barra inferior está recogida en un solo ícono. */
+  readonly recogida = signal(false);
+  private readonly url = signal(this.router.url);
+  private readonly idSeccion = computed(() => this.url().split(/[?#]/)[0].split('/')[2] ?? 'panel');
+  /** Sección abierta: su ícono es el que queda a la vista al recoger la barra. */
+  readonly seccion = computed(() => {
+    const id = this.idSeccion();
+    if (id === 'perfil') return { icono: 'profile', etiqueta: 'Mi perfil' };
+    const item = this.session.menu().find((m) => m.id === id);
+    return item && id !== 'panel' ? { icono: item.icono, etiqueta: item.etiqueta } : { icono: 'panel', etiqueta: 'Inicio' };
+  });
   readonly confirmarSalida = signal(false);
   /** RF-49-4: en pantallas pequeñas el menú completo se despliega desde "Más". */
   readonly masAbierto = signal(false);
@@ -84,7 +103,13 @@ export class ComunidadShellComponent {
     destruccion.onDestroy(() => inactividad.detener());
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
-      .subscribe(() => this.masAbierto.set(false));
+      .subscribe((e) => {
+        this.masAbierto.set(false);
+        this.recogida.set(false);
+        this.url.set(e.urlAfterRedirects);
+      });
+    this.recogerAlBajar();
+    this.seguirSeccion();
     gestionarFocoAlNavegar(this.router, () => this.contenido().nativeElement);
     if (this.session.puede('notificaciones')) this.notificaciones.escuchar(destruccion);
     this.prepararSinConexion();
@@ -105,6 +130,93 @@ export class ComunidadShellComponent {
       }), 2000);
       alLimpiar(() => clearTimeout(espera));
     });
+  }
+
+  /** El fondo amarillo se desliza hasta la pestaña de la sección abierta; fuera de las pestañas, se desvanece. */
+  private seguirSeccion(): void {
+    const colocar = () => {
+      const fila = this.fila()?.nativeElement;
+      const pildora = this.pildora()?.nativeElement;
+      const indice = this.pestanas().findIndex((m) => m.id === this.idSeccion());
+      if (!fila || !pildora) return;
+      const pestana = fila.querySelectorAll('a')[indice];
+      if (!pestana) {
+        pildora.classList.remove('visible');
+        return;
+      }
+      // Si estaba oculto aparece en su sitio, sin cruzar la barra.
+      const aparece = !pildora.classList.contains('visible');
+      if (aparece) pildora.style.transition = 'none';
+      pildora.style.width = pestana.offsetWidth + 'px';
+      pildora.style.transform = `translateX(${pestana.offsetLeft}px)`;
+      if (aparece) {
+        void pildora.offsetWidth; // aplica la posición antes de devolver la animación
+        pildora.style.transition = '';
+        pildora.classList.add('visible');
+      }
+    };
+    afterRenderEffect(colocar);
+    afterRenderEffect((alLimpiar) => {
+      const fila = this.fila()?.nativeElement;
+      if (!fila) return;
+      const observador = new ResizeObserver(() => untracked(colocar));
+      observador.observe(fila);
+      alLimpiar(() => observador.disconnect());
+    });
+  }
+
+  /** Deja ver más contenido: al bajar se recoge la barra inferior y al subir vuelve. */
+  private recogerAlBajar(): void {
+    if (typeof window === 'undefined') return;
+    let referencia = window.scrollY; // último punto donde cambió el sentido
+    let bajando = false;
+    fromEvent(window, 'scroll', { passive: true })
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        const y = Math.max(0, window.scrollY); // el rebote de iOS da valores negativos
+        if (y > referencia !== bajando && Math.abs(y - referencia) > 2) {
+          bajando = y > referencia;
+          this.origen = referencia;
+        }
+        referencia = y;
+        if (y < INICIO) this.recogida.set(false);
+        else if (Math.abs(y - this.origen) >= RECORRIDO) {
+          if (!bajando) this.recogida.set(false);
+          else if (!this.recogida()) this.recoger();
+        }
+      });
+  }
+  private origen = 0;
+
+  private recoger(): void {
+    const barra = this.barra()?.nativeElement;
+    // Con el menú abierto o el foco del teclado dentro, la barra no se mueve.
+    if (!barra || this.masAbierto() || barra.querySelector(':focus-visible')) return;
+    // El ícono viaja desde la pestaña donde estaba hasta la izquierda.
+    const desde = barra.querySelector('.cm-tabbar-fila .active') ?? this.botonMas()?.nativeElement;
+    const abrir = barra.querySelector<HTMLElement>('.cm-tabbar-abrir');
+    if (desde && abrir) {
+      const centro = (el: Element) => {
+        const { left, width } = el.getBoundingClientRect();
+        return left + width / 2;
+      };
+      const desplazamiento = centro(desde) - centro(abrir);
+      barra.style.setProperty('--cm-desde', desplazamiento + 'px'); // para el viaje de vuelta (CSS)
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        abrir.animate(
+          [{ transform: `translate(${desplazamiento}px, -50%)` }, { transform: 'translate(0, -50%)' }],
+          { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+    }
+    this.recogida.set(true);
+  }
+
+  /** Al tocar el ícono: vuelve la barra completa y el foco queda en la sección actual. */
+  desplegar(): void {
+    this.origen = window.scrollY;
+    this.recogida.set(false);
+    const activa = '.cm-tabbar-fila .active';
+    enfocarAlAparecer(document.querySelector(activa) ? activa : '.cm-tabbar-fila button');
   }
 
   /** Abre o cierra el menú "Más"; al abrirlo, el foco entra a su primera opción. */

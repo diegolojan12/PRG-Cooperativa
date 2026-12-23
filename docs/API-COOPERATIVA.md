@@ -45,13 +45,13 @@ El registro va **por etapas**: se pide cada dato cuando hace falta.
 
 | Quién | Qué se le pide y cuándo |
 | --- | --- |
-| Llega sin invitación | Nombre (puede ser un apodo), correo, celular y provincia. Queda como «Comunidad SUMA». Si tiene cuenta en la Cooperativa, la verifica cuando quiera en *Mi cuenta*, con su cédula y su fecha de nacimiento |
+| Llega sin invitación | Nombre (puede ser un apodo), correo, celular y provincia. Queda como «Comunidad SUMA». Si tiene cuenta en la Cooperativa, la verifica cuando quiera en *Mi perfil*, con su cédula y su fecha de nacimiento |
 | Llega con una invitación | Primero su cédula. Si es una persona nueva, aparecen los demás datos y su fecha de nacimiento. Si ya tiene o tuvo una cuenta, se le ofrece registrarse sin la invitación; si ya tiene perfil en SUMA, iniciar sesión |
 
 Después:
 
 1. La persona sin cuenta la abre en la Cooperativa. En la realidad es **en persona**; en la demostración se registra en la ventanilla simulada.
-2. SUMA consulta a la API **a las 8:00, 12:00, 16:00 y 20:00** (hora de Ecuador) por quienes dieron su cédula y su fecha de nacimiento y aún no están verificados, durante 30 días desde que las dieron. También al entrar a *Mi cuenta*, con *Volver a consultar* o cuando administración pulsa *Verificar ahora* en el tablero.
+2. SUMA consulta a la API **a las 8:00, 12:00, 16:00 y 20:00** (hora de Ecuador) por quienes dieron su cédula y su fecha de nacimiento y aún no están verificados, durante 30 días desde que las dieron. También al entrar a *Mi perfil*, con *Volver a consultar* o cuando administración pulsa *Verificar ahora* en el tablero.
 3. Si la API responde `SOCIO`, la persona queda verificada y, si fue invitada, el referido se aprueba y ambos reciben sus puntos.
 
 Reglas:
@@ -86,9 +86,9 @@ Demostración (clave de las cuentas: `Suma2026!`):
 
 1. Entra como `maria@suma.ec`: aparece como **Comunidad SUMA**.
 2. Abre la [ventanilla simulada](http://localhost:4100/ventanilla/) y registra a María López, cédula `1105551111`, fecha de nacimiento `25/09/2001`, correo `maria@suma.ec`, celular `0990000002`.
-3. Vuelve a *Mi cuenta* de María: ya es **Socio / Cliente**.
+3. Vuelve a *Mi perfil* de María: ya es **Socio / Cliente**.
 4. En la ventanilla, registra a Jorge Loján, cédula `1105550006`, fecha de nacimiento `12/04/1999`, correo `jorge@suma.ec`, celular `0990000004`, sin la casilla de certificados. Entra como `admin@suma.ec`, abre el tablero completo y pulsa *Verificar ahora*: Jorge queda verificado por la revisión por lotes.
-5. Sin invitación: crea un perfil nuevo con cualquier apodo y, en *Mi cuenta*, verifica a Ana Villacís con la cédula `0926581349` y la fecha `06/07/1963`.
+5. Sin invitación: crea un perfil nuevo con cualquier apodo y, en *Mi perfil*, verifica a Ana Villacís con la cédula `0926581349` y la fecha `06/07/1963`.
 
 Para borrar lo hecho en la ventanilla y volver al CSV:
 
@@ -142,7 +142,7 @@ El estado `SOCIO` solo dice que la cuenta está activa. Si la persona es socia o
 | `CLIENTE` | Tiene una cuenta, pero no certificados de aportación |
 | `null` | La cédula no se confirmó con la fecha de nacimiento: no se dice a otra persona |
 
-En SUMA, quien tiene la cuenta verificada aparece como «Socio / Cliente», y *Mi cuenta* le dice cuál de los dos es. Al cliente se le invita a comprar sus certificados en una agencia, y SUMA lo sigue consultando en cada revisión hasta que pase a socio. En la ventanilla simulada, la casilla «Compra sus certificados de aportación» decide el vínculo al abrir la cuenta, y el botón «Hacer socio» lo cambia después.
+En SUMA, quien tiene la cuenta verificada aparece como «Socio / Cliente», y *Mi perfil* le dice cuál de los dos es. Al cliente se le invita a comprar sus certificados en una agencia, y SUMA lo sigue consultando en cada revisión hasta que pase a socio. En la ventanilla simulada, la casilla «Compra sus certificados de aportación» decide el vínculo al abrir la cuenta, y el botón «Hacer socio» lo cambia después.
 
 El lote recibe `{ "personas": [...] }` y devuelve `{ "resultados": [...] }` en el mismo orden. Nunca se devuelven nombres, números de cuenta ni saldos. Errores: `400` datos incorrectos, `401` clave ausente o incorrecta.
 

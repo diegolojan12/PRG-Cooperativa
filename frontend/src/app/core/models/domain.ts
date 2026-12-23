@@ -86,7 +86,7 @@ export interface Usuario {
   provincia?: string | null;
   /** Enmascarada (solo los últimos 4 dígitos); null si aún no la registra. */
   cedula?: string | null;
-  /** false: falta la cédula o la fecha de nacimiento; se piden en «Mi cuenta». */
+  /** false: falta la cédula o la fecha de nacimiento; se piden en «Mi perfil». */
   identidadCompleta?: boolean;
   /** Nombre y apellido para los certificados; null usa el nombre de SUMA. */
   nombreCertificado?: string | null;

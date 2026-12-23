@@ -8,7 +8,7 @@ HU-055 se conserva como duplicada de HU-023; el perfil se planifica en Sprint 3 
 
 Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y en la revisión de trazabilidad. Para historias posteriores sin spec propia, la relación procede de la matriz UR del Excel y expresa contribución al RF padre, sin acreditar cada subrequisito ni su implementación. Los CU reproducen las etiquetas guardadas en EA; las historias transversales de interfaz no requieren un CU independiente.
 
-## Las historias del backlog (HU-001 a HU-075)
+## Las historias del backlog (HU-001 a HU-076)
 
 | Historia | Épica | Sprint | UR | RF asociados | CU etiquetados en EA | Especificación o planificación |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Las HU del Sprint 1 y 2 usan los RF y UR delimitados en sus especificaciones y e
 | HU-073 | EPI-11 | 4 | UR-59 | RF-56, RF-56-1 a RF-56-5 | CU-44, CU-44.1, CU-44.2 | [sprint-4/12-juegos-interactivos](sprint-4/12-juegos-interactivos/especificacion.md) |
 | HU-074 | EPI-06 | 5 (construida en 3) | UR-62 | RF-60, RF-60-1 a RF-60-5 · RNF-29 | CU-47, CU-47.1, CU-47.2 | [Spec](sprint-5/13-agencias/especificacion.md) · código en `frontend/src/app/shared/agencias/` |
 | HU-075 | EPI-15 | 5 | UR-38, UR-56 | RF-31-2, RF-31-4 a RF-31-7, RF-52, RF-53 | CU-31, CU-31.1 a CU-31.5 | [Spec](sprint-5/03-bienestar/especificacion.md) |
+| HU-076 | EPI-04 | 5 | UR-63 | RF-61, RF-61-1 a RF-61-4 · RNF-15 | Transversal de interfaz | [Backlog](backlog.md) |
 
 ## Uso del modelo UML
 

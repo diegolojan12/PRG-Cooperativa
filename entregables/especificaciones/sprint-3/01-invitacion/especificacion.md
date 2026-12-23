@@ -40,12 +40,12 @@ quede automáticamente como su referido.
 | CA-01 | HU-017 · RF-09-1 · RF-50 | la cuenta vinculada de un socio | se aprueba automáticamente contra la base institucional | se genera en máximo 3 s un código único alfanumérico de 8 caracteres en mayúsculas, con enlace y QR |
 | CA-02 | HU-017 · RF-09 | un socio con código | pide su invitación varias veces | recibe siempre el mismo código y su enlace oficial (`/registro?ref=CODIGO`) |
 | CA-03 | HU-017 · RF-09-2 · RF-09-3 | la invitación | se muestra | incluye un QR PNG de al menos 256 x 256 px que se descarga con 1 acción |
-| CA-04 | HU-017 · RF-06-2 | un socio sin cuenta Aprobada | abre su invitación | ve el aviso «Vincular mi cuenta» y no obtiene enlace |
+| CA-04 | HU-017 · RF-06-2 | un socio sin cuenta Aprobada | abre su invitación | ve el aviso con el acceso «Verificar mi cuenta» y no obtiene enlace |
 | CA-05 | HU-018 · RF-10-1 | la invitación | pulsa «Copiar enlace» | se copia exactamente 1 URL oficial y se avisa que se copió |
 | CA-06 | HU-018 · RF-10-2 | la invitación | pulsa WhatsApp | se abre WhatsApp con un mensaje de máximo 300 caracteres que incluye el enlace |
 | CA-07 | HU-018 · RF-10-3 | la invitación | se muestra | ofrece al menos WhatsApp, Facebook y el menú de compartir del dispositivo |
 | CA-08 | HU-018 · RNF-21 | un socio que abre la plataforma | quiere compartir | lo logra desde el inicio sin navegar a otra pantalla (bloque «Invita y gana») |
-| CA-09 | HU-019 · RF-01-5 | un visitante que abre el enlace o escanea el QR | llega al paso 3 del registro | el código del socio aparece ya escrito; puede borrarlo o escribirlo a mano |
+| CA-09 | HU-019 · RF-01-5 | un visitante que abre el enlace o escanea el QR | llega al paso 1 del registro | el código del socio aparece ya escrito; si no llegó por un enlace, puede escribirlo a mano al final del paso 1 |
 | CA-10 | HU-019 · RF-11-1 | un código que no existe o de un socio sin cuenta Aprobada | se registra con él | se rechaza indicando el campo y puede continuar sin código |
 | CA-11 | HU-019 · RF-11-1 | el código del propio usuario | se usa | se rechaza |
 | CA-12 | HU-019 · RF-11 | un registro con código válido | se crea la cuenta | queda un referido **Pendiente** del socio, enlazado a la nueva cuenta, y el socio recibe un aviso con el nombre de pila |
@@ -78,6 +78,7 @@ quede automáticamente como su referido.
 | 2026-11-26 | Primera auditoría: validación automática institucional; criterios revisados y verificación pendiente | Equipo |
 | 2026-11-10 | Primera implementación en la rama `sprint-2` | Equipo |
 | 2026-11-14 | Integrada en `main`; bloque «Invita y gana» en el inicio del socio y QR visible en *Mi cuenta* | Equipo |
+| 2026-12-22 | El QR y el enlace quedan solo en *Referidos*; se quita la copia de *Mi cuenta*, que ahora es parte de *Mi perfil* | Equipo |
 | 2026-11-29 | CA-14: aceptar la invitación con una cuenta existente al iniciar sesión (decisión del usuario: misma regla de 30 días de RF-11-5) | Equipo |
 | 2026-11-16 | Pasa a `sprint-3/` (HU-017 a HU-019 son del Sprint 3 según la columna *Sprint* del backlog). El referido hereda la provincia de quien se registra; casos de uso CU-05.3 y CU-05.4 | Equipo |
 

@@ -78,7 +78,7 @@ export function crearPersonasPg(db) {
         `SELECT *, COALESCE("correoIndice",correo) AS "correoClave" FROM "Usuario" WHERE activo AND ${PARTICIPANTE} AND "creadoEn">=$1 ORDER BY id DESC`, [fecha]),
     /**
      * A quién preguntar en la ronda: quien dio su cédula desde `desde` y aún no tiene la cuenta verificada
-     * (pasado ese plazo se le consulta solo cuando entra a «Mi cuenta»), las personas de `ademas` y los
+     * (pasado ese plazo se le consulta solo cuando entra a «Mi perfil»), las personas de `ademas` y los
      * clientes, que pueden hacerse socios en la agencia. Sin cédula y fecha de nacimiento no hay qué preguntar.
      */
     porVerificar: (ademas, desde) =>

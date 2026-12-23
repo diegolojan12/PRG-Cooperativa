@@ -32,7 +32,7 @@ El usuario no podía corregir sus datos ni irse de la plataforma. UR-06 pide act
 
 | ID | Requisito | Dado | Cuando | Entonces |
 | -- | --------- | ---- | ------ | -------- |
-| CA-01 | HU-023 · RF-03-1 | un usuario autenticado | abre *Mi perfil* | ve sus nombres y apellidos, correo, celular y provincia; el estado de la cuenta vinculada está en *Mi cuenta* |
+| CA-01 | HU-023 · RF-03-1 | un usuario autenticado | abre *Mi perfil* | ve sus nombres y apellidos, correo, celular y provincia; arriba está el estado de su cuenta de la Cooperativa, que verifica ahí mismo; el correo, la contraseña y la baja se abren con un botón |
 | CA-02 | HU-023 · RF-03-2 | un nombre sin apellido, un celular que no empieza por 09 o una provincia fuera de la lista | guarda | se rechaza con la causa debajo del campo |
 | CA-03 | HU-023 · RF-03-2 · UR-14 | un celular que ya usa otra cuenta | guarda | se rechaza (409) |
 | CA-04 | HU-023 · RF-03-2 | un correo nuevo libre y la contraseña actual correcta | pide el cambio | recibe un código de 6 dígitos en el correo nuevo (10 min, 5 intentos); el correo no cambia hasta confirmarlo |
@@ -66,6 +66,7 @@ HU-055 duplica HU-023, según la vinculación autorizada en Jira. La privacidad 
 
 | 2026-11-19 | Reubicada desde Sprint 2 para seguir HU-023; privacidad y acuerdos separados al Sprint 5 por decisión del usuario. | Equipo |
 | 2026-11-29 | Privacidad y acuerdos vuelven al Sprint 3 en `07-privacidad-y-acuerdos`. | Equipo |
+| 2026-12-22 | *Mi perfil* incluye la cuenta de la Cooperativa (antes *Mi cuenta*) y cierra lo que se cambia rara vez (CA-01) | Equipo |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad vigente al 22 de noviembre de 2026

@@ -55,7 +55,7 @@ export class RegistroPage {
   readonly codigoReferido = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('ref') ?? '');
   /**
    * Quien trae un código válido es referido: por definición no tiene cuenta en la Cooperativa,
-   * así que primero se revisa su cédula. A los demás no se les pide: la dan después, en «Mi cuenta».
+   * así que primero se revisa su cédula. A los demás no se les pide: la dan después, en «Mi perfil».
    */
   readonly esReferido = computed(() => this.estadoCodigo() === 'VALIDO');
   /** Resultado de consultar el código; null mientras está incompleto o sin consultar. */

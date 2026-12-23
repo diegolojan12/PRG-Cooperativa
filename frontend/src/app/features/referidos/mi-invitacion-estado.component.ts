@@ -54,10 +54,10 @@ const SIN_INVITACION: Partial<typeof TEXTOS> = {
               reconocerla{{ d.socio ? ' y completar tu invitación' : ' y que ya puedas invitar' }}.
             } @else if (d.socio) {
               Falta tu cédula: sin ella la Cooperativa no puede confirmar tu cuenta.
-              <a routerLink="/panel/mi-cuenta">Registrar mi cédula</a>
+              <a routerLink="/panel/perfil">Registrar mi cédula</a>
             } @else {
               Es opcional: puedes aprender, jugar y ganar puntos sin ella. Sirve para invitar y canjear.
-              <a routerLink="/panel/mi-cuenta">Verificar mi cuenta</a>
+              <a routerLink="/panel/perfil">Verificar mi cuenta</a>
             }
           </p>
           <app-agencias-cercanas />
@@ -83,6 +83,10 @@ export class MiInvitacionEstadoComponent implements OnInit {
         detalle: fallida ? (this.datos()?.causa ?? undefined) : e.estado === 'EN_CURSO' ? t.enCurso : e.estado === 'HECHA' ? t.hecha : undefined,
         estado: fallida ? 'FALLIDA' : e.estado,
         fecha: e.fecha,
+        // Si la cuenta no aparece, casi siempre es un dato mal escrito: se revisa desde aquí.
+        ...(e.clave === 'EN_REVISION' && e.estado === 'EN_CURSO' && this.completa()
+          ? { enlace: { texto: 'Revisar mi cédula y fecha de nacimiento', ruta: '/panel/perfil' } }
+          : {}),
       };
     }),
   );

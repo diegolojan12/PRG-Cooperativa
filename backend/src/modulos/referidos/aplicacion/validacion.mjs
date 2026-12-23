@@ -109,7 +109,7 @@ export class ValidacionAutomatica {
           'Validación de tu cuenta vinculada',
           resultado.estado === 'APROBADO'
             ? 'Tu cuenta de la Cooperativa fue validada. Ya puedes referir y canjear.'
-            : 'No pudimos validar tu cuenta. Causa: ' + resultado.causa + ' Puedes corregirla desde Mi cuenta.',
+            : 'No pudimos validar tu cuenta. Causa: ' + resultado.causa + ' Puedes corregirla desde Mi perfil.',
           tx,
           'cuenta:' + v.id + ':' + resultado.estado,
         );

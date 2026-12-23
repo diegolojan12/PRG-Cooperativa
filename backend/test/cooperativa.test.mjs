@@ -357,7 +357,7 @@ void test('API de la Cooperativa y paso de referido a socio', async (t) => {
     assert.equal(await rol(agente), 'Socio / Cliente', 'sí es socio, pero no un referido nuevo');
   });
 
-  await t.test('registro por etapas: sin invitación la cédula se da después, en «Mi cuenta»', async () => {
+  await t.test('registro por etapas: sin invitación la cédula se da después, en «Mi perfil»', async () => {
     const luis = { nombre: 'Lucho', correo: 'lucho@example.com', celular: '0981112266' };
     assert.equal((await registrar({ ...luis, nombre: '7' })).status, 400, 'el nombre es libre, pero no un número');
     assert.equal((await registrar(luis)).status, 201, 'un apodo basta y no se pide la cédula');

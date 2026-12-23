@@ -25,7 +25,7 @@ expresa del tratamiento de sus datos (UR-52).
 | Actor | Qué hace |
 | ----- | -------- |
 | Prospecto | Crea su cuenta (con o sin el código de un socio) y confirma su correo. |
-| Socio / Cliente | Igual que el prospecto; después verifica su cuenta de la Cooperativa en *Mi cuenta*, con su cédula y su fecha de nacimiento. |
+| Socio / Cliente | Igual que el prospecto; después verifica su cuenta de la Cooperativa en *Mi perfil*, con su cédula y su fecha de nacimiento. |
 | Sistema | Envía el código, valida la aceptación y registra la evidencia. |
 
 ## 3. Historias de usuario (backlog `BKL-G1`)
@@ -40,7 +40,7 @@ expresa del tratamiento de sus datos (UR-52).
 | CA-01 | HU-013 · RF-01 · RF-01-6 | un visitante en `/registro` | avanza por el formulario | ve 2 pasos (datos y acceso) con su porcentaje y, al volver atrás, conserva lo escrito |
 | CA-02 | HU-013 · RF-01-1 | el paso 1 | escribe nombre, correo, celular y provincia | se exigen un nombre de 2 a 100 caracteres con al menos una letra (puede ser un apodo), correo válido, celular de 10 dígitos que empiece con 09 y 1 de las 24 provincias del Ecuador; sin invitación no se pide la cédula ([por qué](../../../../docs/API-COOPERATIVA.md)) |
 | CA-03 | HU-013 · RF-01-2 · UR-14 | una cédula, un correo o un celular ya registrados | se intenta crear la cuenta | se rechaza indicando el campo. El correo y el celular se revisan al pulsar *Continuar*, antes de pedir la contraseña, y se ofrece iniciar sesión o recuperarla |
-| CA-04 | HU-013 · RF-01-3 | el paso 1 sin invitación | lo completa, tenga o no cuenta | se le dice que puede verificar su cuenta después, en *Mi cuenta*, y puede continuar |
+| CA-04 | HU-013 · RF-01-3 | el paso 1 sin invitación | lo completa, tenga o no cuenta | se le dice que puede verificar su cuenta después, en *Mi perfil*, y puede continuar |
 | CA-05 | HU-013 · RF-01-4 | el paso 2 | escribe la contraseña | se exigen 8+ caracteres, 1 mayúscula, 1 número, y que la confirmación coincida |
 | CA-06 | HU-013 · RF-47-1 | la casilla de términos sin marcar o una versión de aviso distinta de la vigente | se envía | se rechaza y no se crea la cuenta |
 | CA-07 | RF-47-2 | una cuenta creada | se guarda | queda la evidencia: usuario, versión del aviso y fecha y hora |
@@ -54,10 +54,10 @@ expresa del tratamiento de sus datos (UR-52).
 | CA-15 | RNF-12 · RNF-14 | producción sin correo configurado | alguien intenta registrarse | se rechaza y no se crea la cuenta; nunca se muestra el código en pantalla |
 | CA-16 | RF-01-1 · T-01 | el paso 1 sin provincia o con una que no existe | se envía | se rechaza indicando el campo `provincia` |
 | CA-20 | RF-01 · RF-14 | el registro cerrado por configuración | un visitante intenta registrarse | se rechaza (antes `sprint-1/02` · CA-16) |
-| CA-21 | RF-01 · RF-05-1 | un visitante que da su cuenta de la Cooperativa | el número no tiene 10 dígitos | se rechaza con mensaje en el campo (antes `sprint-1/02` · CA-15) |
+| CA-21 | RF-01 · RF-05-1 | un registro que envía por la API un número de cuenta (la pantalla ya no lo pide) | el número no tiene 10 dígitos | se rechaza con mensaje en el campo (antes `sprint-1/02` · CA-15) |
 | CA-23 | HU-013 · RF-01-5 · RF-11-1 | una invitación válida | escribe su cédula | si es una persona nueva, aparecen los demás datos y la fecha de nacimiento, obligatoria; si ya tiene o tuvo una cuenta en la Cooperativa, se le ofrece registrarse sin la invitación; si ya tiene perfil, iniciar sesión; si la Cooperativa no responde, continúa y se comprueba después |
-| CA-24 | HU-013 · RF-11-4 | alguien que ya tenía cuenta en la Cooperativa y aceptó una invitación sin haber dado su cédula | verifica su cuenta en *Mi cuenta* | su cuenta se verifica, pero la invitación queda rechazada y nadie recibe puntos por ella |
-| CA-22 | RF-05 · RF-50 | una cuenta reconocida por cédula | la Cooperativa responde si tiene certificados de aportación | se muestra como «Socio / Cliente» y *Mi cuenta* le dice si es socio o cliente; al cliente se le invita a hacerse socio en una agencia y se le sigue consultando hasta que lo sea, con un aviso al pasar a socio ([por qué](../../../docs/API-COOPERATIVA.md)) |
+| CA-24 | HU-013 · RF-11-4 | alguien que ya tenía cuenta en la Cooperativa y aceptó una invitación sin haber dado su cédula | verifica su cuenta en *Mi perfil* | su cuenta se verifica, pero la invitación queda rechazada y nadie recibe puntos por ella |
+| CA-22 | RF-05 · RF-50 | una cuenta reconocida por cédula | la Cooperativa responde si tiene certificados de aportación | se muestra como «Socio / Cliente» y *Mi perfil* le dice si es socio o cliente; al cliente se le invita a hacerse socio en una agencia y se le sigue consultando hasta que lo sea, con un aviso al pasar a socio ([por qué](../../../docs/API-COOPERATIVA.md)) |
 
 ## 5. Reglas de negocio
 

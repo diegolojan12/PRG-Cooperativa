@@ -57,7 +57,7 @@ import { Canje, Catalogo, Premio, RecompensasApi, TONO_CANJE } from './recompens
       @if (!d.puedeCanjear) {
         <p class="g-aviso">
           <app-icon name="lucide-candado" />
-          <span>Para canjear necesitas tu cuenta de ahorro de la Cooperativa. <a routerLink="/panel/mi-cuenta">Ver mi cuenta</a></span>
+          <span>Para canjear necesitas tu cuenta de ahorro de la Cooperativa. <a routerLink="/panel/perfil">Verificar mi cuenta</a></span>
         </p>
       }
       <div class="g-tabs" role="tablist" aria-label="Secciones de recompensas">

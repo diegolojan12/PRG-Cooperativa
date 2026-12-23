@@ -59,10 +59,10 @@ Helpers en `modulos/accesos/aplicacion/sesiones.mjs`: `esParticipante(rol)`, `pa
 
 | Pantalla | Ruta | Archivos |
 | -------- | ---- | -------- |
-| Mi cuenta (vincular, ver estado, mostrar número) | `/panel/mi-cuenta` (shell Comunidad) | `features/resumen/mi-cuenta.page.ts` |
-| Paso 2 del registro | `/registro` | `features/publico/registro.page.html` |
+| Cuenta de la Cooperativa, dentro de *Mi perfil* (verificar y ver el estado) | `/panel/perfil` (shell Comunidad); `/panel/mi-cuenta` redirige | `features/perfil/cuenta-cooperativa.component.ts` |
+| Paso 1 del registro (cédula y fecha de nacimiento, solo con invitación) | `/registro` | `features/publico/registro.page.html` |
 | Cola de cuentas pendientes (resaltado > 2 días hábiles) | `/panel/usuarios` | `features/administracion/usuarios.page.*` |
-| Aviso «Vincular mi cuenta» | `/panel`, `/panel/referidos` | `features/comunidad/feed.page.html`, `features/referidos/referidos.page.html` |
+| Aviso para abrir o verificar la cuenta | `/panel`, `/panel/referidos` | `features/comunidad/feed.page.html`, `features/referidos/referidos.page.html` |
 | Estado de la cuenta en vivo | — | `NotificacionesStore.escuchar()` actualiza `cuentaEstado` cuando el servidor avisa por SSE |
 
 ## 6. Bitácora

@@ -946,9 +946,10 @@
 .cm-app :is(.cm-nav, .cm-tabs, .cm-more) :is(a, button):focus-visible {
   outline-offset: -2px;
 }
-/* Barra inferior oscura: amarillo para que el contorno contraste con el azul. */
+/* Barra inferior clara: el contorno va por dentro para no salirse de la pastilla. */
 .cm-app .cm-tabbar :is(a, button):focus-visible {
-  outline-color: var(--yellow);
+  outline-color: #12315f;
+  outline-offset: -3px;
 }
 .cm-foot {
   font-size: 12px;
@@ -1135,6 +1136,7 @@
     display: none;
   }
   .cm-top {
+    view-transition-name: cm-top;
     position: sticky;
     top: 0;
     z-index: 20;
@@ -1175,29 +1177,119 @@
     right: 10px;
     bottom: 10px;
     z-index: 30;
+    display: block;
+    /* Recogida, solo el ícono recibe toques: lo que queda debajo se puede usar. */
+    pointer-events: none;
+    --cm-barra-dur: 0.34s;
+    /* Capa propia al cambiar de sección: si no, el contenido que entra la tapa un instante. */
+    view-transition-name: cm-tabbar;
+  }
+  /* Claro y translúcido: deja intuir el contenido. Con 88 % de opacidad el texto conserva
+     más de 4,5:1 aunque debajo pase algo negro (WCAG 1.4.3). */
+  .cm-tabbar-fondo {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #c3d0e1;
+    border-radius: 29px;
+    background: #ffffffe0;
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 10px 28px #12315f33;
+    transition: right var(--cm-barra-dur) var(--ease);
+  }
+  .cm-tabbar-fila {
+    position: relative;
     display: flex;
     justify-content: space-around;
     padding: 6px;
-    border-radius: 24px;
-    background: var(--navy);
-    box-shadow: 0 14px 34px #12315f55;
+    pointer-events: auto;
+    transition:
+      opacity 0.22s ease 0.1s,
+      visibility 0s;
+  }
+  .cm-tabbar-pildora {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    border-radius: 22px;
+    background: #ffe28a;
+    opacity: 0;
+    transition:
+      transform 0.42s var(--ease),
+      width 0.42s var(--ease),
+      opacity 0.2s ease;
+  }
+  .cm-tabbar-pildora.visible {
+    opacity: 1;
+  }
+  .cm-tabbar-abrir {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ffe28a;
+    color: var(--navy);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(var(--cm-desde, 0), -50%);
+    transition:
+      transform var(--cm-barra-dur) var(--ease),
+      opacity 0.16s ease,
+      visibility 0s 0.2s;
+  }
+  .cm-tabbar.recogida .cm-tabbar-fondo {
+    right: calc(100% - 58px);
+  }
+  .cm-tabbar.recogida .cm-tabbar-fila {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.14s ease,
+      visibility 0s 0.14s;
+  }
+  .cm-tabbar.recogida .cm-tabbar-abrir {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+    transition:
+      transform var(--cm-barra-dur) var(--ease),
+      opacity 0.12s ease,
+      visibility 0s;
   }
   .cm-tabbar a {
+    position: relative; /* sobre la píldora amarilla */
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
     padding: 8px 2px;
-    border-radius: 18px;
+    border-radius: 22px;
     font-size: 11px;
-    font-weight: 700;
-    color: #b9cbe6;
-    transition: background 0.2s;
+    font-weight: 600;
+    color: #2c4a73;
+    transition: color 0.2s;
   }
   .cm-tabbar a.active {
-    background: #ffffff1f;
-    color: var(--yellow);
+    color: var(--navy);
+  }
+}
+/* Quien pide menos transparencia en su sistema ve la barra blanca y sólida. */
+@media (prefers-reduced-transparency: reduce) {
+  .cm-tabbar-fondo {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 
@@ -1242,7 +1334,8 @@
   background: var(--navy);
   color: #fff;
 }
-.cm-tabbar button {
+.cm-tabbar-fila button {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1250,15 +1343,15 @@
   gap: 2px;
   padding: 8px 2px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 22px;
   background: transparent;
   font-size: 11px;
-  font-weight: 700;
-  color: #b9cbe6;
+  font-weight: 600;
+  color: #2c4a73;
 }
-.cm-tabbar button[aria-expanded='true'] {
-  background: #ffffff1f;
-  color: var(--yellow);
+.cm-tabbar-fila button[aria-expanded='true'] {
+  background: #ffe28a;
+  color: var(--navy);
 }
 
 /* ---------- Movimiento ---------- */
@@ -1268,6 +1361,17 @@
 }
 ::view-transition-new(cm-main) {
   animation: none;
+}
+/* La barra superior y la de pestañas se quedan quietas y a la vista mientras cambia el contenido. */
+::view-transition-group(cm-top),
+::view-transition-group(cm-tabbar),
+::view-transition-new(cm-top),
+::view-transition-new(cm-tabbar) {
+  animation: none;
+}
+::view-transition-old(cm-top),
+::view-transition-old(cm-tabbar) {
+  display: none;
 }
 @keyframes cm-salir {
   to {

@@ -1,6 +1,6 @@
 # Sprint 5 · Recompensas, comunidad y reportes
 
-Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063 (reorganización del 2026-11-29), HU-068, HU-069 y HU-071 (reunión con la Cooperativa del 2026-12-05) HU-074 (agencias cercanas, agregada el 2026-12-07) y HU-075 (consultar bienestar y pedir contacto, agregada el 2026-12-18). HU-052, HU-056 y HU-057 pasaron al [Sprint 3](../sprint-3/README.md) porque ya están construidas y probadas; su spec está en [`sprint-3/07-privacidad-y-acuerdos`](../sprint-3/07-privacidad-y-acuerdos/especificacion.md). HU-070 (generación asistida con IA) se adelantó al [Sprint 4](../sprint-4/13-generacion-asistida-ia/especificacion.md).
+Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063 (reorganización del 2026-11-29), HU-068, HU-069 y HU-071 (reunión con la Cooperativa del 2026-12-05), HU-074 (agencias cercanas, agregada el 2026-12-07), HU-075 (consultar bienestar y pedir contacto, agregada el 2026-12-18) y HU-076 (tema claro y oscuro, agregada el 2026-12-22). HU-052, HU-056 y HU-057 pasaron al [Sprint 3](../sprint-3/README.md) porque ya están construidas y probadas; su spec está en [`sprint-3/07-privacidad-y-acuerdos`](../sprint-3/07-privacidad-y-acuerdos/especificacion.md). HU-070 (generación asistida con IA) se adelantó al [Sprint 4](../sprint-4/13-generacion-asistida-ia/especificacion.md).
 
 | Funcionalidad | Historias | Spec | Plan | Tareas | Estado |
 | --- | --- | --- | --- | --- | --- |
@@ -13,12 +13,13 @@ Estado: en curso. Historias: HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU
 | Moderación previa de la comunidad (adelantada) | HU-048, HU-050 | [spec](02-comunidad/moderacion-previa.md) | — | — | Implementada y probada el 2026-11-29; en uso en el muro desde el 2026-12-15 |
 | Cupones de convenios «desliza para usar» | HU-068 | Por especificar | — | — | Planificada · UR-60 · RF-58 |
 | Beneficios en ahorro e inversión con puntos | HU-069 | Por especificar | — | — | Planificada · UR-61 · RF-59 |
-| Términos de puntos, canjes y contacto comercial | HU-071 | Por especificar | — | — | Planificada · UR-52 · RF-47-5 |
+| Términos de puntos, canjes y contacto comercial | HU-071 | Por especificar | — | — | Planificada · UR-52 · RF-47-5 · incluye en el aviso de privacidad el uso y el cuidado de la cédula y la fecha de nacimiento |
 | Agencias cercanas | HU-074 | [spec](13-agencias/especificacion.md) | [plan](13-agencias/plan.md) | [tareas](13-agencias/tareas.md) | Construida en el Sprint 3; faltan sus pruebas y la aceptación · UR-62 · RF-60 · RNF-29 |
+| Tema claro y oscuro | HU-076 | Por especificar | — | — | Planificada · UR-63 · RF-61 · RNF-15 |
 
 ## HU-074 · Agencias cercanas
 
-La búsqueda de agencias se construyó en el Sprint 3 (Mi cuenta y seguimiento de la invitación) sin historia ni requisito propio. Su [spec](13-agencias/especificacion.md) se escribió el 2026-12-18; falta probarla y someterla a aceptación:
+La búsqueda de agencias se construyó en el Sprint 3 (Mi perfil y seguimiento de la invitación) sin historia ni requisito propio. Su [spec](13-agencias/especificacion.md) se escribió el 2026-12-18; falta probarla y someterla a aceptación:
 
 - Lista oficial de 21 agencias (Loja, Zamora Chinchipe, El Oro, Santo Domingo de los Tsáchilas, Manabí, Pichincha, Chimborazo y Guayas) con dirección, horario y teléfono, tomada de la banca virtual (2026-12-04) y del sitio web de la Cooperativa (2026-12-20).
 - Primero las de la provincia del perfil; búsqueda desde 2 letras sin tildes ni mayúsculas; orden por cercanía solo con permiso, sin enviar ni guardar la ubicación (RNF-29); «Cómo llegar» y llamada con 1 toque.

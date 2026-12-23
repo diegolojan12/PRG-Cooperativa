@@ -116,11 +116,9 @@ export const routes: Routes = [
         loadComponent: () => import('./features/perfil/perfil.page').then((m) => m.PerfilPage),
       },
       {
-        // HU-015 / HU-017: cuenta vinculada, enlace y QR del socio (experiencia Comunidad).
+        // La cuenta de la Cooperativa ahora está en «Mi perfil»; los enlaces anteriores siguen sirviendo.
         path: 'mi-cuenta',
-        title: 'Mi cuenta · SUMA',
-        loadComponent: () =>
-          import('./features/resumen/mi-cuenta.page').then((m) => m.MiCuentaPage),
+        redirectTo: 'perfil',
       },
       // Sprint 4: retos, trivia, capacitaciones y talleres, productos de la Cooperativa.
       modulo('retos', 'Retos', () => import('./features/puntos/retos.page').then((m) => m.RetosPage)),

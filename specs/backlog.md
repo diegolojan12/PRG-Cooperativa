@@ -13,7 +13,7 @@ Cuando se planifica un sprint, cada HU de su bloque pasa a `specs/sprint-N/NN-fu
 | 2 | HU-004 a HU-016 | [`sprint-2/`](sprint-2/README.md) |
 | 3 | HU-017 a HU-029, HU-052, HU-056 y HU-057 | [`sprint-3/`](sprint-3/README.md) (construidas; HU-052, HU-056 y HU-057 en [privacidad y acuerdos](sprint-3/07-privacidad-y-acuerdos/especificacion.md)) |
 | 4 | HU-030 a HU-043, HU-060, HU-061, HU-064 a HU-067, HU-070, HU-072 y HU-073 | [`sprint-4/`](sprint-4/README.md) (implementadas y verificadas el 2026-12-07) |
-| 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063, HU-068, HU-069, HU-071, HU-074 y HU-075 | Abajo |
+| 5 | HU-044 a HU-051, HU-053, HU-054, HU-058, HU-059, HU-062, HU-063, HU-068, HU-069, HU-071 y HU-074 a HU-076 | Abajo |
 
 Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya construidas; lo pendiente pasó a los Sprints 4 y 5 (HU-052, HU-056 y HU-057 al Sprint 3; HU-058 a HU-063 a los Sprints 4 y 5).
 
@@ -78,8 +78,9 @@ Reorganización del 2026-11-29: los Sprints 2 y 3 solo contienen historias ya co
 | HU-063 | Verificaciones de rendimiento, accesibilidad y respaldo | 09-verificacion · RNF-01, RNF-02, RNF-08, RNF-10, RNF-14, RNF-15, RNF-17, RNF-19, RNF-21 |
 | HU-068 | Cupones de convenios «desliza para usar» | 01-recompensas · nueva (2026-12-05) · UR-60 · RF-58 · CU-45 · un uso, vigencia, frente al cajero sin que el comercio use SUMA |
 | HU-069 | Beneficios en ahorro e inversión | 10-beneficios-financieros · nueva (2026-12-05) · EPI-21 · UR-61 · RF-59 · CU-46 · los aplica un asesor, sujeto a evaluación |
-| HU-071 | Términos de puntos, canjes y contacto comercial | 12-terminos · nueva (2026-12-05) · UR-52 · RF-47-5 · nueva versión de HU-057 |
+| HU-071 | Términos de puntos, canjes y contacto comercial | 12-terminos · nueva (2026-12-05) · UR-52 · RF-47-5 · nueva versión de HU-057 · incluye el cuidado de la cédula y la fecha de nacimiento (ver abajo) |
 | HU-074 | Agencias cercanas | [13-agencias](sprint-5/13-agencias/especificacion.md) · CU-47 · EPI-06 · UR-62 · RF-60 · RNF-29 · construida en el Sprint 3 (commits «Seguimiento del referido y agencias cercanas» y «Buscador agencias agregado»); en el Sprint 5 se documenta y se acepta |
+| HU-076 | Tema claro y oscuro | 14-tema · nueva (2026-12-22) · EPI-04 · UR-63 · RF-61 · RNF-15 · transversal, sin CU |
 
 HU-052, HU-056 y HU-057 pasaron al Sprint 3 porque ya están construidas y probadas; los textos oficiales de términos y privacidad siguen a cargo de la Cooperativa.
 
@@ -96,6 +97,14 @@ La búsqueda de agencias se construyó en el Sprint 3 sin historia ni requisito 
 ## Salud y bienestar (2026-12-18)
 
 HU-051 se amplía y se agrega HU-075 (EPI-15): beneficios de salud de la Cooperativa, convenios de salud, artículos y retos, y contacto con un asesor con el mismo flujo de los créditos (RF-52, RF-53). Las condiciones de cada beneficio las confirma la Cooperativa.
+
+## Tema claro y oscuro (2026-12-22)
+
+HU-076 (EPI-04): en Mi perfil se elige Claro, Oscuro o Como mi dispositivo; la elección se recuerda en ese dispositivo. No necesita un requisito no funcional nuevo: RNF-15 (WCAG 2.2 AA) cubre el contraste de los dos temas.
+
+## Aviso de privacidad de HU-071 (2026-12-22)
+
+Los campos de cédula y fecha de nacimiento dejaron de decir «Se guarda cifrada»: junto al campo queda para qué se piden y quién no las ve. La nueva versión del aviso de privacidad debe explicar para qué se usan, quién puede verlas, cuánto tiempo se conservan, cómo se pide corregirlas o eliminarlas y que se guardan cifradas (LOPDP, arts. 12 y 37).
 
 ## HU que antes estaban por planificar
 

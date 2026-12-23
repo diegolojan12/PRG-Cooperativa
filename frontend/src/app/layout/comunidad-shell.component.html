@@ -17,9 +17,6 @@
           }}</span>
         </a>
       }
-      <a routerLink="/panel/mi-cuenta" routerLinkActive="active" ariaCurrentWhenActive="page"
-        ><app-icon name="lucide-agencia" />Mi cuenta
-      </a>
       @for (item of utilidades(); track item.id) {
         <a
           [routerLink]="ruta(item.id)"
@@ -84,7 +81,15 @@
     </main>
   </div>
 
-  <nav class="cm-tabbar" aria-label="Navegación rápida">
+  <!-- Al bajar se recoge en el ícono de la sección actual; al tocarlo, o al subir, se despliega. -->
+  <nav #barra class="cm-tabbar" [class.recogida]="recogida()" aria-label="Navegación rápida">
+    <span class="cm-tabbar-fondo" aria-hidden="true"></span>
+    <button type="button" class="cm-tabbar-abrir" aria-expanded="false" [inert]="!recogida()"
+      [attr.aria-label]="'Mostrar el menú. Estás en ' + seccion().etiqueta" (click)="desplegar()">
+      <app-icon [name]="seccion().icono" />
+    </button>
+    <div #fila class="cm-tabbar-fila" [inert]="recogida()">
+    <span #pildora class="cm-tabbar-pildora" aria-hidden="true"></span>
     @for (item of pestanas(); track item.id) {
       <a
         [routerLink]="ruta(item.id)"
@@ -103,6 +108,7 @@
     >
       <app-icon name="menu" />Más
     </button>
+    </div>
   </nav>
   @if (masAbierto()) {
     <button type="button" class="cm-more-scrim" aria-label="Cerrar menú" (click)="cerrarMas()"></button>
@@ -117,9 +123,6 @@
           ><app-icon [name]="item.icono" />{{ item.id === 'panel' ? 'Inicio' : item.etiqueta }}
         </a>
         @if (item.id === 'panel') {
-          <a routerLink="/panel/mi-cuenta" routerLinkActive="active" ariaCurrentWhenActive="page"
-            ><app-icon name="lucide-agencia" />Mi cuenta
-          </a>
           <a routerLink="/panel/perfil" routerLinkActive="active" ariaCurrentWhenActive="page"
             ><app-icon name="profile" />Mi perfil
           </a>

@@ -43,7 +43,7 @@ export function crearSesiones({ sesiones, roles, cuentas, transaccion, registrar
       ...publico,
       // La cédula completa nunca sale del servidor.
       cedula: cedulaEnmascarada(user.cedula),
-      // Falta la cédula o la fecha de nacimiento: «Mi cuenta» las pide.
+      // Falta la cédula o la fecha de nacimiento: «Mi perfil» las pide.
       identidadCompleta: Boolean(user.cedula && user.fechaNacimiento),
       modulos: user.modulos,
       menu: catalogo.filter((m) => user.modulos.includes(m.id)).map(({ ambito: _ambito, ...m }) => m),

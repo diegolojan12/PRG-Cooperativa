@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
 
 /** Una etapa del recorrido: hecha, en curso, pendiente o cerrada sin éxito. */
@@ -10,6 +11,8 @@ export interface Etapa {
   fecha?: string | null;
   /** Ícono en lugar del número (p. ej. un reloj de arena mientras la etapa está en curso). */
   icono?: string;
+  /** Acceso a lo que se puede revisar en esta etapa. */
+  enlace?: { texto: string; ruta: string };
 }
 
 const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
@@ -25,7 +28,7 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
  */
 @Component({
   selector: 'app-linea-etapas',
-  imports: [DatePipe, IconComponent],
+  imports: [DatePipe, IconComponent, RouterLink],
   host: { '[class.le-fila]': 'horizontal()' },
   template: `
     <ol class="le" [attr.aria-label]="etiqueta()">
@@ -54,6 +57,9 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
             }
             @if (e.fecha && e.estado !== 'PENDIENTE') {
               <time [attr.datetime]="e.fecha">{{ e.fecha | date: 'dd/MM/yyyy' : '-0500' }}</time>
+            }
+            @if (e.enlace; as enlace) {
+              <a class="le-enlace" [routerLink]="enlace.ruta">{{ enlace.texto }}</a>
             }
           </div>
         </li>
@@ -152,6 +158,15 @@ const TEXTO_ESTADO: Record<Etapa['estado'], string> = {
     .le-texto time {
       font-size: 12px;
       color: #56677d;
+    }
+    .le-enlace {
+      justify-self: start;
+      padding: 4px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2b6cb5;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     .le-sr {
       position: absolute;

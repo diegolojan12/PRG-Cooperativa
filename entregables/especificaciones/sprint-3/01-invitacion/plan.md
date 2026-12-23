@@ -38,8 +38,8 @@ Sin migración nueva: `Usuario.codigoReferido` (Sprint 1, índice único) y `Ref
 | Pieza | Dónde | Archivos |
 | ----- | ----- | -------- |
 | `InvitacionComponent` (copiar, WhatsApp, Facebook, menú nativo, descargar QR; modo `compacta`) | — | `features/referidos/invitacion.component.ts` |
-| Bloque «Invita y gana» o aviso «Vincular mi cuenta» | Inicio del socio `/panel` | `features/comunidad/feed.page.html` |
-| QR visible y código | `/panel/mi-cuenta` | `features/resumen/mi-cuenta.page.ts` |
+| Bloque «Invita y gana» o aviso para abrir o verificar la cuenta | Inicio del socio `/panel` | `features/comunidad/feed.page.html` |
+| QR visible y código | `/panel/referidos` | `features/referidos/invitacion.component.ts` |
 | Invitación en Referidos | `/panel/referidos` | `features/referidos/referidos.page.html` |
 | Código precargado desde `?ref=` en el paso 3 | `/registro` | `features/publico/registro.page.ts` |
 

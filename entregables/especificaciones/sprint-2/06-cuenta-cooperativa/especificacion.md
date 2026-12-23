@@ -22,46 +22,46 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 
 | Actor | Qué hace |
 | ----- | -------- |
-| Socio / Cliente o prospecto | Vincula su cuenta al registrarse o desde *Mi cuenta*; ve su estado; vuelve a intentar si la rechazan. |
+| Socio / Cliente o prospecto | Da su cédula y su fecha de nacimiento al aceptar una invitación o desde *Mi perfil*; ve su estado; las corrige si están mal escritas. |
 | Administrador | Consulta resultados e incidencias; no aprueba ni rechaza cuentas. |
 | Sistema | Coteja la cuenta con la fuente institucional, persiste evidencia y resultado, reintenta y notifica. |
 
 ## 3. Historias de usuario (backlog `BKL-G1`)
 
-- **HU-015** — Como socio/cliente, deseo vincular mi cuenta de ahorros o corriente para activar los beneficios de referir y canjear.
+- **HU-015** — Como socio/cliente, deseo que la Cooperativa reconozca mi cuenta de ahorros por mi cédula y mi fecha de nacimiento para activar los beneficios de referir y canjear.
 - **HU-016** — Como socio/cliente, deseo que mi cuenta vinculada se valide automáticamente contra la base institucional para confirmar mi titularidad sin esperar al administrador.
 
 ## 4. Criterios de aceptación
 
 | ID | Requisito | Dado | Cuando | Entonces |
 | -- | --------- | ---- | ------ | -------- |
-| CA-01 | HU-015 · RF-05-1 | un usuario en el registro (paso 2) o en *Mi cuenta* | elige Ahorros o Corriente y escribe el número | se aceptan solo esos 2 tipos y exactamente 10 dígitos |
-| CA-02 | HU-015 · RF-05-2 · UR-14 | un número ya vinculado a otro usuario en estado Pendiente o Aprobado | se intenta vincular | se rechaza |
-| CA-03 | HU-015 · RF-05 · RF-50 | una solicitud válida | se envía | se registra en máximo 3 s y se inicia la validación automática; con fuente disponible y vigente, el resultado completo llega en máximo 5 s |
-| CA-04 | HU-015 · RF-05-5 | una cuenta vinculada | se muestra | solo se ven los 4 últimos dígitos, salvo que el titular pida verla |
+| CA-01 | HU-015 · RF-05-1 | una persona que acepta una invitación o está en *Mi perfil* | escribe su cédula y su fecha de nacimiento | se aceptan solo una cédula de 10 dígitos con dígito verificador válido y una fecha válida; no se piden el tipo ni el número de cuenta |
+| CA-02 | HU-015 · RF-05-2 · UR-14 | una cédula que ya está en otro perfil | se intenta guardar | se rechaza sin decir de quién es |
+| CA-03 | HU-015 · RF-05 · RF-50-3 | una cédula y una fecha de nacimiento válidas | se guardan | se registran en máximo 3 s y se consulta a la Cooperativa en ese momento; si responde, el resultado completo llega en máximo 5 s |
+| CA-04 | HU-015 · RF-05-5 | una cuenta vinculada antes por número | se muestra | solo se ven los 4 últimos dígitos; de una cuenta reconocida por la cédula se ve solo su estado |
 | CA-05 | RF-05 · RF-50-2 | una solicitud Pendiente | se repite o reintenta | se reutiliza la solicitud, sin duplicados; una incidencia técnica se reintenta cada 5 minutos |
-| CA-06 | HU-015 · RF-05-6 | una vinculación Rechazada | el titular corrige los datos | se inicia una nueva validación automática conservando el historial |
+| CA-06 | HU-015 · RF-05-6 | una cuenta sin verificar | el titular corrige su cédula o su fecha de nacimiento | se consulta de nuevo al guardar; se permiten 3 correcciones al día y ninguna con la cuenta verificada |
 | CA-07 | HU-016 · RF-05-3 · UR-08 | el administrador consulta pendientes | se carga el listado | ve 20 por página, causa, último intento y siguiente reintento, sin acciones de aprobar o rechazar |
 | CA-08 | HU-016 · RF-05-4 · RF-50 | fuente institucional disponible y vigente | responde al cotejo | el sistema aprueba con existencia, titularidad y condición habilitada confirmadas o rechaza con causa por incumplimiento; falla técnica conserva Pendiente |
 | CA-09 | HU-016 · RF-39 | un resultado automático persistido | se confirma la transacción | el titular recibe aviso en máximo 5 s, una sola vez por evento |
 | CA-10 | HU-016 · RF-42 · RNF-13 | un intento automático | se ejecuta | queda evidencia inmutable con origen Sistema, fecha, estados, causa, intento, versión de regla y referencia y vigencia de la fuente |
 | CA-11 | RF-06-1 | un usuario sin cuenta Aprobada | intenta referir o generar su enlace | se bloquea |
-| CA-12 | RF-06-2 | un usuario sin cuenta Aprobada | abre el inicio o Referidos | ve 1 aviso con el acceso a «Vincular mi cuenta» |
+| CA-12 | RF-06-2 | un usuario sin cuenta Aprobada | abre el inicio o *Referidos* | ve 1 aviso que explica que la cuenta se abre en una agencia con su cédula, con el acceso «Verificar mi cuenta» |
 | CA-13 | RF-06 · RF-09 | cuenta aprobada automáticamente | se confirma el resultado | se habilitan beneficios y código en máximo 3 s y se reevalúa el referido asociado |
 | CA-14 | RF-06-3 | un usuario sin cuenta verificada | usa capacitaciones, juegos, retos o comunidad | no se le bloquea por la cuenta |
 | CA-15 | — | un rol sin experiencia Comunidad (Gestor, Administrador) | intenta vincular una cuenta | se rechaza |
 | CA-16 | RF-06 | una persona sin cuenta Aprobada (recién registrada) | aparece en su sesión o en la lista de Usuarios | figura como «Comunidad SUMA»; al reconocerse su cuenta pasa a «Socio / Cliente». «Referido» se usa solo para las invitaciones |
-| CA-17 | RF-50-3 | una persona con cédula y sin cuenta reconocida | llega el turno de las 8, 12, 16 o 20 horas, o pulsa «Volver a consultar» en Mi cuenta | SUMA consulta a la Cooperativa (a pedido, a lo más 1 vez por minuto por persona; antes repite la última respuesta y dice cuántos segundos faltan); si hay una cuenta activa y coincide la fecha de nacimiento, pasa a «Socio / Cliente» y recibe un aviso |
+| CA-17 | RF-50-3 | una persona con cédula y sin cuenta reconocida | llega el turno de las 8, 12, 16 o 20 horas, o pulsa «Volver a consultar» en Mi perfil | SUMA consulta a la Cooperativa (a pedido, a lo más 1 vez por minuto por persona; antes repite la última respuesta y dice cuántos segundos faltan); si hay una cuenta activa y coincide la fecha de nacimiento, pasa a «Socio / Cliente» y recibe un aviso |
 | CA-18 | RF-50-3 | la cédula pertenece a otra persona o la fecha de nacimiento no coincide | se consulta | no se confirma y la respuesta no revela de quién es |
-| CA-19 | HU-015 · RF-05 | una persona sin cuenta verificada | escribe su cédula y su fecha de nacimiento en *Mi cuenta* | se consulta al momento; puede corregirlas hasta 3 veces al día y luego se rechaza hasta el día siguiente |
+| CA-19 | HU-015 · RF-05 | una persona sin cuenta verificada | escribe su cédula y su fecha de nacimiento en *Mi perfil* | se consulta al momento; puede corregirlas hasta 3 veces al día y luego se rechaza hasta el día siguiente |
 
 ## 5. Reglas de negocio
 
 1. Estados de la vinculación: **Pendiente → Aprobado** o **Pendiente → Rechazado**.
-2. La plataforma solo guarda el tipo y el número de la cuenta, cifrado (RNF-05, RNF-23); nunca saldos ni movimientos.
-3. Unicidad del número entre vinculaciones Pendientes o Aprobadas, comparando el índice HMAC.
+2. La plataforma guarda la cédula y la fecha de nacimiento cifradas (RNF-05, RNF-23) y conserva cifrado el número de las cuentas vinculadas antes; nunca saldos ni movimientos.
+3. Unicidad de la cédula entre todos los perfiles, y del número entre las cuentas vinculadas antes, comparando el índice HMAC.
 4. La validación vive en un servicio interno con acceso institucional de solo lectura y reglas documentadas (RNF-24). Ninguna ruta administrativa acepta decisiones manuales.
-5. Pendiente expresa procesamiento, requisito faltante o reintento técnico. Los errores de conexión no implican rechazo. Se reintenta cada 5 minutos y tras completar los datos.
+5. Pendiente expresa procesamiento, requisito faltante o reintento técnico. Los errores de conexión no implican rechazo. Las cuentas vinculadas por número se reintentan cada 5 minutos; la consulta por cédula se repite en el siguiente turno (8, 12, 16 y 20 horas) o a pedido.
 6. La fuente debe ser autorizada y vigente; una declaración del usuario o coincidencia de nombres no demuestra titularidad. Cada intento y resultado se audita como Sistema.
 
 ## 6. Fuera de alcance
@@ -85,6 +85,8 @@ Solo quien tiene cuenta validada puede referir y canjear (UR-09). El sistema com
 | 2026-11-16 | Carpeta renumerada a `06-cuenta-cooperativa`; casos de uso CU-18, CU-18.1 y CU-05.4 (antes faltaba el caso de uso del administrador que verifica la cuenta, UR-08) | Equipo |
 | 2026-12-07 | CA-16: la lista de Usuarios del administrador muestra «Referido» mientras la cuenta no se reconoce (la sesión de la persona ya lo hacía) | Equipo SUMA |
 | 2026-12-22 | CA-16 a CA-19: verificación con cédula y fecha de nacimiento en *Mi cuenta*; el correo y el celular ya no se comparan | Equipo SUMA |
+| 2026-12-22 | *Mi cuenta* pasa a ser una sección de *Mi perfil*: con la cuenta verificada solo se muestra el estado, porque no hay nada que editar | Equipo SUMA |
+| 2026-12-22 | HU-015 y CA-01 a CA-04, CA-06 y CA-12 describen el reconocimiento por cédula y fecha de nacimiento; sustituyen la vinculación por tipo y número de cuenta | Equipo SUMA |
 
 <!-- TRAZABILIDAD-VIGENTE -->
 ## Trazabilidad revisada al 26 de noviembre de 2026

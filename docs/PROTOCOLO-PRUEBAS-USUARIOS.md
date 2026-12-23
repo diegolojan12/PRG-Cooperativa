@@ -22,7 +22,7 @@ grabaciones o capturas a la carpeta del sprint.
 | 5 | RNF-19 · HU-017 | Escanear 20 veces el QR descargado con la cámara nativa (10 Android, 10 iPhone) | 19 de 20 lecturas abren el registro en 5 segundos o menos |
 | 6 | RNF-14 · HU-014 | Registrar 20 cuentas con correos de 3 proveedores distintos y medir la llegada del código | 19 de 20 correos llegan en 60 segundos o menos |
 | 7 | RNF-17, RNF-18 | Repetir las tareas 1 y 4 en cada navegador y en anchos de 360, 768 y 1 920 px | Ninguna función falla y no hay desplazamiento horizontal |
-| 8 | RNF-15 | Revisar registro, inicio, referidos y *Mi cuenta* con axe o WAVE, y recorrerlas solo con el teclado | 0 errores de nivel A o AA y todo se alcanza con el teclado |
+| 8 | RNF-15 | Revisar registro, inicio, referidos y *Mi perfil* con axe o WAVE, y recorrerlas solo con el teclado | 0 errores de nivel A o AA y todo se alcanza con el teclado |
 | 9 | RNF-01, RNF-02 | Prueba de carga (por ejemplo, k6) con 500 y 1 000 usuarios concurrentes sobre consultas e inicio de sesión | 95 % de consultas en 3 s o menos con 500; menos de 1 % de fallos con 1 000 |
 
 ## Registro de resultados
