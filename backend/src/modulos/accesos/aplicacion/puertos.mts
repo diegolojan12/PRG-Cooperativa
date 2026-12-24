@@ -355,6 +355,9 @@ export interface Personas {
 
   /* Reportes */
   resumen(): Promise<{ registrados: number; sociosActivos: number }>;
+  /** Participantes activos según su relación con la Cooperativa. */
+  porVinculo(): Promise<{ socios: number; clientes: number; sinCuenta: number }>;
+  registradasEntre(desde: string, hasta: string): Promise<number>;
   /** RF-45-1: participantes con al menos una actividad. Entrar o salir de SUMA no cuenta. */
   conActividad(desde: string, hasta: string): Promise<number>;
 }

@@ -12,5 +12,6 @@ export class ResumenApi {
   portadaGestor = () => this.http.get<PortadaGestor>('/api/v1/gestion/portada');
   verificaciones = () => this.http.get<EstadoVerificaciones>('/api/v1/cooperativa/verificaciones');
   verificarAhora = () => this.http.post<VerificacionCooperativa>('/api/v1/cooperativa/verificaciones', {});
+  correos = () => this.http.get<{ atrasados: number; reenviables: number }>('/api/v1/correos/estado');
   ayuda = () => this.http.get<{ contacto: string }>('/api/v1/ayuda');
 }

@@ -277,6 +277,9 @@ void test('Sprint 5: comunidad, recompensas y reportes', async (t) => {
       assert.equal(otra.portada.pendientes.canjes, 1);
       assert.equal(otra.portada.semanas.length, 5);
       assert.ok(otra.portada.semanas[4].activos >= 3);
+      assert.ok(otra.portada.semanas[4].nuevos >= 1, 'las cuentas creadas hoy cuentan esta semana');
+      const { socios, clientes, sinCuenta } = otra.portada.vinculos;
+      assert.equal(socios + clientes + sinCuenta, otra.sociosActivos, 'cada participante cae en un solo grupo');
       const csv = await admin.get('/api/v1/indicadores/exportar');
       assert.match(csv.headers['content-type'], /text\/csv/);
       assert.match(csv.text, /Puntos canjeados/);

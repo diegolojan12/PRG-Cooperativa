@@ -1,34 +1,56 @@
+/* Solo el alfabeto latino, que cubre el español. */
+@font-face {
+  font-family: 'Montserrat Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
 /* ==========================================================================
    SUMA · Página de inicio (sin encapsulación: todo cuelga de .ld)
-   Paleta y contraste (WCAG AA, texto normal ≥ 4.5:1):
-     tinta #0b1a33 · papel #f4efe6 · amarillo #ffc400 · azul #2b6cb5 · marino #12315f
-     blanco/tinta 17.4 · amarillo/tinta 11 · #afbcd3/tinta 8.9 · marino/papel 11.4
-     #4b5b72/papel 6.1 · marino/amarillo 8.4 · blanco/azul 5.4 · #1d4f8c/papel 7.3
-   Solo se anima transform, opacity y clip-path.
+   Colores de la Cooperativa: azul #0069b2 · amarillo #fdc800 · naranja #f9b300, con blanco y negro.
+   No se usa ningún otro azul oscuro. Letra: Montserrat; la cinta usa Archivo e Instrument Serif.
+   Contraste (WCAG AA, texto normal ≥ 4.5:1):
+     blanco/azul 5.7 · #eef6fc/azul 5.2 · negro/amarillo 10.9 · negro/naranja 9.2 · #4b4f54/papel 7.4
+     azul/papel 5.2 · amarillo/azul y azul/amarillo 3.7: solo en títulos grandes y dibujos
+   Solo se anima transform, opacity y clip-path (los paneles de «empieza» cambian de ancho).
    ========================================================================== */
 .ld {
-  --tinta: #0b1a33;
-  --tinta-2: #13284d;
-  --papel: #f4efe6;
-  --papel-2: #e9e1d2;
-  --amarillo: #ffc400;
-  --azul: #2b6cb5;
-  --azul-texto: #1d4f8c;
-  --marino: #12315f;
-  --suave-claro: #afbcd3;
-  --suave-osc: #4b5b72;
-  --linea-claro: rgb(255 255 255 / 14%);
-  --linea-osc: rgb(18 49 95 / 16%);
-  --borde: 22px;
+  --papel: #eef4fa;
+  --amarillo: #fdc800;
+  --naranja: #f9b300;
+  --azul: #0069b2;
+  --azul-texto: #0069b2;
+  --negro: #1d1d1b;
+  --suave-claro: #eef6fc;
+  --suave-osc: #4b4f54;
+  --linea-claro: rgb(255 255 255 / 30%);
+  --linea-osc: rgb(29 29 27 / 16%);
+  --borde: 26px;
   --gutter: clamp(16px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   overflow-x: clip;
-  background: var(--tinta);
+  background: var(--azul);
   color: #fff;
-  font-family: 'Archivo Variable', 'Segoe UI', Arial, sans-serif;
+  font-family: 'Montserrat Variable', 'Segoe UI', Arial, sans-serif;
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 /* La hoja global pone Inter en todos los elementos; aquí se hereda la de .ld. */
@@ -46,21 +68,22 @@
   border-radius: 6px;
 }
 :where(.ld) :is(h1, h2, h3) {
-  font-weight: 800;
-  font-stretch: 70%;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
-/* Palabras de acento: serif en cursiva, como en los títulos editoriales. */
-:where(.ld) em,
-.ld-serif {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: 100%;
-  text-transform: none;
-  letter-spacing: -0.015em;
+:where(.ld) :is(strong, b) {
+  font-weight: 650;
+}
+/* Al animar los títulos por líneas, deja aire para que no se corten la «g», la «j» ni la «p». */
+.ld [data-lineas] > div {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+/* Palabras de acento: cambian de color según el fondo de la sección. */
+:where(.ld) em {
+  font-style: normal;
 }
 .ld-oculto {
   position: absolute;
@@ -78,12 +101,18 @@
   padding: 12px 18px;
   border-radius: 999px;
   background: var(--amarillo);
-  color: var(--marino) !important;
-  font-weight: 700;
+  color: var(--negro) !important;
+  font-weight: 650;
   transition: top 0.2s;
 }
 .ld-skip:focus {
   top: 16px;
+}
+.ld-skip--pausa {
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 /* ---------- Ocultado previo a la entrada (solo mientras carga la animación) ---------- */
@@ -91,6 +120,7 @@
 .ld--anim [data-phone],
 .ld--anim [data-flota],
 .ld--anim .ld-sol,
+.ld--anim [data-mascota],
 .ld--anim .ld-hero__titulo,
 .ld--anim .ld-hero__bajar {
   visibility: hidden;
@@ -107,6 +137,9 @@
   }
   .ld--lista .ld-hero__linea:nth-child(3) {
     animation-delay: 0.16s;
+  }
+  .ld--lista .ld-hero__mascota app-hormiga {
+    animation: ld-sube-telefono 1.3s 0.15s var(--ease) backwards;
   }
   .ld--lista .ld-phone {
     animation: ld-sube-telefono 1.2s var(--ease) backwards;
@@ -140,10 +173,10 @@ html.lenis body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 28px;
+  padding: 17px 28px;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 650;
   font-size: 16px;
   line-height: 1;
   white-space: nowrap;
@@ -177,7 +210,7 @@ html.lenis body {
 }
 .ld .ld-btn--amarillo {
   background: var(--amarillo);
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-btn--amarillo::before {
   background: #fff;
@@ -185,7 +218,7 @@ html.lenis body {
 .ld-btn--borde {
   background: transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: 650;
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -196,19 +229,29 @@ html.lenis body {
   background: #fff;
 }
 .ld-btn--borde:is(:hover, :focus-visible) {
-  color: var(--marino);
+  color: var(--negro);
 }
-/* Botón oscuro sobre fondos claros: texto blanco (10.6:1); al pasar el puntero se llena
-   de amarillo con texto marino (8.4:1). ".ld" sube la prioridad para que nada lo oscurezca. */
+/* Botón azul: texto blanco (5.7:1); al pasar el puntero se llena de amarillo con texto negro. */
 .ld .ld-btn--tinta {
-  background: var(--marino);
+  background: var(--azul);
   color: #fff;
 }
 .ld .ld-btn--tinta::before {
   background: var(--amarillo);
 }
 .ld .ld-btn--tinta:is(:hover, :focus-visible) {
-  color: var(--marino);
+  color: var(--negro);
+}
+.ld .ld-btn--blanco {
+  background: #fff;
+  color: var(--negro);
+}
+.ld-btn--blanco::before {
+  background: var(--amarillo);
+}
+/* Dentro de lo amarillo, el relleno es blanco. */
+.ld :is(.ld-pasos, .ld-panel--amarillo) .ld-btn--tinta::before {
+  background: #fff;
 }
 /* Sobre el círculo amarillo de la llamada final, el relleno es blanco. */
 .ld .ld-cta .ld-btn--tinta::before {
@@ -233,36 +276,29 @@ html.lenis body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 10px 10px 10px 22px;
+  gap: 16px;
+  padding: 9px 9px 9px 24px;
   border-radius: 999px;
-  border: 1px solid var(--linea-claro);
-  background: rgb(11 26 51 / 72%);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: #fff;
-  transition:
-    transform 0.5s var(--ease),
-    background-color 0.4s,
-    color 0.4s,
-    border-color 0.4s;
+  background: #fff;
+  color: var(--negro);
+  box-shadow: 0 10px 34px rgb(29 29 27 / 16%);
+  transition: transform 0.5s var(--ease);
 }
 .ld-header--oculto {
-  transform: translateY(-140%);
+  transform: translateY(-160%);
 }
-.ld[data-tema-header='claro'] .ld-header {
-  background: rgb(244 239 230 / 82%);
-  border-color: var(--linea-osc);
-  color: var(--marino);
+/* Con el teclado, la cabecera vuelve aunque se haya ocultado al bajar. */
+.ld-header--oculto:focus-within {
+  transform: none;
 }
 .ld-logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-stretch: 75%;
-  font-size: 26px;
-  letter-spacing: 0.02em;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  color: var(--azul);
 }
 .ld-logo__barras {
   display: inline-flex;
@@ -282,6 +318,7 @@ html.lenis body {
 }
 .ld-logo__barras i:nth-child(3) {
   height: 21px;
+  background: var(--naranja);
 }
 .ld-nav {
   display: flex;
@@ -291,7 +328,7 @@ html.lenis body {
   position: relative;
   padding: 8px 12px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 550;
 }
 /* Subrayado que crece desde el centro. */
 .ld-nav a::after {
@@ -318,7 +355,7 @@ html.lenis body {
 }
 .ld-link {
   padding: 8px 12px;
-  font-weight: 600;
+  font-weight: 550;
   font-size: 15px;
 }
 .ld-link:is(:hover, :focus-visible) {
@@ -333,45 +370,53 @@ html.lenis body {
   border: 0;
   border-radius: 50%;
   background: var(--amarillo);
-  color: var(--marino);
+  color: var(--negro);
   cursor: pointer;
 }
 
 /* ---------- Kicker y textos comunes ---------- */
-.ld-eyebrow,
 .ld-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  border: 1.5px solid var(--linea-osc);
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.ld-eyebrow {
-  color: var(--amarillo);
+  font-weight: 600;
+  line-height: 1.4;
 }
 .ld-kicker span {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-  font-size: 18px;
-  margin-right: 6px;
+  font-weight: 500;
+}
+.ld-pasos .ld-kicker {
+  border-color: var(--negro);
+}
+.ld-explora .ld-kicker {
+  border-color: rgb(255 255 255 / 60%);
 }
 .ld-texto {
   max-width: 34em;
   font-size: 18px;
 }
 
+/* ---------- Pausa por teclado ---------- */
+.ld--quieta :is(.ld-flota, .ld-hero__bajar i, .ld-marcas__pista) {
+  animation-play-state: paused;
+}
+
 /* ---------- Portada ---------- */
 .ld-hero {
   position: relative;
-  min-height: 100svh;
+  min-height: max(100svh, 780px);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  padding: 130px var(--gutter) 90px;
+  gap: clamp(20px, 3vw, 48px);
+  padding: 116px var(--gutter) 96px;
   overflow: hidden;
   isolation: isolate;
+  background: var(--azul);
 }
 .ld-hero__fondo {
   position: absolute;
@@ -379,92 +424,114 @@ html.lenis body {
   z-index: -1;
   pointer-events: none;
 }
-.ld-hero__brillo {
+.ld-hero__bandas {
   position: absolute;
-  width: 70vmax;
-  height: 70vmax;
-  right: -22vmax;
-  top: -26vmax;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(43 108 181 / 42%), transparent 62%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 3.5%);
+  stroke-width: 130;
 }
-.ld-hero__lineas {
+.ld-campos {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 60%;
+  height: 30%;
+  overflow: visible;
+}
+.ld-campos__fondo {
+  fill: var(--naranja);
+}
+.ld-campos__frente {
+  fill: var(--amarillo);
+}
+.ld-campos__surco {
   fill: none;
-  stroke: rgb(255 255 255 / 9%);
-  stroke-width: 1.2;
+  stroke: #fff;
+  stroke-width: 7;
 }
 .ld-hero__texto {
   position: relative;
   z-index: 2;
+  padding-bottom: 11svh;
+}
+.ld-hero__marca img {
+  display: block;
+  width: clamp(180px, 15vw, 232px);
+  height: auto;
 }
 .ld-hero__titulo {
-  margin: 22px 0 28px;
-  font-size: clamp(54px, 7.9vw, 140px);
-  font-stretch: 66%;
-  line-height: 0.86;
+  margin: 26px 0 24px;
+  font-size: clamp(40px, 6.35vw, 122px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 .ld-hero__linea {
   display: block;
   white-space: nowrap;
 }
-.ld-hero__linea--serif {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: 100%;
-  text-transform: none;
-  color: var(--amarillo);
-  font-size: 1.12em;
-  line-height: 0.95;
+.ld-hero__linea--clave {
+  width: max-content;
+  margin-top: 0.16em;
+  padding: 0.02em 0.24em 0.08em 0.2em;
+  border-radius: 0.2em;
+  background: var(--amarillo);
+  color: var(--negro);
 }
 .ld-hero__lead {
   max-width: 30em;
   color: var(--suave-claro);
   font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 500;
 }
 .ld-hero__botones {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 30px;
 }
 .ld-hero__escena {
   position: relative;
   height: min(78svh, 680px);
+  min-height: 620px;
   display: grid;
   place-items: center;
+  padding-right: clamp(60px, 9vw, 150px);
   /* Sin preserve-3d: así el teléfono siempre se dibuja encima del círculo al girar. */
 }
 .ld-sol {
   position: absolute;
   z-index: 0;
-  width: min(36vw, 520px);
+  width: min(38vw, 560px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffd84d, var(--amarillo) 55%, #e8a900);
+  background: var(--amarillo);
+}
+.ld-hero__mascota {
+  position: absolute;
+  z-index: 4;
+  right: -1%;
+  bottom: -46px;
+  width: clamp(190px, 18.5vw, 282px);
 }
 .ld-hero__bajar {
   position: absolute;
   left: 50%;
-  bottom: 22px;
+  bottom: 18px;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 6px;
   transform: translateX(-50%);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--suave-claro);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--negro);
 }
 .ld-hero__bajar i {
-  width: 1.5px;
-  height: 46px;
-  background: linear-gradient(var(--amarillo), transparent);
+  width: 2px;
+  height: 34px;
+  background: var(--negro);
   transform-origin: top;
   animation: ld-gotear 2.2s var(--ease) infinite;
 }
@@ -477,7 +544,7 @@ html.lenis body {
   height: 610px;
   padding: 12px;
   border-radius: 46px;
-  background: #0e2142;
+  background: #1d1d1b;
   box-shadow:
     0 40px 80px rgb(0 0 0 / 45%),
     inset 0 0 0 2px rgb(255 255 255 / 10%);
@@ -489,7 +556,7 @@ html.lenis body {
   width: 104px;
   height: 26px;
   border-radius: 0 0 16px 16px;
-  background: #0e2142;
+  background: #1d1d1b;
   transform: translateX(-50%);
   z-index: 2;
 }
@@ -499,7 +566,7 @@ html.lenis body {
   padding: 44px 16px 16px;
   border-radius: 36px;
   background: #f7f9fc;
-  color: var(--marino);
+  color: var(--negro);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -524,26 +591,25 @@ html.lenis body {
   height: 38px;
   border-radius: 50%;
   background: var(--amarillo);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
 }
 .ld-phone__saldo {
   padding: 16px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--marino), #1e4c8f);
+  background: var(--azul);
   color: #fff;
 }
 .ld-phone__saldo small {
   font-size: 12px;
-  color: #d5def0;
+  color: #e4eff8;
 }
 .ld-phone__saldo p {
   font-size: 15px;
 }
 .ld-phone__saldo b {
   font-size: 38px;
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 700;
 }
 .ld-phone__nivel {
   display: flex;
@@ -553,7 +619,7 @@ html.lenis body {
 .ld-barra {
   height: 8px;
   border-radius: 99px;
-  background: rgb(18 49 95 / 18%);
+  background: rgb(29 29 27 / 18%);
   overflow: hidden;
 }
 .ld-phone__saldo .ld-barra {
@@ -578,9 +644,9 @@ html.lenis body {
   border: 1.5px solid #b2c4db;
   border-radius: 14px;
   background: #fff;
-  color: var(--marino);
+  color: var(--negro);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 0.25s,
@@ -602,7 +668,7 @@ html.lenis body {
   border-radius: 18px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 10px 24px rgb(18 49 95 / 10%);
+  box-shadow: 0 10px 24px rgb(29 29 27 / 10%);
 }
 .ld-phone__demo-in {
   display: grid;
@@ -638,7 +704,7 @@ html.lenis body {
   padding: 14px 18px;
   border-radius: 20px;
   background: #fff;
-  color: var(--marino);
+  color: var(--negro);
   box-shadow: 0 24px 50px rgb(0 0 0 / 28%);
   animation: ld-flotar 6s ease-in-out infinite;
 }
@@ -656,25 +722,25 @@ html.lenis body {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: #e3ecf8;
+  background: #e0effa;
 }
 .ld-flota__ico--amarillo {
   background: #fff2c2;
 }
 .ld-flota--puntos {
-  left: 0;
-  top: 32%;
+  left: -2%;
+  top: 20%;
 }
 .ld-flota--insignia {
-  right: -2%;
-  top: 14%;
+  right: 0;
+  top: 3%;
   animation-delay: -2s;
 }
 .ld-flota--nivel {
   display: block;
   width: 190px;
-  left: 10%;
-  bottom: 6%;
+  left: -1%;
+  bottom: 12%;
   animation-delay: -4s;
 }
 .ld-flota--nivel .ld-barra {
@@ -683,13 +749,14 @@ html.lenis body {
 
 /* ---------- Cinta en movimiento ---------- */
 .ld-cinta {
-  padding: clamp(40px, 7vw, 90px) 0;
+  padding: clamp(34px, 5.5vw, 76px) 0;
   overflow: hidden;
-  border-block: 1px solid var(--linea-claro);
+  background: var(--azul);
 }
 .ld-cinta__fila {
   display: flex;
   width: max-content;
+  font-family: 'Archivo Variable', 'Segoe UI', Arial, sans-serif;
   font-weight: 800;
   font-stretch: 65%;
   text-transform: uppercase;
@@ -705,16 +772,22 @@ html.lenis body {
   padding: 0 0.18em;
 }
 .ld-cinta__grupo .ld-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.015em;
+  text-transform: none;
   color: var(--amarillo);
   font-size: 1.05em;
 }
 .ld-cinta__grupo b {
-  color: var(--azul);
+  color: var(--naranja);
   font-size: 0.4em;
 }
 .ld-cinta__fila--borde {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 55%);
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 80%);
 }
 .ld-cinta__fila--borde .ld-serif {
   color: transparent;
@@ -723,23 +796,21 @@ html.lenis body {
 
 /* ---------- Manifiesto ---------- */
 .ld-manifiesto {
-  padding: clamp(100px, 16vh, 180px) var(--gutter);
-  background: var(--papel);
-  color: var(--marino);
+  padding: clamp(70px, 11vh, 130px) var(--gutter) clamp(90px, 14vh, 160px);
+  background: #fff;
+  color: var(--negro);
 }
 .ld-manifiesto__texto {
-  max-width: 17em;
-  margin: 28px 0 60px;
-  font-size: clamp(38px, 6vw, 104px);
-  font-weight: 750;
-  font-stretch: 80%;
-  line-height: 0.98;
-  text-transform: none;
+  max-width: 20em;
+  margin: 26px 0 52px;
+  font-size: clamp(30px, 4.7vw, 82px);
+  font-weight: 700;
+  line-height: 1.12;
 }
 /* Resaltado amarillo bajo las palabras de acento. */
 .ld-manifiesto__texto em {
   padding: 0 0.05em;
-  background: linear-gradient(transparent 62%, var(--amarillo) 62% 92%, transparent 92%);
+  background: linear-gradient(var(--amarillo), var(--amarillo)) 0 86% / 100% 32% no-repeat;
 }
 .ld-manifiesto__pie {
   display: flex;
@@ -758,7 +829,8 @@ html.lenis body {
 
 /* ---------- Cómo funciona ---------- */
 .ld-pasos {
-  background: var(--tinta);
+  background: var(--amarillo);
+  color: var(--negro);
 }
 .ld-pasos__pin {
   min-height: 100svh;
@@ -773,10 +845,10 @@ html.lenis body {
 }
 .ld-pasos__cabecera h2 {
   margin-top: 16px;
-  font-size: clamp(48px, 7vw, 118px);
+  font-size: clamp(34px, 5vw, 84px);
 }
 .ld-pasos__cabecera em {
-  color: var(--amarillo);
+  color: var(--azul);
 }
 .ld-pasos__ventana {
   overflow-x: auto;
@@ -802,20 +874,23 @@ html.lenis body {
   padding: clamp(24px, 3vw, 40px);
   overflow: hidden;
   border-radius: var(--borde);
-  border: 1px solid var(--linea-claro);
-  background: var(--tinta-2);
+  border: 2px solid transparent;
+  background: var(--azul);
+  color: #fff;
   scroll-snap-align: start;
 }
 .ld-paso__num {
   position: absolute;
-  top: -0.08em;
-  right: 0.04em;
+  top: 0.02em;
+  right: 0.1em;
   font-weight: 800;
-  font-stretch: 62%;
-  font-size: clamp(160px, 22vw, 340px);
+  font-size: clamp(130px, 17vw, 270px);
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgb(255 255 255 / 22%);
+  letter-spacing: -0.06em;
+  color: rgb(255 255 255 / 14%);
+}
+.ld-paso__num::before {
+  content: attr(data-numero);
 }
 .ld-paso__ico {
   display: grid;
@@ -823,15 +898,15 @@ html.lenis body {
   width: 60px;
   height: 60px;
   border-radius: 18px;
-  background: rgb(255 255 255 / 10%);
-  color: var(--amarillo);
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
 }
-.ld-paso__ico app-icon {
-  width: 28px;
-  height: 28px;
+.ld-paso__ico app-icono-marca {
+  width: 34px;
+  height: 34px;
 }
 .ld-paso h3 {
-  font-size: clamp(56px, 7vw, 110px);
+  font-size: clamp(38px, 4.6vw, 74px);
 }
 .ld-paso p {
   max-width: 22em;
@@ -839,38 +914,58 @@ html.lenis body {
   font-size: 18px;
 }
 .ld-paso--amarillo {
-  background: var(--amarillo);
-  color: var(--marino);
-  border-color: transparent;
+  background: #fff;
+  color: var(--negro);
 }
 .ld-paso--amarillo p {
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-paso--amarillo .ld-paso__num {
-  -webkit-text-stroke-color: rgb(18 49 95 / 30%);
+  color: rgb(0 105 178 / 12%);
 }
 .ld-paso--amarillo .ld-paso__ico {
-  background: rgb(18 49 95 / 12%);
-  color: var(--marino);
+  background: #e0effa;
+  color: var(--azul);
 }
 .ld-paso--cierre {
   justify-content: center;
   align-items: flex-start;
   background: transparent;
-  border-style: dashed;
+  border: 2px dashed var(--negro);
+  color: var(--negro);
 }
 .ld-paso--cierre em {
-  color: var(--amarillo);
+  color: var(--azul);
 }
 .ld-pasos__progreso {
-  margin: 0 var(--gutter);
-  height: 2px;
-  background: var(--linea-claro);
+  position: relative;
+  margin: 26px var(--gutter) 0;
+  height: 6px;
+  border-radius: 9px;
+  background: rgb(29 29 27 / 18%);
+}
+/* La mascota recorre la barra mientras se avanza. Solo donde los pasos se deslizan con el scroll. */
+.ld-pasos__caminante {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  display: none;
+  width: 68px;
+  transform-origin: 50% 100%;
+}
+@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .ld-pasos__caminante {
+    display: block;
+  }
+  .ld-pasos__ventana {
+    scrollbar-width: none;
+  }
 }
 .ld-pasos__progreso i {
   display: block;
   height: 100%;
-  background: var(--amarillo);
+  border-radius: inherit;
+  background: var(--azul);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -882,7 +977,7 @@ html.lenis body {
   gap: clamp(32px, 6vw, 96px);
   padding: clamp(100px, 14vh, 160px) var(--gutter);
   background: var(--papel);
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-recompensas__intro {
   position: sticky;
@@ -891,7 +986,7 @@ html.lenis body {
 }
 .ld-recompensas__intro h2 {
   margin: 18px 0 22px;
-  font-size: clamp(52px, 7vw, 120px);
+  font-size: clamp(36px, 4.9vw, 82px);
 }
 .ld-recompensas__intro em {
   color: var(--azul-texto);
@@ -904,7 +999,7 @@ html.lenis body {
   padding: 24px;
   border-radius: var(--borde);
   background: #fff;
-  box-shadow: 0 30px 60px rgb(18 49 95 / 10%);
+  box-shadow: 0 30px 60px rgb(29 29 27 / 10%);
 }
 .ld-progreso__top {
   display: flex;
@@ -928,6 +1023,10 @@ html.lenis body {
   border-radius: 50%;
   background: var(--amarillo);
 }
+.ld-progreso__medalla app-icono-marca {
+  width: 30px;
+  height: 30px;
+}
 .ld-barra--grande {
   height: 14px;
 }
@@ -938,7 +1037,7 @@ html.lenis body {
   font-size: 15px;
 }
 .ld-progreso__cifra b {
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-progreso__siguiente {
   display: grid;
@@ -978,12 +1077,12 @@ html.lenis body {
   padding: clamp(26px, 3vw, 44px);
   overflow: hidden;
   border-radius: 28px;
-  box-shadow: 0 30px 60px rgb(18 49 95 / 16%);
+  box-shadow: 0 30px 60px rgb(29 29 27 / 16%);
   transform-origin: 50% 0;
 }
 .ld-carta h3 {
-  max-width: 10em;
-  font-size: clamp(38px, 4.4vw, 70px);
+  max-width: 12em;
+  font-size: clamp(28px, 3.1vw, 50px);
 }
 .ld-carta p {
   max-width: 24em;
@@ -993,9 +1092,8 @@ html.lenis body {
   position: absolute;
   top: 22px;
   right: 28px;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-size: 54px;
+  font-weight: 600;
+  font-size: 30px;
   line-height: 1;
 }
 .ld-carta__ico {
@@ -1005,50 +1103,51 @@ html.lenis body {
   height: 64px;
   margin-bottom: auto;
   border-radius: 20px;
-  background: rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 34%);
 }
-.ld-carta__ico app-icon {
-  width: 30px;
-  height: 30px;
+.ld-carta__ico app-icono-marca {
+  width: 38px;
+  height: 38px;
 }
 .ld-carta--amarillo {
   background: var(--amarillo);
-  color: var(--marino);
-}
-.ld-carta--tinta {
-  background: var(--tinta);
-  color: #fff;
-}
-.ld-carta--tinta p {
-  color: var(--suave-claro);
-}
-.ld-carta--tinta .ld-carta__ico {
-  background: rgb(255 255 255 / 10%);
-  color: var(--amarillo);
+  color: var(--negro);
 }
 .ld-carta--azul {
   background: var(--azul);
   color: #fff;
 }
-.ld-carta--papel {
-  background: var(--papel-2);
-  color: var(--marino);
+.ld-carta--azul .ld-carta__ico {
+  background: rgb(255 255 255 / 16%);
 }
-.ld-carta--papel .ld-carta__ico {
+.ld-carta--azul p {
+  color: var(--suave-claro);
+}
+.ld-carta--blanco {
   background: #fff;
+  color: var(--negro);
+}
+.ld-carta--blanco .ld-carta__ico {
+  background: #e0effa;
+  color: var(--azul);
+}
+.ld-carta--naranja {
+  background: var(--naranja);
+  color: var(--negro);
 }
 
 /* ---------- Explora ---------- */
 .ld-explora {
   position: relative;
   padding: clamp(100px, 14vh, 160px) var(--gutter);
-  background: var(--tinta);
+  background: var(--azul);
 }
 .ld-explora__cabecera h2 {
-  max-width: 11em;
+  max-width: 14em;
   margin: 16px 0 56px;
-  font-size: clamp(48px, 7vw, 118px);
+  font-size: clamp(34px, 5vw, 84px);
 }
+/* Amarillo sobre azul: 3.7:1, suficiente solo en títulos grandes. */
 .ld-explora__cabecera em {
   color: var(--amarillo);
 }
@@ -1068,7 +1167,7 @@ html.lenis body {
   scroll-margin-top: 110px;
   transition: color 0.4s var(--ease);
 }
-/* Relleno amarillo que sube al pasar el puntero; el texto cambia a marino. */
+/* Relleno amarillo que sube al pasar el puntero; el texto cambia a negro. */
 .ld-lista__item::before {
   content: '';
   position: absolute;
@@ -1080,26 +1179,20 @@ html.lenis body {
   transition: transform 0.5s var(--ease);
 }
 .ld-lista__n {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-size: 26px;
+  font-weight: 500;
+  font-size: 19px;
   color: var(--suave-claro);
   transition: color 0.4s;
 }
 .ld-lista__texto h3 {
-  font-size: clamp(42px, 6.4vw, 104px);
+  font-size: clamp(32px, 4.7vw, 78px);
   transition: transform 0.5s var(--ease);
 }
 .ld-lista__texto p {
-  max-height: 0;
   max-width: 34em;
-  overflow: hidden;
+  margin-top: 8px;
   color: var(--suave-claro);
-  opacity: 0;
-  transition:
-    opacity 0.4s,
-    max-height 0.5s var(--ease),
-    color 0.4s;
+  transition: color 0.4s;
 }
 .ld-lista__flecha {
   display: grid;
@@ -1110,6 +1203,10 @@ html.lenis body {
   border: 1.5px solid currentColor;
   transition: transform 0.5s var(--ease);
 }
+.ld-lista__mini app-icono-marca {
+  width: 32px;
+  height: 32px;
+}
 .ld-lista__mini {
   display: none;
   place-items: center;
@@ -1119,33 +1216,24 @@ html.lenis body {
 }
 @media (hover: hover) {
   .ld-lista__item:hover {
-    color: var(--marino);
+    color: var(--negro);
   }
   .ld-lista__item:hover::before {
     transform: scaleY(1);
   }
   .ld-lista__item:hover .ld-lista__n,
   .ld-lista__item:hover .ld-lista__texto p {
-    color: var(--marino);
+    color: var(--negro);
   }
   .ld-lista__item:hover .ld-lista__texto h3 {
     transform: translateX(18px);
-  }
-  .ld-lista__item:hover .ld-lista__texto p {
-    max-height: 4em;
-    opacity: 1;
   }
   .ld-lista__item:hover .ld-lista__flecha {
     transform: rotate(-45deg);
   }
 }
-/* En pantallas táctiles (sin vista flotante) se muestran el texto y un ícono fijo. */
+/* En pantallas táctiles (sin vista flotante) se muestra un ícono fijo. */
 @media (hover: none), (max-width: 899.98px) {
-  .ld-lista__texto p {
-    max-height: none;
-    opacity: 1;
-    margin-top: 8px;
-  }
   .ld-lista__mini {
     display: grid;
   }
@@ -1174,7 +1262,7 @@ html.lenis body {
   gap: 6px;
   padding: 26px;
 }
-.ld-vista__tarjeta app-icon {
+.ld-vista__tarjeta app-icono-marca {
   position: absolute;
   top: 26px;
   left: 26px;
@@ -1187,57 +1275,350 @@ html.lenis body {
 }
 .ld-tono--amarillo {
   background: var(--amarillo);
-  color: var(--marino);
+  color: var(--negro);
 }
-.ld-tono--azul {
+.ld-tono--naranja {
+  background: var(--naranja);
+  color: var(--negro);
+}
+.ld-tono--papel {
+  background: #fff;
+  color: var(--negro);
+}
+.ld-tono--cielo {
+  background: #d9ecfa;
+  color: var(--negro);
+}
+
+/* ---------- Cómo empezar: referido, cliente o socio ---------- */
+.ld-caminos {
+  background: #fff;
+  color: var(--negro);
+}
+.ld-caminos__cabecera h2 {
+  margin-top: 18px;
+  font-size: clamp(34px, 5vw, 84px);
+}
+.ld-caminos__cabecera em,
+.ld-marcas__cabecera em {
+  color: var(--azul);
+}
+.ld-paneles {
+  display: grid;
+  gap: clamp(16px, 2vw, 26px);
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.ld-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 34px;
+  outline: none;
+}
+.ld-panel--amarillo {
+  background: var(--amarillo);
+}
+.ld-panel--azul {
   background: var(--azul);
   color: #fff;
 }
-.ld-tono--papel {
-  background: var(--papel);
-  color: var(--marino);
+.ld-panel--naranja {
+  background: var(--naranja);
 }
-.ld-tono--tinta {
-  background: #20406f;
-  color: #fff;
+/* Los surcos blancos del logotipo se trazan cuando el panel se abre. */
+.ld-panel__caminos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 55%);
+  stroke-width: 9;
+  stroke-dasharray: 1;
+}
+.ld-panel--azul .ld-panel__caminos {
+  stroke: rgb(255 255 255 / 5%);
+}
+.ld-panel__cuerpo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 44px);
+}
+.ld-panel__quien {
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--negro);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ld-panel h3 {
+  font-size: clamp(30px, 3.7vw, 60px);
+}
+.ld-panel__mascota {
+  position: relative;
+  width: 146px;
+  margin: 24px auto 0;
+}
+/* Fichas que saltan alrededor de la hormiga al abrir. */
+.ld-panel__fichas {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  width: 290px;
+  height: 190px;
+  margin-left: -145px;
+}
+.ld-panel__fichas span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--azul);
+  box-shadow: 0 12px 26px rgb(29 29 27 / 18%);
+}
+.ld-panel__fichas span:nth-child(1) {
+  left: 0;
+  top: 18%;
+}
+.ld-panel__fichas span:nth-child(2) {
+  right: 0;
+  top: 0;
+}
+.ld-panel__fichas span:nth-child(3) {
+  right: -6px;
+  top: 64%;
+}
+.ld-panel__fichas app-icono-marca {
+  width: 28px;
+  height: 28px;
+}
+.ld-panel__abrir {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 34px 0 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ld-panel__abrir:focus-visible {
+  outline-offset: -8px;
+  border-radius: 34px;
+}
+.ld-panel__abrir span {
+  height: max-content;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: clamp(24px, 2.1vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+@media (max-height: 800px) {
+  .ld-panel__abrir {
+    padding-top: 22px;
+  }
+  .ld-panel__abrir span {
+    font-size: 22px;
+  }
+}
+.ld-footer a[href^='mailto:'] {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: clamp(13.5px, 1.1vw, 16px);
+  line-height: 26px;
+}
+/* Escena de escritorio: la sección se fija y los paneles se abren de uno en uno. */
+.ld-caminos__escena {
+  padding: clamp(80px, 12vh, 140px) var(--gutter) clamp(70px, 10vh, 120px);
+}
+.ld-caminos__escena.is-escena {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: 84px var(--gutter) 28px;
+}
+.is-escena .ld-caminos__cabecera h2 {
+  margin-top: 12px;
+  font-size: clamp(34px, min(4.6vw, 8svh), 76px);
+}
+.is-escena .ld-paneles {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 14px;
+  margin-top: 22px;
+}
+.is-escena .ld-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.85s var(--ease);
+}
+.is-escena .ld-panel.is-abierto {
+  flex-grow: 5.4;
+}
+.is-escena .ld-panel:not(.is-abierto):hover {
+  flex-grow: 1.35;
+}
+.is-escena .ld-panel__cuerpo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(38vw, 620px);
+  justify-content: center;
+  transform: translateX(-40px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    transform 0.3s,
+    visibility 0s 0.2s;
+}
+.is-escena .is-abierto .ld-panel__cuerpo {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s 0.3s,
+    transform 0.8s 0.25s var(--ease);
+}
+.is-escena .ld-panel__mascota {
+  position: absolute;
+  right: 50%;
+  bottom: 0;
+  width: min(21vw, 31svh, 320px);
+  margin: 0;
+  transform: translate(50%, 53%) scale(0.6);
+  transform-origin: 50% 0;
+  transition:
+    transform 0.85s var(--ease),
+    right 0.85s var(--ease);
+}
+.is-escena .is-abierto .ld-panel__mascota {
+  right: 23%;
+  transform: translate(50%, -3%);
+}
+.is-escena .ld-panel__abrir:hover {
+  background: rgb(255 255 255 / 14%);
+}
+.is-escena .ld-panel__fichas {
+  top: auto;
+  bottom: 24%;
+  left: auto;
+  right: 23%;
+  width: min(24vw, 380px);
+  height: 46%;
+  margin: 0 calc(min(24vw, 380px) / -2) 0 0;
+}
+.is-escena .ld-panel__fichas span {
+  width: 66px;
+  height: 66px;
+  transform: scale(0) translateY(60px);
+  transition: transform 0.25s;
+}
+.is-escena .is-abierto .ld-panel__fichas span {
+  transform: none;
+  transition: transform 0.75s 0.75s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.is-escena .is-abierto .ld-panel__fichas span:nth-child(2) {
+  transition-delay: 0.9s;
+}
+.is-escena .is-abierto .ld-panel__fichas span:nth-child(3) {
+  transition-delay: 1.05s;
+}
+.is-escena .ld-panel__caminos {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.4s;
+}
+.is-escena .is-abierto .ld-panel__caminos {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.5s 0.25s var(--ease);
 }
 
-/* ---------- Cifras ---------- */
-.ld-cifras {
-  padding: clamp(90px, 12vh, 140px) var(--gutter) 40px;
-  background: var(--papel);
-  color: var(--marino);
+.ld-codigo,
+.ld-agencia {
+  width: 100%;
+  max-width: 460px;
 }
-.ld-aviso {
-  margin-bottom: 40px;
-  color: var(--suave-osc);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.ld-codigo label,
+.ld-agencia label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ld-codigo__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ld-codigo input,
+.ld-agencia select {
+  min-width: 0;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--negro);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--negro);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 550;
+}
+.ld-codigo input {
+  flex: 1 1 130px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.ld-cifras__grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+.ld-codigo input[aria-invalid='true'] {
+  border: 2.5px solid #a3210f;
 }
-.ld-cifras__grid li {
-  display: grid;
-  gap: 6px;
-  padding-top: 22px;
-  border-top: 2px solid var(--marino);
+.ld-codigo .ld-btn {
+  min-height: 50px;
 }
-.ld-cifras__grid strong {
-  font-weight: 800;
-  font-stretch: 62%;
-  font-size: clamp(64px, 9vw, 150px);
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
+.ld-codigo small {
+  display: block;
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
 }
-.ld-cifras__grid li > span {
-  color: var(--suave-osc);
-  font-size: 18px;
+.ld-agencia__datos {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.ld-agencia__datos strong {
+  display: block;
+}
+.ld-agencia__datos app-icono-marca {
+  margin-top: 1px;
+}
+.ld-camino__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 /* ---------- Marcas aliadas ---------- */
@@ -1245,7 +1626,7 @@ html.lenis body {
   padding: clamp(80px, 12vh, 140px) 0;
   overflow: hidden;
   background: var(--papel);
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-marcas__cabecera {
   padding: 0 var(--gutter);
@@ -1253,10 +1634,7 @@ html.lenis body {
 }
 .ld-marcas__cabecera h2 {
   margin-top: 16px;
-  font-size: clamp(48px, 7vw, 118px);
-}
-.ld-marcas__cabecera em {
-  color: var(--azul-texto);
+  font-size: clamp(34px, 5vw, 84px);
 }
 .ld-marcas__intro {
   max-width: 620px;
@@ -1265,17 +1643,29 @@ html.lenis body {
   font-size: clamp(17px, 1.4vw, 20px);
   line-height: 1.5;
 }
+/* Avanza sola y se detiene con el puntero, el dedo o el foco. También se desliza con el dedo o las flechas. */
+.ld-marcas__visor {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 0 34px;
+}
+.ld-marcas__visor:focus-visible {
+  outline: 3px solid var(--azul-texto);
+  outline-offset: -4px;
+}
+.ld-marcas__pista {
+  display: flex;
+  width: max-content;
+  animation: ld-carrusel calc(var(--n, 10) * 4.5s) linear infinite;
+}
+.ld-marcas__visor:is(:hover, :focus-visible, :active) .ld-marcas__pista {
+  animation-play-state: paused;
+}
 .ld-marcas__fila {
   list-style: none;
   display: flex;
   gap: 20px;
-  width: max-content;
-  padding: 0 var(--gutter);
-}
-.ld-marcas__fila:focus-visible {
-  outline: 3px solid var(--azul-texto);
-  outline-offset: 6px;
-  border-radius: var(--borde);
+  padding-right: 20px;
 }
 .ld-marca {
   flex: 0 0 clamp(270px, 24vw, 340px);
@@ -1285,7 +1675,7 @@ html.lenis body {
   padding: 22px;
   border-radius: var(--borde);
   background: #fff;
-  box-shadow: 0 20px 50px rgb(18 49 95 / 8%);
+  box-shadow: 0 20px 50px rgb(29 29 27 / 8%);
 }
 .ld-marca__logo {
   display: grid;
@@ -1301,11 +1691,11 @@ html.lenis body {
   object-fit: contain;
 }
 .ld-marca__nombre-logo {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 30px;
+  font-size: 22px;
+  font-weight: 650;
   line-height: 1.05;
   text-align: center;
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-marca__etiqueta {
   align-self: flex-start;
@@ -1317,12 +1707,12 @@ html.lenis body {
   border-radius: 999px;
   color: var(--suave-osc);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .ld-marca--vigente .ld-marca__etiqueta {
   border-color: var(--amarillo);
   background: var(--amarillo);
-  color: var(--marino);
+  color: var(--negro);
 }
 .ld-marca__etiqueta app-icon {
   width: 14px;
@@ -1331,7 +1721,7 @@ html.lenis body {
 .ld-marca__beneficio {
   flex: 1;
   font-size: clamp(20px, 1.6vw, 24px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .ld-marca__datos {
@@ -1375,7 +1765,7 @@ html.lenis body {
   padding: 120px var(--gutter);
   overflow: hidden;
   background: var(--papel);
-  color: var(--marino);
+  color: var(--negro);
   text-align: center;
   isolation: isolate;
 }
@@ -1389,26 +1779,35 @@ html.lenis body {
   display: grid;
   justify-items: center;
   gap: 24px;
-  max-width: 1000px;
+  max-width: 880px;
 }
 .ld-kicker--tinta {
-  color: var(--marino);
+  border-color: var(--negro);
 }
 .ld-cta h2 {
-  font-size: clamp(56px, 9vw, 156px);
+  font-size: clamp(38px, 6.2vw, 104px);
 }
-.ld-cta p {
+.ld-cta p:not(.ld-kicker) {
   max-width: 28em;
   font-size: 19px;
+  font-weight: 500;
 }
 .ld-cta small {
+  max-width: 30em;
   font-size: 14px;
+  font-weight: 500;
+}
+.ld-cta__mascota {
+  position: absolute;
+  right: clamp(0px, 3vw, 70px);
+  bottom: -150px;
+  width: clamp(190px, 19vw, 300px);
 }
 
 /* ---------- Pie ---------- */
 .ld-footer {
   padding: clamp(80px, 10vh, 120px) var(--gutter) 28px;
-  background: var(--tinta);
+  background: var(--azul);
 }
 .ld-footer__top {
   display: grid;
@@ -1421,25 +1820,23 @@ html.lenis body {
   color: var(--suave-claro);
 }
 .ld-link--claro {
-  padding: 0;
+  display: inline-block;
+  padding: 4px 0;
   color: #fff;
 }
 .ld-footer__iniciativa {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .ld-footer__iniciativa img {
-  border-radius: 14px;
-  background: #fff;
+  display: block;
+  width: 210px;
+  height: auto;
+  margin-top: 10px;
 }
 .ld-footer__iniciativa small {
   display: block;
   color: var(--suave-claro);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 14px;
 }
 .ld-footer__col {
   display: grid;
@@ -1448,10 +1845,10 @@ html.lenis body {
 }
 .ld-footer__col h3 {
   margin-bottom: 8px;
-  color: var(--amarillo);
-  font-size: 15px;
-  font-stretch: 100%;
-  letter-spacing: 0.14em;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0;
   line-height: 1.4;
 }
 .ld-footer__col a,
@@ -1463,17 +1860,26 @@ html.lenis body {
   color: #fff;
 }
 .ld-footer__gigante {
+  display: block;
+  width: 100%;
+  margin-top: clamp(40px, 6vw, 80px);
   cursor: pointer;
   user-select: none;
-  margin: clamp(40px, 6vw, 80px) 0 0;
+}
+.ld-footer__gigante text {
   font-weight: 800;
-  font-stretch: 62%;
-  /* Deja aire a los lados: al pasar el mouse cada letra se ensancha. */
-  font-size: clamp(110px, 27vw, 460px);
-  line-height: 0.78;
-  letter-spacing: -0.02em;
-  text-align: center;
-  color: var(--amarillo);
+  font-size: 306px;
+}
+.ld-onda {
+  fill: var(--amarillo);
+}
+.ld-onda--fondo {
+  fill: var(--naranja);
+}
+.ld-onda__surco {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
 }
 .ld-footer__bottom {
   display: flex;
@@ -1488,7 +1894,11 @@ html.lenis body {
 }
 .ld-footer__bottom div {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.ld-footer__bottom a {
+  padding-block: 4px;
 }
 .ld-footer__credito {
   display: block;
@@ -1525,6 +1935,11 @@ html.lenis body {
     transform: translateY(10px);
   }
 }
+@keyframes ld-carrusel {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 /* ---------- Menú móvil ---------- */
 @media (max-width: 1100px) {
@@ -1535,7 +1950,7 @@ html.lenis body {
     display: grid;
     align-content: center;
     padding: 110px var(--gutter) 40px;
-    background: var(--tinta);
+    background: var(--azul);
     color: #fff;
     clip-path: circle(0 at calc(100% - 48px) 44px);
     visibility: hidden;
@@ -1554,11 +1969,9 @@ html.lenis body {
     gap: 4px;
   }
   .ld-menu a:not(.ld-btn) {
-    font-weight: 800;
-    font-stretch: 70%;
-    font-size: clamp(40px, 10vw, 72px);
-    line-height: 1.1;
-    text-transform: uppercase;
+    font-weight: 700;
+    font-size: clamp(32px, 8vw, 58px);
+    line-height: 1.3;
   }
   .ld-menu .ld-menu__login {
     color: var(--amarillo);
@@ -1569,35 +1982,43 @@ html.lenis body {
 }
 
 /* ---------- Tableta y móvil ---------- */
+@media (max-width: 1280px) {
+  .ld-nav a {
+    padding-inline: 9px;
+  }
+}
 @media (max-width: 1100px) {
-  .ld-nav {
+  .ld-nav,
+  .ld-header__acciones .ld-link {
     display: none;
   }
   .ld-burger {
     display: grid;
   }
-  /* En móvil, fondo casi sólido: más legible y más liviano que el desenfoque. */
-  .ld-header {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgb(11 26 51 / 94%);
-  }
-  .ld[data-tema-header='claro'] .ld-header {
-    background: rgb(244 239 230 / 96%);
-  }
-  .ld-header__acciones .ld-link {
-    display: none;
-  }
   .ld-hero {
-    grid-template-columns: 1fr;
-    padding-top: 120px;
-    text-align: left;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 124px;
+    padding-bottom: 70px;
+  }
+  .ld-hero__texto {
+    padding-bottom: 0;
+  }
+  .ld-hero__titulo {
+    font-size: clamp(38px, 11.4vw, 104px);
   }
   .ld-hero__escena {
-    height: 640px;
+    width: min(100%, 620px);
+    height: 650px;
+    margin-inline: auto;
+  }
+  .ld-hero__bajar {
+    display: none;
   }
   .ld-sol {
-    width: min(80vw, 460px);
+    width: min(80vw, 500px);
+  }
+  .ld-campos {
+    height: 24%;
   }
   .ld-recompensas {
     grid-template-columns: 1fr;
@@ -1605,8 +2026,29 @@ html.lenis body {
   .ld-recompensas__intro {
     position: static;
   }
+  .ld-cta {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .ld-cta__mascota {
+    position: static;
+    width: 230px;
+    height: 330px;
+    margin-top: 30px;
+  }
   .ld-footer__top {
     grid-template-columns: 1fr 1fr;
+  }
+}
+/* Sin el deslizamiento con el scroll, la barra de avance no tiene qué mostrar. */
+@media (max-width: 899.98px), (max-height: 599.98px) {
+  .ld-pasos__progreso {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .ld-header__acciones .ld-btn {
+    display: none;
   }
 }
 @media (max-width: 640px) {
@@ -1616,57 +2058,65 @@ html.lenis body {
   .ld-header {
     top: 10px;
     padding-left: 16px;
-  }
-  .ld-header__acciones .ld-btn {
-    display: none;
+    gap: 8px;
   }
   .ld-hero__escena {
-    height: 560px;
-    transform: scale(0.86);
+    height: 590px;
+    min-height: 0;
+    padding-right: 70px;
   }
-  .ld-flota--puntos {
-    left: -4%;
+  .ld-phone {
+    transform: scale(0.88);
+  }
+  .ld-hero__mascota {
+    width: 172px;
+    right: -8px;
+    bottom: -20px;
   }
   .ld-flota--insignia {
-    right: -6%;
+    right: -6px;
+    top: 5%;
+  }
+  .ld-flota--puntos {
+    display: none;
+  }
+  .ld-flota--nivel {
+    left: -4px;
+    bottom: 3%;
+    width: 160px;
   }
   .ld-lista__item {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
   }
   .ld-lista__mini {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
   }
-  .ld-cifras__grid {
-    grid-template-columns: 1fr;
-  }
-  .ld-marcas__fila,
   .ld-pasos__pista {
     width: auto;
   }
-  .ld-marcas__fila {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-  }
   .ld-marca {
-    flex-basis: 80vw;
-    scroll-snap-align: center;
+    flex-basis: min(78vw, 300px);
   }
   .ld-footer__top {
     grid-template-columns: 1fr;
   }
-  .ld-hero__bajar {
-    display: none;
-  }
 }
 
-/* Movimiento reducido: sin flotación ni goteo (GSAP ni siquiera se carga). */
+/* Movimiento reducido: nada avanza solo (GSAP ni siquiera se carga) y las marcas se deslizan a mano. */
 @media (prefers-reduced-motion: reduce) {
   .ld-flota,
   .ld-hero__bajar i,
-  .ld-phone__demo-in {
+  .ld-phone__demo-in,
+  .ld-marcas__pista {
     animation: none;
+  }
+  .ld-pasos__progreso,
+  .ld-marcas__fila[aria-hidden] {
+    display: none;
+  }
+  .ld-marcas__visor {
+    scrollbar-width: thin;
   }
   .ld *,
   .ld *::before {
@@ -1682,11 +2132,15 @@ html.lenis body {
   visibility: hidden;
 }
 .ld-instalar__estado {
-  flex-basis: 100%;
+  max-width: 380px;
   margin: 4px 0 0;
-  color: var(--amarillo);
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--negro);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 550;
+  line-height: 1.45;
 }
 .ld-instalar__estado:empty {
   display: none;

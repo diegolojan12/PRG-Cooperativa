@@ -7,18 +7,30 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import type { Gesto } from '../../shared/hormiga/hormiga.component';
 
 export interface AvisosMovimiento {
-  alCambiarTema(claro: boolean): void;
   alOcultarCabecera(ocultar: boolean): void;
+  /** Los paneles de «¿Desde dónde empiezas tú?» pasan a abrirse por turno (o dejan de hacerlo). */
+  alCambiarEscena(activa: boolean): void;
+  alCambiarCamino(indice: number): void;
+}
+export interface Movimiento {
+  detener(): void;
+  /** Detiene o reanuda lo que avanza solo (la cinta); el resto lo pausa el CSS. */
+  pausar(quieto: boolean): void;
+  /** Lleva el scroll al panel pedido. */
+  irACamino(indice: number): void;
 }
 
 const ESCRITORIO = '(min-width: 900px) and (min-height: 600px)';
+/** Con menos alto, el contenido de un panel no cabe entero. */
+const ESCENA = '(min-width: 1000px) and (min-height: 700px)';
 const PUNTERO_FINO = '(hover: hover) and (pointer: fine) and (min-width: 900px)';
 const formato = new Intl.NumberFormat('es-EC');
 
 /** @param conEntrada anima la aparición de la portada; falso si ya estaba a la vista (HTML generado). */
-export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos: AvisosMovimiento): () => void {
+export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos: AvisosMovimiento): Movimiento {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const raiz = host.querySelector<HTMLElement>('.ld') ?? host;
   const uno = <T extends Element = HTMLElement>(s: string) => raiz.querySelector<T>(s);
@@ -44,8 +56,12 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
   const ctx = gsap.context(() => undefined, raiz);
   const mm = gsap.matchMedia(raiz);
   let cancelado = false;
-  /** Letras de la marca gigante del pie (se llenan al construir). */
-  let letrasPie: HTMLElement[] = [];
+  let cintas: gsap.core.Tween[] = [];
+  let quieto = false;
+  let caminos: ScrollTrigger | undefined;
+
+  const gesto = (zona: Element | null | undefined, cual: Gesto) =>
+    zona?.querySelector('app-hormiga')?.dispatchEvent(new CustomEvent('gesto', { detail: cual }));
 
   // SplitText mide líneas: espera a que las tipografías estén listas.
   void document.fonts.ready.then(() => {
@@ -97,7 +113,7 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
    * Zona que decide cuándo un elemento entra o sale. Dentro de un bloque fijo (sticky)
    * se usa la sección entera: el elemento sigue a la vista mientras la sección pasa.
    */
-  const zonaDe = (el: Element): Element => (el.closest('[data-fijo]') && el.closest('section')) || el;
+  const zonaDe = (el: Element): Element => (el.closest('[data-fijo], [data-pasos-pin], [data-caminos]') && el.closest('section')) || el;
 
   function construir(): void {
     /* ---------- 1. Portada: entrada de letras, textos y teléfono ---------- */
@@ -119,12 +135,14 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
         { scale: 0.5, autoAlpha: 0, duration: 0.9, stagger: 0.12, ease: 'back.out(1.8)' },
         '-=0.9',
       )
+      .from('[data-mascota]', { yPercent: 45, scale: 0.7, autoAlpha: 0, duration: 1.1, ease: 'back.out(1.5)' }, '-=1.1')
       .from('.ld-header', { autoAlpha: 0, y: -24, duration: 0.8, clearProps: 'all' }, '-=1.3')
       .from('.ld-hero__bajar', { autoAlpha: 0, y: 14, duration: 0.6 }, '-=0.5');
     // Los estados iniciales ya están aplicados en línea: se puede quitar el ocultado por CSS.
     raiz.classList.remove('ld--anim');
 
     if (intro) intro.play();
+    gsap.delayedCall(conEntrada ? 2 : 1, () => gesto(uno('[data-mascota]'), 'saludar'));
 
     /* ---------- 2. Portada al hacer scroll: el teléfono gira y el título se separa ---------- */
     gsap
@@ -137,16 +155,20 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
       .to('[data-hero-linea]:nth-child(1)', { xPercent: -10 }, 0)
       .to('[data-hero-linea]:nth-child(2)', { xPercent: 8 }, 0)
       .to('[data-hero-linea]:nth-child(3)', { xPercent: -5 }, 0)
+      .to('[data-mascota]', { yPercent: 14, rotation: 4 }, 0)
+      .to('[data-campo]', { yPercent: (_, el: SVGElement) => -Number(el.dataset['campo']) }, 0)
       .to('.ld-hero__texto', { autoAlpha: 0.15, yPercent: -12 }, 0.25);
 
     /* ---------- 3. Cinta: avanza sola y acelera/invierte con la velocidad del scroll ---------- */
-    const cintas = todos('[data-cinta]').map((fila) => {
+    cintas = todos('[data-cinta]').map((fila) => {
       const sentido = Number(fila.dataset['cinta']) || 1;
-      return gsap.fromTo(
+      const cinta = gsap.fromTo(
         fila,
         { xPercent: sentido > 0 ? 0 : -50 },
         { xPercent: sentido > 0 ? -50 : 0, duration: 32, ease: 'none', repeat: -1 },
       );
+      // Con varias vueltas por delante también puede retroceder sin llegar al inicio y detenerse.
+      return cinta.totalTime(32 * 50).paused(quieto);
     });
     ScrollTrigger.create({
       trigger: '.ld-cinta',
@@ -162,13 +184,21 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
       },
     });
 
-    /* ---------- 4. Manifiesto: las palabras se encienden al avanzar ---------- */
+    /* ---------- 4. Manifiesto: las palabras se encienden al avanzar y el resaltado se traza ---------- */
     const manifiesto = uno('[data-palabras]');
     if (manifiesto) {
       const palabras = SplitText.create(manifiesto, { type: 'words' });
+      for (const acento of Array.from(manifiesto.querySelectorAll('em')))
+        gsap.from(acento, {
+          backgroundSize: '0% 32%',
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: acento, start: 'top 62%', toggleActions: 'play none none reverse' },
+        });
       gsap.fromTo(
         palabras.words,
-        { opacity: 0.18 },
+        // Desde 0.65 el texto aún se lee bien (4.5:1) aunque nadie siga bajando.
+        { opacity: 0.65 },
         {
           opacity: 1,
           stagger: 0.1,
@@ -249,55 +279,136 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
       },
     );
 
-    /* ---------- 10. Pie: la marca gigante sube letra por letra ---------- */
+    const mascotaCta = uno('[data-mascota-cta]');
+    if (mascotaCta)
+      gsap.from(mascotaCta, {
+        yPercent: 105,
+        duration: 1.1,
+        ease: 'back.out(1.3)',
+        onComplete: () => gesto(mascotaCta, 'saltar'),
+        scrollTrigger: { trigger: '.ld-cta', start: 'top 35%', toggleActions: 'play none none reverse' },
+      });
+
+    /* ---------- 9b. Cómo empezar: la sección se fija y cada tramo del scroll abre un panel ---------- */
+    mm.add(ESCENA, () => {
+      const zona = uno('[data-caminos]');
+      const paneles = todos('[data-panel]');
+      if (!zona || !paneles.length) return;
+      avisos.alCambiarEscena(true);
+      let actual = -1;
+      const abrir = (indice: number) => {
+        if (indice === actual) return;
+        actual = indice;
+        avisos.alCambiarCamino(indice);
+        gsap.delayedCall(0.35, () => gesto(paneles[indice], 'saltar'));
+      };
+      const entrada = gsap.from(paneles, {
+        yPercent: 40,
+        rotation: (i) => [-5, 3, 6][i],
+        opacity: 0,
+        duration: 1,
+        stagger: 0.11,
+        ease: 'back.out(1.35)',
+        paused: true,
+      });
+      ScrollTrigger.create({ trigger: zona, start: 'top 45%', onEnter: () => entrada.play(), onLeaveBack: () => entrada.reverse() });
+      caminos = ScrollTrigger.create({
+        trigger: zona,
+        start: 'top top',
+        end: () => '+=' + innerHeight * 1.5,
+        pin: true,
+        anticipatePin: 1,
+        // Igual que los pasos: su espacio extra se cuenta antes que los demás disparadores.
+        refreshPriority: 1,
+        onToggle: (st) => st.isActive && abrir(Math.min(2, Math.floor(st.progress * 3))),
+        onUpdate: (st) => abrir(Math.min(2, Math.floor(st.progress * 3))),
+      });
+      // Con el teclado, el foco puede llegar antes que la animación: se lleva la escena a la pantalla.
+      const alEnfocar = (e: FocusEvent) =>
+        setTimeout(() => {
+          const el = e.target as HTMLElement;
+          if (document.activeElement !== el || !caminos) return;
+          const r = el.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > innerHeight) lenis.scrollTo(caminos.start + 2, { duration: 0.5 });
+        }, 150);
+      zona.addEventListener('focusin', alEnfocar);
+      // Angular aplica la nueva distribución en el siguiente cuadro: se vuelve a medir después.
+      const medir = setTimeout(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 80);
+      return () => {
+        clearTimeout(medir);
+        zona.removeEventListener('focusin', alEnfocar);
+        caminos = undefined;
+        avisos.alCambiarEscena(false);
+      };
+    });
+    // Sin escena (celular y tableta): cada panel entra con su hormiga saltando.
+    mm.add('not all and ' + ESCENA, () => {
+      for (const panel of todos('[data-panel]'))
+        gsap.from(panel, {
+          y: 90,
+          rotation: 3,
+          opacity: 0,
+          duration: 0.9,
+          ease: 'back.out(1.3)',
+          onComplete: () => gesto(panel, 'saltar'),
+          scrollTrigger: { trigger: panel, start: 'top 82%', once: true },
+        });
+    });
+
+    /* ---------- 10. Pie: los campos dorados llenan SUMA y suben donde está el puntero ---------- */
     const gigante = uno('[data-gigante]');
-    if (gigante) {
-      const letras = SplitText.create(gigante, { type: 'chars', mask: 'chars' });
-      letrasPie = letras.chars as HTMLElement[];
-      gsap.from(letras.chars, {
-        yPercent: 100,
-        ease: 'none',
-        stagger: 0.08,
-        scrollTrigger: { trigger: gigante, start: 'top bottom', end: 'bottom bottom', scrub: true },
-      });
-    }
-
-    /* ---------- 10b. Pie: al tocar o hacer clic en SUMA, las letras hacen una ola ---------- */
-    if (gigante && letrasPie.length) {
-      const ola = () =>
-        gsap
-          .timeline({ overwrite: true })
-          .to(letrasPie, {
-            fontStretch: '100%',
-            color: '#ffffff',
-            duration: 0.35,
-            ease: 'power2.out',
-            stagger: 0.07,
-          })
-          .to(
-            letrasPie,
-            { fontStretch: '62%', color: '#ffc400', duration: 0.6, ease: 'elastic.out(1, 0.5)', stagger: 0.07 },
-            0.3,
-          );
-      escuchar(gigante, 'click', ola);
-    }
-
-    /* ---------- 11. Cabecera: cambia de color por sección y se oculta al bajar ---------- */
-    for (const seccion of todos('[data-tema]')) {
+    const nivel = uno('[data-nivel]');
+    if (gigante && nivel) {
+      const REPOSO = 118;
+      gsap.set(nivel, { y: 270 });
+      const subir = gsap.quickTo(nivel, 'y', { duration: 1.4, ease: 'elastic.out(1, 0.55)' });
+      // Una onda mide 500 unidades: al recorrerlas, el dibujo coincide y la vuelta no se nota.
+      const olas = todos<SVGPathElement>('[data-onda]').map((onda) =>
+        gsap.fromTo(
+          onda,
+          { x: 0 },
+          { x: 500 * Number(onda.dataset['onda']), duration: 7, ease: 'none', repeat: -1, paused: true },
+        ),
+      );
+      const ritmo = (v: number) => olas.forEach((o) => gsap.to(o, { timeScale: v, duration: 0.6 }));
       ScrollTrigger.create({
-        trigger: seccion,
-        start: 'top 44px',
-        end: 'bottom 44px',
-        onToggle: (st) => st.isActive && avisos.alCambiarTema(seccion.dataset['tema'] === 'claro'),
+        trigger: gigante,
+        start: 'top 92%',
+        onToggle: (st) => olas.forEach((o) => o.paused(!st.isActive || quieto)),
+        onEnter: () => subir(REPOSO),
+        onLeaveBack: () => subir(270),
+      });
+      const agitar = (e: PointerEvent | MouseEvent) => {
+        const r = gigante.getBoundingClientRect();
+        subir(gsap.utils.clamp(-70, 175, ((e.clientY - r.top) / r.height) * 270 - 95));
+        ritmo(2.6);
+      };
+      escuchar(gigante, 'pointermove', agitar);
+      escuchar(gigante, 'click', () => {
+        subir(-100);
+        ritmo(4);
+        gsap.delayedCall(1.4, () => {
+          subir(REPOSO);
+          ritmo(1);
+        });
+      });
+      escuchar(gigante, 'pointerleave', () => {
+        subir(REPOSO);
+        ritmo(1);
       });
     }
+
+    /* ---------- 11. Cabecera: se oculta al bajar y vuelve al subir ---------- */
     ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate: (st) => avisos.alOcultarCabecera(st.direction === 1 && st.scroll() > innerHeight * 0.7),
     });
 
-    /* ---------- 12. Escritorio: scroll horizontal de los pasos y marcas a la deriva ---------- */
+    /* ---------- 12. Escritorio: scroll horizontal de los pasos, con la mascota caminando por la barra ---------- */
     mm.add(ESCRITORIO, () => {
       const pista = uno('[data-pista]');
       const ventana = pista?.parentElement;
@@ -305,6 +416,17 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
       gsap.set(ventana, { overflow: 'hidden' });
       const recorrido = () => Math.max(0, pista.scrollWidth - ventana.clientWidth);
       const barra = uno('[data-pasos-barra]');
+      const caminante = uno('[data-caminante]');
+      const caminar = (p: number) => {
+        if (barra) gsap.set(barra, { scaleX: p });
+        if (!caminante?.parentElement) return;
+        const paso = p * 46;
+        gsap.set(caminante, {
+          x: p * (caminante.parentElement.clientWidth - caminante.offsetWidth),
+          y: -Math.abs(Math.sin(paso)) * 7,
+          rotation: Math.sin(paso) * 5,
+        });
+      };
       const horizontal = gsap.to(pista, {
         x: () => -recorrido(),
         ease: 'none',
@@ -318,16 +440,16 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
           // Se calcula primero: el espacio que agrega al anclarse desplaza todo lo que viene después.
           refreshPriority: 1,
           invalidateOnRefresh: true,
-          onUpdate: (st) => barra && gsap.set(barra, { scaleX: st.progress }),
+          onUpdate: (st) => caminar(st.progress),
         },
       });
       // Los números grandes se desplazan dentro de cada tarjeta (parallax horizontal).
       for (const numero of todos('.ld-paso__num'))
         gsap.fromTo(
           numero,
-          { xPercent: 45 },
+          { xPercent: 14 },
           {
-            xPercent: -25,
+            xPercent: -30,
             ease: 'none',
             scrollTrigger: {
               trigger: numero.parentElement,
@@ -335,24 +457,6 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
               start: 'left right',
               end: 'right left',
               scrub: true,
-            },
-          },
-        );
-
-      const fila = uno('[data-marcas]');
-      if (fila)
-        gsap.fromTo(
-          fila,
-          { x: () => innerWidth * 0.12 },
-          {
-            x: () => -(fila.scrollWidth - innerWidth * 0.88),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: fila,
-              start: 'top 80%',
-              end: 'bottom top',
-              scrub: true,
-              invalidateOnRefresh: true,
             },
           },
         );
@@ -393,38 +497,6 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
         });
       }
 
-      // Marca gigante del pie: cada letra se ensancha y se aclara según lo cerca que esté el puntero.
-      const pie = uno('.ld-footer');
-      const marca = uno('[data-gigante]');
-      if (pie && marca && letrasPie.length) {
-        const reaccionar = (e: PointerEvent) => {
-          for (const letra of letrasPie) {
-            const r = letra.getBoundingClientRect();
-            const distancia = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-            const cercania = gsap.utils.clamp(0, 1, 1 - distancia / (r.width * 1.8));
-            gsap.to(letra, {
-              fontStretch: `${62 + cercania * 38}%`,
-              color: cercania > 0.55 ? '#ffffff' : '#ffc400',
-              skewX: cercania * -8,
-              duration: 0.5,
-              ease: 'power3.out',
-              overwrite: 'auto',
-            });
-          }
-        };
-        escuchar(marca, 'pointermove', reaccionar);
-        escuchar(marca, 'pointerleave', () =>
-          gsap.to(letrasPie, {
-            fontStretch: '62%',
-            color: '#ffc400',
-            skewX: 0,
-            duration: 0.8,
-            ease: 'elastic.out(1, 0.5)',
-            stagger: 0.03,
-          }),
-        );
-      }
-
       // Botones magnéticos: se acercan al puntero y vuelven con rebote.
       for (const boton of todos('[data-magnetico]')) {
         const x = gsap.quickTo(boton, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.45)' });
@@ -454,8 +526,9 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
         let activo = -1;
         escuchar(seccion, 'pointermove', (e) => {
           const r = seccion.getBoundingClientRect();
-          vx(e.clientX - r.left);
-          vy(e.clientY - r.top);
+          // A la derecha del texto y sin salirse de la sección.
+          vx(gsap.utils.clamp(r.width * 0.62, r.width - 170, e.clientX - r.left));
+          vy(gsap.utils.clamp(200, r.height - 190, e.clientY - r.top));
           giro(gsap.utils.clamp(-14, 14, (e.clientX - ultimoX) * 0.7));
           ultimoX = e.clientX;
         });
@@ -471,20 +544,33 @@ export function iniciarMovimiento(host: HTMLElement, conEntrada: boolean, avisos
             gsap.to(t, { yPercent: (i - indice) * 100, duration: 0.6, ease: 'expo.out' }),
           );
         });
-        escuchar(lista, 'pointerleave', () => {
+        const guardar = () => {
           activo = -1;
           gsap.to(vista, { autoAlpha: 0, scale: 0.5, duration: 0.35, ease: 'power3.in' });
-        });
+        };
+        escuchar(lista, 'pointerleave', guardar);
+        // Al bajar con la rueda el puntero no «sale» de la lista: se guarda al pasar la sección.
+        ScrollTrigger.create({ trigger: lista, start: 'top 70%', end: 'bottom 45%', onLeave: guardar, onLeaveBack: guardar });
       }
     });
   }
 
-  return () => {
+  const detener = () => {
     cancelado = true;
     for (const quitar of limpiezas) quitar();
     mm.revert();
     ctx.revert();
     gsap.ticker.remove(latido);
     lenis.destroy();
+  };
+  return {
+    detener,
+    pausar: (valor) => {
+      quieto = valor;
+      for (const cinta of cintas) cinta.paused(valor);
+    },
+    irACamino: (indice) => {
+      if (caminos) lenis.scrollTo(caminos.start + ((indice + 0.5) / 3) * (caminos.end - caminos.start), { duration: 0.9 });
+    },
   };
 }

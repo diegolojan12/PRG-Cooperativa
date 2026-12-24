@@ -11,11 +11,15 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AGENCIAS } from '../../shared/agencias/agencias';
+import { HormigaComponent } from '../../shared/hormiga/hormiga.component';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { IconoMarcaComponent } from '../../shared/icono-marca/icono-marca.component';
 import { AsesoriaApi } from '../asesoria/asesoria.api';
 import { InstalarAppComponent } from './instalar-app.component';
+import type { Movimiento } from './landing.motion';
 
 interface Marca {
   nombre: string;
@@ -39,7 +43,7 @@ const quiereMenosMovimiento = () =>
  */
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, IconComponent, InstalarAppComponent],
+  imports: [RouterLink, IconComponent, HormigaComponent, IconoMarcaComponent, InstalarAppComponent],
   templateUrl: './landing.page.html',
   styleUrl: './landing.page.css',
   // Sin encapsulación: SplitText crea elementos que deben recibir estos estilos.
@@ -48,7 +52,8 @@ const quiereMenosMovimiento = () =>
 })
 export class LandingPage implements OnDestroy {
   private raiz = inject<ElementRef<HTMLElement>>(ElementRef);
-  private detener?: () => void;
+  private router = inject(Router);
+  private movimiento?: Movimiento;
 
   /** true cuando se van a ejecutar las animaciones. */
   readonly conMovimiento = !quiereMenosMovimiento();
@@ -58,8 +63,9 @@ export class LandingPage implements OnDestroy {
    */
   readonly yaVisible = isPlatformServer(inject(PLATFORM_ID)) || !!this.raiz.nativeElement.querySelector('.ld');
   readonly menuOpen = signal(false);
-  readonly temaClaro = signal(false);
   readonly headerOculto = signal(false);
+  /** La persona detuvo lo que se mueve solo: cinta, tarjetas flotantes y carrusel de marcas. */
+  readonly pausado = signal(false);
 
   protected readonly secciones = [
     { id: 'como-funciona', texto: 'Cómo funciona' },
@@ -98,21 +104,21 @@ export class LandingPage implements OnDestroy {
   protected readonly pasos = [
     {
       numero: '01',
-      icono: 'lucide-invitar',
+      icono: 'compartir',
       titulo: 'Invita.',
       texto: 'Comparte tu enlace con familiares, amigos o colegas.',
       destacado: false,
     },
     {
       numero: '02',
-      icono: 'check',
+      icono: 'referidos',
       titulo: 'Se une.',
       texto: 'La persona invitada se registra en SUMA con tu enlace.',
       destacado: true,
     },
     {
       numero: '03',
-      icono: 'lucide-regalo',
+      icono: 'puntos',
       titulo: 'Suman.',
       texto: 'Cuando se aprueba el referido, tu participación se convierte en puntos.',
       destacado: false,
@@ -122,25 +128,25 @@ export class LandingPage implements OnDestroy {
   protected readonly beneficios = [
     {
       tono: 'amarillo',
-      icono: 'lucide-monedas',
+      icono: 'puntos',
       titulo: 'Puntos por cada acción',
       texto: 'Refiere, aprende, participa y completa retos.',
     },
     {
-      tono: 'tinta',
-      icono: 'report',
+      tono: 'azul',
+      icono: 'indicadores',
       titulo: 'Niveles que reconocen tu avance',
       texto: 'De Explorador a Líder de la comunidad.',
     },
     {
-      tono: 'azul',
-      icono: 'lucide-medalla',
+      tono: 'blanco',
+      icono: 'medalla',
       titulo: 'Insignias para celebrar logros',
       texto: 'Colecciona hitos y compártelos con orgullo.',
     },
     {
-      tono: 'papel',
-      icono: 'lucide-regalo',
+      tono: 'naranja',
+      icono: 'recompensas',
       titulo: 'Recompensas que sí disfrutas',
       texto: 'Canjea beneficios, experiencias y premios.',
     },
@@ -150,7 +156,7 @@ export class LandingPage implements OnDestroy {
     {
       id: 'comunidad',
       tono: 'amarillo',
-      icono: 'usuarios',
+      icono: 'comunidad',
       titulo: 'Comunidad',
       texto: 'Comparte ideas, celebra logros y súmate a actividades entre socios.',
       etiqueta: 'Muro de la comunidad',
@@ -158,8 +164,8 @@ export class LandingPage implements OnDestroy {
     },
     {
       id: 'aprende',
-      tono: 'azul',
-      icono: 'book',
+      tono: 'naranja',
+      icono: 'cursos',
       titulo: 'Aprende',
       texto: 'Cursos y talleres prácticos de educación financiera, a tu ritmo.',
       etiqueta: 'Curso · 25 min',
@@ -168,7 +174,7 @@ export class LandingPage implements OnDestroy {
     {
       id: 'juegos',
       tono: 'papel',
-      icono: 'game',
+      icono: 'trivia',
       titulo: 'Juegos',
       texto: 'Trivias y desafíos financieros que suman puntos mientras aprendes.',
       etiqueta: 'Trivia financiera',
@@ -176,8 +182,8 @@ export class LandingPage implements OnDestroy {
     },
     {
       id: 'bienestar',
-      tono: 'tinta',
-      icono: 'heart',
+      tono: 'cielo',
+      icono: 'bienestar',
       titulo: 'Bienestar',
       texto: 'Actividades, consejos y retos para una vida más equilibrada.',
       etiqueta: 'Racha saludable',
@@ -185,11 +191,13 @@ export class LandingPage implements OnDestroy {
     },
   ];
 
-  protected readonly cifras = [
-    { valor: 8500, formato: '8.500', texto: 'socios conectados' },
-    { valor: 3200, formato: '3.200', texto: 'referidos registrados' },
-    { valor: 12800, formato: '12.800', texto: 'retos completados' },
-  ];
+  /** Agencias reales donde se abre la cuenta; la primera es la matriz. */
+  protected readonly agencias = AGENCIAS;
+  protected readonly agencia = signal(AGENCIAS[0]);
+  protected readonly errorCodigo = signal('');
+  /** «¿Desde dónde empiezas tú?»: con espacio y movimiento, los paneles se abren de uno en uno. */
+  protected readonly escena = signal(false);
+  protected readonly camino = signal(0);
 
   /** Convenios vigentes (folleto «Descuentos para socios») y marcas de ejemplo para la demostración. */
   /** Respaldo si /api/v1/convenios no responde (mismos datos que la semilla del servidor). */
@@ -232,9 +240,10 @@ export class LandingPage implements OnDestroy {
       // El módulo de animación (y GSAP) se descarga en un archivo aparte, solo para esta página.
       import('./landing.motion')
         .then(({ iniciarMovimiento }) => {
-          this.detener = iniciarMovimiento(this.raiz.nativeElement, !this.yaVisible, {
-            alCambiarTema: (claro) => this.temaClaro.set(claro),
+          this.movimiento = iniciarMovimiento(this.raiz.nativeElement, !this.yaVisible, {
             alOcultarCabecera: (ocultar) => this.headerOculto.set(ocultar),
+            alCambiarEscena: (activa) => this.escena.set(activa),
+            alCambiarCamino: (indice) => this.camino.set(indice),
           });
         })
         .catch(() => {
@@ -245,7 +254,30 @@ export class LandingPage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.detener?.();
+    this.movimiento?.detener();
+  }
+
+  protected alternarMovimiento(): void {
+    this.pausado.update((v) => !v);
+    this.movimiento?.pausar(this.pausado());
+  }
+
+  /** Abre un panel y deja el foco en él, porque el botón pulsado desaparece. */
+  protected abrirCamino(indice: number): void {
+    this.camino.set(indice);
+    this.movimiento?.irACamino(indice);
+    this.raiz.nativeElement.querySelectorAll<HTMLElement>('[data-panel]')[indice]?.focus({ preventScroll: true });
+  }
+
+  /** Lleva el código al registro, que comprueba si existe. Sin JavaScript, el formulario hace lo mismo. */
+  protected usarCodigo(evento: Event, valor: string): void {
+    evento.preventDefault();
+    const ref = valor.trim().toUpperCase();
+    if (!/^[A-Z0-9]{8}$/.test(ref)) {
+      this.errorCodigo.set('Revisa el código: son 8 letras y números, sin espacios.');
+      return;
+    }
+    void this.router.navigate(['/registro'], { queryParams: { ref } });
   }
 
   @HostListener('document:keydown.escape')

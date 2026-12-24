@@ -22,7 +22,11 @@
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: item.id === 'panel' }"
-            ><app-icon [name]="item.icono" />{{
+            >@if (session.esAdmin()) {
+              <app-icono-marca [nombre]="item.id" />
+            } @else {
+              <app-icon [name]="item.icono" />
+            }{{
               session.esAdmin() && item.id === 'panel' ? 'Resumen' : item.etiqueta
             }}
             @if (item.id === 'notificaciones' && notificaciones.sinLeer()) {
@@ -46,8 +50,15 @@
     </nav>
     <div class="s-sidebar-bottom">
       <button type="button" class="s-logout" (click)="confirmarSalida.set(true)">
-        <app-icon name="logout" />Cerrar sesión</button
-      ><span class="s-version">SUMA · Tu comunidad, más cerca</span>
+        @if (session.esAdmin()) {
+          <app-icono-marca nombre="salir" />
+        } @else {
+          <app-icon name="logout" />
+        }Cerrar sesión
+      </button>
+      @if (!session.esAdmin()) {
+        <span class="s-version">SUMA · Tu comunidad, más cerca</span>
+      }
     </div>
   </aside>
   <div class="s-workspace">
@@ -80,14 +91,19 @@
         }
         @if (session.puede('notificaciones')) {
           <a routerLink="/panel/notificaciones" class="s-bell" aria-label="Ver notificaciones"
-            ><app-icon name="notificaciones" />
+            >@if (session.esAdmin()) {
+              <app-icono-marca nombre="notificaciones" />
+            } @else {
+              <app-icon name="notificaciones" />
+            }
             @if (notificaciones.sinLeer()) {
               <span></span>
             }
           </a>
         }
-        <a class="s-profile" routerLink="/panel/perfil" aria-label="Mi perfil">
-          <span class="s-avatar">{{ iniciales() }}</span>
+        <a class="s-profile" routerLink="/panel/perfil">
+          <span class="s-avatar" aria-hidden="true">{{ iniciales() }}</span>
+          <span class="s-sr-only">Mi perfil</span>
           <div>
             <strong>{{ session.usuario()?.nombre }}</strong
             ><small>{{ rolNombre() }}</small>

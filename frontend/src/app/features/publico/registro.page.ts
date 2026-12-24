@@ -153,7 +153,7 @@ export class RegistroPage {
   /** Al cambiar un campo se quita su error. */
   corregir(campo: string): void {
     this.errors.update((e) => e.filter((c) => c !== campo));
-    this.mensajes.update(({ [campo]: _, ...resto }) => resto);
+    this.mensajes.update((m) => Object.fromEntries(Object.entries(m).filter(([c]) => c !== campo)));
   }
 
   cambiarCedula(valor: string): void {

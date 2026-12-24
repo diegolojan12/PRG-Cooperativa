@@ -79,6 +79,30 @@ Un código vencido, usado o sustituido no se envía. Al enviarse o vencer se bor
 agotados quedan como `FALLIDO`: se reenvían con `npm run correo:reprocesar`. La entrega es «al menos una vez»,
 así que un apagado justo después de enviar puede repetir un correo.
 
+## Mejora futura: servicio de correo transaccional
+
+Hoy SUMA envía desde una cuenta de Gmail. Para el MVP basta: no cuesta y no exige un dominio propio. Para producción
+se queda corto: permite unos [500 correos al día](https://support.google.com/mail/answer/22839?hl=es), los mensajes
+salen con la dirección de una cuenta personal y el servicio depende de ella.
+
+| Opción | Costo (consultado en diciembre de 2026) | Observación |
+| --- | --- | --- |
+| Servidor de correo de la Cooperativa | Sin costo adicional previsto | Por confirmar: que exista, su límite de envío y el permiso de uso |
+| **Amazon SES** (elegida) | [US$ 0,10 a 0,16 por cada 1 000](https://aws.amazon.com/ses/pricing/) | Se paga lo que se envía: 50 000 correos, entre US$ 5 y 8. AWS debe autorizar la cuenta |
+| Brevo | [300 al día gratis](https://www.brevo.com/free-smtp-server); [desde US$ 9 al mes](https://www.brevo.com/pricing/?currency=USD) por 5 000 | Fácil de configurar. Sin dominio propio [cambia el remitente](https://help.brevo.com/hc/en-us/articles/14925263522578) |
+| Resend | [100 al día gratis](https://resend.com/docs/knowledge-base/what-is-resend-pricing); [US$ 20 al mes](https://resend.com/pricing) por 50 000 | Exige verificar un dominio |
+
+Primero se consultaría el servidor de la Cooperativa. Si no es posible, **Amazon SES**, por su costo a gran escala.
+
+Para activarlo hace falta:
+
+1. Un dominio o subdominio que la Cooperativa autorice, con los registros SPF, DKIM y DMARC.
+2. La cuenta del proveedor, a nombre de la Cooperativa, y la autorización de AWS para enviar a cualquier destinatario.
+3. Cambiar `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` en `backend/.env`, quitar
+   `SMTP_SERVICE` y ejecutar `npm run mail:verify`. El código, la cola y el worker no cambian.
+
+BullMQ no reemplaza a este servicio: guarda y reintenta los correos; el proveedor los entrega.
+
 ## Evidencia de cierre
 
 - `npm run test:correo`: configuración, TLS, cola, reintentos, interrupciones y protocolo SMTP local con API y PostgreSQL aislado.

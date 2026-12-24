@@ -105,6 +105,21 @@ export function crearPersonasPg(db) {
         `SELECT COUNT(*)::int AS registrados, (COUNT(*) FILTER (WHERE activo AND ${PARTICIPANTE}))::int AS "sociosActivos" FROM "Usuario"`);
       return fila;
     },
+    async porVinculo() {
+      const [fila] = await db.query(
+        `SELECT (COUNT(*) FILTER (WHERE verificada AND vinculo='SOCIO'))::int AS socios,
+                (COUNT(*) FILTER (WHERE verificada AND vinculo IS DISTINCT FROM 'SOCIO'))::int AS clientes,
+                (COUNT(*) FILTER (WHERE NOT verificada))::int AS "sinCuenta"
+           FROM (SELECT vinculo, COALESCE("cuentaEstado",'') IN ${CUENTA_APROBADA} AS verificada FROM "Usuario" WHERE activo AND ${PARTICIPANTE}) p`);
+      return fila;
+    },
+    // "creadoEn" de Usuario no lleva zona: se compara en la de la sesión, con la que se guardó.
+    async registradasEntre(desde, hasta) {
+      const [{ n }] = await db.query(
+        `SELECT COUNT(*)::int AS n FROM "Usuario" WHERE ${PARTICIPANTE}
+          AND "creadoEn">$1::timestamptz::timestamp AND "creadoEn"<=$2::timestamptz::timestamp`, [desde, hasta]);
+      return n;
+    },
     /** RF-45-1: participantes con al menos una actividad. Entrar o salir de SUMA no cuenta. */
     async conActividad(desde, hasta) {
       const [{ n }] = await db.query(

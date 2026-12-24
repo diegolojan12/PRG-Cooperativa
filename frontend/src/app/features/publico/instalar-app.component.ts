@@ -7,7 +7,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
  * Botón «Instalar app» de la portada (junto a «Empieza a referir»).
  * En Chrome, Edge y Samsung Internet abre directamente el diálogo de instalación del navegador.
  * En iPhone abre la hoja «Compartir», donde está «Agregar a inicio» (Apple no permite más).
- * No aparece si SUMA ya está instalada o si el navegador no instala apps.
+ * Si el navegador no instala apps (Firefox), explica con cuál hacerlo. No aparece si SUMA ya está instalada.
  */
 @Component({
   selector: 'app-instalar-app',
@@ -36,6 +36,7 @@ export class InstalarAppComponent {
         instalada: 'Listo: SUMA se está instalando en tu equipo.',
         cancelada: '',
         compartir: 'Elige «Agregar a inicio» para tener SUMA junto a tus apps.',
+        'otro-navegador': 'Este navegador no instala apps. Abre SUMA en Chrome o Edge y toca «Instalar app».',
         'no-lista': 'Tu navegador está preparando la instalación. Vuelve a tocar «Instalar app» en unos segundos.',
       }[resultado],
     );

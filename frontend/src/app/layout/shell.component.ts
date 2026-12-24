@@ -26,6 +26,7 @@ import { AvisoService } from '../core/ui/aviso.service';
 import { enfocarAlAparecer, gestionarFocoAlNavegar } from '../core/ui/foco-navegacion';
 import { NotificacionesStore } from '../features/notificaciones/notificaciones.store';
 import { IconComponent } from '../shared/icon/icon.component';
+import { IconoMarcaComponent } from '../shared/icono-marca/icono-marca.component';
 import { ModalComponent } from '../shared/modal/modal.component';
 
 const tituloDe = (snapshot: ActivatedRouteSnapshot): string => {
@@ -41,7 +42,7 @@ const tituloDe = (snapshot: ActivatedRouteSnapshot): string => {
 /** Menú por rol, barra superior y <router-outlet> de las páginas del panel (G19). */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ModalComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, IconoMarcaComponent, ModalComponent],
   templateUrl: './shell.component.html',
   // Escape cierra el menú lateral (móvil) y devuelve el foco a su botón.
   host: { '(document:keydown.escape)': 'menuAbierto() && cerrarMenu()' },

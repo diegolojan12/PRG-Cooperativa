@@ -12,11 +12,12 @@ interface EventoInstalacion extends Event {
  *   Chrome lo entrega cuando la persona tocó la página y la vio unos 30 segundos.
  * - ios: iPhone o iPad. Apple no permite instalar desde la página; se abre la hoja «Compartir»,
  *   donde está «Agregar a inicio».
- * - ninguna: ya está instalada o el navegador no instala apps (por ejemplo, Firefox de escritorio).
+ * - otro: el navegador no instala apps (por ejemplo, Firefox de escritorio): se explica con cuál hacerlo.
+ * - ninguna: ya está instalada.
  */
-export type FormaInstalar = 'directa' | 'preparando' | 'ios' | 'ninguna';
+export type FormaInstalar = 'directa' | 'preparando' | 'ios' | 'otro' | 'ninguna';
 
-export type ResultadoInstalar = 'instalada' | 'cancelada' | 'compartir' | 'no-lista';
+export type ResultadoInstalar = 'instalada' | 'cancelada' | 'compartir' | 'no-lista' | 'otro-navegador';
 
 /**
  * Instalación de SUMA como app (PWA). El navegador avisa una sola vez con
@@ -35,7 +36,7 @@ export class InstalarAppService {
     // iPadOS se presenta como Mac; se distingue por la pantalla táctil.
     if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
     if ('onbeforeinstallprompt' in window) return 'preparando';
-    return 'ninguna';
+    return 'otro';
   });
 
   constructor() {
@@ -70,7 +71,7 @@ export class InstalarAppService {
       }
       return 'compartir';
     }
-    return 'no-lista';
+    return this.forma() === 'otro' ? 'otro-navegador' : 'no-lista';
   }
 
   private static enModoApp(): boolean {

@@ -13,6 +13,9 @@ export type Saldo = (usuarioId: number) => Promise<{ acumulado: number }>;
 export interface Personas {
   conModulo(modulo: string, quienes: 'administradores' | 'equipo'): Promise<number[]>;
   resumen(): Promise<{ registrados: number; sociosActivos: number }>;
+  /** Participantes activos según su relación con la Cooperativa. */
+  porVinculo(): Promise<{ socios: number; clientes: number; sinCuenta: number }>;
+  registradasEntre(desde: string, hasta: string): Promise<number>;
   conActividad(desde: string, hasta: string): Promise<number>;
 }
 export interface Participacion {

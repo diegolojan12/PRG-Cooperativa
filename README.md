@@ -185,6 +185,7 @@ Cada registro sigue el formato de Nygard: estado, contexto, alternativas, decisi
 - **Decisión:** la API guarda el correo, cifrado, en la misma transacción que la operación (patrón *outbox*, tabla `CorreoPendiente`). Un worker lo pasa a una cola BullMQ sobre PostgreSQL y lo envía. Los códigos se reintentan tras esperar 5, 15 y 30 segundos; los demás, cada 5 minutos. Son 4 intentos en total.
 - **Por qué PostgreSQL:** ya está en uso y se respalda; Redis y RabbitMQ añaden un servidor que operar, y SQS, una dependencia externa. Cambiar a Redis afecta un solo archivo (`infraestructura/cola.mjs`).
 - **Consecuencias:** hay que mantener encendido el worker. La entrega es «al menos una vez»: si el worker se apaga después de enviar y antes de registrarlo, el correo puede repetirse. El soporte de PostgreSQL en BullMQ es reciente (v6, 2026).
+- **Mejora futura:** el MVP envía por Gmail; en producción lo reemplaza un servicio de correo transaccional (Amazon SES, si la Cooperativa no ofrece su propio servidor). Cambia la configuración, no el código ([comparación](docs/CORREO-TRANSACCIONAL.md#mejora-futura-servicio-de-correo-transaccional)).
 - **Vistas afectadas:** procesos y física.
 - **Validación:** `cola-correo.test.mjs`: operación revertida, worker apagado, interrupción a mitad de envío, reintentos, códigos vencidos, dos workers y pérdida de la cola (ejecutada). Entrega a una cuenta real de Gmail, comprobada a mano (ejecutada); medición del plazo de 60 s (planificada).
 

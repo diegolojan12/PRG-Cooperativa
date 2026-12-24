@@ -40,6 +40,7 @@ export function crearReportes({ fuentes: { puntos, referidos, aprendizaje, comun
         fecha: new Date(hasta - 5 * 3_600_000).toISOString().slice(0, 10),
         referidos: await referidos.registradosEntre(desde, fin),
         activos: await personas.conActividad(desde, fin),
+        nuevos: await personas.registradasEntre(desde, fin),
       });
     }
     return {
@@ -47,6 +48,7 @@ export function crearReportes({ fuentes: { puntos, referidos, aprendizaje, comun
       contenidosPublicados: c.publicaciones + c.juegos + c.capacitaciones + c.talleres,
       pendientes: { moderar: await comunidad.porModerar(), canjes: await puntos.canjesPorEntregar(), contactos: await asesoria.nuevas() },
       actividad: await bitacora.recientes(5),
+      vinculos: await personas.porVinculo(),
       semanas,
     };
   }

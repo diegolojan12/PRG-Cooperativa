@@ -1,5 +1,9 @@
-<div class="ld" [class.ld--anim]="conMovimiento && !yaVisible" [class.ld--lista]="yaVisible" [attr.data-tema-header]="temaClaro() ? 'claro' : 'oscuro'">
+<div class="ld" [class.ld--anim]="conMovimiento && !yaVisible" [class.ld--lista]="yaVisible" [class.ld--quieta]="pausado()">
   <a class="ld-skip" href="#contenido">Saltar al contenido</a>
+  <!-- Solo aparece al llegar con el teclado: detiene lo que se mueve solo (WCAG 2.2.2). -->
+  <button type="button" class="ld-skip ld-skip--pausa" (click)="alternarMovimiento()">
+    {{ pausado() ? 'Reanudar animaciones' : 'Pausar animaciones' }}
+  </button>
 
   <!-- ===================== CABECERA ===================== -->
   <header class="ld-header" [class.ld-header--oculto]="headerOculto() && !menuOpen()">
@@ -42,22 +46,31 @@
 
   <main id="contenido">
     <!-- ===================== PORTADA ===================== -->
-    <section class="ld-hero" id="inicio" data-tema="oscuro" aria-labelledby="ld-titulo">
+    <section class="ld-hero" id="inicio" aria-labelledby="ld-titulo">
       <div class="ld-hero__fondo" aria-hidden="true">
-        <span class="ld-hero__brillo"></span>
-        <svg class="ld-hero__lineas" viewBox="0 0 1200 800" preserveAspectRatio="none">
-          <path d="M-20 620 C 220 520 380 700 620 600 S 1000 420 1220 520" />
-          <path d="M-20 680 C 240 580 420 760 660 660 S 1020 500 1220 590" />
-          <path d="M-20 740 C 260 640 460 820 700 720 S 1040 580 1220 660" />
+        <svg class="ld-hero__bandas" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <path d="M-80 640 C 320 300 860 560 1540 60" />
+          <path d="M-80 180 C 420 260 900 420 1540 760" />
+        </svg>
+        <!-- Los campos dorados del logotipo de la Cooperativa -->
+        <svg class="ld-campos" viewBox="0 0 1440 320" preserveAspectRatio="none">
+          <path class="ld-campos__fondo" data-campo="10" d="M0 190 C 300 60 620 40 960 130 S 1330 210 1440 150 V420 H0Z" />
+          <g data-campo="4">
+            <path class="ld-campos__frente" d="M0 250 C 260 170 560 150 860 215 S 1290 290 1440 225 V420 H0Z" />
+            <path class="ld-campos__surco" d="M150 330 C 330 235 560 200 860 215" />
+            <path class="ld-campos__surco" d="M620 330 C 760 262 1010 236 1440 262" />
+          </g>
         </svg>
       </div>
 
       <div class="ld-hero__texto">
-        <p class="ld-eyebrow" data-intro>Cooperativa Padre Julián Lorente</p>
+        <p class="ld-hero__marca" data-intro>
+          <img src="marca/cooperativa-horizontal-clara.webp" alt="Cooperativa Padre Julián Lorente" width="480" height="130" />
+        </p>
         <h1 class="ld-hero__titulo" id="ld-titulo">
           <span class="ld-hero__linea" data-hero-linea>Recomienda.</span>
           <span class="ld-hero__linea" data-hero-linea>Participa.</span>
-          <span class="ld-hero__linea ld-hero__linea--serif" data-hero-linea>Gana.</span>
+          <span class="ld-hero__linea ld-hero__linea--clave" data-hero-linea>Gana.</span>
         </h1>
         <p class="ld-hero__lead" data-intro>
           Invita a más personas a la cooperativa y convierte cada acción en puntos, experiencias y
@@ -118,26 +131,30 @@
         </div>
 
         <div class="ld-flota ld-flota--puntos" aria-hidden="true" data-flota data-profundidad="1.1">
-          <span class="ld-flota__ico ld-flota__ico--amarillo"><app-icon name="lucide-monedas" /></span>
+          <span class="ld-flota__ico ld-flota__ico--amarillo"><app-icono-marca nombre="puntos" /></span>
           <div><small>Puntos ganados</small><strong>+250 SUMA</strong></div>
         </div>
         <div class="ld-flota ld-flota--insignia" aria-hidden="true" data-flota data-profundidad="0.8">
-          <span class="ld-flota__ico"><app-icon name="lucide-medalla" /></span>
+          <span class="ld-flota__ico"><app-icono-marca nombre="medalla" /></span>
           <div><small>Nueva insignia</small><strong>Conector estrella</strong></div>
         </div>
         <div class="ld-flota ld-flota--nivel" aria-hidden="true" data-flota data-profundidad="1.4">
           <small>Nivel 4</small><strong>Impulsor</strong>
           <div class="ld-barra"><i style="width: 60%"></i></div>
         </div>
+        <!-- La mascota saluda al llegar; decorativa -->
+        <div class="ld-hero__mascota" data-profundidad="0.6" data-mascota>
+          <app-hormiga />
+        </div>
       </div>
 
-      <a class="ld-hero__bajar" href="#manifiesto" aria-label="Bajar a la siguiente sección">
+      <a class="ld-hero__bajar" href="#manifiesto" aria-label="Desliza a la siguiente sección">
         <span>Desliza</span><i aria-hidden="true"></i>
       </a>
     </section>
 
     <!-- ===================== CINTA EN MOVIMIENTO ===================== -->
-    <section class="ld-cinta" data-tema="oscuro" aria-hidden="true">
+    <section class="ld-cinta" aria-hidden="true">
       @for (fila of [1, -1]; track fila) {
         <div class="ld-cinta__fila" [class.ld-cinta__fila--borde]="fila < 0" [attr.data-cinta]="fila">
           @for (copia of [0, 1]; track copia) {
@@ -152,7 +169,7 @@
     </section>
 
     <!-- ===================== MANIFIESTO ===================== -->
-    <section class="ld-manifiesto" id="manifiesto" data-tema="claro" aria-labelledby="ld-manifiesto-t">
+    <section class="ld-manifiesto" id="manifiesto" aria-labelledby="ld-manifiesto-t">
       <p class="ld-kicker" data-aparecer><span>(01)</span> Nuestra idea</p>
       <h2 class="ld-manifiesto__texto" id="ld-manifiesto-t" data-palabras>
         Cada conexión <em>suma.</em> Cuando recomiendas a alguien en quien confías, la cooperativa
@@ -167,7 +184,7 @@
     </section>
 
     <!-- ===================== CÓMO FUNCIONA (scroll horizontal) ===================== -->
-    <section class="ld-pasos" id="como-funciona" data-tema="oscuro" aria-labelledby="ld-pasos-t">
+    <section class="ld-pasos" id="como-funciona" aria-labelledby="ld-pasos-t">
       <div class="ld-pasos__pin" data-pasos-pin>
         <div class="ld-pasos__cabecera">
           <p class="ld-kicker"><span>(02)</span> Cómo funciona</p>
@@ -177,26 +194,29 @@
           <ol class="ld-pasos__pista" data-pista>
             @for (paso of pasos; track paso.numero) {
               <li class="ld-paso" [class.ld-paso--amarillo]="paso.destacado">
-                <span class="ld-paso__num" aria-hidden="true">{{ paso.numero }}</span>
-                <span class="ld-paso__ico"><app-icon [name]="paso.icono" /></span>
+                <span class="ld-paso__num" aria-hidden="true" [attr.data-numero]="paso.numero"></span>
+                <span class="ld-paso__ico"><app-icono-marca [nombre]="paso.icono" /></span>
                 <h3>{{ paso.titulo }}</h3>
                 <p>{{ paso.texto }}</p>
               </li>
             }
             <li class="ld-paso ld-paso--cierre">
               <h3>¿Listo para <em>sumar?</em></h3>
-              <a routerLink="/registro" class="ld-btn ld-btn--amarillo" data-magnetico>
+              <a routerLink="/registro" class="ld-btn ld-btn--tinta" data-magnetico>
                 <span>Empieza ahora</span><app-icon name="arrow" />
               </a>
             </li>
           </ol>
         </div>
-        <div class="ld-pasos__progreso" aria-hidden="true"><i data-pasos-barra></i></div>
+        <div class="ld-pasos__progreso" aria-hidden="true">
+          <i data-pasos-barra></i>
+          <span class="ld-pasos__caminante" data-caminante><app-hormiga [inquieta]="false" /></span>
+        </div>
       </div>
     </section>
 
     <!-- ===================== RECOMPENSAS (tarjetas apiladas) ===================== -->
-    <section class="ld-recompensas" id="recompensas" data-tema="claro" aria-labelledby="ld-rec-t">
+    <section class="ld-recompensas" id="recompensas" aria-labelledby="ld-rec-t">
       <div class="ld-recompensas__intro" data-fijo>
         <p class="ld-kicker" data-aparecer><span>(03)</span> Tu progreso cuenta</p>
         <h2 id="ld-rec-t" data-lineas>Cada acción te lleva <em>más lejos.</em></h2>
@@ -207,7 +227,7 @@
         <div class="ld-progreso" data-aparecer>
           <div class="ld-progreso__top">
             <div><small>Tu progreso · ejemplo</small><strong>Nivel Impulsor</strong></div>
-            <span class="ld-progreso__medalla"><app-icon name="lucide-medalla" /></span>
+            <span class="ld-progreso__medalla"><app-icono-marca nombre="medalla" /></span>
           </div>
           <div class="ld-barra ld-barra--grande"><i data-llenar="74" style="width: 74%"></i></div>
           <p class="ld-progreso__cifra"><b data-contar="1850">1.850</b> / 2.500 puntos</p>
@@ -221,7 +241,7 @@
         @for (beneficio of beneficios; track beneficio.titulo; let i = $index) {
           <li class="ld-carta" [class]="'ld-carta ld-carta--' + beneficio.tono" [style.--i]="i" data-carta>
             <span class="ld-carta__num" aria-hidden="true">0{{ i + 1 }}</span>
-            <span class="ld-carta__ico"><app-icon [name]="beneficio.icono" /></span>
+            <span class="ld-carta__ico"><app-icono-marca [nombre]="beneficio.icono" /></span>
             <h3>{{ beneficio.titulo }}</h3>
             <p>{{ beneficio.texto }}</p>
           </li>
@@ -230,7 +250,7 @@
     </section>
 
     <!-- ===================== EXPLORA (lista con vista previa que sigue al puntero) ===================== -->
-    <section class="ld-explora" data-tema="oscuro" aria-labelledby="ld-explora-t">
+    <section class="ld-explora" aria-labelledby="ld-explora-t">
       <div class="ld-explora__cabecera">
         <p class="ld-kicker"><span>(04)</span> Explora SUMA</p>
         <h2 id="ld-explora-t" data-lineas>Más que referidos: <em>una comunidad.</em></h2>
@@ -244,7 +264,7 @@
               <p>{{ modulo.texto }}</p>
             </div>
             <span class="ld-lista__mini" [class]="'ld-lista__mini ld-tono--' + modulo.tono" aria-hidden="true">
-              <app-icon [name]="modulo.icono" />
+              <app-icono-marca [nombre]="modulo.icono" />
             </span>
             <span class="ld-lista__flecha" aria-hidden="true"><app-icon name="arrow" /></span>
           </li>
@@ -254,7 +274,7 @@
       <div class="ld-vista" aria-hidden="true" data-vista>
         @for (modulo of modulos; track modulo.id) {
           <div class="ld-vista__tarjeta" [class]="'ld-vista__tarjeta ld-tono--' + modulo.tono">
-            <app-icon [name]="modulo.icono" />
+            <app-icono-marca [nombre]="modulo.icono" />
             <strong>{{ modulo.etiqueta }}</strong>
             <small>{{ modulo.dato }}</small>
           </div>
@@ -262,55 +282,187 @@
       </div>
     </section>
 
-    <!-- ===================== CIFRAS ===================== -->
-    <section class="ld-cifras" data-tema="claro" aria-labelledby="ld-cifras-t">
-      <h2 class="ld-oculto" id="ld-cifras-t">SUMA en números</h2>
-      <p class="ld-aviso">Datos demostrativos · cifras ficticias para esta propuesta</p>
-      <ul class="ld-cifras__grid">
-        @for (cifra of cifras; track cifra.texto) {
-          <li data-aparecer>
-            <strong><span [attr.data-contar]="cifra.valor">{{ cifra.formato }}</span>+</strong>
-            <span>{{ cifra.texto }}</span>
-          </li>
-        }
-      </ul>
+    <!-- ===================== CÓMO EMPEZAR: referido, cliente o socio ===================== -->
+    <section class="ld-caminos" id="empieza" aria-labelledby="ld-caminos-t">
+      <div class="ld-caminos__escena" [class.is-escena]="escena()" data-caminos>
+        <div class="ld-caminos__cabecera">
+          <p class="ld-kicker" data-aparecer><span>(05)</span> Empieza hoy</p>
+          <h2 id="ld-caminos-t" data-lineas>¿Desde dónde <em>empiezas tú?</em></h2>
+        </div>
+        <!-- En escritorio, los tres paneles se abren por turno al bajar o con un clic; en celular van completos. -->
+        <div class="ld-paneles">
+          <article
+            class="ld-panel ld-panel--amarillo"
+            tabindex="-1"
+            [class.is-abierto]="camino() === 0"
+            [attr.aria-label]="'Me invitaron'"
+            data-panel
+          >
+            <svg class="ld-panel__caminos" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M-20 560 C 180 300 420 640 820 260" />
+              <path pathLength="1" d="M-20 380 C 260 520 520 180 820 470" />
+            </svg>
+            <div class="ld-panel__mascota"><app-hormiga traje="azul" /></div>
+            <div class="ld-panel__fichas" aria-hidden="true"><span><app-icono-marca nombre="puntos" /></span><span><app-icono-marca nombre="puntos" /></span><span><app-icono-marca nombre="recompensas" /></span></div>
+            <div class="ld-panel__cuerpo" [attr.inert]="escena() && camino() !== 0 ? '' : null">
+              <p class="ld-panel__quien">Referido</p>
+              <h3>Me invitaron</h3>
+              <p>
+                Crea tu perfil con el código que te compartieron. Cuando abras tu cuenta de ahorro en la Cooperativa y se
+                apruebe tu invitación, ganan puntos los dos: tú y quien te invitó.
+              </p>
+              <form class="ld-codigo" action="/registro" method="get" novalidate (submit)="usarCodigo($event, codigo.value)">
+                <label for="ld-codigo">Código de invitación</label>
+                <div class="ld-codigo__fila">
+                  <input
+                    #codigo
+                    id="ld-codigo"
+                    name="ref"
+                    maxlength="8"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    aria-describedby="ld-codigo-ayuda"
+                    [attr.aria-invalid]="errorCodigo() ? 'true' : null"
+                    (input)="errorCodigo.set('')"
+                  />
+                  <button type="submit" class="ld-btn ld-btn--tinta ld-btn--chico"><span>Usar código</span></button>
+                </div>
+                <small id="ld-codigo-ayuda" role="status">{{ errorCodigo() || 'Son 8 letras y números.' }}</small>
+              </form>
+            </div>
+            @if (escena() && camino() !== 0) {
+              <button type="button" class="ld-panel__abrir" (click)="abrirCamino(0)"><span>Me invitaron</span></button>
+            }
+          </article>
+          <article
+            class="ld-panel ld-panel--azul"
+            tabindex="-1"
+            [class.is-abierto]="camino() === 1"
+            [attr.aria-label]="'Ya tengo mi cuenta'"
+            data-panel
+          >
+            <svg class="ld-panel__caminos" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M-20 560 C 180 300 420 640 820 260" />
+              <path pathLength="1" d="M-20 380 C 260 520 520 180 820 470" />
+            </svg>
+            <div class="ld-panel__mascota"><app-hormiga traje="amarilla" /></div>
+            <div class="ld-panel__fichas" aria-hidden="true"><span><app-icono-marca nombre="compartir" /></span><span><app-icono-marca nombre="referidos" /></span><span><app-icono-marca nombre="puntos" /></span></div>
+            <div class="ld-panel__cuerpo" [attr.inert]="escena() && camino() !== 1 ? '' : null">
+              <p class="ld-panel__quien">Cliente o socio</p>
+              <h3>Ya tengo mi cuenta</h3>
+              <p>
+                Crea tu perfil y confirma tu cuenta de ahorro con tu cédula. Desde ahí invitas a los tuyos con tu enlace y
+                sumas puntos por cada referido aprobado.
+              </p>
+              <a routerLink="/registro" class="ld-btn ld-btn--blanco ld-camino__accion">
+                <span>Quiero invitar</span><app-icon name="arrow" />
+              </a>
+            </div>
+            @if (escena() && camino() !== 1) {
+              <button type="button" class="ld-panel__abrir" (click)="abrirCamino(1)"><span>Ya tengo mi cuenta</span></button>
+            }
+          </article>
+          <article
+            class="ld-panel ld-panel--naranja"
+            tabindex="-1"
+            [class.is-abierto]="camino() === 2"
+            [attr.aria-label]="'Quiero ser socio'"
+            data-panel
+          >
+            <svg class="ld-panel__caminos" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M-20 560 C 180 300 420 640 820 260" />
+              <path pathLength="1" d="M-20 380 C 260 520 520 180 820 470" />
+            </svg>
+            <div class="ld-panel__mascota"><app-hormiga traje="asesora" /></div>
+            <div class="ld-panel__fichas" aria-hidden="true"><span><app-icono-marca nombre="productos" /></span><span><app-icono-marca nombre="listo" /></span><span><app-icono-marca nombre="agencia" /></span></div>
+            <div class="ld-panel__cuerpo" [attr.inert]="escena() && camino() !== 2 ? '' : null">
+              <p class="ld-panel__quien">Futuro socio</p>
+              <h3>Quiero ser socio</h3>
+              <p>
+                Con tus certificados de aportación eres dueño de una parte de la Cooperativa, con voz y voto. Acércate con tu
+                cédula a una de sus {{ agencias.length }} agencias.
+              </p>
+              <div class="ld-agencia">
+                <label for="ld-agencia">Tu agencia</label>
+                <select id="ld-agencia" #sede (change)="agencia.set(agencias[+sede.value])">
+                  @for (a of agencias; track a.nombre; let i = $index) {
+                    <option [value]="i">{{ a.nombre.replace('Agencia ', '') }} · {{ a.provincia }}</option>
+                  }
+                </select>
+                <p class="ld-agencia__datos" role="status">
+                  <app-icono-marca nombre="agencia" />
+                  <span>
+                    <strong>{{ agencia().direccion }}, {{ agencia().ciudad }}</strong>
+                    Lunes a viernes, {{ agencia().lunesViernes }}
+                  </span>
+                </p>
+              </div>
+              <a
+                class="ld-camino__enlace"
+                href="https://www.lorente.fin.ec/ahorro-socio/"
+                target="_blank"
+                rel="noopener"
+                >Ver requisitos <span class="ld-oculto">(sitio de la Cooperativa, se abre en otra pestaña)</span
+                ><app-icon name="arrow" />
+              </a>
+            </div>
+            @if (escena() && camino() !== 2) {
+              <button type="button" class="ld-panel__abrir" (click)="abrirCamino(2)"><span>Quiero ser socio</span></button>
+            }
+          </article>
+        </div>
+      </div>
     </section>
 
-    <!-- ===================== MARCAS ALIADAS (se desplazan en horizontal con el scroll) ===================== -->
-    <section class="ld-marcas" data-tema="claro" aria-labelledby="ld-marcas-t">
+    <!-- ===================== MARCAS ALIADAS (carrusel que avanza solo y se puede pausar) ===================== -->
+    <section class="ld-marcas" aria-labelledby="ld-marcas-t">
       <div class="ld-marcas__cabecera">
-        <p class="ld-kicker" data-aparecer><span>(05)</span> Beneficios</p>
+        <p class="ld-kicker" data-aparecer><span>(06)</span> Beneficios</p>
         <h2 id="ld-marcas-t" data-lineas>Marcas con las que <em>te llevas más.</em></h2>
         <p class="ld-marcas__intro" data-aparecer>
           Por ser socio tienes descuentos en comercios de tu ciudad. Estos son los convenios vigentes de la Cooperativa y
           algunas de las marcas que estamos sumando.
         </p>
       </div>
-      <ul class="ld-marcas__fila" data-marcas tabindex="0" aria-label="Marcas aliadas, desliza para ver más">
-        @for (marca of marcas(); track marca.nombre) {
-          <li class="ld-marca" [class.ld-marca--vigente]="marca.vigente">
-            <div class="ld-marca__logo" [style.background]="marca.fondo ?? null">
-              @if (marca.logo) {
-                <img [src]="marca.logo" [alt]="marca.nombre" loading="lazy" decoding="async" />
-              } @else {
-                <span class="ld-marca__nombre-logo">{{ marca.nombre }}</span>
+      <div
+        class="ld-marcas__visor"
+        role="region"
+        tabindex="0"
+        aria-label="Marcas aliadas, desliza para ver más"
+        [style.--n]="marcas().length"
+      >
+        <div class="ld-marcas__pista">
+          <!-- La segunda copia hace continuo el recorrido; los lectores de pantalla solo leen la primera. -->
+          @for (copia of [0, 1]; track copia) {
+            <ul class="ld-marcas__fila" [attr.aria-hidden]="copia ? 'true' : null">
+              @for (marca of marcas(); track marca.nombre) {
+                <li class="ld-marca" [class.ld-marca--vigente]="marca.vigente">
+                <div class="ld-marca__logo" [style.background]="marca.fondo ?? null">
+                  @if (marca.logo) {
+                    <img [src]="marca.logo" [alt]="marca.nombre" loading="lazy" decoding="async" />
+                  } @else {
+                    <span class="ld-marca__nombre-logo">{{ marca.nombre }}</span>
+                  }
+                </div>
+                <span class="ld-marca__etiqueta">
+                  @if (marca.vigente) {
+                    <app-icon name="check" /> Convenio vigente
+                  } @else {
+                    Ejemplo
+                  }
+                </span>
+                <p class="ld-marca__beneficio">{{ marca.beneficio }}</p>
+                <p class="ld-marca__datos">
+                  <app-icon name="lucide-agencia" />
+                  <span><strong>{{ marca.nombre }}</strong> · {{ marca.categoria }} · {{ marca.ciudad }}</span>
+                </p>
+                </li>
               }
-            </div>
-            <span class="ld-marca__etiqueta">
-              @if (marca.vigente) {
-                <app-icon name="check" /> Convenio vigente
-              } @else {
-                Ejemplo
-              }
-            </span>
-            <p class="ld-marca__beneficio">{{ marca.beneficio }}</p>
-            <p class="ld-marca__datos">
-              <app-icon name="lucide-agencia" />
-              <span><strong>{{ marca.nombre }}</strong> · {{ marca.categoria }} · {{ marca.ciudad }}</span>
-            </p>
-          </li>
-        }
-      </ul>
+            </ul>
+          }
+        </div>
+      </div>
       <p class="ld-marcas__nota" data-aparecer>
         <app-icon name="gift" /> Los convenios vigentes vienen del folleto «Descuentos para socios» de la Cooperativa. Las
         marcas marcadas como «Ejemplo» todavía no tienen convenio firmado.
@@ -318,7 +470,7 @@
     </section>
 
     <!-- ===================== LLAMADA A LA ACCIÓN (círculo que se expande) ===================== -->
-    <section class="ld-cta" data-tema="claro" aria-labelledby="ld-cta-t">
+    <section class="ld-cta" aria-labelledby="ld-cta-t">
       <span class="ld-cta__circulo" aria-hidden="true" data-cta-circulo></span>
       <div class="ld-cta__contenido">
         <p class="ld-kicker ld-kicker--tinta">Tu comunidad te espera</p>
@@ -329,18 +481,25 @@
         </a>
         <small>Registro gratuito para socios de la Cooperativa Padre Julián Lorente.</small>
       </div>
+      <div class="ld-cta__mascota" data-mascota-cta><app-hormiga /></div>
     </section>
   </main>
 
   <!-- ===================== PIE ===================== -->
-  <footer class="ld-footer" data-tema="oscuro">
+  <footer class="ld-footer">
     <div class="ld-footer__top">
       <div class="ld-footer__marca">
         <p>Una plataforma para conectar, aprender y crecer juntos.</p>
         <a class="ld-link ld-link--claro" routerLink="/iniciar-sesion">¿Ya eres socio? <strong>Inicia sesión</strong></a>
         <div class="ld-footer__iniciativa">
-          <img src="logo-padre-julian-lorente.png" alt="" width="56" height="56" loading="lazy" />
-          <div><small>Una iniciativa de</small><strong>Cooperativa Padre Julián Lorente</strong></div>
+          <small>Una iniciativa de</small>
+          <img
+            src="marca/cooperativa-horizontal-clara.webp"
+            alt="Cooperativa Padre Julián Lorente"
+            width="480"
+            height="130"
+            loading="lazy"
+          />
         </div>
       </div>
       <nav class="ld-footer__col" aria-label="Explora">
@@ -363,7 +522,20 @@
         <span>Loja, Ecuador</span>
       </div>
     </div>
-    <p class="ld-footer__gigante" aria-hidden="true" data-gigante>SUMA</p>
+    <!-- La palabra se llena con los campos dorados del logotipo; el puntero los hace subir. -->
+    <svg class="ld-footer__gigante" viewBox="0 0 1000 270" aria-hidden="true" data-gigante>
+      <defs>
+        <clipPath id="ld-letras"><text x="500" y="250" text-anchor="middle">SUMA</text></clipPath>
+      </defs>
+      <g clip-path="url(#ld-letras)">
+        <rect width="1000" height="270" fill="#fff" />
+        <g data-nivel>
+          <path data-onda="1" class="ld-onda ld-onda--fondo" d="M-1000 60 Q-875 10 -750 60 T-500 60 T-250 60 T0 60 T250 60 T500 60 T750 60 T1000 60 T1250 60 T1500 60 T1750 60 T2000 60 V620 H-1000Z" />
+          <path data-onda="-1" class="ld-onda" d="M-1000 95 Q-875 50 -750 95 T-500 95 T-250 95 T0 95 T250 95 T500 95 T750 95 T1000 95 T1250 95 T1500 95 T1750 95 T2000 95 V620 H-1000Z" />
+          <path data-onda="-1" class="ld-onda__surco" d="M-1000 95 Q-875 50 -750 95 T-500 95 T-250 95 T0 95 T250 95 T500 95 T750 95 T1000 95 T1250 95 T1500 95 T1750 95 T2000 95" />
+        </g>
+      </g>
+    </svg>
     <div class="ld-footer__bottom">
       <small>© 2026 SUMA. Todos los derechos reservados.</small>
       <div><a href="#">Política de privacidad</a><a href="#">Términos y condiciones</a></div>

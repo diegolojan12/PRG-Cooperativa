@@ -1,137 +1,313 @@
-<section class="portada" aria-labelledby="saludo-admin">
-  <div>
-    <h1 id="saludo-admin">
-      Hola{{ nombre() ? ', ' : '' }}<span>{{ nombre() }}</span>
-    </h1>
-    <p>Supervisa la plataforma, gestiona sus componentes y analiza la participación.</p>
-  </div>
-  <div class="ilustracion" aria-hidden="true">
-    <div class="pantalla"><i></i><i></i><i></i></div>
-    <app-icon name="configuracion" />
-  </div>
-</section>
+<div class="rejilla">
+  <!-- ---------- Portada: saludo y lo que pasó esta semana ---------- -->
+  <section class="portada" aria-labelledby="saludo-admin">
+    <!-- Los campos dorados y sus caminos blancos salen del logotipo de la Cooperativa. -->
+    <svg class="campos" viewBox="0 0 640 260" aria-hidden="true">
+      <path class="campo-atras" d="M130 260C250 120 420 70 640 96V260Z" />
+      <path class="campo-frente" d="M270 260C360 168 500 140 640 176V260Z" />
+      <path class="camino" d="M196 204C360 150 500 196 552 260" />
+      <path class="camino" d="M430 260C446 178 520 110 640 98" />
+      <path class="camino" d="M130 260C250 120 420 70 640 96" />
+    </svg>
+    <div class="portada-texto">
+      <p class="fecha">{{ hoy }}</p>
+      <h1 id="saludo-admin">{{ saludo }}{{ nombre() ? ', ' + nombre() : '' }}</h1>
+      <p class="frase">{{ frase() }}</p>
+      <div class="acciones">
+        <a class="boton" routerLink="/panel/indicadores">Ver tablero completo<app-icono-marca nombre="flecha" /></a>
+        @if (session.puede('campanias')) {
+          <a class="enlace" routerLink="/panel/campanias">Administrar campañas</a>
+        }
+      </div>
+    </div>
+    <img class="mascota" src="marca/mascota-asesora.webp" width="400" height="719" alt="" />
+  </section>
 
-<div class="contexto">
-  <p><strong>Indicadores del sistema</strong></p>
-  <a routerLink="/panel/indicadores">Ver tablero completo</a>
+  <!-- ---------- Por atender: solo lo que necesita una acción ---------- -->
+  <section class="tarjeta atender" aria-labelledby="pendientes-admin">
+    <header>
+      <h2 id="pendientes-admin">Por atender</h2>
+      @if (totalPendientes()) {
+        <span class="total">{{ totalPendientes() | number }}</span>
+      }
+    </header>
+    @if (tablero()) {
+      <ul class="lista">
+        @for (p of porAtender(); track p.texto) {
+          <li>
+            <span class="ficha"><app-icono-marca [nombre]="p.icono" /></span>
+            @if (session.puede(p.modulo)) {
+              <a [routerLink]="['/panel', p.modulo]">{{ p.texto }}</a>
+            } @else {
+              <span>{{ p.texto }}</span>
+            }
+            <strong>{{ p.cantidad | number }}</strong>
+          </li>
+        } @empty {
+          <li class="al-dia-todo">
+            <span class="ficha"><app-icono-marca nombre="listo" /></span>
+            <span><b>Todo al día</b>Aquí verás lo que necesite tu revisión.</span>
+          </li>
+        }
+      </ul>
+      @if (porAtender().length && alDia()) {
+        <p class="apunte"><app-icono-marca nombre="listo" /><span>Al día: {{ alDia() }}.</span></p>
+      }
+    } @else if (cargando()) {
+      <div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+    } @else {
+      <p class="apunte">No se pudo consultar.</p>
+    }
+  </section>
 </div>
 
 @if (cargando()) {
-  <p role="status">Cargando indicadores…</p>
+  <p class="oculto" role="status">Cargando el resumen…</p>
 }
 @if (error()) {
-  <div class="contexto">
-    <p role="alert">No pudimos cargar los indicadores.</p>
-    <button type="button" class="s-secondary" (click)="cargarIndicadores()">
-      Volver a intentar
-    </button>
+  <div class="tarjeta fallo" role="alert">
+    <p>No pudimos cargar el resumen. Revisa tu conexión y vuelve a intentarlo.</p>
+    <button type="button" class="boton" (click)="cargarIndicadores()">Volver a intentar</button>
   </div>
 }
-<section class="tarjetas" aria-label="Indicadores del sistema" [attr.aria-busy]="cargando()">
-  @for (tarjeta of tarjetas(); track tarjeta.etiqueta) {
-    <article class="indicador" [class]="'tono-' + tarjeta.tono">
-      <div class="indicador-cabecera">
-        <app-icon [name]="tarjeta.icono" />
-      </div>
-      <h2>{{ tarjeta.etiqueta }}</h2>
-      <strong>{{ (tarjeta.valor | number) ?? '—' }}</strong>
-    </article>
-  }
-</section>
 
-<div class="paneles">
-  <section class="panel panel-grafica" aria-labelledby="comunidad-admin">
-    <div class="panel-cabecera">
-      <h2 id="comunidad-admin">Actividad de la comunidad</h2>
-      <span class="periodo">Últimas 5 semanas</span>
-    </div>
-    <div class="leyenda">
-      <span><i class="referidos"></i>Referidos registrados</span
-      ><span><i class="activos"></i>Usuarios activos</span>
-    </div>
-    <div class="grafico" aria-hidden="true">
-      <div class="escala">
-        @for (valor of escala(); track $index) {
-          <span>{{ valor }}</span>
-        }
-      </div>
-      <div class="lienzo">
-        @for (trazo of trazos(); track trazo.campo) {
-          <div class="trazo" [class]="trazo.campo">
-            <div class="area" [style.clip-path]="trazo.area"></div>
-            <div class="linea" [style.clip-path]="trazo.linea"></div>
-            @for (punto of trazo.puntos; track punto.x) {
-              <i class="punto" [style.left.%]="punto.x" [style.top.%]="punto.y"></i>
+@if (!error()) {
+  <!-- ---------- Cifras: cada una con su comparación ---------- -->
+  <section class="indicadores" aria-labelledby="cifras-admin" [attr.aria-busy]="cargando()">
+    <h2 id="cifras-admin" class="oculto">Cifras de la comunidad</h2>
+    @for (c of cifras(); track c.etiqueta) {
+      <article class="tarjeta indicador">
+        <span class="ficha"><app-icono-marca [nombre]="c.icono" /></span>
+        <h3>
+          @if (session.puede(c.modulo)) {
+            <a [routerLink]="c.ruta" [queryParams]="c.filtro">{{ c.etiqueta }}</a>
+          } @else {
+            {{ c.etiqueta }}
+          }
+        </h3>
+        @if (c.valor !== undefined) {
+          <strong class="valor"><span [appContar]="c.valor"></span>{{ c.unidad }}</strong>
+          <p class="cambio" [class]="c.tendencia">
+            @if (c.tendencia) {
+              <app-icono-marca [nombre]="c.tendencia" />
             }
+            {{ c.detalle }}
+          </p>
+        } @else {
+          <strong class="valor">{{ cargando() ? '' : '—' }}</strong>
+          <p class="cambio">{{ cargando() ? '' : 'Sin datos' }}</p>
+        }
+      </article>
+    }
+  </section>
+
+  <div class="rejilla">
+    <!-- ---------- Gráfico principal ---------- -->
+    <section class="tarjeta grafica" aria-labelledby="comunidad-admin">
+      <header>
+        <div>
+          <h2 id="comunidad-admin">Actividad de la comunidad</h2>
+          <p>Últimas 5 semanas</p>
+        </div>
+        @if (semana(); as s) {
+          <div class="lectura">
+            <span class="lectura-fecha">Semana hasta el {{ diaMes(s.fecha + 'T12:00:00-05:00') }}</span>
+            <span class="activos"><i></i>Personas activas <b>{{ s.activos }}</b></span>
+            <span class="referidos"><i></i>Referidos <b>{{ s.referidos }}</b></span>
           </div>
         }
+      </header>
+      <div class="grafico" aria-hidden="true">
+        <div class="escala">
+          @for (valor of escala(); track $index) {
+            <span>{{ valor }}</span>
+          }
+        </div>
+        <div class="lienzo" (mouseleave)="elegida.set(null)">
+          @if (trazos(); as t) {
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path class="area" [attr.d]="t.area" />
+              <path class="linea activos" [attr.d]="t.activos.linea" />
+              <path class="linea referidos" [attr.d]="t.referidos.linea" />
+            </svg>
+            @for (p of t.activos.puntos; track $index) {
+              <i class="punto activos" [class.elegido]="$index === indice()" [style.left.%]="p.x" [style.top.%]="p.y"></i>
+            }
+            @for (p of t.referidos.puntos; track $index) {
+              <i class="punto referidos" [class.elegido]="$index === indice()" [style.left.%]="p.x" [style.top.%]="p.y"></i>
+            }
+            <div class="columnas">
+              @for (fila of serie(); track fila.fecha) {
+                <span [class.elegida]="$index === indice()" (mouseenter)="elegida.set($index)" (click)="elegida.set($index)"></span>
+              }
+            </div>
+          }
+        </div>
+        <div class="fechas">
+          @for (fila of serie(); track fila.fecha) {
+            <span>{{ diaMes(fila.fecha + 'T12:00:00-05:00') }}</span>
+          }
+        </div>
       </div>
-      <div class="fechas">
-        @for (fila of serie(); track fila.fecha) {
-          <span>{{ diaMes(fila.fecha + 'T12:00:00-05:00') }}</span>
+      <details>
+        <summary>Ver los datos en una tabla</summary>
+        <table>
+          <caption class="oculto">
+            Actividad por semana, según su último día
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Semana hasta el</th>
+              <th scope="col">Personas activas</th>
+              <th scope="col">Referidos</th>
+              <th scope="col">Personas nuevas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of serie(); track fila.fecha) {
+              <tr>
+                <th scope="row">{{ fila.fecha + 'T12:00:00' | date: 'dd/MM/yyyy' }}</th>
+                <td>{{ fila.activos }}</td>
+                <td>{{ fila.referidos }}</td>
+                <td>{{ fila.nuevos }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <!-- ---------- Conexión con la Cooperativa ---------- -->
+    @if (session.puede('usuarios')) {
+      <section class="tarjeta conexion" aria-labelledby="conexion-admin">
+        <header><h2 id="conexion-admin">Verificación de cuentas</h2></header>
+        @if (conexion(); as c) {
+          <p class="estado" [class.caida]="!c.conectada">
+            <span class="ficha"><app-icono-marca [nombre]="c.conectada ? 'conectada' : 'desconectada'" /></span>
+            <span
+              ><b>{{ c.conectada ? 'Cooperativa conectada' : 'La Cooperativa no responde' }}</b
+              >{{ c.conectada ? 'Las cuentas se confirman solas.' : 'Nadie cambia de estado. SUMA vuelve a intentarlo sola.' }}</span
+            >
+          </p>
+          <dl>
+            <div>
+              <dt>Próxima revisión</dt>
+              <dd>{{ diaHora(c.proxima) }}</dd>
+            </div>
+            @if (c.ultimas[0]; as u) {
+              <div>
+                <dt>Última revisión</dt>
+                <dd>{{ diaHora(u.fecha) }}</dd>
+              </div>
+              <div>
+                <dt>Personas consultadas</dt>
+                <dd>{{ u.consultadas | number }}</dd>
+              </div>
+              <div>
+                <dt>Cuentas confirmadas</dt>
+                <dd>{{ u.nuevosSocios | number }}</dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p class="apunte">{{ cargando() ? 'Consultando…' : 'No se pudo consultar el estado.' }}</p>
+        }
+        <p class="apunte" role="status">{{ avisoConexion() }}</p>
+        <button type="button" class="boton claro" [disabled]="verificando()" (click)="verificar()">
+          <app-icono-marca nombre="reintento" />{{ verificando() ? 'Consultando…' : 'Verificar ahora' }}
+        </button>
+      </section>
+    }
+  </div>
+}
+
+@if (tablero(); as t) {
+  <div class="rejilla tercios">
+    <!-- ---------- Camino de los referidos ---------- -->
+    <section class="tarjeta" aria-labelledby="camino-admin">
+      <header>
+        <h2 id="camino-admin">Camino de los referidos</h2>
+        @if (session.puede('referidos')) {
+          <a class="enlace" routerLink="/panel/referidos">Ver todos</a>
+        }
+      </header>
+      <ul class="etapas">
+        @for (e of embudo(); track e.etiqueta) {
+          <li>
+            <span>{{ e.etiqueta }}</span><strong>{{ e.valor | number }}</strong>
+            <span class="medidor" aria-hidden="true"><i [style.width.%]="e.porcentaje" [class.logro]="e.logro"></i></span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- ---------- Relación con la Cooperativa ---------- -->
+    <section class="tarjeta" aria-labelledby="vinculos-admin">
+      <header>
+        <h2 id="vinculos-admin">Quiénes forman la comunidad</h2>
+      </header>
+      <div class="franja" aria-hidden="true">
+        @for (v of vinculos(); track v.clave) {
+          @if (v.valor) {
+            <i [class]="v.clave" [style.flex-grow]="v.valor"></i>
+          }
         }
       </div>
-    </div>
-    <details class="detalle-grafico">
-      <summary>Ver datos de la gráfica</summary>
-      <table>
-        <caption>
-          Actividad por semana (fecha de cierre)
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Fecha</th>
-            <th scope="col">Referidos</th>
-            <th scope="col">Usuarios activos</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (fila of serie(); track fila.fecha) {
-            <tr>
-              <th scope="row">{{ fila.fecha + 'T12:00:00' | date: 'dd/MM/yyyy' }}</th>
-              <td>{{ fila.referidos }}</td>
-              <td>{{ fila.activos }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </details>
-  </section>
-  <section class="panel" aria-labelledby="actividad-admin">
-    <div class="panel-cabecera">
-      <h2 id="actividad-admin">Actividad reciente</h2>
-      @if (session.puede('actividad')) {
-        <a routerLink="/panel/actividad">Ver bitácora</a>
-      }
-    </div>
-    <ul class="lista">
-      @for (evento of tablero()?.portada?.actividad ?? []; track $index) {
+      <ul class="grupos">
+        @for (v of vinculos(); track v.clave) {
+          <li>
+            <i [class]="v.clave" aria-hidden="true"></i>
+            <span><b>{{ v.etiqueta }}</b>{{ v.ayuda }}</span>
+            <strong>{{ v.valor | number }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- ---------- Actividad reciente ---------- -->
+    <section class="tarjeta" aria-labelledby="actividad-admin">
+      <header>
+        <h2 id="actividad-admin">Actividad reciente</h2>
+        @if (session.puede('actividad')) {
+          <a class="enlace" routerLink="/panel/actividad">Ver registro</a>
+        }
+      </header>
+      <ol class="linea-tiempo">
+        @for (evento of t.portada.actividad; track $index) {
+          <li>
+            <span><b>{{ evento.accion }}</b>{{ evento.detalle }}</span>
+            <time [attr.datetime]="evento.fecha">{{ hace(evento.fecha) }}</time>
+          </li>
+        } @empty {
+          <li class="vacio"><span><b>Aún no hay actividad</b>Aquí verás los cambios que haga el equipo.</span></li>
+        }
+      </ol>
+    </section>
+  </div>
+
+  <!-- ---------- Retos y juegos ---------- -->
+  <section class="tarjeta participacion" aria-labelledby="participacion-admin">
+    <header>
+      <div>
+        <h2 id="participacion-admin">Retos y juegos con más participación</h2>
+        <p>Personas que participaron y cuántas terminaron</p>
+      </div>
+      <a class="enlace" routerLink="/panel/indicadores">Ver todos</a>
+    </header>
+    <ul>
+      @for (p of participacion(); track p.nombre) {
         <li>
-          <span class="fila-icono"><app-icon name="actividad" /></span
-          ><strong>{{ evento.accion }}{{ evento.detalle ? ': ' + evento.detalle : '' }}</strong
-          ><span class="hora">{{ hace(evento.fecha) }}</span>
+          <span class="ficha"><app-icono-marca [nombre]="p.tipo === 'Reto' ? 'retos' : 'juegos'" /></span>
+          <span><b>{{ p.nombre }}</b>{{ p.tipo }}</span>
+          <span class="medidor" aria-hidden="true"><i [style.width.%]="p.porcentaje"></i></span>
+          <span class="termino">{{ p.completaron | number }} de {{ p.participantes | number }} terminaron</span>
         </li>
       } @empty {
-        <li><strong>Aún no hay actividad.</strong></li>
-      }
-    </ul>
-  </section>
-  <section class="panel" aria-labelledby="pendientes-admin">
-    <div class="panel-cabecera"><h2 id="pendientes-admin">Pendientes por atender</h2></div>
-    <ul class="lista pendientes">
-      @for (pendiente of pendientes(); track pendiente.texto) {
-        <li>
-          <app-icon [name]="pendiente.icono" />
-          @if (session.puede(pendiente.modulo)) {
-            <a [routerLink]="['/panel', pendiente.modulo]"
-              ><strong>{{ pendiente.texto }}</strong></a
-            >
-          } @else {
-            <strong>{{ pendiente.texto }}</strong>
-          }
-          <span class="cantidad">{{ pendiente.cantidad }}</span>
+        <li class="vacio">
+          <span class="ficha"><app-icono-marca nombre="juegos" /></span>
+          <span><b>Todavía nadie ha participado</b>Cuando alguien entre a un reto o a un juego, lo verás aquí.</span>
         </li>
       }
     </ul>
   </section>
-</div>
+}

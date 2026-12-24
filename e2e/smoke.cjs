@@ -188,13 +188,15 @@ const web = spawn(process.execPath, ["servidor.mjs"], {
     // HU-019: la persona invitada abre el enlace, crea su cuenta, confirma su correo y entra.
     const invitada = await abrir(celular);
     await invitada.goto(enlace);
-    await invitada.locator("#nombre").fill("Prueba Interfaz");
+    // Con el enlace, la cédula va primero: los demás datos aparecen cuando la invitación se puede aceptar.
     await invitada.locator("#cedula").fill("1104567894");
+    await invitada.locator("#cedula").blur();
+    await invitada.locator("#fechaNacimiento").fill("1995-05-10");
+    await invitada.locator("#nombre").fill("Prueba Interfaz");
     await invitada.locator("#correo").fill("registro-ui@ejemplo.ec");
     await invitada.locator("#celular").fill("0992222222");
     await invitada.locator("#provincia").selectOption("Loja");
     await invitada.locator("#sig1").click();
-    await invitada.locator("#sig2").click();
     await expect(invitada.locator("#codigoReferido")).toHaveValue(codigo);
     await invitada.locator("#clave").fill("Registro2026!");
     await invitada.locator("#clave2").fill("Registro2026!");

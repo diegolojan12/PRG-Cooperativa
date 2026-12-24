@@ -12,12 +12,15 @@ import {
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withNavigationErrorHandler,
+  withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/http/auth.interceptor';
 import { InstalarAppService } from './core/pwa/instalar-app.service';
+import { VersionNuevaService } from './core/pwa/version-nueva.service';
 import { MetadatosStrategy } from './core/seo/metadatos.strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -33,6 +36,9 @@ export const appConfig: ApplicationConfig = {
       // Fundido suave al cambiar de sección (el navegador anima; si no lo soporta, navega normal).
       withViewTransitions({ skipInitialTransition: true }),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+      // Si una pantalla no se puede abrir, lo atiende un solo lugar y no el formulario que navegó.
+      withRouterConfig({ resolveNavigationPromiseOnError: true }),
+      withNavigationErrorHandler((fallo) => void inject(VersionNuevaService).alFallar(fallo)),
     ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     // Se crea al arrancar para no perder el aviso de instalación del navegador.

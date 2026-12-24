@@ -237,7 +237,9 @@ export interface PortadaAdmin {
   pendientes: { moderar: number; canjes: number; contactos: number };
   actividad: { accion: string; detalle: string; fecha: string }[];
   /** Últimas 5 semanas; `fecha` es el último día de cada una. */
-  semanas: { fecha: string; referidos: number; activos: number }[];
+  semanas: { fecha: string; referidos: number; activos: number; nuevos: number }[];
+  /** Participantes activos según su relación con la Cooperativa. */
+  vinculos: { socios: number; clientes: number; sinCuenta: number };
 }
 export interface PortadaGestor {
   publicaciones: number;
